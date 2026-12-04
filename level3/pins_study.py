@@ -893,8 +893,10 @@ def write_summary(data: dict, out: Path, fields_png: bool) -> Path:
                  f"{100 * max(e['planview']['floor_fraction'] for e in done):.0f}% of the heat through it, while in 3D the "
                  f"floor carries {100 * min(e.get('heat_split', {}).get('floor_fraction', 1) for e in done):.1f}–"
                  f"{100 * max(e.get('heat_split', {}).get('floor_fraction', 0) for e in done):.1f}%; splitting the convective conductance by heat "
-                 "share, about two thirds of what is lost is at the floor and one third at the pins, whose roots, where "
-                 "most of their heat leaves, sit in the slow flow near the floor. "
+                 "share, about two thirds of what is lost is at the floor and one third at the pins. The cause is the coolant "
+                 "temperature, not the flow: heat leaves the pin wall at a nearly uniform flux along its height, and fully "
+                 "developed coolant is stratified, about 8 K above its mean next to the floor, so the floor and the pin roots "
+                 "face warm coolant (`height_profiles.png`, from `level3/height_profile.py`). "
                  + ("The cross-topology pick is dominated in 3D by its lower-ΔP neighbour. " if dominated else "")
                  + "Near 1.5 kPa, where the straight reference is anchored by two 3D points, pins are worse by about "
                  f"{min(d for d, e in zip(d3, done) if e['level3']['dp_pa'] < 1.7e3):.0f}% or more; near 2 kPa the best pin "
