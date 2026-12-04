@@ -1,13 +1,15 @@
 # Thermal design loop
 
-A design loop for a liquid cold plate, run the way a thermal engineer would: a 1D physics model screens 4,485 fin geometries,
+A design loop for a liquid cold plate under a 1 kW chip: a 1D physics model screens 4,485 fin geometries,
 a conjugate CFD model checks all 18 on the Pareto front, and the output is a recommendation with the evidence for trusting it.
+Everything here is model against model. Nothing has been compared with hardware yet.
 
 **[Read the case study: Choosing a cold plate for a 1 kW chip](https://riccardovietri.github.io/thermal-design-loop/)**
 
-![Pareto front of each fin planform at equal flow](examples/output/level2_planview/pareto_topologies.png)
+![Thermal resistance vs pressure drop](examples/output/gpu_coldplate/pareto.png)
 
-*Thermal resistance against pressure drop for six fin shapes (78 plan-view designs solved, 1.5 LPM); the ring is the design picked across all shapes.*
+*Straight fins at 1.5 LPM. Grey dots: the 1D screen; blue: designs checked with CFD; ring: the recommendation. Shading marks the 5 kPa budget
+with the 20 mK/W threshold (light) and the 15 mK/W objective (darker).*
 
 | | |
 |---|---|
@@ -15,9 +17,11 @@ a conjugate CFD model checks all 18 on the Pareto front, and the output is a rec
 | **Requirement** | Channel pressure drop ≤ 5 kPa; thermal resistance ≤ 20 mK/W (must), ≤ 15 mK/W (objective) |
 | **Recommended design** | Straight copper fins: 0.39 mm channels, 0.39 mm fins, 3.75 mm tall. 14.0 mK/W at 1.60 kPa |
 | **1D screen vs CFD** | Thermal resistance agrees within 1.0% on average, 2.9% at worst (18 designs) |
-| **Main limitation** | The default study is fully developed 2D flow; entrance effects are quantified separately (13.7 mK/W at 1.62 kPa, objective margin 8.9%, [summary](examples/output/entrance_effects/summary.md)). No manifolds or flow maldistribution, and no comparison with a measurement yet |
+| **Independent 3D check** | A 3D conjugate OpenFOAM model reproduces the 2D CFD on two straight-fin designs within 0.3% on thermal resistance and 0.6% on pressure drop |
+| **Other fin shapes** | Circular pins lead by 3–6% in a 2D plan-view model. In 3D the lead is gone: the three pin designs checked are 4.1% worse, 8.2% worse and 1.6% better than straight fins at equal pressure drop ([Pins in 3D](#pins-in-3d)) |
+| **Limits** | No comparison with a measured plate yet ([issue #11](https://github.com/riccardovietri/thermal-design-loop/issues/11)). The default study is fully developed 2D flow; entrance effects are quantified separately (13.7 mK/W at 1.62 kPa, objective margin 8.9%, [summary](examples/output/entrance_effects/summary.md)). No manifolds or flow maldistribution |
 
-One command, about five seconds on a laptop, no LLM in the loop:
+One command, about five seconds on a laptop:
 
 ```bash
 uv sync
@@ -26,6 +30,9 @@ uv run python run_study.py examples/gpu_coldplate.yaml
 
 On Linux, gmsh also needs a few system libraries (the ones CI installs):
 `sudo apt-get install -y libglu1-mesa libxcursor1 libxinerama1 libxft2`.
+
+How it was built: I set the requirements, made the modelling decisions and reviewed the results; AI coding agents assisted
+development. The pipeline itself is deterministic and calls no LLM.
 
 ## The problem
 
@@ -57,10 +64,7 @@ flowchart LR
 
 ## What it found
 
-![Thermal resistance vs pressure drop](examples/output/gpu_coldplate/pareto.png)
-
-*Straight fins. Grey dots: the 1D screen; blue: designs checked with CFD; ring: the recommendation. Shading marks the 5 kPa budget
-with the 20 mK/W threshold (light) and the 15 mK/W objective (darker).*
+The figure at the top of this page is the result: the 1D screen in grey, the CFD-checked front in blue, the recommendation ringed.
 
 | | Channel / fin / height | R_th | ΔP |
 |---|---|---|---|
@@ -89,6 +93,8 @@ agreement with hardware: no measured plate has been compared yet ([issue #11](ht
 
 ![1D vs CFD](examples/output/gpu_coldplate/parity.png)
 
+*1D screen against conjugate CFD for the 18 designs on the front: thermal resistance (left) and pressure drop (right).*
+
 The velocity and temperature fields of the recommended design's cross-section are in the
 [report](examples/output/gpu_coldplate/report.md#confidence-checks), with the mesh study.
 
@@ -106,7 +112,11 @@ sinusoidal and zigzag channels, offset strip fins and staggered circular and dia
 into the same resistance network as Level 1, at the same 1.5 LPM, footprint and 0.15 mm manufacturing limits, with fin height at most
 10 times the narrowest gap.
 
-The first figure on this page shows each planform's Pareto front over its eligible designs (1.5 LPM PG25 at 40 °C, 1 kW over
+![Pareto front of each fin planform at equal flow](examples/output/level2_planview/pareto_topologies.png)
+
+*Thermal resistance against pressure drop for six fin shapes (78 plan-view designs solved, 1.5 LPM); the ring is the design the rule picks in this plan-view model. It does not hold up in 3D (below).*
+
+The figure shows each planform's Pareto front over its eligible designs (1.5 LPM PG25 at 40 °C, 1 kW over
 60 × 60 mm, copper, 2 mm base). The ring is the design the rule picks across all planforms. The 36 designs whose fins are taller
 than 10 × their narrowest gap are left out. The plan view has no floor or cover: on straight fins it reads ΔP 7% and R_th 6% below
 the cross-section CFD.
@@ -119,7 +129,7 @@ the cross-section CFD.
 
 *Staggered circular pins in plan view (0.4 mm diameter, 0.7 × 0.6 mm pitch, 1.5 LPM): speed with streamlines (top) and temperature above the local bulk (bottom).*
 
-The honest headline: staggered circular pins are the best planform in this model, but only by 3–6% at equal pressure drop,
+Staggered circular pins are the best planform in this plan-view model, but only by 3–6% at equal pressure drop,
 which is inside the 6% this model reads low on straight fins because it has no floor or cover. The same marginal-return rule picks
 pins of 0.4 mm diameter at 0.8 × 0.9 mm pitch (12.6 mK/W at 1.42 kPa) across all topologies, and 0.4 mm straight fins and channels
 (13.4 mK/W at 1.31 kPa) among straight fins. For offset strips the walk stops at its first point (18.4 mK/W), and the objective
@@ -127,17 +137,49 @@ clause continues to the lowest-pressure design that meets 15 mK/W (14.6 mK/W at 
 different pin array at 0.20 and at 0.30, but it is circular pins at every cut-off from 0.05 to 0.60. Nobody has shown a volume process for 0.15 mm pin or wavy features in copper, so a
 non-straight pick carries manufacturing risk this model does not assess. Wavy fins and offset strips do not beat straight fins here: in 2D a wavy channel at these
 Reynolds numbers adds pressure drop without new flow structure (the Dean vortices that help real wavy fins are 3D), and the 0.15 mm
-gap between strip rows halves the fin density. Straight fins remain a sound choice; pins are worth a 3D check.
+gap between strip rows halves the fin density.
 Picks, rule steps and excluded designs: [`summary.md`](examples/output/level2_planview/summary.md); field plots and all numbers:
 [`examples/output/level2_planview/`](examples/output/level2_planview/).
+
+### Pins in 3D
+
+A 3D conjugate model (`level3/`, OpenFOAM v2406 in Docker; fully developed periodic cells with the floor, the cover and the copper
+base) was run on the three circular-pin designs on the plan-view front, all 4 mm tall and 0.4 mm across, and on two straight-fin designs.
+
+![Circular pins against straight fins in 3D and in plan view](examples/output/level3_pins_vs_straight/pins_vs_straight.png)
+
+*Solid markers: 3D; hollow: plan view; arrows join the same design. Orange circles: pins (ring: the plan-view pick). Blue squares and line: straight fins.*
+
+The pin lead does not survive. At equal pressure drop the three pin designs are 4.1% worse, 8.2% worse and 1.6% better than straight fins,
+where the plan view had them 2.6 to 5.8% better, and the plan-view pick is dominated by its neighbour. Near 1.5 kPa pins are about 4%
+worse. Near 2 kPa the two are level: the straight-fin reference there is interpolated between Level 1 designs, so a 1.6% difference is not resolved.
+
+![Temperature and heat flux along the fin height](examples/output/level3_pins_vs_straight/height_profiles.png)
+
+*Along the fin height, for the plan-view picks: fin wall (copper) and coolant (blue) temperature relative to the mean coolant temperature, and the heat flux through the fin wall.*
+
+Why: in fully developed flow the coolant stratifies. Next to the floor it runs 8.0 K warmer than the mean, so the floor between the
+pins, which the plan-view model credits with 15 to 21% of the heat, carries 3.7 to 5.4%. Heat leaves the pin wall at a nearly uniform
+flux along its height, and a thin pin has little copper to conduct it: the pin wall falls 8.0 K from root to tip, the straight
+fin 2.8 K. Local heat transfer on the pin surface is as good as the plan view says; the loss is in getting heat up the pin and
+into coolant that is cooler than the layer at the floor.
+
+Scope: three pin designs chosen by the plan view, in the fully developed limit. Shorter or thicker pins, and developing flow
+(stratification takes most of the 60 mm plate to build up), are not tested. Straight fins remain the recommendation.
+Full tables, gates and the mesh and transient checks: [`summary.md`](examples/output/level3_pins_vs_straight/summary.md).
 
 ## Why trust the solver
 
 `uv run python validation/duct_fully_developed.py` solves laminar flow and heat transfer in rectangular ducts at four aspect ratios
 and reproduces the Shah & London reference values for f·Re and Nu to within 0.008%. This verifies the toolchain (gmsh, scikit-fem,
 the element choice) on a separate fluid-only problem. It does not call the production conjugate solver (`tools/run_cfd.py`), whose
-own tests are looser (0.2% on f·Re, 5% on a limiting Nusselt number); a conjugate benchmark through `run_cfd()` is open as
-[issue #24](https://github.com/riccardovietri/thermal-design-loop/issues/24).
+own tests are looser (0.2% on f·Re, 5% on a limiting Nusselt number).
+
+The production conjugate solver is checked against an independent code instead. `level3/` solves the same conjugate problem in 3D
+with OpenFOAM, on the recommended design and the widest-channel design, and agrees with it to +0.17% and +0.26% on thermal resistance
+and −0.54% and −0.49% on pressure drop ([summary](examples/output/level3_straight_validation/summary.md);
+`uv run python validation/level3_straight.py` re-checks the saved gates). Two codes agreeing shows the equations are solved
+correctly, not that they describe a real plate.
 
 The residual and energy-balance rows of the report's confidence checks are conservation and consistency checks. They pass close to
 machine precision partly by construction, so they show each solve is self-consistent, not that the thermal model is accurate.
@@ -151,11 +193,24 @@ from 6.3% to 8.9%. That correction is checked only between parallel plates (tall
 not capture manifolds, flow maldistribution, or any geometry that varies along the flow, and it has not been compared with a measured
 plate. Every assumption is listed with its basis in [`ASSUMPTIONS.md`](ASSUMPTIONS.md).
 
+## Reproducing the figures
+
+| Figure | Command | Time |
+|---|---|---|
+| `examples/output/gpu_coldplate/pareto.png`, `parity.png` and the report | `uv run python run_study.py examples/gpu_coldplate.yaml --out examples/output/gpu_coldplate` | about five seconds |
+| `examples/output/level2_planview/pareto_topologies.png` | `uv run python -m level2.planview_sweep --plot-only` | seconds |
+| `examples/output/level3_pins_vs_straight/height_profiles.png` | `uv run python -m level3.height_profile --plot-only` | seconds |
+
+After one full run, `run_study.py ... --plot-only` redraws the Level 1 figures without re-solving. The 3D solves need Docker and take
+about 70 minutes on a laptop (commands in [`AGENTS.md`](AGENTS.md)); their results are committed. Numbers reproduce across machines
+to the printed precision; mesh node counts and image bytes differ slightly between macOS and Linux.
+
 ## Layout
 
 - `run_study.py` — the deterministic orchestrator.
 - `tools/` — one function per engineering step: `screen_1d`, `mesh`, `run_cfd`, `postprocess`, `check_confidence`, `pareto`, `report`.
 - `level2/` — 2D Navier-Stokes models: slot jets, plan-view fin planforms and the entrance-effect check.
+- `level3/` — 3D conjugate models in OpenFOAM (Docker): straight fins as a check on Level 1, and circular pins against straight fins.
 - `examples/` — the requirements file and a committed copy of each study's output.
 - `validation/` — toolchain and solver checks against analytical and independent solutions, with their saved results.
 - `docs/` — the case study (`index.html`, published with GitHub Pages), build log, literature survey and work plan.

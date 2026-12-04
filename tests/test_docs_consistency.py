@@ -52,6 +52,9 @@ def ctx() -> dict:
             "g3": _json(ROOT / "validation" / "level2_planview_straight.json"),
             "duct": _json(ROOT / "validation" / "duct_fully_developed.json"),
             "l2_entrance": _json(ROOT / "validation" / "level2_thermal_entrance.json"),
+            "l3": _json(OUT / "level3_pins_vs_straight" / "results.json"),
+            "l3s": _json(OUT / "level3_straight_validation" / "results.json"),
+            "l3h": _json(OUT / "level3_pins_vs_straight" / "height_profiles.json"),
             "req": req, "n_sweep": len(sweep), "n_feasible": sum(s.feasible for s in sweep),
             "by_id": {d["cfd"]["design_id"]: d for d in l1["designs"]},
             "pv_by_id": {d["design_id"]: d for d in pv["designs"] if d.get("status") == "converged"}}
@@ -188,6 +191,43 @@ def ns_energy_max_pct(c):
 def bias(c):
     """Plan view below the Level 1 CFD on the recommended straight design, in % (R_th, ΔP)."""
     return [-100 * c["g3"]["g3_r_th_k_per_w"]["difference"], -100 * c["g3"]["g3_dp_pa"]["difference"]]
+
+
+def l3_straight(c):
+    """3D production mesh against the Level 1 CFD, in % (R_th, ΔP), per straight design, recommended design first."""
+    ds = c["l3s"]["designs"]
+    prod = str(next(k for k, v in c["l3s"]["mesh_levels"].items() if v == 2))
+    order = [c["l3s"]["recommended"]] + [k for k in ds if k != c["l3s"]["recommended"]]
+    return [[100 * (ds[k]["levels"][prod][q] / ds[k]["level1_cfd"][q] - 1) for q in ("r_th_k_per_w", "dp_pa")] for k in order]
+
+
+def l3_straight_bounds(c):
+    return [up(max(abs(d[0]) for d in l3_straight(c))), up(max(abs(d[1]) for d in l3_straight(c)))]
+
+
+def l3_pins(c):
+    """Pins against straight fins at equal ΔP in 3D, in %, in the order the text gives them: worse, worst, better."""
+    d = sorted(p["vs_straight_3d_pct"] for p in c["l3"]["pins"])
+    assert d[0] < 0 < d[1] < d[2], "the published sentence (two designs worse, one better) no longer fits the 3D results"
+    return [d[1], d[2], -d[0]]
+
+
+def l3_floor(c):
+    f3 = [100 * p["heat_split"]["floor_fraction"] for p in c["l3"]["pins"]]
+    fp = [100 * p["planview"]["floor_fraction"] for p in c["l3"]["pins"]]
+    return [min(fp), max(fp), min(f3), max(f3)]
+
+
+def l3_profile(c):
+    """Coolant next to the floor above its mean (pins), and the fin wall's fall from root to tip (pins, straight), in K."""
+    pin = c["l3h"][c["l3"]["pick"]]
+    st = next(v for k, v in c["l3h"].items() if k != c["l3"]["pick"])
+    return [pin["t_coolant_k"][0], pin["t_wall_k"][0] - pin["t_wall_k"][-1], st["t_wall_k"][0] - st["t_wall_k"][-1]]
+
+
+def l3_pin_size(c):
+    assert len({(p["params_mm"]["h_fin"], p["params_mm"]["d"]) for p in c["l3"]["pins"]}) == 1
+    return [c["l3"]["pins"][0]["params_mm"]["h_fin"], c["l3"]["pins"][0]["params_mm"]["d"]]
 
 
 def rise_k(c):
@@ -357,6 +397,7 @@ CLAIMS = [
      lambda c, g: [c["n_sweep"], c["n_feasible"]]),
     ("designs solved", {I: 1}, r"All {N} designs on the 1D front", lambda c, g: [n_cfd(c)]),
     ("designs solved, parity caption", {I: 1}, r"1D against CFD for the {N} designs", lambda c, g: [n_cfd(c)]),
+    ("designs solved, parity caption", {R: 1}, r"1D screen against conjugate CFD for the {N} designs on the front", lambda c, g: [n_cfd(c)]),
     ("designs solved, entrance", {I: 1}, r"Across the {N} designs the order", lambda c, g: [n_cfd(c)]),
     ("designs solved, wetted area", {I: 1}, r"For the {N} straight-fin designs checked with CFD", lambda c, g: [n_cfd(c)]),
     # parity: each occurrence anchored separately
@@ -464,6 +505,28 @@ CLAIMS = [
     ("plan-view tall-fin bias", {R: 1}, r"reads ΔP {N}% and R_th {N}% below", lambda c, g: [bias(c)[1], bias(c)[0]]),
     ("plan-view tall-fin bias, headline", {R: 1}, r"inside the {N}% this model reads low", lambda c, g: [bias(c)[0]]),
     ("plan-view tall-fin bias", {I: 1}, r"gives resistance {N}% lower than the cross-section CFD", lambda c, g: [bias(c)[0]]),
+    # Level 3: straight fins against Level 1, pins against straight fins, height profiles
+    ("3D against cross-section, summary table", {R: 1}, r"within {N}% on thermal resistance and {N}% on pressure drop",
+     lambda c, g: l3_straight_bounds(c)),
+    ("3D against cross-section, both designs", {R: 1}, r"agrees with it to \+{N}% and \+{N}% on thermal resistance and {N}% and {N}% on "
+     r"pressure drop", lambda c, g: [l3_straight(c)[0][0], l3_straight(c)[1][0], l3_straight(c)[0][1], l3_straight(c)[1][1]]),
+    ("checks table: 3D against cross-section", {I: 1}, r"^Cross-section CFD against an independent 3D solver [^|\n]* \| [^|\n]* \| "
+     r"[^|\n]* \| within {N}% and {N}%$", lambda c, g: l3_straight_bounds(c)),
+    ("pins against straight fins in 3D", {R: 2, I: 1}, r"three pin designs(?: checked)? are {N}% worse, {N}% worse and {N}% better than straight fins",
+     lambda c, g: l3_pins(c)),
+    ("pins against straight fins, plan view", {R: 1}, r"where the plan view had them {N} to {N}% better", lambda c, g: vs_straight(c, "pin_circle")[:2]),
+    ("pin lead, summary table", {R: 1}, r"Circular pins lead by {N}–{N}% in a 2D plan-view model", lambda c, g: vs_straight(c, "pin_circle")[:2]),
+    ("plan-view pick in 3D", {I: 1}, r"is the one that is {N}% worse", lambda c, g: [next(p["vs_straight_3d_pct"] for p in c["l3"]["pins"] if p["is_pick"])]),
+    ("pins near the low and high ΔP ends", {R: 1, I: 1}, r"Near {N} kPa pins are about {N}% worse\. Near {N} kPa the two are level[^.]*? a {N}% difference "
+     r"is not resolved", lambda c, g: [min(p["level3"]["dp_pa"] for p in c["l3"]["pins"]) / 1e3, l3_pins(c)[0],
+                                        max(p["level3"]["dp_pa"] for p in c["l3"]["pins"]) / 1e3, l3_pins(c)[2]]),
+    ("floor heat share, plan view and 3D", {R: 1}, r"credits with {N} to {N}% of the heat, carries {N} to {N}%", lambda c, g: l3_floor(c)),
+    ("floor heat share, 3D and plan view", {I: 1}, r"carries {N} to {N}% of the heat, where the plan-view model assumed {N} to {N}%",
+     lambda c, g: l3_floor(c)[2:] + l3_floor(c)[:2]),
+    ("coolant next to the floor", {R: 1, I: 1}, r"[Nn]ext to the floor it runs {N} K warmer than the mean", lambda c, g: l3_profile(c)[:1]),
+    ("fin wall fall, root to tip", {R: 1}, r"the pin wall falls {N} K from root to tip, the straight fin {N} K", lambda c, g: l3_profile(c)[1:]),
+    ("fin wall fall, root to tip", {I: 1}, r"the pin wall falls {N} K from root to tip against {N} K for the straight fin", lambda c, g: l3_profile(c)[1:]),
+    ("pin size in 3D", {R: 1, I: 1}, r"all {N} mm tall and {N} mm across", lambda c, g: l3_pin_size(c)),
     # validation; "within" figures are error bounds, rounded up
     ("duct toolchain error bound", {R: 1}, r"f·Re and Nu to within {N}%\.", lambda c, g: [up(duct_max_pct(c))]),
     ("production-solver test tolerances", {R: 1}, r"own tests are looser \({N}% on f·Re, {N}% on a limiting Nusselt number\)",
@@ -654,7 +717,8 @@ NOT_RESULTS = [
     (r"\b(?:19|20)\d\d\b", "years"),
     (r"November \d{4}", "date"),
     (r"PG\d+|\d+% propylene glycol", "coolant name"),
-    (r"15 ms|under 20 milliseconds|about five seconds", "timings, machine dependent"),
+    (r"15 ms|under 20 milliseconds|about five seconds|about 70 minutes", "timings, machine dependent"),
+    (r"most of the 60 mm plate", "plate length (requirements file), in a scope statement"),
     (r"a third of a 15 kPa whole-plate budget|one third of a 15 kPa", "budget allocation (ASSUMPTIONS R6)"),
     (r"1\.5 LPM per kW for a 10 K coolant rise", "OCP guidance [1]"),
     (r"under 20 mK/W case to inlet, interface material included, for a 1 kW module", "OCP figure [1]"),
@@ -787,6 +851,10 @@ MUTATIONS = [
     ("index energy-balance bound below the saved error", "docs/index.html", "within 0.76%", "within 0.75%"),
     ("index mesh change", "docs/index.html", "0.002% change", "0.02% change"),
     ("index wetted-area range", "docs/index.html", "6.2 to 10.3 times", "6.2 to 8.3 times"),
+    ("README 3D pin difference", "README.md", "4.1% worse, 8.2% worse and 1.6% better than straight fins,", "4.1% worse, 6.2% worse and 1.6% better than straight fins,"),
+    ("README 3D straight agreement", "README.md", "−0.54% and −0.49% on pressure drop", "−0.54% and −0.39% on pressure drop"),
+    ("index pin wall fall", "docs/index.html", "falls 8.0 K from root to tip against 2.8 K", "falls 8.0 K from root to tip against 3.8 K"),
+    ("index floor share", "docs/index.html", "carries 3.7 to 5.4% of the heat", "carries 3.7 to 6.4% of the heat"),
     ("index widest-channel miss", "docs/index.html", "misses by 10.8%", "misses by 1.8%"),
     ("index walk table row", "docs/index.html", '0.46 / 0.44 / 4.0 mm</td><td class="n">15.9 mK/W',
      '0.46 / 0.44 / 4.0 mm</td><td class="n">16.9 mK/W'),
@@ -824,7 +892,7 @@ MUTATIONS = [
      '      <tr><td>0.46 / 0.44 / 4.0 mm</td><td class="n">15.9 mK/W</td><td class="n">1.05 kPa</td><td class="n">0.33</td><td>Keep going</td></tr>\n', ""),
     ("index walk table action swapped", "docs/index.html", '<td class="n">0.19</td><td>Stop here</td>', '<td class="n">0.19</td><td>Keep going</td>'),
     ("README reference table row deleted", "README.md", "| Lowest resistance within 5 kPa | 0.27 / 0.26 / 2.5 mm | 11.9 mK/W | 4.66 kPa |\n", ""),
-    ("README new unchecked number", "README.md", "Straight fins remain a sound choice;", "Straight fins remain a sound choice at 17.3 mK/W;"),
+    ("README new unchecked number", "README.md", "Straight fins remain the recommendation.", "Straight fins remain the recommendation at 17.3 mK/W."),
     ("index base thickness in caption", "docs/index.html", "The bottom 2 mm is the copper base", "The bottom 3 mm is the copper base"),
     ("index flow table row deleted", "docs/index.html",
      '      <tr><td class="n">2.0 LPM</td><td class="n">2.13 kPa</td><td class="n">12.8 mK/W</td><td class="n">52.8 °C</td><td class="n">56.5 °C</td></tr>\n', ""),

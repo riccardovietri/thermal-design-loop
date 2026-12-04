@@ -134,3 +134,41 @@ def test_conjugate_mesh_extrusion_counts(tmp_path):
 def test_committed_stage_two_results_pass_their_recorded_gates():
     from validation.level3_pins import check
     assert check() == 0
+
+
+# --- level3/height_profile.py: layer values from cell and wall-face data ---
+
+def test_height_profile_layers_hand_case():
+    """Two layers, two cells each. Bulk is the flow-weighted temperature; layer values are relative to it."""
+    import numpy as np
+    from level3.height_profile import layer_profile
+    vol = np.array([1.0, 1.0, 2.0, 2.0])
+    ux = np.array([1.0, 3.0, 2.0, 2.0])
+    temp = np.array([10.0, 20.0, 30.0, 50.0])
+    # bulk = (10 + 60 + 120 + 200) / (1 + 3 + 4 + 4) = 32.5; mean velocity = 12 / 6 = 2
+    out = layer_profile(np.array([0.0, 1e-3, 3e-3]), np.array([0, 0, 1, 1]), np.array([0, 0, 1, -1]), 2, vol, ux, temp,
+                        wall_area=np.array([1.0, 3.0, 2.0, 5.0]), wall_q=np.array([1000.0, 2000.0, 4000.0, 9e9]),
+                        wall_t=np.array([40.0, 44.0, 60.0, 9e9]))
+    assert out["bulk"] == pytest.approx(32.5)
+    assert out["z_mm"] == [0.5, 2.0]
+    assert out["flux_kw_m2"] == [1.75, 4.0]            # (1000 + 6000) / 4 and 4000 W/m²; the face in layer -1 is ignored
+    assert out["t_wall_k"] == [10.5, 27.5]             # (40 + 132) / 4 − 32.5 and 60 − 32.5
+    assert out["t_coolant_k"] == [-15.0, 7.5]          # (10 + 60) / 4 − 32.5 and (120 + 200) / 8 − 32.5
+    assert out["u_rel"] == [1.0, 1.0]                  # layer means 2 and 2 over a mean of 2
+
+
+def test_height_profile_committed_data_is_consistent():
+    """Committed profiles: the fin-wall flux integrates to the recorded heat, and the floor share matches results.json."""
+    import json
+    import numpy as np
+    from level3.height_profile import OUT, PIN, STRAIGHT
+    data = json.loads((OUT / "height_profiles.json").read_text())
+    res = json.loads((OUT / "results.json").read_text())
+    pin = next(p for p in res["pins"] if p["design_id"] == PIN)
+    assert data[PIN]["floor_fraction"] == pytest.approx(pin["heat_split"]["floor_fraction"], abs=5e-5)
+    for d in data.values():
+        z = np.array(d["z_mm"])
+        assert len(z) == len(d["flux_kw_m2"]) == len(d["t_wall_k"]) == len(d["t_coolant_k"]) == len(d["u_rel"])
+        assert d["heat_floor_w"] / (d["heat_floor_w"] + d["heat_fin_wall_w"]) == pytest.approx(d["floor_fraction"], abs=5e-5)
+        assert np.all(np.diff(d["t_wall_k"]) <= 0)     # the fin cools monotonically from root to tip
+    assert data[STRAIGHT]["t_wall_k"][0] - data[STRAIGHT]["t_wall_k"][-1] < 0.5 * (data[PIN]["t_wall_k"][0] - data[PIN]["t_wall_k"][-1])

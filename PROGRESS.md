@@ -1,47 +1,31 @@
 # PROGRESS
 
 ## Resume here
-Issue #10 stage two (`feat/level3-pins`, pull request open against `feat/level3-straight-validation`, not merged): circular pins
-in 3D. The pin lead of the plan view does not survive: against straight fins at equal ΔP the three pin designs are +4.1%, +8.2%
-(the cross-topology pick, now dominated by its 0.9 × 0.7 mm neighbour) and −1.6% (a tie within the straight reference's
-uncertainty at 2 kPa), against −2.6%, −4.1%, −5.8% in the plan view. Pins read R_th 13–21% above the plan view, mostly because the
-plan-view network gives the floor the pins' h (V4). Details: `examples/output/level3_pins_vs_straight/summary.md`.
-Two detached jobs were started from the worktree
-`/Users/riccardovietri/Github/thermal-design-loop/.claude/worktrees/agent-a3e4be5c5d6b60347` (their files are under its
-`runs/level3/long/`; run these commands from that directory, or copy `runs/level3/` across first):
-- check: `uv run python -m level3.status` (running / finished / failed, latest R_th, ΔP, wake u_y); `docker ps -a --filter name=l3pins_`.
-- post-process when finished: `uv run python -m level3.pins_study --summary-only`, then `uv run python validation/level3_pins.py`
-  (fails if the mesh gate fails), and commit `examples/output/level3_pins_vs_straight/`.
-- if a job failed: its logs are in `runs/level3/long/<job>/log.*`; `uv run python -m level3.pins_study --launch-long` restarts both.
-Riccardo's call needed: whether the case study should say the pin advantage vanished in 3D (proposed text in the pull request).
+State on 2026-12-04: Levels 1 to 3 are merged to `main` and the README and case study (`docs/index.html`) quote the 3D result.
 
-Issue #10 stage one (`feat/level3-straight-validation`, pull request open, not merged): OpenFOAM v2406 in Docker,
-streamwise-periodic 3D conjugate straight-fin cell. Gate passes on the recommended design: R_th 14.072 vs 14.049 mK/W (+0.17%),
-ΔP 1591.2 vs 1599.9 Pa (−0.54%), 2× refinement +0.12% / −0.41%, energy balance 9e-9%, residuals ≤ 4e-11; widest channel +0.26% /
-−0.49%. Richardson-extrapolated 3D values sit within 0.02% of Level 1 on both designs, an independent benchmark of the production
-cross-section solver (issue #24, not closed by this). Next on #10: stage two (pins) needs Riccardo's go-ahead; see the pull request
-for what it needs and the run-time estimate. Issue #21 (failed checks block) is pull request #28, open.
+- Level 1 recommends 0.39 / 0.39 / 3.75 mm straight fins: 14.05 mK/W at 1.60 kPa, 6.3% margin on the 15 mK/W objective
+  (4,485 designs screened, 18 solved, 1D vs CFD 1.0% mean, 2.9% max).
+- Level 3 stage one (3D OpenFOAM, straight fins) reproduces the Level 1 CFD: +0.17% R_th, −0.54% ΔP on the recommended design,
+  +0.26% / −0.49% on the widest channel. This is the independent check of the production conjugate solver asked for in issue #24.
+- Level 3 stage two (issue #10): the plan view's pin lead does not survive in 3D. At equal ΔP the three pin designs are +4.1%,
+  +8.2% (the plan-view pick, dominated by its 0.9 × 0.7 mm neighbour) and −1.6% (a tie within the straight reference's uncertainty
+  near 2 kPa), against −2.6%, −4.1%, −5.8% in the plan view. Mesh gate and transient check finished and pass.
+- Why (`level3/height_profile.py`, `examples/output/level3_pins_vs_straight/height_profiles.png`): fully developed coolant is
+  stratified, 8.0 K above its mean next to the floor, so the floor carries 3.7–5.4% of the heat instead of the 15–21% the plan-view
+  network gives it (ASSUMPTIONS V4); the flux along the pin is nearly uniform and the thin pin falls 8.0 K root to tip (straight fin 2.8 K).
 
-SPEC Amendment 4 (#17) is merged; Riccardo accepted the new Level 1 pick. README and the case study (`docs/index.html`, `docs/img/`)
-match the committed results as of `docs/case-study-update`. Headline: Level 1 recommends 0.39 / 0.39 / 3.75 mm straight fins
-(14.05 mK/W at 1.60 kPa, 6.3% margin on the 15 mK/W objective; 4,485 designs screened, 18 solved, 1D vs CFD 1.0% mean, 2.9% max);
-across plan-view topologies the rule picks circular pins d 0.4, S_T 0.8, S_L 0.9 mm (12.65 mK/W at 1.42 kPa), 2.6–5.8% below
-straight fins at equal ΔP, inside the plan view's tall-fin bias. No slot-jet case meets the 20 mK/W threshold.
-Entrance effects (issue #12, pull request #18, open): with the re-anchored correction the pick reads 13.66 mK/W at 1.617 kPa and the
-tall-fin gate passes (+3.1% R_th, −2.9% ΔP); the case study already quotes these numbers, so merge #18 with or before this branch.
-Next: (1) Riccardo's call on the open questions below; (2) issue #10 (3D straight fins against pins), gate values from results.json;
-(3) issue #11 (measured plate); (4) blog post and LinkedIn post from the case study.
+Next, in order: (1) issue #11, a measured plate, the main gap; (2) a 3D pin sweep over shorter and thicker pins, which the
+stratification argument says should lose less (not run); (3) an equal-ΔP straight-fin design run in 3D at each pin design's ΔP,
+to replace the interpolated straight reference near 2 kPa; (4) code issues #20, #22, #23, #25, each with a failing test first.
 
-## Open questions for Riccardo
-- Entrance effects (issue #12): with the re-anchored correction applied, the selection rule would stop at 0.42 / 0.39 / 3.75 mm
-  (14.39 mK/W at 1.31 kPa) instead of 0.39 / 0.39 / 3.75 mm (return 0.248 against 0.25). Keep fully developed values for selection?
-- Plan view: the pin advantage (2.6–5.8% at equal ΔP) is smaller than the plan view's tall-fin bias measured on straight fins (−5.7% on
-  R_th, no floor or cover). Treat it as unconfirmed until a 3D or end-wall check?
-- Pins at Re_d,max 50–136 may shed vortices; steady symmetric solutions were computed. Accept, or add an unsteady check?
-- Cross-topology pick (pins 0.8 × 0.9 mm) holds only at a cut-off of exactly 0.25 among the swept values; circular pins win at every
-  cut-off. Is the 0.25 cut-off still the right call, given that it now decides which pin array is named?
-- Non-straight planforms have no known volume process at 0.15 mm in copper (ASSUMPTIONS V11). Keep them as a modelling comparison only?
-- Next topology: manifold microchannels via a depth-averaged 2D model? Needs Riccardo's OK as new scope.
+Known portability limits of `level3/` (not fixed): it assumes a non-root user (OpenFOAM coded sources refuse root) and cgroup v2
+(`/sys/fs/cgroup/memory.peak`). It was developed on macOS with Docker Desktop. `run_study.py --plot-only` needs `runs/` from one full run.
+
+## Open questions
+- Entrance effects (issue #12, closed): with the correction applied, the selection rule would stop at 0.42 / 0.39 / 3.75 mm
+  (return 0.248 against 0.25). Selection uses fully developed values; the case study says so.
+- The 0.25 cut-off is a judgment; the pick holds for 0.20 to 0.25 (sensitivity in the report).
+- Non-straight planforms have no known volume process at 0.15 mm in copper (ASSUMPTIONS V11); they are a modelling comparison only.
 
 ## Done
 - 2026-11-10: M0 spec frozen, toolchain validated (0.007% vs Shah & London).
@@ -89,6 +73,12 @@ Next: (1) Riccardo's call on the open questions below; (2) issue #10 (3D straigh
   scope, heated width 59.64 mm); report, plan-view and entrance generators reworded and regenerated without solves. No
   results JSON changed.
 
+- 2026-11-23: Level 3 (issue #10): 3D conjugate OpenFOAM model (`level3/`). Stage one, straight fins against Level 1, gate passed.
+  Stage two, circular pins against straight fins: the plan-view pin lead does not survive. Failed confidence checks now block
+  the recommendation (issue #21).
+- 2026-12-04: Height profiles of the saved 3D cases (`level3/height_profile.py`) explain the pin result; README, case study,
+  ASSUMPTIONS V4 and the 3D summary updated; issues triaged and labelled.
+
 ## Result of the example study
 Rated flow 1.5 LPM, 4,485 designs screened (1,783 feasible within 5 kPa), all 18 on the 1D front solved. 1D vs CFD on R_th: mean
 |diff| 1.0%, max 2.9%. All confidence checks pass.
@@ -101,19 +91,14 @@ Lowest ΔP meeting the threshold: 0.55 / 0.44 / 4.0 mm → 18.47 mK/W at 0.70 kP
 Slot jets at 1.5 LPM with ≥ 0.1 mm features: best 23.8 mK/W at 0.49 kPa; none meets the 20 mK/W threshold.
 
 ## Open items
-- Code findings of the 2026-11-18 review, each with a failing test to write first: #20 (entrance option: peak temperature
-  uses length-mean h), #21 (failed confidence checks must block recommendations), #22 (selection guard depends on front
-  sampling), #23 (plan-view reuse ignores operating conditions and solver settings), #24 (validate the production
-  conjugate solver through `run_cfd()`), #25 (input validation and laminar limit at the solver boundary).
-- Merge policy (Riccardo agreed 11/10): branch per milestone, pull request into `main`, merge when CI passes.
-- README, ASSUMPTIONS.md, AGENTS.md and CI (`.github/workflows/ci.yml`) added 11/10.
-- CLIs exist for screen_1d, mesh, postprocess and run_study; run_cfd, check_confidence, pareto and report are functions only.
+- Open code findings of the 2026-11-18 review, each with a failing test to write first: #20 (entrance option: peak temperature
+  uses length-mean h), #22 (selection guard depends on front sampling), #23 (plan-view reuse ignores operating conditions and
+  solver settings), #25 (input validation and laminar limit at the solver boundary). #21 is fixed (pull request #28).
+- CLIs exist for screen_1d, mesh, postprocess and run_study; run_cfd, check_confidence, pareto and report are functions only (#14).
 - The energy-balance check passes at 1e-12 because the base temperature field is linear near the chip interface;
   it is a real check but a weak one.
 - Dow lists cp about 4% above CoolProp for PG25; unresolved, low impact.
-- Blog post format: Riccardo wants depth balanced with demo value, modelled on Anthropic/OpenAI engineering posts,
-  linking to the detailed report. Draft after Level 2.
 
 ## Notes for a fresh session
-- Run everything with `uv run`. In Claude Code's sandbox, `uv`, `git` and `gh` writes may need the sandbox disabled.
+- Run everything with `uv run`.
 - GitHub: public repo riccardovietri/thermal-design-loop (renamed from coldplate-design-loop on 2026-11-12); work goes on branches and merges by pull request.
