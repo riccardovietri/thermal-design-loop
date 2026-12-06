@@ -179,7 +179,8 @@ The production conjugate solver is checked against an independent code instead. 
 with OpenFOAM, on the recommended design and the widest-channel design, and agrees with it to +0.17% and +0.26% on thermal resistance
 and −0.54% and −0.49% on pressure drop ([summary](examples/output/level3_straight_validation/summary.md);
 `uv run python validation/level3_straight.py` re-checks the saved gates). Two codes agreeing shows the equations are solved
-correctly, not that they describe a real plate.
+correctly, not that they describe a real plate. A benchmark that runs through `run_cfd()` inside the test suite is still open
+([issue #24](https://github.com/riccardovietri/thermal-design-loop/issues/24)).
 
 The residual and energy-balance rows of the report's confidence checks are conservation and consistency checks. They pass close to
 machine precision partly by construction, so they show each solve is self-consistent, not that the thermal model is accurate.

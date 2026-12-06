@@ -6,7 +6,7 @@ State on 2026-12-04: Levels 1 to 3 are merged to `main` and the README and case 
 - Level 1 recommends 0.39 / 0.39 / 3.75 mm straight fins: 14.05 mK/W at 1.60 kPa, 6.3% margin on the 15 mK/W objective
   (4,485 designs screened, 18 solved, 1D vs CFD 1.0% mean, 2.9% max).
 - Level 3 stage one (3D OpenFOAM, straight fins) reproduces the Level 1 CFD: +0.17% R_th, −0.54% ΔP on the recommended design,
-  +0.26% / −0.49% on the widest channel. This is the independent check of the production conjugate solver asked for in issue #24.
+  +0.26% / −0.49% on the widest channel. This answers the accuracy concern of issue #24; its in-suite tests through `run_cfd()` are still open.
 - Level 3 stage two (issue #10): the plan view's pin lead does not survive in 3D. At equal ΔP the three pin designs are +4.1%,
   +8.2% (the plan-view pick, dominated by its 0.9 × 0.7 mm neighbour) and −1.6% (a tie within the straight reference's uncertainty
   near 2 kPa), against −2.6%, −4.1%, −5.8% in the plan view. Mesh gate and transient check finished and pass.
@@ -16,7 +16,7 @@ State on 2026-12-04: Levels 1 to 3 are merged to `main` and the README and case 
 
 Next, in order: (1) issue #11, a measured plate, the main gap; (2) a 3D pin sweep over shorter and thicker pins, which the
 stratification argument says should lose less (not run); (3) an equal-ΔP straight-fin design run in 3D at each pin design's ΔP,
-to replace the interpolated straight reference near 2 kPa; (4) code issues #20, #22, #23, #25, each with a failing test first.
+to replace the interpolated straight reference near 2 kPa; (4) code issues #20, #22, #23, #24, #25, each with a failing test first.
 
 Known portability limits of `level3/` (not fixed): it assumes a non-root user (OpenFOAM coded sources refuse root) and cgroup v2
 (`/sys/fs/cgroup/memory.peak`). It was developed on macOS with Docker Desktop. `run_study.py --plot-only` needs `runs/` from one full run.
