@@ -1,6 +1,6 @@
 # Build log
 
-Raw material for the write-up (README, portfolio page, LinkedIn post). One entry per working session:
+Raw material for the write-up (README and case study). One entry per working session:
 what was tried, what the numbers were, what surprised us. Keep figures and commands reproducible.
 
 ## 2026-11-10 (Tue) — spec, toolchain, first solve
@@ -288,6 +288,9 @@ what was tried, what the numbers were, what surprised us. Keep figures and comma
   the pins' h, so 15–21% of the heat goes through it; in 3D the floor carries 3.7–5.4% (wall heat flux split by face orientation).
   The pin temperature falls to about the bulk temperature by mid-height (fin efficiency was already 0.46 in the plan view), so
   most pin heat leaves near the root, in the slow flow next to the floor.
+  Corrected 2026-12-04 (`level3/height_profile.py`, read from the saved cases): the flux along the pin is nearly uniform
+  (30–41 kW/m²) and the floor only slows the bottom 0.2 mm. The cause is coolant stratification: next to the floor the coolant
+  is 8.0 K above its mean, at the cover 3.6 K below; the pin wall falls 8.0 K root to tip, the straight fin 2.8 K.
 - Equal ΔP against the 3D straight reference (Level 1 CFD designs plus the two 3D straight points): +4.1%, +8.2%, −1.6%;
   plan view −2.6%, −4.1%, −5.8%. The pick is dominated in 3D by its 0.9 × 0.7 mm neighbour. Near 2 kPa the straight reference is
   a chord between Level 1 grid designs, and the 0.40 / 0.40 / 4.0 mm point shows such a chord can sit 3% above a real design, so
