@@ -158,6 +158,8 @@ worse. Near 2 kPa the two are level: the straight-fin reference there is interpo
 
 *Along the fin height, for the plan-view picks: fin wall (copper) and coolant (blue) temperature relative to the mean coolant temperature, and the heat flux through the fin wall.*
 
+**In one line: the plan view over-credits pins because it cannot see that heat has to travel up the pin and that the coolant at the bottom is already warm.**
+
 Why: in fully developed flow the coolant stratifies. Next to the floor it runs 8.0 K warmer than the mean, so the floor between the
 pins, which the plan-view model credits with 15 to 21% of the heat, carries 3.7 to 5.4%. Heat leaves the pin wall at a nearly uniform
 flux along its height, and a thin pin has little copper to conduct it: the pin wall falls 8.0 K from root to tip, the straight
