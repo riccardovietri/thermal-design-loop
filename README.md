@@ -163,7 +163,7 @@ The pin lead does not survive. At equal pressure drop the three pin designs are 
 where the plan view had them 2.6 to 5.8% better, and the plan-view pick is dominated by its neighbour. Near 1.5 kPa pins are about 4%
 worse. Near 2 kPa the two are level: the straight-fin reference there is interpolated between Level 1 designs, so a 1.6% difference is not resolved.
 
-The height-profile figure near the top of this page shows why, and that section gives it in one line.
+The height-profile figure at the top of this page shows why.
 
 Why: in fully developed flow the coolant stratifies. Next to the floor it runs 8.0 K warmer than the mean, so the floor between the
 pins, which the plan-view model credits with 15 to 21% of the heat, carries 3.7 to 5.4%. Heat leaves the pin wall at a nearly uniform
@@ -195,10 +195,10 @@ machine precision partly by construction, so they show each solve is self-consis
 
 ## What it does not do
 
-The default study (1D screen and CFD) is a 2D cross-section with fully developed flow; entrance effects are quantified separately (13.7 mK/W at 1.62 kPa, objective margin 8.9%,
-[summary](examples/output/entrance_effects/summary.md)): for the recommended design developing
-flow lowers R_th from 14.05 to 13.66 mK/W and raises the channel-core ΔP from 1.600 to 1.617 kPa, so the objective margin grows
-from 6.3% to 8.9%. That correction is checked only between parallel plates (tall-fin limit), not in the real duct. The study does
+The default study (1D screen and CFD) is a 2D cross-section with fully developed flow; entrance effects are quantified separately
+(13.7 mK/W at 1.62 kPa, objective margin 8.9%, [summary](examples/output/entrance_effects/summary.md)). For the recommended design,
+developing flow lowers R_th from 14.05 to 13.66 mK/W and raises the channel-core ΔP from 1.600 to 1.617 kPa, so the objective margin
+grows from 6.3% to 8.9%. That correction is checked only between parallel plates (tall-fin limit), not in the real duct. The study does
 not capture manifolds, flow maldistribution, or any geometry that varies along the flow, and it has not been compared with a measured
 plate. Every assumption is listed with its basis in [`docs/ASSUMPTIONS.md`](docs/ASSUMPTIONS.md).
 
