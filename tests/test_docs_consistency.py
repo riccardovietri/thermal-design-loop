@@ -1,4 +1,4 @@
-"""Published text (README.md, docs/index.html, the heated-width row of ASSUMPTIONS.md) against the committed results.
+"""Published text (README.md, docs/index.html, the heated-width row of docs/ASSUMPTIONS.md) against the committed results.
 
 Every expected number is derived from the committed results files (or, for the screen counts, from re-running the analytic
 1D screen on the committed requirements file, as `run_study.py --plot-only` does). Nothing the study produces is hard-coded
@@ -23,7 +23,7 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "examples" / "output"
 TEXT = {"README.md": ROOT / "README.md", "docs/index.html": ROOT / "docs" / "index.html",
-        "ASSUMPTIONS.md": ROOT / "ASSUMPTIONS.md"}
+        "docs/ASSUMPTIONS.md": ROOT / "docs" / "ASSUMPTIONS.md"}
 PUBLISHED = ("README.md", "docs/index.html")
 SUPERSEDED = ("14.93", "672", "258")  # values of earlier studies that must not reappear in the published text
 
@@ -349,7 +349,7 @@ def capacity_direction(c) -> str:
 
 
 # ---------------------------------------------------------------- claims
-R, I, A = "README.md", "docs/index.html", "ASSUMPTIONS.md"
+R, I, A = "README.md", "docs/index.html", "docs/ASSUMPTIONS.md"
 TXT = r"([A-Za-z][A-Za-z ]*[A-Za-z])"  # a word or phrase captured for comparison, e.g. a walk-table action
 
 # (label, {file: exact number of occurrences}, pattern, builder(c, captured) -> expected values).
@@ -357,9 +357,18 @@ TXT = r"([A-Za-z][A-Za-z ]*[A-Za-z])"  # a word or phrase captured for compariso
 # with re.M, so ^ and $ anchor a table row. {N} is a complete, possibly signed, numeric token; units are part of the pattern.
 CLAIMS = [
     # Level 1 recommendation
-    ("recommended design, summary table", {R: 1},
-     r"^\*\*Recommended design\*\* \| Straight copper fins: {N} mm channels, {N} mm fins, {N} mm tall\. {N} mK/W at {N} kPa$",
-     lambda c, g: geom(rec(c)) + rp(rec(c))),
+    # README headline table: one row of numbers under the four column heads, one row saying what each number is
+    ("headline table, numbers", {R: 1},
+     r"^\*\*{N}\*\* \| \*\*{N} mK/W at {N} kPa\*\* \| \*\*{N}%\*\* average, \*\*{N}%\*\* worst \| "
+     r"\*\*{N}% worse, {N}% worse, {N}% better\*\*$",
+     lambda c, g: [c["n_sweep"]] + rp(rec(c)) + [c["l1"]["parity"]["mean_abs_pct"], c["l1"]["parity"]["max_abs_pct"]] + l3_pins(c)),
+    ("headline table, what the numbers are", {R: 1},
+     r"^1D model; the {N} on the Pareto front checked with CFD \| straight copper fins: {N} mm channels, {N} mm fins, {N} mm tall \| "
+     r"difference in thermal resistance over the {N} CFD designs \| three pin designs against straight fins at equal pressure drop; "
+     r"a 2D plan-view model had pins {N}–{N}% ahead$",
+     lambda c, g: [n_cfd(c)] + geom(rec(c)) + [n_cfd(c)] + vs_straight(c, "pin_circle")[:2]),
+    ("headline table, column heads", {R: 1}, r"^Designs screened \| Recommended design \| 1D screen vs CFD \| Circular pins in 3D$",
+     lambda c, g: []),
     ("recommended design, results table", {R: 1},
      r"^Recommended \(marginal return, meets the {N} mK/W objective\) \| {N} / {N} / {N} mm \| {N} mK/W \| {N} kPa$",
      lambda c, g: [objective_mk(c)] + geom(rec(c)) + rp(rec(c))),
@@ -401,9 +410,6 @@ CLAIMS = [
     ("designs solved, entrance", {I: 1}, r"Across the {N} designs the order", lambda c, g: [n_cfd(c)]),
     ("designs solved, wetted area", {I: 1}, r"For the {N} straight-fin designs checked with CFD", lambda c, g: [n_cfd(c)]),
     # parity: each occurrence anchored separately
-    ("1D vs CFD, summary table", {R: 1},
-     r"^\*\*1D screen vs CFD\*\* \| Thermal resistance agrees within {N}% on average, {N}% at worst \({N} designs\)$",
-     lambda c, g: [c["l1"]["parity"]["mean_abs_pct"], c["l1"]["parity"]["max_abs_pct"], n_cfd(c)]),
     ("1D vs CFD, results section", {R: 1}, r"The 1D screen and the CFD agree on thermal resistance to {N}% on average and {N}% at worst\.",
      lambda c, g: [c["l1"]["parity"]["mean_abs_pct"], c["l1"]["parity"]["max_abs_pct"]]),
     ("1D vs CFD", {I: 1}, r"For these straight-fin designs the two models agree on thermal resistance to {N}% on average and {N}% at worst\.",
@@ -506,16 +512,15 @@ CLAIMS = [
     ("plan-view tall-fin bias, headline", {R: 1}, r"inside the {N}% this model reads low", lambda c, g: [bias(c)[0]]),
     ("plan-view tall-fin bias", {I: 1}, r"gives resistance {N}% lower than the cross-section CFD", lambda c, g: [bias(c)[0]]),
     # Level 3: straight fins against Level 1, pins against straight fins, height profiles
-    ("3D against cross-section, summary table", {R: 1}, r"within {N}% on thermal resistance and {N}% on pressure drop",
+    ("3D against cross-section, bounds", {R: 1}, r"within {N}% on thermal resistance and {N}% on pressure drop",
      lambda c, g: l3_straight_bounds(c)),
     ("3D against cross-section, both designs", {R: 1}, r"agrees with it to \+{N}% and \+{N}% on thermal resistance and {N}% and {N}% on "
      r"pressure drop", lambda c, g: [l3_straight(c)[0][0], l3_straight(c)[1][0], l3_straight(c)[0][1], l3_straight(c)[1][1]]),
     ("checks table: 3D against cross-section", {I: 1}, r"^Cross-section CFD against an independent 3D solver [^|\n]* \| [^|\n]* \| "
      r"[^|\n]* \| within {N}% and {N}%$", lambda c, g: l3_straight_bounds(c)),
-    ("pins against straight fins in 3D", {R: 2, I: 1}, r"three pin designs(?: checked)? are {N}% worse, {N}% worse and {N}% better than straight fins",
+    ("pins against straight fins in 3D", {R: 1, I: 1}, r"three pin designs(?: checked)? are {N}% worse, {N}% worse and {N}% better than straight fins",
      lambda c, g: l3_pins(c)),
     ("pins against straight fins, plan view", {R: 1}, r"where the plan view had them {N} to {N}% better", lambda c, g: vs_straight(c, "pin_circle")[:2]),
-    ("pin lead, summary table", {R: 1}, r"Circular pins lead by {N}–{N}% in a 2D plan-view model", lambda c, g: vs_straight(c, "pin_circle")[:2]),
     ("plan-view pick in 3D", {I: 1}, r"is the one that is {N}% worse", lambda c, g: [next(p["vs_straight_3d_pct"] for p in c["l3"]["pins"] if p["is_pick"])]),
     ("pins near the low and high ΔP ends", {R: 1, I: 1}, r"Near {N} kPa pins are about {N}% worse\. Near {N} kPa the two are level[^.]*? a {N}% difference "
      r"is not resolved", lambda c, g: [min(p["level3"]["dp_pa"] for p in c["l3"]["pins"]) / 1e3, l3_pins(c)[0],
@@ -833,14 +838,19 @@ def test_document_model_reads_cells_not_markup():
 
 # Corruptions of the published text that the checks must catch: (id, file, exact old text, new text).
 MUTATIONS = [
-    ("README hero R_th gains a leading digit", "README.md", "3.75 mm tall. 14.0 mK/W at 1.60 kPa", "3.75 mm tall. 114.0 mK/W at 1.60 kPa"),
+    ("README hero R_th gains a leading digit", "README.md", "**14.0 mK/W at 1.60 kPa**", "**114.0 mK/W at 1.60 kPa**"),
     ("README entrance margin 88.9%", "README.md", "objective margin 8.9%", "objective margin 88.9%"),
     ("README second parity claim disagrees", "README.md", "to 1.0% on average and 2.9% at worst", "to 1.0% on average and 3.9% at worst"),
     ("README entrance dP 1.627 kPa", "README.md", "from 1.600 to 1.617 kPa", "from 1.600 to 1.627 kPa"),
     ("README entrance R_th 13.56 at two decimals", "README.md", "from 14.05 to 13.66 mK/W", "from 14.05 to 13.56 mK/W"),
     ("README pin pitch 0.8 x 1.0 mm", "README.md", "at 0.8 × 0.9 mm pitch", "at 0.8 × 1.0 mm pitch"),
     ("README screened count", "README.md", "screens 4,485 fin geometries", "screens 4,486 fin geometries"),
-    ("README CFD count in hero table", "README.md", "2.9% at worst (18 designs)", "2.9% at worst (19 designs)"),
+    ("README hero screened count", "README.md", "| **4,485** |", "| **4,486** |"),
+    ("README hero parity worst", "README.md", "**2.9%** worst", "**3.9%** worst"),
+    ("README hero pin result", "README.md", "**4.1% worse, 8.2% worse, 1.6% better**", "**4.1% worse, 6.2% worse, 1.6% better**"),
+    ("README hero plan-view lead", "README.md", "had pins 3–6% ahead", "had pins 3–7% ahead"),
+    ("README hero columns swapped", "README.md", "| Designs screened | Recommended design |", "| Recommended design | Designs screened |"),
+    ("README CFD count in hero table", "README.md", "over the 18 CFD designs", "over the 19 CFD designs"),
     ("README duct bound below the saved error", "README.md", "Nu to within 0.008%", "Nu to within 0.007%"),
     ("README reference row R_th", "README.md", "| 0.42 / 0.39 / 3.75 mm | 14.9 mK/W | 1.29 kPa |",
      "| 0.42 / 0.39 / 3.75 mm | 13.9 mK/W | 1.29 kPa |"),
@@ -867,7 +877,7 @@ MUTATIONS = [
     ("index margin in the introduction", "docs/index.html", "with a 6.3% margin, but", "with a 6.8% margin, but"),
     ("index allowable rise for capacity", "docs/index.html", "at the 20 K allowable", "at the 25 K allowable"),
     ("index entrance gate agreement", "docs/index.html", "to within 3.1% and 2.9%", "to within 3.1% and 1.9%"),
-    ("ASSUMPTIONS heated width", "ASSUMPTIONS.md", "59.64 mm (77 × 0.775 mm)", "59.84 mm (77 × 0.775 mm)"),
+    ("ASSUMPTIONS heated width", "docs/ASSUMPTIONS.md", "59.64 mm (77 × 0.775 mm)", "59.84 mm (77 × 0.775 mm)"),
     # second review round (Codex, 2026-11-18): its ten probes, then more of the same classes
     ("probe: second parity maximum 9.9%", "README.md", "to 1.0% on average and 2.9% at worst.", "to 1.0% on average and 9.9% at worst."),
     ("probe: second parity unit K", "README.md", "to 1.0% on average and 2.9% at worst.", "to 1.0% on average and 2.9 K at worst."),
