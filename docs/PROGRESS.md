@@ -2,6 +2,7 @@
 
 ## Resume here
 State on 2026-12-04: Levels 1 to 3 are merged to `main` and the README and case study (`docs/index.html`) quote the 3D result.
+On 2026-12-10 the planning files and `prototypes/` moved under `docs/` and the README first screen was reworked (no results changed).
 
 - Level 1 recommends 0.39 / 0.39 / 3.75 mm straight fins: 14.05 mK/W at 1.60 kPa, 6.3% margin on the 15 mK/W objective
   (4,485 designs screened, 18 solved, 1D vs CFD 1.0% mean, 2.9% max).
@@ -35,7 +36,7 @@ Known portability limits of `level3/` (not fixed): it assumes a non-root user (O
   `tools/report.py`). `uv run pytest` → 16 passed.
 - 2026-11-10: Level 2 solver (`level2/planar.py`), validation (`validation/level2_thermal_entrance.py`), slot-jet case and sweep
   (`level2/slot_jet.py`, `level2/sweep.py`). `uv run pytest` → 18 passed.
-- 2026-11-10: Level 2 prototype (`prototypes/level2_wavy_channel.py`), findings in `docs/build-log.md`.
+- 2026-11-10: Level 2 prototype (`docs/prototypes/level2_wavy_channel.py`), findings in `docs/build-log.md`.
 - 2026-11-10: SPEC Amendment 1: rated flow, 6 kPa budget, 15 mK/W target, `tools.pareto.recommend`, flow sensitivity,
   region-of-interest plots, 18-case slot-jet sweep at rated flow with a mesh study. `uv run pytest` → 21 passed.
 

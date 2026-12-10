@@ -4,11 +4,11 @@ Instructions for any coding agent (or person) picking this project up cold.
 
 ## Read in this order
 0. `docs/work-plan.md` — scoped instructions and order for the open issues.
-1. `PROGRESS.md` — "Resume here" says what to do next. Update it at the end of every working session.
-2. `SPEC.md` — frozen scope. Do not change it without Riccardo's OK; propose scope changes in one line with the reason.
-3. `PLAN.md` — milestones and acceptance checks.
-4. `ASSUMPTIONS.md` — every external number and modelling choice, with its basis. Add a row before relying on a new one.
-5. `DECISIONS.md` — one line per decision: date, decision, why, alternatives rejected.
+1. `docs/PROGRESS.md` — "Resume here" says what to do next. Update it at the end of every working session.
+2. `docs/SPEC.md` — frozen scope. Do not change it without Riccardo's OK; propose scope changes in one line with the reason.
+3. `docs/PLAN.md` — milestones and acceptance checks.
+4. `docs/ASSUMPTIONS.md` — every external number and modelling choice, with its basis. Add a row before relying on a new one.
+5. `docs/DECISIONS.md` — one line per decision: date, decision, why, alternatives rejected.
 6. `docs/literature.md` — literature survey with confidence flags; snippet-level numbers are unverified.
 7. `docs/build-log.md` — what was tried and what the numbers were; raw material for the write-up.
 
@@ -53,12 +53,12 @@ Instructions for any coding agent (or person) picking this project up cold.
 
 ## Rules
 - Every tool in `tools/` is a plain function with typed, JSON-serialisable inputs and outputs. No LLM calls in the pipeline.
-- A physics change needs: a row in `ASSUMPTIONS.md` or `DECISIONS.md`, and a test against a hand calculation or a published value.
+- A physics change needs: a row in `docs/ASSUMPTIONS.md` or `docs/DECISIONS.md`, and a test against a hand calculation or a published value.
 - Do not weaken a test or a confidence-check limit to make a run pass.
 - Every CFD number must trace to `runs/<study>/<design_id>/`.
 - Work on a branch; merge to `main` by pull request once tests pass. Conventional commit prefixes (`feat:`, `fix:`, `docs:`, `test:`, `examples:`).
 - Do not write outside this repository: no edits to other repositories, no writes to external services or note systems.
-- `prototypes/` is exploratory code: not covered by tests, not part of the pipeline.
+- `docs/prototypes/` is exploratory code: not covered by tests, not part of the pipeline.
 - Test first for pure functions, physics formulas and selection logic: write the failing test from a hand calculation or a
   published value before the implementation. Field solves are validated against known solutions instead.
 - External review (for example Codex, read-only) is optional input, not a merge gate. Use it when Riccardo asks for it, or for a
