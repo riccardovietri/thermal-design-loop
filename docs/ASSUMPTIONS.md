@@ -2,7 +2,7 @@
 
 Every number or modelling choice that is not derived inside this repo. One row each, so nothing is implicit.
 Status: **sourced** (citation), **chosen** (Riccardo's requirement), **assumed** (judgment, no source), **open** (needs a decision).
-Change a row and DECISIONS.md together.
+Change a row and docs/DECISIONS.md together.
 
 ## Requirements
 | ID | Assumption | Value | Status | Basis | Effect if wrong |

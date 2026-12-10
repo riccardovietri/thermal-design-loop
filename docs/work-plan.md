@@ -6,13 +6,13 @@ This file says what to do, in what order, and when to stop. The issues hold the 
 ## Ground rules for this phase
 - **One owner per issue.** Comment "taking this" on the issue before starting and say when you stop. Do not work on an issue someone else has claimed.
 - **One issue, one branch, one pull request.** Branch from an up-to-date `main`. Merge only when CI passes. Do not bundle issues.
-- **The frozen study does not change.** `SPEC.md` (with Amendments 1–3), the requirement numbers, the selection rule and the committed
+- **The frozen study does not change.** `docs/SPEC.md` (with Amendments 1–3), the requirement numbers, the selection rule and the committed
   results under `examples/output/` stay as they are unless the issue says otherwise. New work adds results beside them.
-- **No number without a source or a derivation.** A correlation or property value goes into `ASSUMPTIONS.md` with a source that was
+- **No number without a source or a derivation.** A correlation or property value goes into `docs/ASSUMPTIONS.md` with a source that was
   actually read. Do not use constants from memory.
 - **Never loosen a gate, a test or a confidence limit to pass.** If a gate fails, stop and report the numbers.
 - **Physics-judgment calls go to Riccardo.** That means: thermal boundary conditions, what counts as the reference result, any change to
-  requirements, and anything that would change the recommended design. Plumbing is yours to decide; log it in `DECISIONS.md`.
+  requirements, and anything that would change the recommended design. Plumbing is yours to decide; log it in `docs/DECISIONS.md`.
 - **Report honestly.** Each pull request states what was verified, what was not, and anything that looked physically wrong.
 - **Machine limits.** Apple M3 Pro, 11 cores, 18 GB RAM. Everything must run locally. Docker is acceptable for a solver with the reason logged.
 
@@ -37,14 +37,14 @@ This file says what to do, in what order, and when to stop. The issues hold the 
 
 **Do.**
 1. Find a published developing-flow treatment for laminar flow in rectangular ducts (hydrodynamic and thermal, uniform-flux-type boundary)
-   and for contraction and expansion losses. Read the source; record it in `docs/literature.md` and `ASSUMPTIONS.md`.
+   and for contraction and expansion losses. Read the source; record it in `docs/literature.md` and `docs/ASSUMPTIONS.md`.
 2. Add it to the 1D screen as an option that is off by default, so existing results reproduce unchanged. Tests against values from the source.
 3. Check it with a resolved solve on the recommended design. The plan-view developing strip in `level2/planview.py` already does the
    in-plane part; state clearly that it is the tall-fin limit.
 4. Report R_th and ΔP for the recommended design and the two neighbours on the front, with and without entrance effects, in a short
    section added to the example report or a new `examples/output/entrance_effects/summary.md`.
 
-**Done when.** Tests pass; the with/without table exists; `ASSUMPTIONS.md` row P2 is updated; the write-up says whether the objective is still met.
+**Done when.** Tests pass; the with/without table exists; `docs/ASSUMPTIONS.md` row P2 is updated; the write-up says whether the objective is still met.
 **Do not.** Change the default study, the recommendation or the committed Level 1 results.
 
 ## Issue #10: 3D check of straight fins against circular pins
@@ -53,7 +53,7 @@ on ΔP for straight fins because it has no floor or cover. Does the pin lead sur
 
 ### Stage 1: toolchain and validation gate
 1. Choose a 3D conjugate solver that runs on the machine above. Candidates: OpenFOAM in Docker, FEniCSx. The existing scikit-fem direct
-   solves will not scale to 3D here. Log the options and the choice in `DECISIONS.md`.
+   solves will not scale to 3D here. Log the options and the choice in `docs/DECISIONS.md`.
 2. Build a 3D model of the **straight-fin** unit cell: one fin pitch wide with symmetry planes, full fin height with the floor, the
    adiabatic cover, the 2 mm base with uniform flux underneath, conjugate conduction in fin and base. Use a streamwise-periodic
    (fully developed) formulation so it is comparable with Level 1; a short developing run is optional.
@@ -89,7 +89,7 @@ full-pitch transient (`uv run python -m level3.status`).
 
 **Deliver.** `level3/` code with a validation script; results under `examples/output/level3_pins_vs_straight/`; one figure (R_th against
 ΔP for both, 3D and plan view) in the shared plot style; a table at two or three equal-ΔP levels; a paragraph answering the question;
-`ASSUMPTIONS.md`, `DECISIONS.md`, `README.md` and `PROGRESS.md` updated. CI should run the validation only if it is fast; otherwise
+`docs/ASSUMPTIONS.md`, `docs/DECISIONS.md`, `README.md` and `docs/PROGRESS.md` updated. CI should run the validation only if it is fast; otherwise
 commit its output and document the command.
 **Do not.** Add fin shapes, add manifolds, or change the plan-view results. If 3D contradicts the plan view, report it; do not tune either model.
 
@@ -114,4 +114,4 @@ Thin `argparse` wrappers for `run_cfd`, `check_confidence`, `pareto` and `report
 
 ## How to hand back
 In the pull request: what was done, the evidence for each acceptance point, what was not done, deviations from this plan with the reason,
-and anything that looked physically suspicious. Update `PROGRESS.md` ("Resume here") in the same pull request.
+and anything that looked physically suspicious. Update `docs/PROGRESS.md` ("Resume here") in the same pull request.

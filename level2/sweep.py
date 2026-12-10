@@ -24,7 +24,7 @@ from .slot_jet import SlotJetDesign, run_slot_jet
 
 REQ = Requirements(1000.0, 0.060, 0.060, 0.002, 390.0, 40.0, 5e3, "PG25", r_th_threshold_k_per_w=20e-3,
                    r_th_objective_k_per_w=15e-3)
-# Minimum jet gap and slot width 0.1 mm (ASSUMPTIONS.md L8); rated flow 1.5 LPM (R4).
+# Minimum jet gap and slot width 0.1 mm (docs/ASSUMPTIONS.md L8); rated flow 1.5 LPM (R4).
 SLOTS_MM, GAPS_MM, PITCHES_MM, FLOW_LPM = (0.1, 0.2), (0.1, 0.15, 0.2), (1.0, 2.0, 4.0), 1.5
 MESH_CASE_MM, MESH_LEVELS, PRODUCTION_CELLS = (0.2, 0.1, 2.0), (10, 20, 40), 20
 OUT = Path("examples/output/level2_slot_jet")

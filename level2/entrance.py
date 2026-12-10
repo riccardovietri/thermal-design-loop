@@ -461,7 +461,7 @@ def write_summary(data: dict, out: Path) -> Path:
     a("Geometry is channel width / fin thickness / fin height in mm.")
     a("")
     a("## Sources and formulas")
-    a("See `docs/literature.md` and `ASSUMPTIONS.md` rows P2 and P9–P12.")
+    a("See `docs/literature.md` and `docs/ASSUMPTIONS.md` rows P2 and P9–P12.")
     a("- **Thermal and simultaneous entrance, uniform wall flux:** Muzychka & Yovanovich (2002), Part II, Eqs. 50–52 with their "
       "Table 2 (C3 = 0.501, f(Pr) = 0.886/[1 + (1.909 Pr^(1/6))^(9/2)]^(2/9), m = 2.27 + 1.65 Pr^(1/3)), local form "
       "(C2 = C4 = 1), z* = z/(√A·Re_√A·Pr): Nu_G = [(C3 (f·Re_√A / z*)^(1/3))⁵ + Nu_fd⁵]^(1/5), "
