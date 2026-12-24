@@ -105,7 +105,7 @@ def analyse(case: Path, cell: UnitCell, factor: int, seconds: float) -> dict:
                             "p_rgh": h["res_p_rgh"][-1]},
         "flat_last_10pct": {"r_th": flatness(h["r_th_k_per_w"]), "dp": flatness(h["dp_pa"])},
         "mesh_quality": mesh, "seconds": seconds,
-        "peak_memory_mb": int(peak.read_text().split()[0]) / 2**20 if peak.exists() else None,
+        "peak_memory_mb": int(peak.read_text().split()[0]) / 2**20 if peak.exists() and peak.read_text().strip() else None,
     }
 
 
@@ -218,7 +218,7 @@ def write_summary(data: dict, out: Path) -> Path:
             a.append(f"| {k}{mark} | {cells:,} | {r['r_th_k_per_w']*1e3:.4f} | {100*(r['r_th_k_per_w']/ref['r_th_k_per_w']-1):+.2f}% | "
                      f"{r['dp_pa']:.2f} | {100*(r['dp_pa']/ref['dp_pa']-1):+.2f}% | {r['f_re_fanning']:.3f} ({r['f_re_exact_duct']:.3f}) | "
                      f"{100*r['energy_balance_error']:+.1e}% | {r['iterations']} | {res:.1e} | {r['seconds']:.0f} | "
-                     f"{r['peak_memory_mb']:.0f} |")
+                     + (f"{r['peak_memory_mb']:.0f} |" if r["peak_memory_mb"] is not None else "— |"))
         if "richardson" in e:
             rr, rp = e["richardson"]["r_th_k_per_w"], e["richardson"]["dp_pa"]
             a.append(f"\nRichardson extrapolation over the three levels (observed order {rr['order']:.2f} on R_th, {rp['order']:.2f} "

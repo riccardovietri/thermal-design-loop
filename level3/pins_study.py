@@ -27,7 +27,7 @@ from tools.pareto import pareto_indices
 from tools.types import Design
 
 from . import pins as lp
-from .foam import IMAGE, parse_check_mesh, parse_dat, parse_solver_log
+from .foam import IMAGE, PEAK_MEMORY, parse_check_mesh, parse_dat, parse_solver_log
 from .straight import RUNS as STRAIGHT_RUNS, flatness, requirements
 
 PLANVIEW = Path("examples/output/level2_planview/results.json")
@@ -280,7 +280,7 @@ def _transient_allrun(regions, n_procs, steady_iter) -> str:
               "setFields -region fluid > log.setFields 2>&1",
               "decomposePar -allRegions > log.decomposePar 2>&1", "touch transient.started",
               par(app_t, "log.solver"), "reconstructPar -allRegions -latestTime > log.reconstructPar 2>&1 || true",
-              "cat /sys/fs/cgroup/memory.peak > memory.peak 2>/dev/null || true"]
+              f"({PEAK_MEMORY}) > memory.peak 2>/dev/null || true"]
     return "\n".join(lines) + "\n"
 
 

@@ -3,7 +3,7 @@
 Instructions for any coding agent (or person) picking this project up cold.
 
 ## Read in this order
-0. `docs/work-plan.md` — scoped instructions and order for the open issues.
+0. `docs/work-plan.md` — order and scope of open work for this repository and thermal-mcp-server.
 1. `docs/PROGRESS.md` — "Resume here" says what to do next. Update it at the end of every working session.
 2. `docs/SPEC.md` — frozen scope. Do not change it without Riccardo's OK; propose scope changes in one line with the reason.
 3. `docs/PLAN.md` — milestones and acceptance checks.
@@ -51,6 +51,11 @@ Instructions for any coding agent (or person) picking this project up cold.
   short line; conditions and caveats go in the markdown caption next to the figure.
 - `uv run python -m level2.sweep` — slot-jet mesh study, the 18-case sweep at rated flow and the comparison plot with fins, 10–20 minutes.
 
+## Verify
+Before committing a change to code, results or quoted numbers, follow `.claude/skills/verify/SKILL.md` (plain Markdown, any agent
+can use it). It includes the cloud setup for OpenFOAM and `uv run python validation/level3_smoke.py`, a 40 s check that OpenFOAM
+runs on this machine and repeats the committed 3D numbers.
+
 ## Rules
 - Every tool in `tools/` is a plain function with typed, JSON-serialisable inputs and outputs. No LLM calls in the pipeline.
 - A physics change needs: a row in `docs/ASSUMPTIONS.md` or `docs/DECISIONS.md`, and a test against a hand calculation or a published value.
@@ -66,3 +71,14 @@ Instructions for any coding agent (or person) picking this project up cold.
   real, and stop after one round unless something major turns up.
 - Text that quotes results (README.md, docs/index.html) must pass `tests/test_docs_consistency.py`; add a check there when
   a new number is quoted.
+
+## Review guidelines
+CI already covers tests, so spend the review on what it cannot see. Treat these as P1:
+- A formula, unit, sign, reference area or bulk-temperature definition that disagrees with `docs/ASSUMPTIONS.md` or its cited source.
+- An expected value in a test that comes from the code under test instead of a hand calculation or a published value.
+- A looser tolerance, gate or confidence limit, or a failed check that no longer stops the recommendation.
+- A saved result reused after flow, fluid, conductivity, mesh or solver settings changed.
+- A claim stronger than its evidence: "validated" for agreement between solvers, or a plan-view or periodic result stated as if it
+  covered a real 3D plate.
+
+For each finding, give the input that goes wrong and the wrong output. Leave out style, naming and anything a test already catches.

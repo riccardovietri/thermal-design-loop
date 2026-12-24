@@ -1,8 +1,10 @@
 """Level 3 (3D conjugate, OpenFOAM) bookkeeping and geometry: hand calculations, no solver needed."""
 import math
+from pathlib import Path
 
 import pytest
 
+from level3 import foam
 from level3.foam import parse_check_mesh, parse_solver_log
 from level3.geometry import (MESH_LEVELS, UnitCell, blockmesh_dict, duct_f_re_exact, grid, r_th_from_temperatures,
                              unit_cell)
@@ -124,3 +126,30 @@ def test_committed_level3_results_pass_their_gates():
     data = json.loads(Path("examples/output/level3_straight_validation/results.json").read_text())
     level1 = json.loads(Path("examples/output/gpu_coldplate/results.json").read_text())
     assert data["recommended"] == level1["recommended"]
+
+
+def test_container_user_keeps_a_non_root_host_user(tmp_path, monkeypatch):
+    monkeypatch.setattr(foam.os, "getuid", lambda: 501)
+    monkeypatch.setattr(foam.os, "getgid", lambda: 20)
+    monkeypatch.setattr(foam.os, "chown", lambda *a: pytest.fail("a non-root host must not chown the case"))
+    assert foam.container_user(tmp_path) == "501:20"
+
+
+def test_container_user_drops_root_and_hands_over_the_case(tmp_path, monkeypatch):
+    """OpenFOAM refuses coded sources as root, so a root host (cloud containers) runs the solver as an ordinary user."""
+    (tmp_path / "0").mkdir()
+    (tmp_path / "0" / "U").write_text("x")
+    owned = {}
+    monkeypatch.setattr(foam.os, "getuid", lambda: 0)
+    monkeypatch.setattr(foam.os, "getgid", lambda: 0)
+    monkeypatch.setattr(foam.os, "chown", lambda p, u, g: owned.__setitem__(Path(p), (u, g)))
+    user = foam.container_user(tmp_path)
+    uid, gid = (int(x) for x in user.split(":"))
+    assert uid != 0 and gid != 0
+    assert owned == {p: (uid, gid) for p in (tmp_path, tmp_path / "0", tmp_path / "0" / "U")}
+
+
+def test_peak_memory_command_reads_cgroup_v2_then_v1():
+    v2, v1 = foam.PEAK_MEMORY.index("/sys/fs/cgroup/memory.peak"), foam.PEAK_MEMORY.index("memory/memory.max_usage_in_bytes")
+    assert v2 < v1
+    assert foam.PEAK_MEMORY in foam.ALLRUN
