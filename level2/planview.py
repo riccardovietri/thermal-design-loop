@@ -148,9 +148,9 @@ def run_design(pf: Planform, req: Requirements, fluid: Fluid, flow_lpm: float = 
     re_dh = fluid.rho * us / pf.porosity * pf.dh_mm * 1e-3 / fluid.mu
     re_pin = None
     if pf.topology.startswith("pin"):
-        size = pf.params.get("d", pf.params.get("s"))
-        extent = size if pf.topology == "pin_circle" else size * math.sqrt(2)
-        s_t = pf.params["s_t"]
+        size = pf.params.get("d", pf.params.get("s", pf.params.get("x")))
+        extent = size * math.sqrt(2) if pf.topology == "pin_diamond" else size
+        s_t = 2 * pf.lateral_unit_mm
         re_pin = fluid.rho * us * s_t / (s_t - extent) * size * 1e-3 / fluid.mu
     for w in windows:
         w["dpdx_pa_per_m"], w["h_w_m2k"] = _dimensional(pf, req, fluid, flow_lpm, w["beta"], w["nusselt_b"])
@@ -255,6 +255,7 @@ def describe(topology: str, params: dict) -> str:
         "offset_strip": f"Offset strip fins, {p.get('l')} mm long, {p.get('t')} mm thick, {p.get('p_t')} mm lateral pitch",
         "pin_circle": f"Circular pins, {p.get('d')} mm diameter, {p.get('s_t')} × {p.get('s_l')} mm pitch",
         "pin_diamond": f"Diamond pins, {p.get('s')} mm side, {p.get('s_t')} × {p.get('s_l')} mm pitch",
+        "pin_long_diamond": f"Long diamond pins, {p.get('x')} × {p.get('y')} mm, {p.get('gap')} mm gaps",
     }[topology]
 
 

@@ -18,6 +18,8 @@ Topologies and solved domains (x streamwise, y lateral):
   pin_circle   strip y in [0, S_T/2], symmetry on both sides; staggered circular pins of diameter d, row A on y = 0,
                row B on y = S_T/2 shifted by S_L; period 2 S_L.
   pin_diamond  as pin_circle with squares of side s rotated 45 deg (vertices on the x and y axes).
+  pin_long_diamond  as pin_circle with diamonds x wide and y long, left standing by two crossing sets of straight slots of
+               width gap (measured square to the slot), as in Pinkus et al. 2026 (Int. J. Heat Mass Transfer 256, 128080).
 """
 import math
 from dataclasses import dataclass, field
@@ -128,8 +130,9 @@ def _circle(c, r, n=720):
     return np.column_stack([c[0] + r * np.cos(t), c[1] + r * np.sin(t)])
 
 
-def _diamond(c, a):
-    return np.array([[c[0] + a, c[1]], [c[0], c[1] + a], [c[0] - a, c[1]], [c[0], c[1] - a]])
+def _diamond(c, a, b):
+    """Diamond centred on c, half extent a along x and b along y."""
+    return np.array([[c[0] + a, c[1]], [c[0], c[1] + b], [c[0] - a, c[1]], [c[0], c[1] - b]])
 
 
 def _rect(x0, x1, y0, y1):
@@ -261,7 +264,7 @@ def _pins(shape: str, size: float, s_t: float, s_l: float, h_fin: float, strict:
         perim, area, thick = math.pi * size, math.pi * size**2 / 4, size
     else:
         a = size / math.sqrt(2)  # half diagonal
-        mk = lambda c: _diamond(c, a)
+        mk = lambda c: _diamond(c, a, a)
         perim, area, thick = 4 * size, size**2, size
     ref = mk((0.0, 0.0))
     neighbours = [(0.0, s_t), (s_l, half), (2 * s_l, 0.0)]
@@ -281,7 +284,23 @@ def _pins(shape: str, size: float, s_t: float, s_l: float, h_fin: float, strict:
                   fin_section_area_mm2=area, min_solid_mm=size, min_gap_mm=min_gap, min_fin_thickness_mm=thick,
                   ref_gap_mm=max(min_gap, MIN_GAP_MM / 2), violations=tuple(v),
                   notes=(f"gaps: transverse {gaps[0]:.3f}, diagonal {gaps[1]:.3f}, streamwise {gaps[2]:.3f} mm",),
-                  geo={"shape": shape, "a": a, "half": half, "s_l": s_l})
+                  geo={"shape": shape, "a": a, "b": a, "half": half, "s_l": s_l})
+    return _check(pf, strict)
+
+
+def pin_long_diamond(x: float, y: float, gap: float, h_fin: float, strict: bool = True) -> Planform:
+    """Staggered diamonds x wide across the flow and y long along it, separated by slots `gap` wide."""
+    side = math.hypot(x, y) / 2
+    face_to_face = x * y / 2 / side  # width between opposite faces: the thinnest solid
+    scale = 1 + gap / face_to_face  # one pin and half of the slots around it is the same diamond, scaled
+    half, s_l = x * scale / 2, y * scale / 2
+    pf = Planform("pin_long_diamond", {"x": x, "y": y, "gap": gap, "h_fin": h_fin}, "strip", period_mm=2 * s_l,
+                  lateral_unit_mm=half, wetted_perimeter_mm=4 * side, fluid_area_mm2=2 * s_l * half - x * y / 2,
+                  fin_section_perimeter_mm=4 * side, fin_section_area_mm2=x * y / 2, min_solid_mm=face_to_face, min_gap_mm=gap,
+                  min_fin_thickness_mm=face_to_face, ref_gap_mm=gap,
+                  violations=tuple(_limits(h_fin, face_to_face, gap, face_to_face)),
+                  notes=(f"pitches {2 * half:.3f} mm across, {2 * s_l:.3f} mm along the flow",),
+                  geo={"shape": "diamond", "a": y / 2, "b": x / 2, "half": half, "s_l": s_l})
     return _check(pf, strict)
 
 
@@ -294,7 +313,7 @@ def pin_diamond(s: float, s_t: float, s_l: float, h_fin: float, strict: bool = T
 
 
 BUILDERS = {"straight": straight, "sinusoidal": sinusoidal, "zigzag": zigzag, "offset_strip": offset_strip,
-            "pin_circle": pin_circle, "pin_diamond": pin_diamond}
+            "pin_circle": pin_circle, "pin_diamond": pin_diamond, "pin_long_diamond": pin_long_diamond}
 
 
 def build(topology: str, params: dict, strict: bool = True) -> Planform:
@@ -394,7 +413,7 @@ def _strip_solids(pf: Planform, x_from: float, x_to: float) -> list[np.ndarray]:
         for k in range(k0, k1 + 1):
             for xc, yc in ((2 * k * s_l, 0.0), (2 * k * s_l + s_l, half)):
                 if x_from - 1e-9 <= xc <= x_to + 1e-9:
-                    out.append(("circle", (xc, yc, a)) if g["shape"] == "circle" else ("poly", _diamond((xc, yc), a)))
+                    out.append(("circle", (xc, yc, a)) if g["shape"] == "circle" else ("poly", _diamond((xc, yc), a, g["b"])))
     return out
 
 
