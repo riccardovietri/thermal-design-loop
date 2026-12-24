@@ -7,19 +7,35 @@ when to stop. Read `AGENTS.md` first, or `CLAUDE.md` in the other repository; th
 **Goal: a comparison with measured hardware that a reader can check.** Everything published so far is one model against another. Work that
 makes that comparison possible, or makes the models in it more trustworthy, comes first.
 
+## Finish line
+
+The project is finished when it can say: for this 1 kW problem, use straight skived fins near these sizes, expect this resistance, and here is how
+far the same model was from measured plates. Five steps get there. Each has a point where it stops, whatever the answer is.
+
+| Step | State | Stop when |
+|---|---|---|
+| A. A problem an experienced engineer would accept | Done 2026-12-24: SPEC Amendment 5, `examples/output/plate_1kw/` | Done |
+| B. The straight-fin model against measured plates (piece 1) | Riccardo decides what is published | The signed errors are published with every input marked as read, digitised or assumed |
+| C. Slim diamond pins in 3D against a published measurement (piece 10) | Not started | Within ±10% at the lowest and highest flow: pins join the design space. Otherwise they stay out, and the text says so |
+| D. Whole-plate pressure drop (piece 7) | Not started | A loss budget from sources that were read replaces the assumed split of 10 kPa for ports and 5 for the fins |
+| E. The case study rewritten around the new problem | Waits for B and for Riccardo, whose name is on it | Published |
+
+Heat spreading from a source smaller than the fins stays "indicative" unless a test with every dimension turns up. After E, only a bench test would teach
+more. Not worth doing: finer sweeps, more meshes or more fin shapes. The best fins already differ by less than the models can separate.
+
 ## What each claim needs
 
 | Claim | Evidence it needs | Where we are |
 |---|---|---|
-| Verified | The code solves its equations: known solutions, hand calculations, mesh refinement, energy balance | Both repositories, with the gap in issue #24 |
-| Agrees with another model | Two models with the same assumptions, difference stated | 1D against 2D against 3D for straight fins |
-| Compared with a measurement | Published test, every input marked as read, digitised or assumed, error stated | In progress (issue #11) |
+| Verified | The code solves its equations: known solutions, hand calculations, mesh refinement, energy balance | Both repositories |
+| Agrees with another model | Two models with the same assumptions, difference stated | 2D against 3D for straight fins, the new pick included. 1D reads 17% high on the new pick |
+| Compared with a measurement | Published test, every input marked as read, digitised or assumed, error stated | Nothing published yet (issue #11) |
 | Validated | The above with complete geometry, an acceptance error fixed before the run, measurement uncertainty included, and the range stated | Not yet. Do not use the word |
 
 ## Order
 
-**Priority from Riccardo, 2026-12-24: piece 1 first. Pieces 8 and 10 wait until the 60 × 60 mm, 1 kW problem has been reviewed for realism
-(open question in `docs/PROGRESS.md`).** Piece 9 is done.
+**Priority from Riccardo, 2026-12-24: piece 1 first.** The review of the 60 × 60 mm problem is finished and that problem is replaced (step A), which also
+settled piece 8. Pieces 2 to 5, 8 and 9 are done. Next: 1, 10, 7.
 
 "Alone" means an agent can finish it without a decision from Riccardo: the check in the last column settles whether it worked. Merging is
 always his.
@@ -33,9 +49,9 @@ always his.
 | 5 | Peak temperature with entrance effects, issue #20 | loop | Yes | Hand-calculated profile; the reviewer's 18.85 against 18.50 mK/W |
 | 6 | Temperature-dependent properties, 25% propylene glycol, MCP P3 | MCP | Research and draft only | Every value within a stated tolerance of a source that was read |
 | 7 | Manifold and minor losses, MCP issue #35 | MCP | Draft only | Hand-calculated loss budget from a source that was read |
-| 8 | Selection rule, issue #22 | loop | Options study only | Resampling the same front must not move the pick; Riccardo chooses the rule |
+| 8 | Selection rule, issue #22 | loop | Done for new work | New studies take the lowest resistance inside the pressure limit (N14). The marginal-return rule stays only to reproduce the first study |
 | 9 | Straight fins in 3D at each pin design's ΔP | loop | Yes, hours of compute | Gates G1 to G4 below |
-| 10 | 3D sweep over shorter and thicker pins | loop | Scope first | Same gates, for each design used in a conclusion |
+| 10 | Slim diamond copper pins in 3D, one layout at three flows | loop | Yes, about an hour of compute | Step C above. Acceptance limits written down before the run |
 | 11 | MCP Milestone 2, constrained rack sizing | MCP | No | `docs/product-thesis-review.md` in that repository |
 
 Any time: command-line wrappers (issue #14) and memo snapshot tests (MCP issue #30).
@@ -53,7 +69,6 @@ manifolds. Without both, a measured comparison is limited to thermal resistance 
 
 ## Waiting on Riccardo
 
-- The selection rule in issue #22, once the options study exists.
 - The package resistance defaults in the MCP schema, which are unsourced placeholders.
 - The glycol property source for piece 6.
 - What may be said in public about the measured comparison, and when.
@@ -61,7 +76,7 @@ manifolds. Without both, a measured comparison is limited to thermal resistance 
 ## Ground rules
 - **One owner per issue.** Comment "taking this" on the issue before starting and say when you stop. Do not work on an issue someone else has claimed.
 - **One issue, one branch, one pull request.** Branch from an up-to-date `main`. Merge only when CI passes. Do not bundle issues.
-- **The frozen study does not change.** `docs/SPEC.md` (with Amendments 1–3), the requirement numbers, the selection rule and the committed
+- **The first study does not change.** `docs/SPEC.md` (with Amendments 1–4), its requirement numbers, the selection rule and the committed
   results under `examples/output/` stay as they are unless the issue says otherwise. New work adds results beside them.
 - **No number without a source or a derivation.** A correlation or property value goes into `docs/ASSUMPTIONS.md` with a source that was
   actually read. Do not use constants from memory.
@@ -73,6 +88,10 @@ manifolds. Without both, a measured comparison is limited to thermal resistance 
   has run the coarse and production straight cases only. A cloud machine is deleted when idle, so push results as they finish.
 
 ## Definitions to keep fixed
+**Representative plate (new work).** Resistance = (heated face − coolant inlet) / heat load at the centre, with the hottest point always beside it, interface
+included and also listed on its own. Pressure drop is for the fins only. Operating point: rows N1 to N16 of `docs/ASSUMPTIONS.md`.
+
+**First study (60 × 60 mm), and the older pieces below that refer to it:**
 - **R_th** = (area-average temperature of the plate base at the chip interface − coolant inlet temperature) / heat load. Includes base
   conduction, fins, convection and coolant heating. Excludes interface material and the chip.
 - **ΔP** = channel-core pressure drop over the 60 mm flow length. No manifolds, ports or fittings unless a result says so explicitly.

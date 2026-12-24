@@ -306,3 +306,31 @@ what was tried, what the numbers were, what surprised us. Keep figures and comma
   and 13.31 mK/W at 1.471, 1.504 and 1.980 kPa. Against Level 1 +0.16 to +0.17% R_th, −0.55% ΔP; 2× finer +0.12%, −0.41%. All gates pass.
 - Pins against them: +4.3%, +8.8%, +1.0% (published, against the interpolated line: +4.1%, +8.2%, −1.6%).
 - The last figure is fragile: with an aspect-ratio limit of 9.5 instead of 10 for the straight fins only, the pins lead there.
+
+## 2026-12-24 (Thu) — before the representative-plate study (SPEC Amendment 5)
+- One number carries a fin design to any plate: h_eff, fin root to local coolant per base area. In developed laminar flow it does not depend on flow,
+  plate size or heat source, so one Level 1 solve per fin shape serves side-to-side and split flow (half the flow over half the length: a quarter of the
+  fin pressure drop).
+- 1D against CFD on a spread of 200 fins inside the limits: h_eff −8.5 to +13.7%, pressure drop within 0.06%. The low end is short, wide fins. The
+  first search assumed the 1D value never reads low and would have missed designs there, so it now allows 10% and stops if a design breaks that.
+- Conduction along the fins (N5), all fin copper added to the base along the channels, 0.21 / 0.20 / 4.0 mm fins, 1.5 L/min: centre +0.1 mK/W side to
+  side and +0.7 to +0.9 with split flow; hottest point −1.5 to −4.4%. An upper bound, since real fins are cooler than their roots. Left out.
+
+## 2026-12-24 (Thu) — the representative-plate study (`run_plate.py`, about 2 min on 4 cores)
+- 5,606 fins screened, 403 solved. Pick 0.21 / 0.20 / 4.00 mm: h_eff 78.7 kW/m²K, 4.82 kPa. The first study's fins: 36.7 and 1.60 kPa.
+- 1D h_eff against the CFD on the 403: −0.2 to +17.4%, inside the 10% the search allows for on the low side.
+- Fins chosen for split flow come out at the floor of the design space (0.15 / 0.15 / 2.50 mm). That is the smallest gap allowed, not an optimum.
+- Fins 40 mm square cannot carry the 50 mm heater, so that change is shown on the 35.3 mm heater only.
+- Independent review before merging (own cross-section solver, own plate solution): 4.82 kPa, 15.42 at the centre, 30.83 at the hottest point of the 35.3 mm
+  heater, against 4.82, 15.41 and 30.81 here. It found no unit or area error. It did find claims stronger than their evidence, now corrected: pins "lose"
+  (0 to 8%, below what N15 lets us rank), 1D "agrees" (17% high on the new fins), jets compared at a different pressure drop, "27% lower" without saying it takes
+  three times the pressure, and Pinkus quoted as needing more pressure when the paper compares at equal pressure.
+- What the review added: the best fins at each thickness. Going from 0.20 to 0.30 mm costs about 0.5 mK/W.
+- The search allows the 1D h_eff to read 10% low. Checked on 60 fins across the whole allowed range: worst 9.2% (0.50 / 0.50 / 1.00 mm, h_eff 8). The review found 9.4%.
+  Close to the limit, but every such fin has under a third of the winning h_eff, and the study stops if a solved fin breaks it.
+- The automatic Codex review of the pull request found two more, both real: a failed mesh check left the summary saying "Pick" and "meets must", and `--plot-only` would
+  redraw maps with a changed configuration beside results saved for the old one. A failed check now withdraws the recommendation at the top of the
+  summary, and `--plot-only` stops when any saved input (problem, fluid, heater, limits, targets, sweep values) differs.
+- The new fins in 3D (`validation/level3_plate.py --run`, OpenFOAM v2406, 1,080 / 8,640 / 69,120 cells, 9.5 min): 12.212 mK/W and 4,795 Pa on the production mesh
+  against 12.191 and 4,824 from the CFD (+0.17%, −0.61%); 12.199 and 4,817 on the fine mesh. Every gate of the first study passes. This is the plate part under
+  even heat: no interface, no small heater, no ports.

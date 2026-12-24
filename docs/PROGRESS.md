@@ -1,6 +1,21 @@
 # PROGRESS
 
 ## Resume here
+**State on 2026-12-24: the design problem has been replaced.** Riccardo judged the 60 × 60 mm problem unrealistic and accepted a new set of assumptions
+(SPEC Amendment 5, ASSUMPTIONS N1 to N16). `run_plate.py` solves it and `examples/output/plate_1kw/summary.md` has the results. The README leads with them.
+The older README text is in `docs/first-study.md`, and `docs/index.html` carries a note that its pick is superseded.
+
+- Pick: 0.21 / 0.20 / 4.00 mm (gap / fin / height), 15.4 mK/W at the centre and 19.7 at the hottest point of a 50 × 50 mm heater, interface included,
+  4.8 kPa in the fins. On a 35.3 × 35.3 mm heater: 27.6 and 30.8. The best fins from 3 to 10 kPa are within 10% of it, and
+  a 0.30 mm fin costs 0.5 mK/W.
+- The heater size (+12.2) and the interface (−1.6 to +4.8) move the centre reading more than any modelling detail in the first study (0.7 or less, 1.4 on the
+  smaller heater).
+- Reviewed on 2026-12-24 by an independent agent and by Codex; findings and fixes are in `docs/build-log.md`. The new fins agree with a 3D solve within 0.2% on
+  resistance and 0.7% on pressure drop (`validation/level3_plate.py`). The 1D screen reads 17% high on them, so do not quote it for tall, thin fins.
+- Still open: no published comparison with a measurement, no ports, manifolds or uneven flow, spreading from a small source not confirmed, pins not covered.
+- **Next: the steps under "Finish line" in `docs/work-plan.md`.**
+
+### The first study (60 × 60 mm), as it stood
 State on 2026-12-04: Levels 1 to 3 are merged to `main` and the README and case study (`docs/index.html`) quote the 3D result.
 On 2026-12-10 the planning files and `prototypes/` moved under `docs/` and the README first screen was reworked (no results changed).
 
@@ -19,9 +34,6 @@ On 2026-12-10 the planning files and `prototypes/` moved under `docs/` and the R
 **The order of work for both repositories is now in `docs/work-plan.md`** (2026-12-24), with validation first. Issue #11 has an owner.
 **Pieces 2 to 5 of that plan (issues #24, #25, #23, #20) are done**, merged 2026-12-24 as pull requests #36 to #39. Pieces 6 and 7 are
 in thermal-mcp-server.
-
-**Priority set by Riccardo, 2026-12-24: compare with real measurements first. More work on the 60 × 60 mm, 1 kW problem (pieces 8 and 10)
-waits until that problem has been reviewed for realism** (first open question below).
 
 **Piece 9 is done** (`level3/equal_dp.py`, `examples/output/level3_straight_equal_dp/summary.md`): against straight fins chosen for the same ΔP
 and solved in 3D, the three pin designs are +4.3%, +8.8% and +1.0% in R_th, so the −1.6% near 2 kPa came from the interpolated reference.
@@ -49,10 +61,9 @@ results there. The fine mesh runs there too (about 10 min, three at once). Not t
 `run_study.py --plot-only` needs `runs/` from one full run.
 
 ## Open questions
-- **Is the design problem representative?** The flow is sourced (1.5 LPM per kW, OCP). The heat is spread evenly over the whole 60 × 60 mm
+- **Closed 2026-12-24: is the design problem representative?** No, and it is replaced (SPEC Amendment 5). The flow is sourced (1.5 LPM per kW, OCP). The heat is spread evenly over the whole 60 × 60 mm
   (ASSUMPTIONS R2, 28 W/cm²), while the 20 mK/W threshold comes from a guideline for a 30 × 30 mm heater (R8, 111 W/cm²), so the two do not
-  describe the same test. The 5 kPa budget is our own allocation (R5), and it sets how coarse the recommended fins are. To settle before more
-  design work.
+  describe the same test. The 5 kPa budget is still our own allocation (N11), so the best fins at each limit from 1 to 20 kPa are now shown.
 - Entrance effects (issue #12, closed): with the correction applied, the selection rule would stop at 0.42 / 0.39 / 3.75 mm
   (return 0.248 against 0.25). Selection uses fully developed values; the case study says so.
 - The 0.25 cut-off is a judgment; the pick holds for 0.20 to 0.25 (sensitivity in the report).

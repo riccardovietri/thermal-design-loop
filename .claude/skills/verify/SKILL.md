@@ -9,17 +9,19 @@ Passing tests cover the bookkeeping. Also run the solver that the change affects
 
 ## Run
 
-From the repository root. The first four rows are independent, so run them in parallel (about 45 s in total).
+From the repository root. The rows marked always are independent, so run them in parallel (about 45 s in total).
 
 | Check | Command | Run it when |
 |---|---|---|
 | Tests, including quoted numbers | `uv run pytest -q` | always |
 | Level 1 flow against Shah & London | `uv run python validation/duct_fully_developed.py` | always |
 | Level 2 against known solutions | `uv run python validation/level2_thermal_entrance.py` and `uv run python validation/level2_planview_straight.py` | always |
+| Representative plate, about 4 min | `uv run python run_plate.py examples/plate_1kw.yaml --out <temporary directory>` | the solvers, fluids, plate model or `examples/plate_1kw.yaml` changed |
 | Whole Level 1 study | `uv run python run_study.py examples/gpu_coldplate.yaml --out <temporary directory>` | always |
-| Saved 3D gates | `uv run python validation/level3_straight.py` and `uv run python validation/level3_pins.py` | always |
+| Saved 3D gates | `uv run python validation/level3_straight.py`, `uv run python validation/level3_pins.py` and `uv run python validation/level3_plate.py` | always |
 | 3D solve with OpenFOAM | `uv run python validation/level3_smoke.py` | `level3/`, fluids or the Level 1 recommendation changed |
 | 3D gates from scratch, about 10 min | `uv run python validation/level3_straight.py --run` | the 3D formulation or mesh changed |
+| The representative plate's fins in 3D, about 10 min | `uv run python validation/level3_plate.py --run` | the pick changed |
 
 Compare the study's `recommended` design, R_th and ΔP with `examples/output/gpu_coldplate/results.json`.
 

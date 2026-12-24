@@ -14,8 +14,10 @@ Instructions for any coding agent (or person) picking this project up cold.
 
 ## Commands
 - `uv sync` then `uv run pytest` (must pass before any commit).
-- `uv run python run_study.py examples/gpu_coldplate.yaml --out examples/output/gpu_coldplate` — the whole Level 1 study, about 5 s (regenerates the committed example output).
+- `uv run python run_study.py examples/gpu_coldplate.yaml --out examples/output/gpu_coldplate` — the first Level 1 study (60 × 60 mm, superseded for design), about 5 s (regenerates the committed example output).
   `--plot-only` redraws its three figures from `results.json` and `runs/` without CFD.
+- `uv run python run_plate.py examples/plate_1kw.yaml --out examples/output/plate_1kw` — the representative 1 kW plate (SPEC Amendment 5), about
+  4 min on 4 cores; this is where design conclusions come from. `--plot-only` redraws its figures and `summary.md` from `results.json`.
 - `uv run python validation/duct_fully_developed.py` — toolchain verification (gmsh, scikit-fem) on fluid-only ducts against Shah & London.
 - `uv run python validation/level1_conjugate.py` — the production Level 1 conjugate solver against a separate finite-volume code, about 2 s.
 - `uv run python validation/level2_thermal_entrance.py` — Level 2 solver validation (developing flow between plates), about 20 s.
@@ -49,6 +51,7 @@ Instructions for any coding agent (or person) picking this project up cold.
   `uv run python validation/level3_pins.py` checks the recorded stage-two gates in seconds.
   `uv run python -m level3.height_profile --runs runs/level3` reads the saved pin and straight cases and writes
   `height_profiles.json` and `.png` (temperature and heat flux along the fin height); `--plot-only` redraws from the committed json.
+- `uv run python validation/level3_plate.py --run` solves the representative plate's fins in 3D (Docker, about 10 min); without `--run` it checks the saved result.
 - Straight fins at each pin design's ΔP in 3D: `uv run python -m level3.equal_dp --select` (choose the designs, about 1 min), `--run` (three
   mesh levels in Docker, about 15 min), no option (rewrite `examples/output/level3_straight_equal_dp/` from `runs/level3/`, seconds).
 - Figures share one style, `tools/plotstyle.py` (8 in wide, 200 dpi, text ≥ 10 pt so it stays legible at 700 px). Titles are one
@@ -76,7 +79,7 @@ runs on this machine and repeats the committed 3D numbers.
 - External review (for example Codex, read-only) is optional input, not a merge gate. Use it when Riccardo asks for it, or for a
   change to physics, validation or selection logic where a second opinion is worth the time. Triage the findings, fix what is
   real, and stop after one round unless something major turns up.
-- Text that quotes results (README.md, docs/index.html) must pass `tests/test_docs_consistency.py`; add a check there when
+- Text that quotes results (README.md, docs/first-study.md, docs/index.html) must pass `tests/test_docs_consistency.py`; add a check there when
   a new number is quoted.
 
 ## Review guidelines
