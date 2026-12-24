@@ -15,7 +15,10 @@ On 2026-12-10 the planning files and `prototypes/` moved under `docs/` and the R
   stratified, 8.0 K above its mean next to the floor, so the floor carries 3.7–5.4% of the heat instead of the 15–21% the plan-view
   network gives it (ASSUMPTIONS V4); the flux along the pin is nearly uniform and the thin pin falls 8.0 K root to tip (straight fin 2.8 K).
 
-Next, in order: (1) issue #11, a measured plate, the main gap; (2) a 3D pin sweep over shorter and thicker pins, which the
+**The order of work for both repositories is now in `docs/work-plan.md`** (2026-12-24), with validation first. Issue #11 has an owner; the
+next open pieces are issues #24, #25, #23 and #20. The list below is the older one, kept for its reasoning.
+
+Earlier list: (1) issue #11, a measured plate, the main gap; (2) a 3D pin sweep over shorter and thicker pins, which the
 stratification argument says should lose less (not run); (3) an equal-ΔP straight-fin design run in 3D at each pin design's ΔP,
 to replace the interpolated straight reference near 2 kPa; (4) code issues #20, #22, #23, #24, #25, each with a failing test first.
 
