@@ -1,5 +1,6 @@
 """Straight fins in 3D at each pin design's ΔP (docs/work-plan.md piece 9): search, selection rule, comparison, saved results."""
 import json
+import shutil
 from pathlib import Path
 
 import pytest
@@ -80,3 +81,57 @@ def test_committed_results_pass_their_gates_and_match_their_sources():
         assert all(g["pass"] for g in eq.gates({int(k): v for k, v in s["levels"].items()}, s["level1_cfd"]).values())
         assert s["levels"]["1"]["dp_pa"] <= c["pin"]["dp_pa"]
         assert c["result"] == pytest.approx(eq.compare(c["pin"], s["levels"]["1"]))
+
+
+@pytest.fixture
+def saved(tmp_path, monkeypatch):
+    """The committed runs in a temporary run folder, with an empty output folder that holds only the selection."""
+    runs, out = tmp_path / "runs", tmp_path / "out"
+    out.mkdir()
+    shutil.copy(eq.OUT / eq.SELECTION, out)
+    for sid, e in json.loads(RESULTS.read_text())["straight"].items():
+        for lv, r in e["levels"].items():
+            d = runs / sid / f"level{lv}"
+            d.mkdir(parents=True)
+            (d / "results.json").write_text(json.dumps(r))
+    monkeypatch.setattr(eq, "OUT", out)
+    monkeypatch.setattr(eq, "RUNS", runs)
+    return runs, out
+
+
+def written(out):
+    return {p.name for p in out.iterdir()} - {eq.SELECTION}
+
+
+def test_complete_passing_runs_write_the_ranking(saved):
+    assert eq.main([]) == 0
+    assert written(saved[1]) == {"results.json", "summary.md", "equal_dp.png"}
+
+
+def test_no_ranking_without_the_fine_mesh(saved, capsys):
+    runs, out = saved
+    sid = sorted(p.name for p in runs.iterdir())[0]
+    shutil.rmtree(runs / sid / "level2")  # what --run --levels 0 1 leaves: a production result with no mesh gate
+    assert eq.main([]) == 1
+    assert written(out) == set()
+    assert sid in capsys.readouterr().err
+
+
+def test_no_ranking_when_a_design_has_no_run(saved, capsys):
+    runs, out = saved
+    sid = sorted(p.name for p in runs.iterdir())[0]
+    shutil.rmtree(runs / sid)
+    assert eq.main([]) == 1
+    assert written(out) == set()
+    assert sid in capsys.readouterr().err
+
+
+def test_no_ranking_when_a_gate_fails(saved, capsys):
+    runs, out = saved
+    sid = sorted(p.name for p in runs.iterdir())[0]
+    f = runs / sid / "level2" / "results.json"
+    r = json.loads(f.read_text())
+    f.write_text(json.dumps({**r, "r_th_k_per_w": 1.2 * r["r_th_k_per_w"]}))  # 20% apart is far outside any mesh gate
+    assert eq.main([]) == 1
+    assert written(out) == set()
+    assert sid in capsys.readouterr().err

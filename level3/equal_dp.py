@@ -4,6 +4,8 @@
     uv run python -m level3.equal_dp --run          # solve the chosen designs in 3D at three mesh levels (Docker)
     uv run python -m level3.equal_dp                # rewrite results.json, summary.md and the figure from the saved runs
 
+Nothing is written, and the exit code is 1, unless every chosen design has all its meshes and passes every gate.
+
 The published pin comparison (examples/output/level3_pins_vs_straight/) reads the straight fins off a line between Level 1 grid
 designs. Here each pin design meets one straight design, chosen to be the best that uses no more pressure and solved in the same
 3D model. The pin results are read from the published file and not solved again.
@@ -129,6 +131,20 @@ def collect(selection: dict) -> dict:
         out["straight"][sid] = entry
         out["comparisons"].append({"pin_id": pid, "pin": {k: p[k] for k in ("r_th_k_per_w", "dp_pa")}, "straight_id": sid,
                                    "result": compare(p, levels[PRODUCTION])})
+    return out
+
+
+def problems(data: dict) -> list[str]:
+    """What stops the ranking: a chosen design with no production run, no fine mesh (so no gates), or a failed gate."""
+    out = []
+    for sid in dict.fromkeys(e["chosen"]["design_id"] for e in data["selection"].values()):
+        e = data["straight"].get(sid)
+        if e is None:
+            out.append(f"{sid}: no production run")
+        elif "gates" not in e:
+            out.append(f"{sid}: no fine mesh, so no gates")
+        else:
+            out += [f"{sid}: {k} is {g['value']}, limit {g['limit']}" for k, g in e["gates"].items() if not g["pass"]]
     return out
 
 
@@ -259,18 +275,16 @@ def main(argv=None) -> int:
         with ThreadPoolExecutor(a.jobs) as pool:
             list(pool.map(lambda j: run_case(*j, RUNS), [(c, lv) for lv in a.levels for c in {c.design_id: c for c in cells}.values()]))
     data = collect(selection)
+    if stop := problems(data):
+        print("INCOMPLETE OR FAILED, nothing written: " + "; ".join(stop), file=sys.stderr)
+        return 1
     (OUT / "results.json").write_text(json.dumps(data, indent=2))
-    if len(data["comparisons"]) == len(pins()):
-        plot(data, OUT / "equal_dp.png")
-        write_summary(data, OUT / "summary.md")
-    failed = [f"{sid}: {k}" for sid, e in data["straight"].items() for k, g in e.get("gates", {}).items() if not g["pass"]]
+    plot(data, OUT / "equal_dp.png")
+    write_summary(data, OUT / "summary.md")
     for c in data["comparisons"]:
         s = data["straight"][c["straight_id"]]["levels"]["1"]
         print(f"{c['pin_id']} {1e3 * c['pin']['r_th_k_per_w']:.3f} mK/W, {c['pin']['dp_pa']:.0f} Pa | {c['straight_id']} "
               f"{1e3 * s['r_th_k_per_w']:.3f} mK/W, {s['dp_pa']:.0f} Pa | pins {c['result']['pins_vs_straight_pct']:+.2f}%")
-    if failed:
-        print("GATE FAILED: " + "; ".join(failed), file=sys.stderr)
-        return 1
     return 0
 
 
