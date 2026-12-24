@@ -3,7 +3,7 @@
     uv run python -m level2.planview_sweep              # checks + sweeps + plot (about 10-20 minutes)
     uv run python -m level2.planview_sweep --checks     # Stage 2 only: mesh, periodicity, developing strip, field figures
     uv run python -m level2.planview_sweep --sweep      # Stage 3 only (keeps saved checks)
-    uv run python -m level2.planview_sweep --extend     # solve only designs not yet in results.json, then summarise
+    uv run python -m level2.planview_sweep --extend     # reuse saved results solved with the same inputs, solve the rest
     uv run python -m level2.planview_sweep --plot-only  # redraw from results.json
     uv run python -m level2.planview_sweep --fields     # re-solve the six field-figure designs and redraw their figures
 
@@ -12,10 +12,13 @@ Results: examples/output/level2_planview/results.json (written after every desig
 runs/level2_planview/<design_id>/results.json.
 """
 import argparse
+import hashlib
 import json
+import math
 import sys
 import time
 from dataclasses import asdict, replace
+from importlib.metadata import version
 from pathlib import Path
 
 import numpy as np
@@ -113,6 +116,49 @@ def check_exclusion(row: dict) -> str | None:
     return f"energy balance error {100 * e:+.3f}% (limit {100 * ENERGY_LIMIT:g}%)" if abs(e) > ENERGY_LIMIT else None
 
 
+def _solver_version() -> str:
+    """Hash of the plan-view solver's source files and the versions of the packages that mesh and solve."""
+    h = hashlib.sha256()
+    for name in ("planar.py", "planforms.py", "planview.py"):
+        h.update(Path(__file__).with_name(name).read_text().encode())
+    for package in ("gmsh", "numpy", "scikit-fem", "scipy"):
+        h.update(f"{package} {version(package)}".encode())
+    return h.hexdigest()[:16]
+
+
+SOLVER = _solver_version()
+
+
+def solved_with(topology: str, params: dict, fluid) -> dict:
+    """Everything that determines a plan-view result, saved beside it. Selection limits (budget, threshold, objective) do not."""
+    return {"topology": topology, "params_mm": params, "flow_lpm": FLOW_LPM, "cells": CELLS,
+            **{k: getattr(REQ, k) for k in ("heat_load_w", "footprint_width_m", "flow_length_m", "base_thickness_m", "solid_k")},
+            "fluid": asdict(fluid), "solver": SOLVER}
+
+
+def _differences(saved: dict, now: dict, path: str = "") -> list[str]:
+    """Names of the settings in `now` that `saved` lacks or holds with another value (floats to 1e-9, for other platforms)."""
+    out = []
+    for k, v in now.items():
+        old = saved.get(k)
+        if isinstance(v, dict) and isinstance(old, dict):
+            out += _differences(old, v, f"{path}{k}.")
+        elif not (math.isclose(old, v, rel_tol=1e-9) if isinstance(v, float) and isinstance(old, (int, float)) else old == v):
+            out.append(path + k)
+    return out
+
+
+def check_saved(rows: list[dict], fluid) -> None:
+    """Stop before summarising or drawing saved results under conditions they were not solved for. The solver version may differ:
+    an old result keeps its meaning. Results saved before `solved_with` existed are checked on the flow and mesh they record."""
+    for r in _converged(rows):
+        saved = r.get("solved_with") or {"flow_lpm": r["flow_lpm"], "cells": r["result"]["cells"]}
+        now = {k: v for k, v in solved_with(r["topology"], r["params_mm"], fluid).items()
+               if k != "solver" and ("solved_with" in r or k in saved)}
+        if diff := _differences(saved, now):
+            raise SystemExit(f"{r['design_id']} was solved with a different {', '.join(diff)}; run --extend or --sweep first")
+
+
 def _load() -> dict:
     path = OUT / "results.json"
     return json.loads(path.read_text()) if path.exists() else {}
@@ -206,16 +252,21 @@ def run_checks(fluid, data: dict) -> dict:
 
 
 def run_sweep(fluid, data: dict, extend: bool = False) -> list[dict]:
-    """Solve every sweep design; with extend, keep converged entries already in results.json and solve only new ones."""
+    """Solve every sweep design; with extend, keep converged entries whose saved inputs all match (`solved_with`), solve the rest."""
     done = {r["design_id"]: r for r in data.get("designs", []) if r["status"] == "converged"} if extend else {}
     rows = []
     for topo, designs in sweep_designs().items():
         for params in designs:
             entry = {"topology": topo, "params_mm": params, "flow_lpm": FLOW_LPM}
             prev = next((r for r in done.values() if r["topology"] == topo and r["params_mm"] == params), None)
+            inputs = solved_with(topo, params, fluid)
             if prev is not None:
-                rows.append(prev)
-                continue
+                diff = _differences(prev.get("solved_with", {}), inputs)
+                if not diff:
+                    rows.append(prev)
+                    continue
+                why = f"changed: {', '.join(diff)}" if "solved_with" in prev else "saved without a record of its inputs"
+                print(f"[sweep] {prev['design_id']}: solving again ({why})", flush=True)
             try:
                 pf = build(topo, params)
             except GeometryRejected as err:
@@ -226,6 +277,7 @@ def run_sweep(fluid, data: dict, extend: bool = False) -> list[dict]:
                 _save(data)
                 continue
             did = design_id(pf)
+            entry["solved_with"] = inputs
             try:
                 r = run_design(pf, REQ, fluid, FLOW_LPM, cells=CELLS, out_dir=RUNS / did)
                 entry.update(status="converged", design_id=did, result=asdict(r))
@@ -643,7 +695,7 @@ def main() -> int:
     ap = argparse.ArgumentParser(description="Level 2 plan-view checks, sweeps and topology comparison.")
     ap.add_argument("--checks", action="store_true")
     ap.add_argument("--sweep", action="store_true")
-    ap.add_argument("--extend", action="store_true", help="solve only sweep designs not already converged in results.json")
+    ap.add_argument("--extend", action="store_true", help="reuse saved results solved with the same inputs and solver, solve the rest")
     ap.add_argument("--plot-only", action="store_true")
     ap.add_argument("--fields", action="store_true", help="re-solve the six field-figure designs only, then redraw everything")
     a = ap.parse_args()
@@ -665,6 +717,7 @@ def main() -> int:
             run_sweep(fluid, data)
         data["wall_seconds_last_run"] = time.perf_counter() - t0
     if "designs" in data:
+        check_saved(data["designs"], fluid)
         data["summary"] = summarise(data)
         _save(data)
         out, outside = plot(data, OUT / "pareto_topologies.png")
