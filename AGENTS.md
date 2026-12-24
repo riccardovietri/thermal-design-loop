@@ -23,7 +23,8 @@ Instructions for any coding agent (or person) picking this project up cold.
 - `uv run python validation/level2_planview_straight.py` — plan-view gates G1–G3 on straight fins, about 3 s.
 - `uv run python -m level2.planview_sweep` — plan-view checks (mesh, periodicity, developing strip, field figures, about 6 min) and the
   78-design topology sweep with the comparison plot and `summary.md` (about 5 min); `--checks`, `--sweep`, `--plot-only` run parts;
-  `--extend` solves only designs not yet in `results.json`; `--fields` re-solves only the six field-figure designs (about 20 s).
+  `--extend` reuses a saved result only if its recorded inputs and solver version match, and solves the rest (all of them the first
+  time: the committed results predate that record); `--fields` re-solves only the six field-figure designs (about 20 s).
 - `uv run python -m level2.sweep --plot-only` — redraw the slot-jet comparison from saved results.
 - `uv run python -m tools.screen_1d --w_ch_mm 0.42 --t_fin_mm 0.44 --h_fin_mm 4 --flow_lpm 1.5 --entrance` — one design with
   developing flow and inlet/outlet losses (the option is off by default; `analyze_1d(..., entrance_effects=True)`).
