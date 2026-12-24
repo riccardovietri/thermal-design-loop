@@ -17,7 +17,7 @@ import numpy as np
 import scipy.sparse as sp
 import scipy.sparse.linalg as sla
 
-from .types import require_positive
+from .types import Requirements, require_positive
 
 FLOW_PATHS = ("side", "split")
 CELL_M = 1.25e-3
@@ -30,6 +30,52 @@ class PlateResult:
     r_mean_k_per_w: float  # over the source
     r_max_k_per_w: float
     heat_balance_error: float  # (heat leaving with the coolant - heat applied) / heat applied
+
+
+@dataclass(frozen=True)
+class PlateProblem:
+    """The plate and its operating point (SPEC Amendment 5). Heat sources are listed beside it, since they do not choose the fins."""
+    heat_load_w: float
+    width_m: float  # finned area, across the channels
+    length_m: float  # finned area, along the channels
+    base_m: float
+    solid_k: float
+    coolant: str
+    inlet_temp_c: float
+    flow_lpm: float
+    fin_dp_pa: float  # what the fins may use
+    other_dp_pa: float  # set aside for ports and manifolds
+    interface_k_cm2_w: float
+
+
+def one_stream(problem: PlateProblem, flow_path: str) -> tuple[Requirements, float]:
+    """What the straight-fin models need for one coolant stream, and its flow in L/min. Side to side is the whole plate. Split flow
+    is two half-length plates side by side, each with half the heat and half the flow, at the same pressure drop."""
+    if flow_path not in FLOW_PATHS:
+        raise ValueError(f"flow_path must be one of {FLOW_PATHS}, got {flow_path!r}")
+    n = 2 if flow_path == "split" else 1
+    req = Requirements(problem.heat_load_w / n, problem.width_m, problem.length_m / n, problem.base_m, problem.solid_k,
+                       problem.inlet_temp_c, problem.fin_dp_pa, problem.coolant)
+    return req, problem.flow_lpm / n
+
+
+def film_conductance(r_th_k_per_w: float, heated_area_m2: float, base_m: float, solid_k: float, capacity_w_k: float) -> float:
+    """Fin-root to local-coolant conductance per base area (W/m2K): an even-heat resistance (base average to inlet) without its base
+    conduction and its coolant warming. In developed laminar flow it depends on the fins, the coolant and the copper only."""
+    require_positive(r_th_k_per_w=r_th_k_per_w, heated_area_m2=heated_area_m2, base_m=base_m, solid_k=solid_k, capacity_w_k=capacity_w_k)
+    r_film = r_th_k_per_w - base_m / (solid_k * heated_area_m2) - 1 / (2 * capacity_w_k)
+    if r_film <= 0:
+        raise ValueError(f"{r_th_k_per_w:g} K/W is less than base conduction and coolant warming alone")
+    return 1 / (r_film * heated_area_m2)
+
+
+def best_within(rows: list[dict], dp_limit_pa: float) -> dict:
+    """The highest film conductance that fits the pressure limit. Resistance falls as film conductance rises under any heat source, so
+    this is also the lowest resistance."""
+    ok = [r for r in rows if r["dp_pa"] <= dp_limit_pa]
+    if not ok:
+        raise ValueError(f"no design has a pressure drop at or below {dp_limit_pa:g} Pa")
+    return max(ok, key=lambda r: r["film_w_m2k"])
 
 
 def interface_resistance(r_k_cm2_w: float, source_width_m: float, source_length_m: float) -> float:
