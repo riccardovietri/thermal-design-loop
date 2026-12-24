@@ -11,9 +11,11 @@ designs. Here each pin design meets one straight design, chosen to be the best t
 Selection: every width and thickness on a 1 µm grid and every height on a 50 µm grid within the Level 1 limits (feature and gap at
 least 0.15 mm, height at most 4 mm and 10x the gap and the fin), with the fins filling the 60 mm width. The 1D screen ranks them;
 those within SHORTLIST of the best are solved with the Level 1 CFD, and the lowest R_th with ΔP no higher than the pins' is taken.
+The same choice under the tighter aspect-ratio limits in ASPECT_SENSITIVITY is kept beside it (Level 1 CFD only).
 """
 import argparse
 import json
+import math
 import sys
 from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
 from dataclasses import asdict
@@ -35,15 +37,17 @@ SELECTION = "selection.json"
 FLOW_LPM = 1.5
 MIN_FEATURE_UM, MAX_HEIGHT_UM, MAX_ASPECT = 150, 4000, 10
 HEIGHTS_UM = range(2500, MAX_HEIGHT_UM + 1, 50)
+ASPECT_SENSITIVITY = (9.5, 9.0)
 SHORTLIST = 0.01  # Level 1 CFD is run on designs within this of the best 1D R_th
 
 
-def candidates(req: Requirements, fluid: Fluid, dp_limit_pa: float, heights_um=HEIGHTS_UM) -> list[Design]:
+def candidates(req: Requirements, fluid: Fluid, dp_limit_pa: float, heights_um=HEIGHTS_UM,
+               max_aspect: float = MAX_ASPECT) -> list[Design]:
     """Best 1D design for each channel count and height with ΔP within the limit, best first."""
     width = round(req.footprint_width_m * 1e6)
     rows = []
     for h in heights_um:
-        least = max(MIN_FEATURE_UM, -(-h // MAX_ASPECT))
+        least = max(MIN_FEATURE_UM, math.ceil(h / max_aspect))
         for n in range(20, width // (2 * least) + 1):
             pitch = width // n  # the fin takes whatever the channel leaves: no unused width
             if width // pitch != n:
@@ -82,22 +86,30 @@ def pins() -> dict[str, dict]:
     return {e["design_id"]: e["level3"] for e in json.loads(PINS.read_text())["pins"]}
 
 
-def select(jobs: int) -> dict:
+def _shortlist(job: tuple[float, float]) -> list[Design]:
+    dp_limit, max_aspect = job
     _, req, fluid = setup()
-    short = {}
-    for pid, p in pins().items():
-        cands = candidates(req, fluid, p["dp_pa"])
-        best = analyze_1d(cands[0], req, fluid).r_th_k_per_w
-        short[pid] = [d for d in cands if analyze_1d(d, req, fluid).r_th_k_per_w <= best * (1 + SHORTLIST)]
-    unique = list({d.design_id: d for ds in short.values() for d in ds}.values())
-    check_unique_ids([d for ds in short.values() for d in ds])
+    cands = candidates(req, fluid, dp_limit, max_aspect=max_aspect)
+    r = [analyze_1d(d, req, fluid).r_th_k_per_w for d in cands]
+    return [d for d, x in zip(cands, r) if x <= r[0] * (1 + SHORTLIST)]
+
+
+def select(jobs: int) -> dict:
+    todo = [(pid, p["dp_pa"], ar) for pid, p in pins().items() for ar in (MAX_ASPECT, *ASPECT_SENSITIVITY)]
     with ProcessPoolExecutor(jobs) as pool:
-        solved = {r["design_id"]: r for r in pool.map(level1_cfd, unique)}
+        short = dict(zip(todo, pool.map(_shortlist, [t[1:] for t in todo])))
+        every = [d for ds in short.values() for d in ds]
+        check_unique_ids(every)
+        solved = {r["design_id"]: r for r in pool.map(level1_cfd, {d.design_id: d for d in every}.values())}
     out = {}
-    for pid, p in pins().items():
-        rows = [solved[d.design_id] for d in short[pid]]
-        within = sorted((r for r in rows if r["dp_pa"] <= p["dp_pa"]), key=lambda r: r["r_th_k_per_w"])
-        out[pid] = {"dp_limit_pa": p["dp_pa"], "n_level1_cfd": len(rows), "chosen": pick(rows, p["dp_pa"]), "runners_up": within[1:5]}
+    for pid, dp, ar in todo:
+        rows = [solved[d.design_id] for d in short[pid, dp, ar]]
+        if ar == MAX_ASPECT:
+            within = sorted((r for r in rows if r["dp_pa"] <= dp), key=lambda r: r["r_th_k_per_w"])
+            out[pid] = {"dp_limit_pa": dp, "n_level1_cfd": len(rows), "chosen": pick(rows, dp), "runners_up": within[1:5],
+                        "tighter_aspect_limit": {}}
+        else:
+            out[pid]["tighter_aspect_limit"][str(ar)] = pick(rows, dp)
     return out
 
 
@@ -162,7 +174,7 @@ def write_summary(data: dict, out: Path) -> Path:
     verdict = ("None of the three pin designs beats straight fins at the same pressure drop" if min(diffs) > 0 else
                "At least one pin design beats straight fins at the same pressure drop")
     a = ["# Level 3: straight fins in 3D at each pin design's pressure drop\n",
-         f"**{verdict}: their R_th is {min(diffs):+.1f}% to {max(diffs):+.1f}% against it.** The published comparison "
+         f"**{verdict}. The pins' R_th differs by {min(diffs):+.1f}% to {max(diffs):+.1f}%.** The published comparison "
          "(`examples/output/level3_pins_vs_straight/`) read the straight fins off a line between Level 1 grid designs and could not "
          "separate the two near 2 kPa. Here each pin design meets one straight design solved in the same 3D model. The pin results are "
          "the published ones, not solved again.\n",
@@ -177,7 +189,19 @@ def write_summary(data: dict, out: Path) -> Path:
     if st_mesh:
         a.append(f"\nThe smallest difference, {min(diffs, key=abs):+.1f}%, is larger than the mesh error: refining the mesh 2x changes R_th by "
                  f"{max(st_mesh, key=abs):.2f}% on the straight fins and {pin_mesh:.2f}% on the one pin design refined (0.8 × 0.9 mm). It is "
-                 "still small enough that a slightly different pin or height limit could reverse it.")
+                 "small, though, and rests on the aspect-ratio limit below.")
+    a += ["\n## How much rests on the aspect-ratio limit\n",
+          f"Both kinds of fin sit at the same limit, height at most {MAX_ASPECT} times the thickness: the pins are 4 mm tall and 0.4 mm across. "
+          "If only the straight fins had to stay under a tighter limit, the comparison would move by several percent (Level 1 CFD, straight "
+          "fins chosen again by the same rule):\n",
+          "| Pin pitch | Limit " + " | Limit ".join(f"{x:g}" for x in (MAX_ASPECT, *ASPECT_SENSITIVITY)) + " |",
+          "|---|" + "---|" * (1 + len(ASPECT_SENSITIVITY))]
+    for c in data["comparisons"]:
+        e = data["selection"][c["pin_id"]]
+        a.append(f"| {_pin_label(c['pin_id'])} | " + " | ".join(
+            f"{compare(c['pin'], r)['pins_vs_straight_pct']:+.1f}%" for r in (e["chosen"], *e["tighter_aspect_limit"].values())) + " |")
+    a.append("\nSo the ranking holds when both are built to the same limit, and would not hold at every pressure drop if straight fins had to be "
+             "stubbier than pins. Pins under a tighter limit have not been run.")
     a += ["\n![Pins against straight fins](equal_dp.png)\n",
           "Channel-core ΔP and R_th at 1.5 LPM, PG25 at 40 °C, 1 kW over 60 × 60 mm, copper, 2 mm base, fully developed flow. Labels: pin "
           "pitch across × along the flow, and pin R_th relative to the straight fins at the same ΔP. Dashed: the reference line used in the "
@@ -186,8 +210,9 @@ def write_summary(data: dict, out: Path) -> Path:
           "The rule is the lowest Level 1 CFD R_th with ΔP no higher than the pin design's, within the Level 1 limits: channel and fin at least "
           "0.15 mm, height at most 4 mm and at most 10 times the channel and the fin. The search covers widths on a 1 µm grid and heights in "
           "0.05 mm steps, with the fins filling the 60 mm width. The 1D screen ranks every design, those within "
-          f"{100 * SHORTLIST:g}% of the best are solved with the Level 1 CFD, and the winner goes to 3D. Several designs come within about "
-          "0.1% of each winner, so the sizes themselves are not special.\n",
+          f"{100 * SHORTLIST:g}% of the best are solved with the Level 1 CFD, and the winner goes to 3D. The runner-up is "
+          + ", ".join(f"{100 * (e['runners_up'][0]['r_th_k_per_w'] / e['chosen']['r_th_k_per_w'] - 1):.2f}%" for e in data["selection"].values())
+          + " behind in the three cases, in table order.\n",
           "| Straight design | Mesh | Cells | R_th (mK/W) | ΔP (Pa) | Residual | Energy balance |", "|---|---|---|---|---|---|---|"]
     names = {"0": "coarse", "1": "production", "2": "fine"}
     for sid, e in data["straight"].items():

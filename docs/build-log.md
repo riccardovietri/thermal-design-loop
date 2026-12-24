@@ -300,3 +300,9 @@ what was tried, what the numbers were, what surprised us. Keep figures and comma
   full-pitch transient (0.68 M cells, steady start, a lateral velocity kick in pin A's wake, then `chtMultiRegionFoam` to 0.15 s,
   second-order backward time stepping, Co ≤ 1.5). Two snags found by smoke tests on the coarse mesh: a `#` comment in controlDict is read as a
   directive, and `0/uniform/time` carried the steady deltaT of 1 s into the transient start.
+
+## 2026-12-24 (Thu) — straight fins in 3D at each pin design's ΔP (work plan piece 9)
+- One straight design per pin design, chosen by Level 1 CFD at no more ΔP, then solved in 3D at three mesh levels (cloud, 4 cores): 14.07, 14.01
+  and 13.31 mK/W at 1.471, 1.504 and 1.980 kPa. Against Level 1 +0.16 to +0.17% R_th, −0.55% ΔP; 2× finer +0.12%, −0.41%. All gates pass.
+- Pins against them: +4.3%, +8.8%, +1.0% (published, against the interpolated line: +4.1%, +8.2%, −1.6%).
+- The last figure is fragile: with an aspect-ratio limit of 9.5 instead of 10 for the straight fins only, the pins lead there.

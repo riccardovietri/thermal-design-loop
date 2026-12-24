@@ -1,0 +1,1056 @@
+{
+  "pins": "examples/output/level3_pins_vs_straight/results.json",
+  "level1": "examples/output/gpu_coldplate/results.json",
+  "mesh_levels": {
+    "0": 1,
+    "1": 2,
+    "2": 4
+  },
+  "selection": {
+    "pin_circle_d0400_s_t0900_s_l0700_h_fin4000": {
+      "dp_limit_pa": 1479.7418735459999,
+      "n_level1_cfd": 9,
+      "chosen": {
+        "design": {
+          "w_ch_m": 0.000394,
+          "t_fin_m": 0.000385,
+          "h_fin_m": 0.0038499999999999997,
+          "flow_lpm": 1.5
+        },
+        "design_id": "w0394_t0385_h3850_q150",
+        "r_th_k_per_w": 0.014049256065150685,
+        "dp_pa": 1479.2235738811823,
+        "f_re_fanning": 21.112399843230975,
+        "reynolds": 110.92899112471811,
+        "n_channels": 77
+      },
+      "runners_up": [
+        {
+          "design": {
+            "w_ch_m": 0.000394,
+            "t_fin_m": 0.000395,
+            "h_fin_m": 0.0039,
+            "flow_lpm": 1.5
+          },
+          "design_id": "w0394_t0395_h3900_q150",
+          "r_th_k_per_w": 0.01404964038108353,
+          "dp_pa": 1478.1665314348272,
+          "f_re_fanning": 21.144056839357596,
+          "reynolds": 111.07991307229298,
+          "n_channels": 76
+        },
+        {
+          "design": {
+            "w_ch_m": 0.000395,
+            "t_fin_m": 0.000405,
+            "h_fin_m": 0.0039499999999999995,
+            "flow_lpm": 1.5
+          },
+          "design_id": "w0395_t0405_h3950_q150",
+          "r_th_k_per_w": 0.014066615751718893,
+          "dp_pa": 1466.6985028814347,
+          "f_re_fanning": 21.168889621871188,
+          "reynolds": 111.23977952179327,
+          "n_channels": 75
+        },
+        {
+          "design": {
+            "w_ch_m": 0.00039999999999999996,
+            "t_fin_m": 0.00039999999999999996,
+            "h_fin_m": 0.004,
+            "flow_lpm": 1.5
+          },
+          "design_id": "w0400_t0400_h4000_q150",
+          "r_th_k_per_w": 0.014116065028484392,
+          "dp_pa": 1394.727185917915,
+          "f_re_fanning": 21.168889638689492,
+          "reynolds": 109.84928227777085,
+          "n_channels": 75
+        },
+        {
+          "design": {
+            "w_ch_m": 0.000396,
+            "t_fin_m": 0.000404,
+            "h_fin_m": 0.0039,
+            "flow_lpm": 1.5
+          },
+          "design_id": "w0396_t0404_h3900_q150",
+          "r_th_k_per_w": 0.0141361927375894,
+          "dp_pa": 1475.8042122496736,
+          "f_re_fanning": 21.131668863966315,
+          "reynolds": 112.50857588970948,
+          "n_channels": 75
+        }
+      ],
+      "tighter_aspect_limit": {
+        "9.5": {
+          "design": {
+            "w_ch_m": 0.00039999999999999996,
+            "t_fin_m": 0.00039999999999999996,
+            "h_fin_m": 0.0038,
+            "flow_lpm": 1.5
+          },
+          "design_id": "w0400_t0400_h3800_q150",
+          "r_th_k_per_w": 0.014322138107202726,
+          "dp_pa": 1473.3499655008918,
+          "f_re_fanning": 21.04225686965899,
+          "reynolds": 115.08020048147422,
+          "n_channels": 75
+        },
+        "9.0": {
+          "design": {
+            "w_ch_m": 0.00041,
+            "t_fin_m": 0.00041099999999999996,
+            "h_fin_m": 0.00365,
+            "flow_lpm": 1.5
+          },
+          "design_id": "w0410_t0411_h3650_q150",
+          "r_th_k_per_w": 0.014834485930442946,
+          "dp_pa": 1470.4146192231794,
+          "f_re_fanning": 20.8753479291116,
+          "reynolds": 122.31008553770289,
+          "n_channels": 73
+        }
+      }
+    },
+    "pin_circle_d0400_s_t0800_s_l0900_h_fin4000": {
+      "dp_limit_pa": 1518.0262251119998,
+      "n_level1_cfd": 8,
+      "chosen": {
+        "design": {
+          "w_ch_m": 0.00039099999999999996,
+          "t_fin_m": 0.000388,
+          "h_fin_m": 0.0038499999999999997,
+          "flow_lpm": 1.5
+        },
+        "design_id": "w0391_t0388_h3850_q150",
+        "r_th_k_per_w": 0.013989969626385448,
+        "dp_pa": 1512.73999285052,
+        "f_re_fanning": 21.131186536438737,
+        "reynolds": 111.00746011160189,
+        "n_channels": 77
+      },
+      "runners_up": [
+        {
+          "design": {
+            "w_ch_m": 0.00039099999999999996,
+            "t_fin_m": 0.00039799999999999997,
+            "h_fin_m": 0.0039,
+            "flow_lpm": 1.5
+          },
+          "design_id": "w0391_t0398_h3900_q150",
+          "r_th_k_per_w": 0.013990731539158217,
+          "dp_pa": 1511.6698298113376,
+          "f_re_fanning": 21.16267469088275,
+          "reynolds": 111.1575732305817,
+          "n_channels": 76
+        },
+        {
+          "design": {
+            "w_ch_m": 0.000395,
+            "t_fin_m": 0.000405,
+            "h_fin_m": 0.0039499999999999995,
+            "flow_lpm": 1.5
+          },
+          "design_id": "w0395_t0405_h3950_q150",
+          "r_th_k_per_w": 0.014066615751718893,
+          "dp_pa": 1466.6985028814347,
+          "f_re_fanning": 21.168889621871188,
+          "reynolds": 111.23977952179327,
+          "n_channels": 75
+        },
+        {
+          "design": {
+            "w_ch_m": 0.00039299999999999996,
+            "t_fin_m": 0.00040699999999999997,
+            "h_fin_m": 0.0039,
+            "flow_lpm": 1.5
+          },
+          "design_id": "w0393_t0407_h3900_q150",
+          "r_th_k_per_w": 0.014077156759652458,
+          "dp_pa": 1509.0782443059975,
+          "f_re_fanning": 21.150258072236692,
+          "reynolds": 112.5871982348455,
+          "n_channels": 75
+        },
+        {
+          "design": {
+            "w_ch_m": 0.00039299999999999996,
+            "t_fin_m": 0.000396,
+            "h_fin_m": 0.0038499999999999997,
+            "flow_lpm": 1.5
+          },
+          "design_id": "w0393_t0396_h3850_q150",
+          "r_th_k_per_w": 0.014080175081076712,
+          "dp_pa": 1509.8923380213319,
+          "f_re_fanning": 21.118657351843375,
+          "reynolds": 112.41507111299227,
+          "n_channels": 76
+        }
+      ],
+      "tighter_aspect_limit": {
+        "9.5": {
+          "design": {
+            "w_ch_m": 0.00039999999999999996,
+            "t_fin_m": 0.00039999999999999996,
+            "h_fin_m": 0.0038,
+            "flow_lpm": 1.5
+          },
+          "design_id": "w0400_t0400_h3800_q150",
+          "r_th_k_per_w": 0.014322138107202726,
+          "dp_pa": 1473.3499655008918,
+          "f_re_fanning": 21.04225686965899,
+          "reynolds": 115.08020048147422,
+          "n_channels": 75
+        },
+        "9.0": {
+          "design": {
+            "w_ch_m": 0.000406,
+            "t_fin_m": 0.000415,
+            "h_fin_m": 0.00365,
+            "flow_lpm": 1.5
+          },
+          "design_id": "w0406_t0415_h3650_q150",
+          "r_th_k_per_w": 0.014751308857163043,
+          "dp_pa": 1513.1799878333268,
+          "f_re_fanning": 20.901006713727778,
+          "reynolds": 122.43070692383473,
+          "n_channels": 73
+        }
+      }
+    },
+    "pin_circle_d0400_s_t0800_s_l0700_h_fin4000": {
+      "dp_limit_pa": 1993.016848158,
+      "n_level1_cfd": 5,
+      "chosen": {
+        "design": {
+          "w_ch_m": 0.000356,
+          "t_fin_m": 0.000358,
+          "h_fin_m": 0.0035499999999999998,
+          "flow_lpm": 1.5
+        },
+        "design_id": "w0356_t0358_h3550_q150",
+        "r_th_k_per_w": 0.013292258592810049,
+        "dp_pa": 1990.7428927430253,
+        "f_re_fanning": 21.16206233543625,
+        "reynolds": 110.48406344227557,
+        "n_channels": 84
+      },
+      "runners_up": [
+        {
+          "design": {
+            "w_ch_m": 0.00035999999999999997,
+            "t_fin_m": 0.00036199999999999996,
+            "h_fin_m": 0.0036,
+            "flow_lpm": 1.5
+          },
+          "design_id": "w0360_t0362_h3600_q150",
+          "r_th_k_per_w": 0.01336652678641027,
+          "dp_pa": 1920.8895648688533,
+          "f_re_fanning": 21.168889530931985,
+          "reynolds": 110.29044405398679,
+          "n_channels": 83
+        },
+        {
+          "design": {
+            "w_ch_m": 0.000358,
+            "t_fin_m": 0.00036399999999999996,
+            "h_fin_m": 0.0035499999999999998,
+            "flow_lpm": 1.5
+          },
+          "design_id": "w0358_t0364_h3550_q150",
+          "r_th_k_per_w": 0.013376213590801095,
+          "dp_pa": 1981.9008445491224,
+          "f_re_fanning": 21.148423483481736,
+          "reynolds": 111.75797299226912,
+          "n_channels": 83
+        },
+        {
+          "design": {
+            "w_ch_m": 0.000358,
+            "t_fin_m": 0.000356,
+            "h_fin_m": 0.0034999999999999996,
+            "flow_lpm": 1.5
+          },
+          "design_id": "w0358_t0356_h3500_q150",
+          "r_th_k_per_w": 0.013381221990339073,
+          "dp_pa": 1988.2103521692188,
+          "f_re_fanning": 21.113650940563865,
+          "reynolds": 111.85867076348585,
+          "n_channels": 84
+        },
+        {
+          "design": {
+            "w_ch_m": 0.00035999999999999997,
+            "t_fin_m": 0.00037099999999999996,
+            "h_fin_m": 0.0036,
+            "flow_lpm": 1.5
+          },
+          "design_id": "w0360_t0371_h3600_q150",
+          "r_th_k_per_w": 0.0134065662057597,
+          "dp_pa": 1944.3150642137086,
+          "f_re_fanning": 21.168889714349145,
+          "reynolds": 111.63544946927932,
+          "n_channels": 82
+        }
+      ],
+      "tighter_aspect_limit": {
+        "9.5": {
+          "design": {
+            "w_ch_m": 0.00036399999999999996,
+            "t_fin_m": 0.000367,
+            "h_fin_m": 0.00345,
+            "flow_lpm": 1.5
+          },
+          "design_id": "w0364_t0367_h3450_q150",
+          "r_th_k_per_w": 0.01364411289408406,
+          "dp_pa": 1969.9954127600815,
+          "f_re_fanning": 21.036431969585983,
+          "reynolds": 115.90885681655642,
+          "n_channels": 82
+        },
+        "9.0": {
+          "design": {
+            "w_ch_m": 0.00037099999999999996,
+            "t_fin_m": 0.00036899999999999997,
+            "h_fin_m": 0.0033,
+            "flow_lpm": 1.5
+          },
+          "design_id": "w0371_t0369_h3300_q150",
+          "r_th_k_per_w": 0.014020632340354229,
+          "dp_pa": 1978.4019990235054,
+          "f_re_fanning": 20.873116386398674,
+          "reynolds": 121.91068182607216,
+          "n_channels": 81
+        }
+      }
+    }
+  },
+  "straight": {
+    "w0394_t0385_h3850_q150": {
+      "design": {
+        "w_ch_m": 0.000394,
+        "t_fin_m": 0.000385,
+        "h_fin_m": 0.0038499999999999997,
+        "flow_lpm": 1.5
+      },
+      "level1_cfd": {
+        "design_id": "w0394_t0385_h3850_q150",
+        "r_th_k_per_w": 0.014049256065150685,
+        "dp_pa": 1479.2235738811823,
+        "f_re_fanning": 21.112399843230975,
+        "reynolds": 110.92899112471811,
+        "n_channels": 77
+      },
+      "levels": {
+        "0": {
+          "design_id": "w0394_t0385_h3850_q150",
+          "level": 0,
+          "grid": {
+            "factor": 1,
+            "n_fin": 6,
+            "n_channel": 6,
+            "n_base": 6,
+            "n_fluid_z": 24,
+            "n_x": 3,
+            "lx_m": 0.000779,
+            "dx_m": 0.00025966666666666667,
+            "n_cells_fluid": 432,
+            "n_cells_solid": 648
+          },
+          "r_th_k_per_w": 0.014141352250805915,
+          "dp_pa": 1446.7110172139999,
+          "f_re_fanning": 20.648360391451384,
+          "f_re_exact_duct": 21.112386181474324,
+          "reynolds": 110.92899112471811,
+          "u_bar_m_s": 0.21403871361020815,
+          "flow_cell_m3_s": 1.62337662338e-07,
+          "flow_cell_target_m3_s": 1.6233766233766235e-07,
+          "heat_applied_w": 0.08430735930735932,
+          "heat_into_fluid_w": 0.08430735930813,
+          "heat_recovered_at_base_w": 0.08430735930736,
+          "energy_balance_error": 9.141354340158614e-12,
+          "base_flux_error": 7.993605777301127e-15,
+          "iterations": 1000,
+          "final_residuals": {
+            "Ux": 3.0549550272e-13,
+            "h_fluid": 3.46656447022e-12,
+            "h_solid": 6.17308041138e-12,
+            "p_rgh": 0.580732015024
+          },
+          "flat_last_10pct": {
+            "r_th": 7.070566354627772e-12,
+            "dp": 4.147349130789735e-12
+          },
+          "mesh_quality": {
+            "fluid": {
+              "cells": 432.0,
+              "max_non_orthogonality": 0.0,
+              "max_skewness": 4.1782961527e-14,
+              "max_aspect_ratio": 16.531824572,
+              "mesh_ok": true
+            },
+            "solid": {
+              "cells": 648.0,
+              "max_non_orthogonality": 0.0,
+              "max_skewness": 4.74655785973e-14,
+              "max_aspect_ratio": 33.7836784094,
+              "mesh_ok": true
+            }
+          },
+          "seconds": 12.683946816999992,
+          "peak_memory_mb": 551.828125
+        },
+        "1": {
+          "design_id": "w0394_t0385_h3850_q150",
+          "level": 1,
+          "grid": {
+            "factor": 2,
+            "n_fin": 12,
+            "n_channel": 12,
+            "n_base": 12,
+            "n_fluid_z": 48,
+            "n_x": 6,
+            "lx_m": 0.000779,
+            "dx_m": 0.00012983333333333334,
+            "n_cells_fluid": 3456,
+            "n_cells_solid": 5184
+          },
+          "r_th_k_per_w": 0.014072674100005976,
+          "dp_pa": 1471.153649142,
+          "f_re_fanning": 20.99722085284254,
+          "f_re_exact_duct": 21.112386181474324,
+          "reynolds": 110.92899112471811,
+          "u_bar_m_s": 0.21403871361020815,
+          "flow_cell_m3_s": 1.62337662338e-07,
+          "flow_cell_target_m3_s": 1.6233766233766235e-07,
+          "heat_applied_w": 0.08430735930735932,
+          "heat_into_fluid_w": 0.08430735930732,
+          "heat_recovered_at_base_w": 0.08430735930736,
+          "energy_balance_error": -4.662936703425657e-13,
+          "base_flux_error": 7.993605777301127e-15,
+          "iterations": 1500,
+          "final_residuals": {
+            "Ux": 4.36633020774e-13,
+            "h_fluid": 1.224756857e-12,
+            "h_solid": 1.67358129246e-11,
+            "p_rgh": 0.661401377477
+          },
+          "flat_last_10pct": {
+            "r_th": 0.0,
+            "dp": 4.07829325865805e-12
+          },
+          "mesh_quality": {
+            "fluid": {
+              "cells": 3456.0,
+              "max_non_orthogonality": 0.0,
+              "max_skewness": 1.41358911619e-13,
+              "max_aspect_ratio": 16.4767376289,
+              "mesh_ok": true
+            },
+            "solid": {
+              "cells": 5184.0,
+              "max_non_orthogonality": 0.0,
+              "max_skewness": 1.25305504673e-13,
+              "max_aspect_ratio": 33.9878460532,
+              "mesh_ok": true
+            }
+          },
+          "seconds": 35.32599257999999,
+          "peak_memory_mb": 513.11328125
+        },
+        "2": {
+          "design_id": "w0394_t0385_h3850_q150",
+          "level": 2,
+          "grid": {
+            "factor": 4,
+            "n_fin": 24,
+            "n_channel": 24,
+            "n_base": 24,
+            "n_fluid_z": 96,
+            "n_x": 12,
+            "lx_m": 0.000779,
+            "dx_m": 6.491666666666667e-05,
+            "n_cells_fluid": 27648,
+            "n_cells_solid": 41472
+          },
+          "r_th_k_per_w": 0.0140562758908059,
+          "dp_pa": 1477.218526596,
+          "f_re_fanning": 21.083782559990755,
+          "f_re_exact_duct": 21.112386181474324,
+          "reynolds": 110.92899112471811,
+          "u_bar_m_s": 0.21403871361020815,
+          "flow_cell_m3_s": 1.62337662338e-07,
+          "flow_cell_target_m3_s": 1.6233766233766235e-07,
+          "heat_applied_w": 0.08430735930735932,
+          "heat_into_fluid_w": 0.0843073593064,
+          "heat_recovered_at_base_w": 0.08430735930736,
+          "energy_balance_error": -1.1378786801685692e-11,
+          "base_flux_error": 7.993605777301127e-15,
+          "iterations": 3000,
+          "final_residuals": {
+            "Ux": 2.90524727996e-12,
+            "h_fluid": 5.60896860742e-12,
+            "h_solid": 4.34878990173e-11,
+            "p_rgh": 0.728319446497
+          },
+          "flat_last_10pct": {
+            "r_th": 4.4108194874326045e-10,
+            "dp": 5.280198500656752e-11
+          },
+          "mesh_quality": {
+            "fluid": {
+              "cells": 27648.0,
+              "max_non_orthogonality": 0.0,
+              "max_skewness": 2.95589802836e-13,
+              "max_aspect_ratio": 16.4566240628,
+              "mesh_ok": true
+            },
+            "solid": {
+              "cells": 41472.0,
+              "max_non_orthogonality": 0.0,
+              "max_skewness": 2.81748039865e-13,
+              "max_aspect_ratio": 34.078284215,
+              "mesh_ok": true
+            }
+          },
+          "seconds": 598.490007746,
+          "peak_memory_mb": 569.51171875
+        }
+      },
+      "gates": {
+        "G1 R_th vs Level 1": {
+          "value": "+0.17%",
+          "limit": "\u00b12%",
+          "pass": true
+        },
+        "G1 \u0394P vs Level 1": {
+          "value": "-0.55%",
+          "limit": "\u00b12%",
+          "pass": true
+        },
+        "G2 R_th production vs fine": {
+          "value": "+0.12%",
+          "limit": "\u00b12%",
+          "pass": true
+        },
+        "G2 \u0394P production vs fine": {
+          "value": "-0.41%",
+          "limit": "\u00b12%",
+          "pass": true
+        },
+        "G3 energy balance: heat into the coolant across the interface vs applied": {
+          "value": "1.1e-09%",
+          "limit": "1%",
+          "pass": true
+        },
+        "G4 final initial residual (Ux, h fluid, h solid)": {
+          "value": "4.3e-11",
+          "limit": "< 1e-8",
+          "pass": true
+        },
+        "G4 R_th and \u0394P flat over the last 10% of iterations": {
+          "value": "4.4e-08%",
+          "limit": "0.1%",
+          "pass": true
+        }
+      }
+    },
+    "w0391_t0388_h3850_q150": {
+      "design": {
+        "w_ch_m": 0.00039099999999999996,
+        "t_fin_m": 0.000388,
+        "h_fin_m": 0.0038499999999999997,
+        "flow_lpm": 1.5
+      },
+      "level1_cfd": {
+        "design_id": "w0391_t0388_h3850_q150",
+        "r_th_k_per_w": 0.013989969626385448,
+        "dp_pa": 1512.73999285052,
+        "f_re_fanning": 21.131186536438737,
+        "reynolds": 111.00746011160189,
+        "n_channels": 77
+      },
+      "levels": {
+        "0": {
+          "design_id": "w0391_t0388_h3850_q150",
+          "level": 0,
+          "grid": {
+            "factor": 1,
+            "n_fin": 6,
+            "n_channel": 6,
+            "n_base": 6,
+            "n_fluid_z": 24,
+            "n_x": 3,
+            "lx_m": 0.000779,
+            "dx_m": 0.00025966666666666667,
+            "n_cells_fluid": 432,
+            "n_cells_solid": 648
+          },
+          "r_th_k_per_w": 0.014081091393005956,
+          "dp_pa": 1479.4626051359999,
+          "f_re_fanning": 20.66634083224348,
+          "f_re_exact_duct": 21.131172654015895,
+          "reynolds": 111.00746011160189,
+          "u_bar_m_s": 0.21568095437959595,
+          "flow_cell_m3_s": 1.62337662338e-07,
+          "flow_cell_target_m3_s": 1.6233766233766235e-07,
+          "heat_applied_w": 0.08430735930735932,
+          "heat_into_fluid_w": 0.08430735930668,
+          "heat_recovered_at_base_w": 0.08430735930736,
+          "energy_balance_error": -8.057665645821999e-12,
+          "base_flux_error": 7.993605777301127e-15,
+          "iterations": 1000,
+          "final_residuals": {
+            "Ux": 3.59347645028e-13,
+            "h_fluid": 3.50523770699e-12,
+            "h_solid": 6.40985155347e-12,
+            "p_rgh": 0.645112706312
+          },
+          "flat_last_10pct": {
+            "r_th": 7.100875443200039e-12,
+            "dp": 4.055644708955697e-12
+          },
+          "mesh_quality": {
+            "fluid": {
+              "cells": 432.0,
+              "max_non_orthogonality": 0.0,
+              "max_skewness": 5.01152087549e-14,
+              "max_aspect_ratio": 16.6586672158,
+              "mesh_ok": true
+            },
+            "solid": {
+              "cells": 648.0,
+              "max_non_orthogonality": 0.0,
+              "max_skewness": 5.561889477e-14,
+              "max_aspect_ratio": 34.0428882183,
+              "mesh_ok": true
+            }
+          },
+          "seconds": 13.747588094999998,
+          "peak_memory_mb": 562.29296875
+        },
+        "1": {
+          "design_id": "w0391_t0388_h3850_q150",
+          "level": 1,
+          "grid": {
+            "factor": 2,
+            "n_fin": 12,
+            "n_channel": 12,
+            "n_base": 12,
+            "n_fluid_z": 48,
+            "n_x": 6,
+            "lx_m": 0.000779,
+            "dx_m": 0.00012983333333333334,
+            "n_cells_fluid": 3456,
+            "n_cells_solid": 5184
+          },
+          "r_th_k_per_w": 0.01401311156410592,
+          "dp_pa": 1504.478599314,
+          "f_re_fanning": 21.015784650657828,
+          "f_re_exact_duct": 21.131172654015895,
+          "reynolds": 111.00746011160189,
+          "u_bar_m_s": 0.21568095437959595,
+          "flow_cell_m3_s": 1.62337662338e-07,
+          "flow_cell_target_m3_s": 1.6233766233766235e-07,
+          "heat_applied_w": 0.08430735930735932,
+          "heat_into_fluid_w": 0.08430735930747,
+          "heat_recovered_at_base_w": 0.08430735930736,
+          "energy_balance_error": 1.3129497489217101e-12,
+          "base_flux_error": 7.993605777301127e-15,
+          "iterations": 1500,
+          "final_residuals": {
+            "Ux": 3.62880562867e-13,
+            "h_fluid": 1.06808035127e-12,
+            "h_solid": 1.60396857492e-11,
+            "p_rgh": 0.708647092639
+          },
+          "flat_last_10pct": {
+            "r_th": 0.0,
+            "dp": 3.988143149058487e-12
+          },
+          "mesh_quality": {
+            "fluid": {
+              "cells": 3456.0,
+              "max_non_orthogonality": 0.0,
+              "max_skewness": 1.23301330639e-13,
+              "max_aspect_ratio": 16.6031576116,
+              "mesh_ok": true
+            },
+            "solid": {
+              "cells": 5184.0,
+              "max_non_orthogonality": 0.0,
+              "max_skewness": 1.00214109716e-13,
+              "max_aspect_ratio": 34.2486223673,
+              "mesh_ok": true
+            }
+          },
+          "seconds": 34.44401316899999,
+          "peak_memory_mb": 512.7890625
+        },
+        "2": {
+          "design_id": "w0391_t0388_h3850_q150",
+          "level": 2,
+          "grid": {
+            "factor": 4,
+            "n_fin": 24,
+            "n_channel": 24,
+            "n_base": 24,
+            "n_fluid_z": 96,
+            "n_x": 12,
+            "lx_m": 0.000779,
+            "dx_m": 6.491666666666667e-05,
+            "n_cells_fluid": 27648,
+            "n_cells_solid": 41472
+          },
+          "r_th_k_per_w": 0.013996901312605963,
+          "dp_pa": 1510.687182696,
+          "f_re_fanning": 21.102511209215233,
+          "f_re_exact_duct": 21.131172654015895,
+          "reynolds": 111.00746011160189,
+          "u_bar_m_s": 0.21568095437959595,
+          "flow_cell_m3_s": 1.62337662338e-07,
+          "flow_cell_target_m3_s": 1.6233766233766235e-07,
+          "heat_applied_w": 0.08430735930735932,
+          "heat_into_fluid_w": 0.08430735930697,
+          "heat_recovered_at_base_w": 0.08430735930736,
+          "energy_balance_error": -4.617750626323414e-12,
+          "base_flux_error": 7.993605777301127e-15,
+          "iterations": 3000,
+          "final_residuals": {
+            "Ux": 2.85238312585e-12,
+            "h_fluid": 5.40660585821e-12,
+            "h_solid": 5.46652730498e-11,
+            "p_rgh": 0.719472790062
+          },
+          "flat_last_10pct": {
+            "r_th": 4.358133853799018e-10,
+            "dp": 4.7660320134923495e-11
+          },
+          "mesh_quality": {
+            "fluid": {
+              "cells": 27648.0,
+              "max_non_orthogonality": 0.0,
+              "max_skewness": 3.31404929852e-13,
+              "max_aspect_ratio": 16.5828897213,
+              "mesh_ok": true
+            },
+            "solid": {
+              "cells": 41472.0,
+              "max_non_orthogonality": 0.0,
+              "max_skewness": 2.96615900082e-13,
+              "max_aspect_ratio": 34.3397544278,
+              "mesh_ok": true
+            }
+          },
+          "seconds": 619.1894832130001,
+          "peak_memory_mb": 569.71875
+        }
+      },
+      "gates": {
+        "G1 R_th vs Level 1": {
+          "value": "+0.17%",
+          "limit": "\u00b12%",
+          "pass": true
+        },
+        "G1 \u0394P vs Level 1": {
+          "value": "-0.55%",
+          "limit": "\u00b12%",
+          "pass": true
+        },
+        "G2 R_th production vs fine": {
+          "value": "+0.12%",
+          "limit": "\u00b12%",
+          "pass": true
+        },
+        "G2 \u0394P production vs fine": {
+          "value": "-0.41%",
+          "limit": "\u00b12%",
+          "pass": true
+        },
+        "G3 energy balance: heat into the coolant across the interface vs applied": {
+          "value": "4.6e-10%",
+          "limit": "1%",
+          "pass": true
+        },
+        "G4 final initial residual (Ux, h fluid, h solid)": {
+          "value": "5.5e-11",
+          "limit": "< 1e-8",
+          "pass": true
+        },
+        "G4 R_th and \u0394P flat over the last 10% of iterations": {
+          "value": "4.4e-08%",
+          "limit": "0.1%",
+          "pass": true
+        }
+      }
+    },
+    "w0356_t0358_h3550_q150": {
+      "design": {
+        "w_ch_m": 0.000356,
+        "t_fin_m": 0.000358,
+        "h_fin_m": 0.0035499999999999998,
+        "flow_lpm": 1.5
+      },
+      "level1_cfd": {
+        "design_id": "w0356_t0358_h3550_q150",
+        "r_th_k_per_w": 0.013292258592810049,
+        "dp_pa": 1990.7428927430253,
+        "f_re_fanning": 21.16206233543625,
+        "reynolds": 110.48406344227557,
+        "n_channels": 84
+      },
+      "levels": {
+        "0": {
+          "design_id": "w0356_t0358_h3550_q150",
+          "level": 0,
+          "grid": {
+            "factor": 1,
+            "n_fin": 6,
+            "n_channel": 6,
+            "n_base": 6,
+            "n_fluid_z": 24,
+            "n_x": 3,
+            "lx_m": 0.000714,
+            "dx_m": 0.000238,
+            "n_cells_fluid": 432,
+            "n_cells_solid": 648
+          },
+          "r_th_k_per_w": 0.013377098327305909,
+          "dp_pa": 1946.888910702,
+          "f_re_fanning": 20.695884254383028,
+          "f_re_exact_duct": 21.162048769764265,
+          "reynolds": 110.48406344227556,
+          "u_bar_m_s": 0.2354953692190597,
+          "flow_cell_m3_s": 1.4880952381e-07,
+          "flow_cell_target_m3_s": 1.488095238095238e-07,
+          "heat_applied_w": 0.07083333333333335,
+          "heat_into_fluid_w": 0.07083333333351,
+          "heat_recovered_at_base_w": 0.07083333333333,
+          "energy_balance_error": 2.4937829579130266e-12,
+          "base_flux_error": -4.718447854656915e-14,
+          "iterations": 1000,
+          "final_residuals": {
+            "Ux": 2.89585953442e-13,
+            "h_fluid": 2.75365933164e-12,
+            "h_solid": 6.58686077045e-12,
+            "p_rgh": 0.621050742531
+          },
+          "flat_last_10pct": {
+            "r_th": 7.474576513288866e-12,
+            "dp": 3.0817570717545095e-12
+          },
+          "mesh_quality": {
+            "fluid": {
+              "cells": 432.0,
+              "max_non_orthogonality": 0.0,
+              "max_skewness": 5.14767542548e-14,
+              "max_aspect_ratio": 16.8707595426,
+              "mesh_ok": true
+            },
+            "solid": {
+              "cells": 648.0,
+              "max_non_orthogonality": 0.0,
+              "max_skewness": 5.14767542548e-14,
+              "max_aspect_ratio": 37.3898013856,
+              "mesh_ok": true
+            }
+          },
+          "seconds": 13.987280114999976,
+          "peak_memory_mb": 555.375
+        },
+        "1": {
+          "design_id": "w0356_t0358_h3550_q150",
+          "level": 1,
+          "grid": {
+            "factor": 2,
+            "n_fin": 12,
+            "n_channel": 12,
+            "n_base": 12,
+            "n_fluid_z": 48,
+            "n_x": 6,
+            "lx_m": 0.000714,
+            "dx_m": 0.000119,
+            "n_cells_fluid": 3456,
+            "n_cells_solid": 5184
+          },
+          "r_th_k_per_w": 0.01331411459350594,
+          "dp_pa": 1979.852201388,
+          "f_re_fanning": 21.046291740362825,
+          "f_re_exact_duct": 21.162048769764265,
+          "reynolds": 110.48406344227556,
+          "u_bar_m_s": 0.2354953692190597,
+          "flow_cell_m3_s": 1.4880952381e-07,
+          "flow_cell_target_m3_s": 1.488095238095238e-07,
+          "heat_applied_w": 0.07083333333333335,
+          "heat_into_fluid_w": 0.0708333333332,
+          "heat_recovered_at_base_w": 0.07083333333333,
+          "energy_balance_error": -1.882605182856878e-12,
+          "base_flux_error": -4.718447854656915e-14,
+          "iterations": 1500,
+          "final_residuals": {
+            "Ux": 3.21596519334e-13,
+            "h_fluid": 9.60688488995e-13,
+            "h_solid": 1.86249971366e-11,
+            "p_rgh": 0.712711631158
+          },
+          "flat_last_10pct": {
+            "r_th": 7.509881605471946e-12,
+            "dp": 3.0304647680168273e-12
+          },
+          "mesh_quality": {
+            "fluid": {
+              "cells": 3456.0,
+              "max_non_orthogonality": 0.0,
+              "max_skewness": 1.27558280893e-13,
+              "max_aspect_ratio": 16.8145432089,
+              "mesh_ok": true
+            },
+            "solid": {
+              "cells": 5184.0,
+              "max_non_orthogonality": 0.0,
+              "max_skewness": 1.30970223249e-13,
+              "max_aspect_ratio": 37.6157622072,
+              "mesh_ok": true
+            }
+          },
+          "seconds": 35.246450702999994,
+          "peak_memory_mb": 512.7421875
+        },
+        "2": {
+          "design_id": "w0356_t0358_h3550_q150",
+          "level": 2,
+          "grid": {
+            "factor": 4,
+            "n_fin": 24,
+            "n_channel": 24,
+            "n_base": 24,
+            "n_fluid_z": 96,
+            "n_x": 12,
+            "lx_m": 0.000714,
+            "dx_m": 5.95e-05,
+            "n_cells_fluid": 27648,
+            "n_cells_solid": 41472
+          },
+          "r_th_k_per_w": 0.013298864932905965,
+          "dp_pa": 1988.036374128,
+          "f_re_fanning": 21.133291409842602,
+          "f_re_exact_duct": 21.162048769764265,
+          "reynolds": 110.48406344227556,
+          "u_bar_m_s": 0.2354953692190597,
+          "flow_cell_m3_s": 1.4880952381e-07,
+          "flow_cell_target_m3_s": 1.488095238095238e-07,
+          "heat_applied_w": 0.07083333333333335,
+          "heat_into_fluid_w": 0.07083333333297,
+          "heat_recovered_at_base_w": 0.07083333333333,
+          "energy_balance_error": -5.129674462978073e-12,
+          "base_flux_error": -4.718447854656915e-14,
+          "iterations": 3000,
+          "final_residuals": {
+            "Ux": 2.74259563568e-12,
+            "h_fluid": 5.20293113423e-12,
+            "h_solid": 5.89463896812e-11,
+            "p_rgh": 0.72336099112
+          },
+          "flat_last_10pct": {
+            "r_th": 3.609352816624778e-10,
+            "dp": 5.4324766907143385e-11
+          },
+          "mesh_quality": {
+            "fluid": {
+              "cells": 27648.0,
+              "max_non_orthogonality": 0.0,
+              "max_skewness": 2.94860770501e-13,
+              "max_aspect_ratio": 16.7940172748,
+              "mesh_ok": true
+            },
+            "solid": {
+              "cells": 41472.0,
+              "max_non_orthogonality": 0.0,
+              "max_skewness": 3.4835074449e-13,
+              "max_aspect_ratio": 37.715853878,
+              "mesh_ok": true
+            }
+          },
+          "seconds": 630.317824757,
+          "peak_memory_mb": 569.20703125
+        }
+      },
+      "gates": {
+        "G1 R_th vs Level 1": {
+          "value": "+0.16%",
+          "limit": "\u00b12%",
+          "pass": true
+        },
+        "G1 \u0394P vs Level 1": {
+          "value": "-0.55%",
+          "limit": "\u00b12%",
+          "pass": true
+        },
+        "G2 R_th production vs fine": {
+          "value": "+0.11%",
+          "limit": "\u00b12%",
+          "pass": true
+        },
+        "G2 \u0394P production vs fine": {
+          "value": "-0.41%",
+          "limit": "\u00b12%",
+          "pass": true
+        },
+        "G3 energy balance: heat into the coolant across the interface vs applied": {
+          "value": "5.1e-10%",
+          "limit": "1%",
+          "pass": true
+        },
+        "G4 final initial residual (Ux, h fluid, h solid)": {
+          "value": "5.9e-11",
+          "limit": "< 1e-8",
+          "pass": true
+        },
+        "G4 R_th and \u0394P flat over the last 10% of iterations": {
+          "value": "3.6e-08%",
+          "limit": "0.1%",
+          "pass": true
+        }
+      }
+    }
+  },
+  "comparisons": [
+    {
+      "pin_id": "pin_circle_d0400_s_t0900_s_l0700_h_fin4000",
+      "pin": {
+        "r_th_k_per_w": 0.014684020902605916,
+        "dp_pa": 1479.7418735459999
+      },
+      "straight_id": "w0394_t0385_h3850_q150",
+      "result": {
+        "pins_vs_straight_pct": 4.344212039982365,
+        "straight_dp_vs_pins_pct": -0.5803866578039996
+      }
+    },
+    {
+      "pin_id": "pin_circle_d0400_s_t0800_s_l0900_h_fin4000",
+      "pin": {
+        "r_th_k_per_w": 0.015244859962205943,
+        "dp_pa": 1518.0262251119998
+      },
+      "straight_id": "w0391_t0388_h3850_q150",
+      "result": {
+        "pins_vs_straight_pct": 8.789970681851278,
+        "straight_dp_vs_pins_pct": -0.8924500495372079
+      }
+    },
+    {
+      "pin_id": "pin_circle_d0400_s_t0800_s_l0700_h_fin4000",
+      "pin": {
+        "r_th_k_per_w": 0.013453415887705922,
+        "dp_pa": 1993.016848158
+      },
+      "straight_id": "w0356_t0358_h3550_q150",
+      "result": {
+        "pins_vs_straight_pct": 1.0462678026515349,
+        "straight_dp_vs_pins_pct": -0.6605386593779738
+      }
+    }
+  ]
+}

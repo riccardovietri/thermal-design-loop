@@ -62,6 +62,9 @@ runs on this machine and repeats the committed 3D numbers.
 
 ## Rules
 - Every tool in `tools/` is a plain function with typed, JSON-serialisable inputs and outputs. No LLM calls in the pipeline.
+- Before any run or study that takes hours: list its assumptions in `docs/ASSUMPTIONS.md` with their basis, compare them with published
+  hardware data, and say what an experienced cold-plate engineer would object to. If a main assumption has no empirical basis, stop and ask
+  Riccardo first (Riccardo, 2026-12-24).
 - A physics change needs: a row in `docs/ASSUMPTIONS.md` or `docs/DECISIONS.md`, and a test against a hand calculation or a published value.
 - Do not weaken a test or a confidence-check limit to make a run pass.
 - Every CFD number must trace to `runs/<study>/<design_id>/`.

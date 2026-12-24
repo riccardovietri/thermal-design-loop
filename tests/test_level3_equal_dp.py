@@ -39,6 +39,13 @@ def test_fins_fill_the_footprint(found):
         assert 60000 // (w + t + 1) < n
 
 
+def test_a_tighter_aspect_limit_is_respected(found):
+    req, fluid, _ = found
+    for d in eq.candidates(req, fluid, 1800.0, range(3300, 3501, 100), max_aspect=9.5):
+        w, t, h = um(d)
+        assert h <= 9.5 * min(w, t)
+
+
 def test_search_is_at_least_as_good_as_a_plain_grid(found):
     req, fluid, cands = found
     grid = [Design(w * 1e-6, t * 1e-6, h * 1e-6, 1.5) for h in range(2800, 4001, 100)
