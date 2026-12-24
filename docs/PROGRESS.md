@@ -7,7 +7,8 @@ On 2026-12-10 the planning files and `prototypes/` moved under `docs/` and the R
 - Level 1 recommends 0.39 / 0.39 / 3.75 mm straight fins: 14.05 mK/W at 1.60 kPa, 6.3% margin on the 15 mK/W objective
   (4,485 designs screened, 18 solved, 1D vs CFD 1.0% mean, 2.9% max).
 - Level 3 stage one (3D OpenFOAM, straight fins) reproduces the Level 1 CFD: +0.17% R_th, −0.54% ΔP on the recommended design,
-  +0.26% / −0.49% on the widest channel. This answers the accuracy concern of issue #24; its in-suite tests through `run_cfd()` are still open.
+  +0.26% / −0.49% on the widest channel. The test suite also checks `run_cfd()` against a separate
+  finite-volume code, within 0.021% on three cases (issue #24, closed).
 - Level 3 stage two (issue #10): the plan view's pin lead does not survive in 3D. At equal ΔP the three pin designs are +4.1%,
   +8.2% (the plan-view pick, dominated by its 0.9 × 0.7 mm neighbour) and −1.6% (a tie within the straight reference's uncertainty
   near 2 kPa), against −2.6%, −4.1%, −5.8% in the plan view. Mesh gate and transient check finished and pass.
@@ -15,12 +16,25 @@ On 2026-12-10 the planning files and `prototypes/` moved under `docs/` and the R
   stratified, 8.0 K above its mean next to the floor, so the floor carries 3.7–5.4% of the heat instead of the 15–21% the plan-view
   network gives it (ASSUMPTIONS V4); the flux along the pin is nearly uniform and the thin pin falls 8.0 K root to tip (straight fin 2.8 K).
 
-**The order of work for both repositories is now in `docs/work-plan.md`** (2026-12-24), with validation first. Issue #11 has an owner; the
-next open pieces are issues #24, #25, #23 and #20. The list below is the older one, kept for its reasoning.
+**The order of work for both repositories is now in `docs/work-plan.md`** (2026-12-24), with validation first. Issue #11 has an owner.
+**Pieces 2 to 5 of that plan (issues #24, #25, #23, #20) are done**, merged 2026-12-24 as pull requests #36 to #39. Next open here:
+piece 9, straight fins in 3D at each pin design's ΔP (an agent can finish it alone, hours of compute), and piece 8, the options study
+for issue #22 (Riccardo chooses the rule). Pieces 6 and 7 are in thermal-mcp-server.
+
+What those four changed for anyone running the code:
+- `run_cfd()` and the 1D screen refuse impossible inputs, and `run_cfd()` refuses Re > 2000. A study with a flow-sensitivity point above
+  that limit stops with an error.
+- `planview_sweep --extend` reuses a result only if its recorded inputs and solver version match. The committed results have no such
+  record, so the first `--extend` solves all 78 designs again (about 5 min). Re-solved on Linux they agree with the committed values
+  within 0.05% on R_th and 0.13% on ΔP, with the same picks.
+- With `entrance_effects=True`, peak R_th uses the local h at the outlet: 18.84 instead of 18.49 mK/W on the recommended design. Average
+  R_th and all published numbers are unchanged.
+
+The list below is the older one, kept for its reasoning.
 
 Earlier list: (1) issue #11, a measured plate, the main gap; (2) a 3D pin sweep over shorter and thicker pins, which the
 stratification argument says should lose less (not run); (3) an equal-ΔP straight-fin design run in 3D at each pin design's ΔP,
-to replace the interpolated straight reference near 2 kPa; (4) code issues #20, #22, #23, #24, #25, each with a failing test first.
+to replace the interpolated straight reference near 2 kPa; (4) code issue #22 (#20, #23, #24 and #25 are done).
 
 `level3/` also runs in a cloud session (2026-12-23): on a root host the solver drops to an ordinary user, and peak memory falls back
 to cgroup v1. Setup is in `.claude/skills/verify/SKILL.md`; `validation/level3_smoke.py` repeats the committed coarse and production
@@ -97,9 +111,8 @@ Lowest ΔP meeting the threshold: 0.55 / 0.44 / 4.0 mm → 18.47 mK/W at 0.70 kP
 Slot jets at 1.5 LPM with ≥ 0.1 mm features: best 23.8 mK/W at 0.49 kPa; none meets the 20 mK/W threshold.
 
 ## Open items
-- Open code findings of the 2026-11-18 review, each with a failing test to write first: #20 (entrance option: peak temperature
-  uses length-mean h), #22 (selection guard depends on front sampling), #23 (plan-view reuse ignores operating conditions and
-  solver settings), #25 (input validation and laminar limit at the solver boundary). #21 is fixed (pull request #28).
+- Open code finding of the 2026-11-18 review: #22 (selection guard depends on front sampling). #20, #21, #23, #24 and #25 are fixed.
+- The slot-jet and Level 3 solvers have no input checks like those of issue #25, and their saved results no record like that of #23.
 - CLIs exist for screen_1d, mesh, postprocess and run_study; run_cfd, check_confidence, pareto and report are functions only (#14).
 - The energy-balance check passes at 1e-12 because the base temperature field is linear near the chip interface;
   it is a real check but a weak one.
