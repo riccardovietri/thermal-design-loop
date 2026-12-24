@@ -187,3 +187,65 @@ def test_entrance_effects_vanish_for_a_long_plate():
     assert r.nu_factor_combined == pytest.approx(1.0, abs=1e-3)
     assert r.r_th_k_per_w == pytest.approx(fd.r_th_k_per_w, rel=1e-3)
     assert r.dp_pa == pytest.approx(fd.dp_pa, rel=1e-4)
+
+
+# --- issue #20: peak base temperature in developing flow uses the local h, not its length-mean ---
+
+WIDEST = Design(1.0e-3, 0.3e-3, 2.0e-3, 1.5)
+RECOMMENDED = Design(0.3873e-3, 0.3873e-3, 3.75e-3, 1.5)
+
+
+def _local_rise(design, req, x):
+    """Base temperature rise above the inlet per watt at distance x from the inlet, written out from the definitions."""
+    w, t, h = design.w_ch_m, design.t_fin_m, design.h_fin_m
+    n, length = design.n_channels(req.footprint_width_m), req.flow_length_m
+    dh, sqrt_a, eps = 2 * w * h / (w + h), math.sqrt(w * h), min(w, h) / max(w, h)
+    pr = FLUID.cp * FLUID.mu / FLUID.k
+    u = design.flow_lpm / 60e3 / (n * w * h)
+    z_star = x * FLUID.mu / (FLUID.rho * u * sqrt_a**2 * pr)  # x / (sqrt(A) Re_sqrtA Pr)
+    htc = nu_combined_sqrt_a(eps, z_star, pr, nu_fd=nu_h1(eps) * sqrt_a / dh) * FLUID.k / sqrt_a
+    m = math.sqrt(2 * htc / (req.solid_k * t))
+    wetted = w + 2 * h * math.tanh(m * h) / (m * h)
+    base = req.base_thickness_m / (req.solid_k * n * (w + t) * length)
+    return base + 1 / (n * length * htc * wetted) + x / length / (FLUID.rho * FLUID.cp * design.flow_lpm / 60e3)
+
+
+@pytest.mark.parametrize("design", [RECOMMENDED, WIDEST])
+def test_peak_temperature_is_the_maximum_of_the_local_profile(design):
+    r = analyze_1d(design, REQ, FLUID, entrance_effects=True)
+    profile = [_local_rise(design, REQ, x) for x in np.linspace(0, REQ.flow_length_m, 2001)[1:]]
+    assert r.r_th_max_k_per_w == pytest.approx(max(profile), rel=1e-9)
+    # h falls and the coolant warms along the channel, so the peak sits at the outlet, above the length-mean estimate
+    assert profile == sorted(profile)
+    assert r.r_th_max_k_per_w > r.r_base + r.r_conv + 2 * r.r_caloric
+
+
+def test_peak_temperature_hand_worked_at_the_outlet():
+    """0.5 mm channels and fins, 2 mm tall, 60 mm long, 1.5 LPM, worked step by step at x = L:
+    60 channels, U = 0.41667 m/s, Pr = 11.471, z* = 0.017316; f Re = 22.772 and Nu_H1 = 5.3327 at aspect ratio 0.25;
+    Nu on sqrt(A): Graetz 7.1079, f(Pr) = 0.30845, m = 5.9912, combined 7.1094 -> h = 3419.6 W/m2K, fin efficiency 0.95572;
+    base 1.4245 + convection 18.7908 + coolant 10.0001 = 30.2154 mK/W."""
+    r = analyze_1d(Design(0.5e-3, 0.5e-3, 2e-3, 1.5), REQ, FLUID, entrance_effects=True)
+    assert r.r_th_max_k_per_w == pytest.approx(30.2154e-3, rel=1e-5)
+
+
+def test_peak_temperature_developed_limit():
+    """In a channel far longer than its entrance length the peak is the fully developed one."""
+    d, long_req = Design(0.42e-3, 0.44e-3, 4e-3, 1.5), Requirements(1000.0, 0.060, 60.0, 0.002, 390.0, 40.0, 5e6, "PG25")
+    r, fd = analyze_1d(d, long_req, FLUID, entrance_effects=True), analyze_1d(d, long_req, FLUID)
+    assert r.r_th_max_k_per_w == pytest.approx(fd.r_th_max_k_per_w, rel=1e-6)
+
+
+def test_peak_temperature_developing_limit():
+    """Channel so short that the outlet is still deep in the entrance region: h ~ x^(-1/2), so 1/h at the outlet is 3/2 of the
+    length-mean of 1/h that the average resistance uses (isothermal solid, so fin efficiency is 1)."""
+    d, short = Design(4e-3, 0.5e-3, 4e-3, 1.5), Requirements(1000.0, 0.060, 1e-6, 0.002, 1e9, 40.0, 5e6, "PG25")
+    r = analyze_1d(d, short, FLUID, entrance_effects=True)
+    local_conv = r.r_th_max_k_per_w - r.r_base - 2 * r.r_caloric
+    assert local_conv / r.r_conv == pytest.approx(1.5, rel=0.02)
+
+
+def test_peak_temperature_is_between_developed_and_mean_estimates():
+    for d in (RECOMMENDED, WIDEST, Design(0.42e-3, 0.44e-3, 4e-3, 1.5)):
+        r, fd = analyze_1d(d, REQ, FLUID, entrance_effects=True), analyze_1d(d, REQ, FLUID)
+        assert r.r_base + r.r_conv + 2 * r.r_caloric < r.r_th_max_k_per_w <= fd.r_th_max_k_per_w
