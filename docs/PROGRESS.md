@@ -19,8 +19,10 @@ Next, in order: (1) issue #11, a measured plate, the main gap; (2) a 3D pin swee
 stratification argument says should lose less (not run); (3) an equal-ΔP straight-fin design run in 3D at each pin design's ΔP,
 to replace the interpolated straight reference near 2 kPa; (4) code issues #20, #22, #23, #24, #25, each with a failing test first.
 
-Known portability limits of `level3/` (not fixed): it assumes a non-root user (OpenFOAM coded sources refuse root) and cgroup v2
-(`/sys/fs/cgroup/memory.peak`). It was developed on macOS with Docker Desktop. `run_study.py --plot-only` needs `runs/` from one full run.
+`level3/` also runs in a cloud session (2026-12-23): on a root host the solver drops to an ordinary user, and peak memory falls back
+to cgroup v1. Setup is in `.claude/skills/verify/SKILL.md`; `validation/level3_smoke.py` repeats the committed coarse and production
+results there. Not tried in the cloud: the fine mesh and the pin cases. `--launch-long` still uses the macOS `caffeinate`, and
+`run_study.py --plot-only` needs `runs/` from one full run.
 
 ## Open questions
 - Entrance effects (issue #12, closed): with the correction applied, the selection rule would stop at 0.42 / 0.39 / 3.75 mm
