@@ -1,4 +1,7 @@
-"""Toolchain validation: fully developed laminar flow + H1 heat transfer in a rectangular duct.
+"""Toolchain verification: fully developed laminar flow + H1 heat transfer in a rectangular duct.
+
+This assembles its own fluid-only problem to check gmsh, scikit-fem and the element choice. It never calls the production
+conjugate solver (tools/run_cfd.py); `validation/level1_conjugate.py` and `tests/test_conjugate.py` cover that.
 
 Geometry/mesh: gmsh. Solve: scikit-fem (P2 triangles). Reference: Shah & London (1978),
 Fanning f*Re and Nu_H1 for rectangular ducts.

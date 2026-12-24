@@ -180,15 +180,16 @@ Full tables, gates and the mesh and transient checks: [`summary.md`](examples/ou
 `uv run python validation/duct_fully_developed.py` solves laminar flow and heat transfer in rectangular ducts at four aspect ratios
 and reproduces the Shah & London reference values for f·Re and Nu to within 0.008%. This verifies the toolchain (gmsh, scikit-fem,
 the element choice) on a separate fluid-only problem. It does not call the production conjugate solver (`tools/run_cfd.py`), whose
-own tests are looser (0.2% on f·Re, 5% on a limiting Nusselt number).
+older tests are looser (0.2% on f·Re, 5% on a limiting Nusselt number).
 
-The production conjugate solver is checked against an independent code instead: a 3D conjugate OpenFOAM model reproduces the 2D CFD
+The production conjugate solver is checked against two independent codes instead. The test suite compares it with a separate
+finite-volume solution of the same cross-section problem on three cases, to within 0.1% on thermal resistance and pressure drop
+(`uv run python validation/level1_conjugate.py`). A 3D conjugate OpenFOAM model reproduces the 2D CFD
 on two straight-fin designs within 0.3% on thermal resistance and 0.6% on pressure drop. `level3/` solves the same conjugate problem
 in 3D, on the recommended design and the widest-channel design, and agrees with it to +0.17% and +0.26% on thermal resistance
 and −0.54% and −0.49% on pressure drop ([summary](examples/output/level3_straight_validation/summary.md);
 `uv run python validation/level3_straight.py` re-checks the saved gates). Two codes agreeing shows the equations are solved
-correctly, not that they describe a real plate. A benchmark that runs through `run_cfd()` inside the test suite is still open
-([issue #24](https://github.com/riccardovietri/thermal-design-loop/issues/24)).
+correctly, not that they describe a real plate.
 
 The residual and energy-balance rows of the report's confidence checks are conservation and consistency checks. They pass close to
 machine precision partly by construction, so they show each solve is self-consistent, not that the thermal model is accurate.

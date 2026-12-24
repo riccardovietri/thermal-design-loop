@@ -16,7 +16,8 @@ Instructions for any coding agent (or person) picking this project up cold.
 - `uv sync` then `uv run pytest` (must pass before any commit).
 - `uv run python run_study.py examples/gpu_coldplate.yaml --out examples/output/gpu_coldplate` — the whole Level 1 study, about 5 s (regenerates the committed example output).
   `--plot-only` redraws its three figures from `results.json` and `runs/` without CFD.
-- `uv run python validation/duct_fully_developed.py` — Level 1 solver validation against Shah & London.
+- `uv run python validation/duct_fully_developed.py` — toolchain verification (gmsh, scikit-fem) on fluid-only ducts against Shah & London.
+- `uv run python validation/level1_conjugate.py` — the production Level 1 conjugate solver against a separate finite-volume code, about 2 s.
 - `uv run python validation/level2_thermal_entrance.py` — Level 2 solver validation (developing flow between plates), about 20 s.
 - `uv run python -m level2.slot_jet --slot_mm 0.3 --gap_mm 0.6 --pitch_mm 6 --flow_lpm 1.5` — one slot-jet case with a field plot
   (`--cells 25 --out docs/figures/slot_jet_example` reproduces the docs example exactly).
