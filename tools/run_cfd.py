@@ -12,7 +12,7 @@ import numpy as np
 from skfem import Basis, BilinearForm, ElementTriP2, FacetBasis, Functional, LinearForm, MeshTri, asm, condense, solve
 from skfem.helpers import dot, grad
 
-from .types import CfdResult, Design, Fluid, Requirements, to_dict
+from .types import RE_LAMINAR_LIMIT, CfdResult, Design, Fluid, Requirements, check_inputs, to_dict
 
 
 @BilinearForm
@@ -36,6 +36,18 @@ def _dtdy(w):
 
 
 def run_cfd(design: Design, req: Requirements, fluid: Fluid, mesh_path: Path, out_dir: Path | None = None) -> CfdResult:
+    check_inputs(design, req, fluid)
+    h = design.h_fin_m
+    n_ch = design.n_channels(req.footprint_width_m)
+    area_half = design.w_ch_m / 2 * h
+    vdot = design.flow_lpm / 60e3
+    w_mean = vdot / (2 * n_ch * area_half)
+    dh = 2 * design.w_ch_m * h / (design.w_ch_m + h)
+    reynolds = fluid.rho * w_mean * dh / fluid.mu
+    if reynolds > RE_LAMINAR_LIMIT:
+        raise ValueError(f"{design.design_id}: Reynolds number {reynolds:.0f} is above the laminar limit {RE_LAMINAR_LIMIT:.0f}; "
+                         "this solver has no turbulence model")
+
     data = np.load(mesh_path)
     m = MeshTri(np.ascontiguousarray(data["p"]), np.ascontiguousarray(data["t"]))
     fluid_el = np.nonzero(data["fluid"])[0]
@@ -45,10 +57,9 @@ def run_cfd(design: Design, req: Requirements, fluid: Fluid, mesh_path: Path, ou
     basis_f = Basis(m, elem, elements=fluid_el)
     basis_s = Basis(m, elem, elements=solid_el)
 
-    t2, tb, h = design.t_fin_m / 2, req.base_thickness_m, design.h_fin_m
+    t2, tb = design.t_fin_m / 2, req.base_thickness_m
     half_pitch = t2 + design.w_ch_m / 2
     tol = 1e-6 * half_pitch
-    n_ch = design.n_channels(req.footprint_width_m)
     length = req.flow_length_m
 
     # --- momentum ---
@@ -63,13 +74,8 @@ def run_cfd(design: Design, req: Requirements, fluid: Fluid, mesh_path: Path, ou
     k_f, m_f, f_f = asm(_laplace, basis_f), asm(_mass, basis_f), asm(_unit, basis_f)
     u = solve(*condense(k_f, f_f, D=fixed))
     int_u = f_f @ u  # m^4, half channel
-    area_half = design.w_ch_m / 2 * h
-    vdot = design.flow_lpm / 60e3
     grad_p = fluid.mu * vdot / (2 * n_ch * int_u)  # Pa/m
     dp = grad_p * length
-    w_mean = vdot / (2 * n_ch * area_half)
-    dh = 2 * design.w_ch_m * h / (design.w_ch_m + h)
-    reynolds = fluid.rho * w_mean * dh / fluid.mu
     f_re = dh**2 / (2 * int_u / area_half)
 
     # --- energy ---

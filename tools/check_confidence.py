@@ -3,10 +3,10 @@ from pathlib import Path
 
 from .mesh import mesh
 from .run_cfd import run_cfd
-from .types import CfdResult, Design, Fluid, Requirements
+from .types import RE_LAMINAR_LIMIT, CfdResult, Design, Fluid, Requirements
 
 LIMITS = {"mesh_r_th_change_pct": 1.0, "mesh_dp_change_pct": 1.0, "linear_residual_rel": 1e-8, "base_flux_error_pct": 1.0,
-          "max_reynolds": 2000.0, "min_mesh_quality_sicn": 0.3}
+          "max_reynolds": RE_LAMINAR_LIMIT, "min_mesh_quality_sicn": 0.3}
 
 
 def run_failures(result: CfdResult, mesh_quality_sicn: float) -> list[str]:

@@ -12,10 +12,12 @@ from pathlib import Path
 import gmsh
 import numpy as np
 
-from .types import Design, MeshInfo, to_dict
+from .types import Design, MeshInfo, require_positive, to_dict
 
 
 def mesh(design: Design, base_thickness_m: float, out_dir: Path, cells_across_half_channel: int = 8) -> MeshInfo:
+    require_positive(w_ch_m=design.w_ch_m, t_fin_m=design.t_fin_m, h_fin_m=design.h_fin_m, base_thickness_m=base_thickness_m,
+                     cells_across_half_channel=cells_across_half_channel)
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     mm = 1e3

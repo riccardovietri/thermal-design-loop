@@ -1,10 +1,30 @@
 """pareto: non-dominated filtering and shortlist selection for two minimised objectives."""
 import numpy as np
 
+from .types import require_positive
+
+
+def _candidates(candidates, dp_budget_pa, **limits) -> list[tuple[float, float]]:
+    """(dp_pa, r_th_k_per_w) pairs as floats, after checking them and the rule's limits; a limit of None means not set."""
+    require_positive(dp_budget_pa=dp_budget_pa, **{k: v for k, v in limits.items() if v is not None})
+    pts = [(float(dp), float(r)) for dp, r in candidates]
+    for n, (dp, r) in enumerate(pts):
+        require_positive(**{f"candidate {n} dp_pa": dp, f"candidate {n} r_th_k_per_w": r})
+    return pts
+
+
+def _positive_logs(values) -> np.ndarray:
+    values = np.asarray(values, float)
+    if not (np.isfinite(values) & (values > 0)).all():
+        raise ValueError(f"front values must be finite and positive, got {values.tolist()}")
+    return np.log10(values)
+
 
 def pareto_indices(x, y) -> list[int]:
     """Indices of non-dominated points when minimising both x and y, sorted by x."""
     x, y = np.asarray(x, float), np.asarray(y, float)
+    if x.shape != y.shape or not (np.isfinite(x).all() and np.isfinite(y).all()):
+        raise ValueError("pareto_indices needs two equally long lists of finite numbers")
     order = np.lexsort((y, x))
     front, best_y = [], np.inf
     for i in order:
@@ -16,7 +36,7 @@ def pareto_indices(x, y) -> list[int]:
 
 def spread_along_front(x_front, n: int) -> list[int]:
     """Pick up to n positions along a front (sorted by x), evenly spaced in log10(x), endpoints included."""
-    logx = np.log10(np.asarray(x_front, float))
+    logx = _positive_logs(x_front)
     if len(logx) <= n:
         return list(range(len(logx)))
     targets = np.linspace(logx[0], logx[-1], n)
@@ -31,7 +51,7 @@ def spread_along_front(x_front, n: int) -> list[int]:
 
 def knee_index(x_front, y_front) -> int:
     """Knee of a front: the point farthest from the chord between its endpoints, in log-log space."""
-    lx, ly = np.log10(np.asarray(x_front, float)), np.log10(np.asarray(y_front, float))
+    lx, ly = _positive_logs(x_front), _positive_logs(y_front)
     if len(lx) < 3:
         return 0
     dx, dy = lx[-1] - lx[0], ly[-1] - ly[0]
@@ -46,7 +66,7 @@ def recommend(candidates, dp_budget_pa: float, r_th_target: float | None) -> dic
     If none meets the target (or there is no target), pick the lowest r_th within budget ("fallback_lowest_r_th").
     Ties break on the other objective. Returns {"index": position in candidates, "rule": name}.
     """
-    pts = [(float(dp), float(r)) for dp, r in candidates]
+    pts = _candidates(candidates, dp_budget_pa, r_th_target=r_th_target)
     in_budget = [i for i, (dp, _) in enumerate(pts) if dp <= dp_budget_pa]
     if not in_budget:
         raise ValueError("No candidate meets the pressure-drop budget.")
@@ -59,6 +79,9 @@ def recommend(candidates, dp_budget_pa: float, r_th_target: float | None) -> dic
 
 def marginal_return(dp_i: float, r_i: float, dp_j: float, r_j: float) -> float:
     """Return of moving from i to a higher-ΔP point j: e = -ln(R_j / R_i) / ln(ΔP_j / ΔP_i) (log-log slope, sign flipped)."""
+    require_positive(dp_i=dp_i, r_i=r_i, dp_j=dp_j, r_j=r_j)
+    if dp_i == dp_j:
+        raise ValueError(f"no marginal return between designs with the same pressure drop ({dp_i:g} Pa)")
     return float(-np.log(r_j / r_i) / np.log(dp_j / dp_i))
 
 
@@ -76,7 +99,7 @@ def recommend_marginal_return(candidates, dp_budget_pa: float, r_th_threshold: f
     "steps": [{"from": i, "returns": [{"to": j, "return": e}, ...], "to": j or None}, ...]}; all indices are positions in
     candidates. The last step has "to": None (no further point reaches the cut-off).
     """
-    pts = [(float(dp), float(r)) for dp, r in candidates]
+    pts = _candidates(candidates, dp_budget_pa, r_th_threshold=r_th_threshold, r_th_objective=r_th_objective, cutoff=cutoff)
     in_budget = [i for i, (dp, _) in enumerate(pts) if dp <= dp_budget_pa]
     if not in_budget:
         raise ValueError("No candidate meets the pressure-drop budget.")
@@ -119,11 +142,13 @@ def recommend_marginal_return_objective(candidates, dp_budget_pa: float, r_th_th
     Returns the keys of recommend_marginal_return (each listed return also carries "skipped") plus "walk_stop" (where the
     walk stopped), "objective_step" ({"from", "to"} or None), "objective_unreachable", "cutoff" and "min_dp_ratio".
     """
-    pts = [(float(dp), float(r)) for dp, r in candidates]
+    pts = _candidates(candidates, dp_budget_pa, r_th_threshold=r_th_threshold, r_th_objective=r_th_objective, cutoff=cutoff)
     in_budget = [i for i, (dp, _) in enumerate(pts) if dp <= dp_budget_pa]
     if not in_budget:
         raise ValueError("No candidate meets the pressure-drop budget.")
     eligible = [i for i in in_budget if r_th_threshold is not None and pts[i][1] <= r_th_threshold]
+    if min_dp_ratio is not None and not 1 <= min_dp_ratio < np.inf:
+        raise ValueError(f"min_dp_ratio must be a finite number of at least 1, or None, got {min_dp_ratio!r}")
     meets_obj = lambda i: r_th_objective is not None and pts[i][1] <= r_th_objective
 
     def result(index, rule, front, steps, walk_stop=None, objective_step=None, unreachable=False):
@@ -201,6 +226,7 @@ def capacity_ratios(dp_pa: float, r_th_k_per_w: float, heat_load_w: float, flow_
     threshold × heat load (20 K for 20 mK/W at 1 kW) divided by R_th; capacity_kw_per_kpa = capacity_kw / (ΔP / 1000);
     kw_per_pumping_w = heat_load / (ΔP × volumetric flow) / 1000, heat load in kW per watt of hydraulic pumping power.
     """
+    require_positive(dp_pa=dp_pa, r_th_k_per_w=r_th_k_per_w, heat_load_w=heat_load_w, flow_m3_s=flow_m3_s, r_th_threshold=r_th_threshold)
     capacity_kw = r_th_threshold * heat_load_w / r_th_k_per_w / 1e3
     return {"capacity_kw": capacity_kw, "capacity_kw_per_kpa": capacity_kw / (dp_pa / 1e3),
             "kw_per_pumping_w": heat_load_w / (dp_pa * flow_m3_s) / 1e3}

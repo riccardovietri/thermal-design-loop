@@ -28,9 +28,8 @@ import math
 from scipy.integrate import quad
 
 from .fluids import fluid_props
-from .types import Design, DesignSpace, Fluid, Requirements, Screen1DEntranceResult, Screen1DResult, to_dict
-
-RE_LAMINAR_LIMIT = 2000.0
+from .types import (RE_LAMINAR_LIMIT, Design, DesignSpace, Fluid, Requirements, Screen1DEntranceResult, Screen1DResult,
+                    check_inputs, to_dict)
 
 
 def f_re_fanning(alpha: float) -> float:
@@ -45,6 +44,7 @@ def nu_h1(alpha: float) -> float:
 
 def analyze_1d(design: Design, req: Requirements, fluid: Fluid, space: DesignSpace | None = None,
                entrance_effects: bool = False) -> Screen1DResult:
+    check_inputs(design, req, fluid)
     w, t, h = design.w_ch_m, design.t_fin_m, design.h_fin_m
     n, length = design.n_channels(req.footprint_width_m), req.flow_length_m
     alpha = min(w, h) / max(w, h)

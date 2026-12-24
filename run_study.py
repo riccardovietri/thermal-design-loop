@@ -22,7 +22,7 @@ from tools.report import (parity_stats, plot_cutoff_sensitivity, plot_local_retu
                           write_report)
 from tools.run_cfd import run_cfd
 from tools.screen_1d import screen_1d
-from tools.types import CfdResult, Design, DesignSpace, Requirements, Screen1DResult, to_dict
+from tools.types import CfdResult, Design, DesignSpace, Requirements, Screen1DResult, check_unique_ids, to_dict
 
 
 def _levels(spec) -> tuple[float, ...]:
@@ -65,6 +65,8 @@ def run_study(config: Path, out_dir: Path | None = None, runs_dir: Path | None =
     whole_front = opts["n_cfd"] in ("all", None)
     shortlist = front if whole_front else [front[i] for i in spread_along_front([s.dp_pa for s in front], opts["n_cfd"])]
 
+    check_unique_ids(s.design for s in shortlist)
+
     t0 = time.perf_counter()
     pairs, qualities, excluded, solved = [], [], [], []
     for s in shortlist:
@@ -106,6 +108,7 @@ def run_study(config: Path, out_dir: Path | None = None, runs_dir: Path | None =
     cells = opts["mesh_cells_across_half_channel"]
     rec_design = recommended[0].design
     flows = sorted(set(opts.get("flow_sensitivity_lpm", [])) | {rec_design.flow_lpm})
+    check_unique_ids(replace(rec_design, flow_lpm=q) for q in flows)
     sens_dir = runs_dir / "_flow_sensitivity"
     sens_mesh = mesh(rec_design, req.base_thickness_m, sens_dir / "mesh", cells)
     sensitivity = []
