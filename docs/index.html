@@ -43,6 +43,7 @@ th { font-weight: 600; color: var(--muted); font-size: 0.85rem; }
 td.n { white-space: nowrap; }
 hr { border: 0; border-top: 1px solid var(--rule); width: 100%; margin: 26px 0 0; }
 .small { font-size: 0.9rem; color: var(--muted); }
+.update { border-left: 3px solid var(--muted); padding: 0.2rem 0 0.2rem 1rem; }
 </style>
 </head>
 <body>
@@ -50,8 +51,10 @@ hr { border: 0; border-top: 1px solid var(--rule); width: 100%; margin: 26px 0 0
   <h1>Choosing a cold plate for a 1 kW chip</h1>
   <p class="byline">Riccardo Vietri, November 2026. Code and full results: <a href="https://github.com/riccardovietri/thermal-design-loop">github.com/riccardovietri/thermal-design-loop</a></p>
 
+  <p class="update"><strong>Update, December 2026.</strong> The choice of fins on this page is superseded. This study heats the whole 60 × 60 mm plate evenly and leaves out the interface material, which is milder than a real chip. On a more representative problem the pick is 0.21 mm gaps, 0.20 mm fins, 4.0 mm tall (<a href="https://github.com/riccardovietri/thermal-design-loop#readme">new results and their limits</a>). The solver checks below still stand, and so does the reason these round pins lose.</p>
+
   <p>This study picks a fin geometry for a liquid cold plate under a 1 kW chip, and asks how much simulation that choice needs. A 1D thermal-hydraulic model screens straight-fin designs, and conjugate CFD checks the shortlist.</p>
-  <p>Under the same fully developed assumptions, the two models agree closely. That agreement is not yet enough to trust the recommendation. It meets the preferred thermal target with a 6.3% margin, but no measured plate has confirmed the model yet. An apparent advantage for circular pins in a simpler 2D model did not survive a 3D check.</p>
+  <p>Under the same fully developed assumptions, the two models agree closely. That agreement is not yet enough to trust the recommendation. It meets the preferred thermal target with a 6.3% margin, but no comparison with a measured plate is published here yet. An apparent advantage for circular pins in a simpler 2D model did not survive a 3D check.</p>
   <p class="small">How it was built: I set the requirements, made the modelling decisions and reviewed the results. Claude, Anthropic's AI model, wrote most of the code and ran the simulations under that direction. The pipeline itself is deterministic and calls no language model. Each solver was checked against a known solution before its results were used.</p>
 
   <figure><img src="img/l1_pareto.png" alt="Thermal resistance against pressure drop for straight-fin cold plates, with the pressure budget, the must-meet threshold and the objective marked, and the recommended design circled at 14.0 mK/W and 1.60 kPa.">
@@ -183,8 +186,8 @@ hr { border: 0; border-top: 1px solid var(--rule); width: 100%; margin: 26px 0 0
   <h2>Next checks</h2>
   <ol>
     <li><a href="https://github.com/riccardovietri/thermal-design-loop/issues/12">The full three-dimensional duct.</a> The tall-fin check of entrance effects agrees with the 1D correction between parallel plates. What it does not cover is development in the real duct, with its floor, cover and corners, and the losses in the inlet and outlet manifolds.</li>
-    <li><a href="https://github.com/riccardovietri/thermal-design-loop/issues/11">A measured plate.</a> This needs a published test with complete geometry. The closest one found [2] does not publish its base thickness.</li>
-    <li>Shorter and thicker pins. The 3D check covered tall, thin pins chosen by a model that could not see why they fail. A pin sweep in 3D would say whether any pin array beats straight fins here.</li>
+    <li><a href="https://github.com/riccardovietri/thermal-design-loop/issues/11">A measured plate.</a> This needs a published test with complete geometry. The first one tried [2] does not publish its base thickness.</li>
+    <li>Other pins. The 3D check covered tall, thin round pins chosen by a model that could not see why they fail. Shorter, thicker and slim diamond pins have not been run, so this study does not show that straight fins beat every pin array.</li>
   </ol>
 
   <hr>

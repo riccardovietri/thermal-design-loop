@@ -45,7 +45,6 @@ def plot_front(study: dict, out: Path) -> None:
         lo, hi = 0.2, 24
         ax.set_xlim(lo, hi)
         ps.plain_log_ticks(ax, lo, hi, ticks=(0.2, 0.5, 1, 2, 5, 10, 20))
-        w, l = study["sources_m"][name]
         ax.set_title(f"1 kW over {source_text(study, name)}")
         ax.set_xlabel("Pressure drop in the fins (kPa)")
     axes[0].set_ylabel("Heated face to inlet (mK/W)")
@@ -129,8 +128,8 @@ def plot_maps(study: dict, maps: dict, out: Path) -> None:
 
 
 def summary(study: dict) -> str:
-    p, t, m, plates = study["problem"], study["targets"], study["model"], study["plates"]
-    side, split, same, old = plates["side"], plates["split"], plates["side_fins_split"], plates["earlier"]
+    p, t, plates = study["problem"], study["targets"], study["plates"]
+    side, same, old = plates["side"], plates["side_fins_split"], plates["earlier"]
     get = lambda q, src, key: MK * q["cases"][src][key]
     verdict = lambda v: "meets want" if v <= t["want"] else ("meets must" if v <= t["must"] else "misses must")
     lo, hi = flat_range(study["front"], side["cases"]["even"]["centre"], 0.10)

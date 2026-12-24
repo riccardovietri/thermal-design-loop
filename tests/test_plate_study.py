@@ -45,6 +45,13 @@ def test_search_stops_if_the_quick_estimate_ever_reads_low():
         rp.search(rows, 5000.0, lambda batch: [truth[r["design_id"]] for r in batch])
 
 
+def test_search_holds_the_solved_pressure_to_the_limit():
+    """The 1D screen lets fins through slightly above the limit, so the CFD pressure decides: 5,010 Pa is over 5,000, however good the fin."""
+    rows = [{"design_id": "over", "h_eff_1d": 9e4, "dp_side_1d": 4990.0}, {"design_id": "fits", "h_eff_1d": 8e4, "dp_side_1d": 4980.0}]
+    solved = {"over": {"h_eff_w_m2k": 9e4, "dp_pa": 5010.0}, "fits": {"h_eff_w_m2k": 8e4, "dp_pa": 4990.0}}
+    assert rp.search(rows, 5000.0, lambda now: [{**r, **solved[r["design_id"]]} for r in now])["design_id"] == "fits"
+
+
 def test_search_with_nothing_inside_the_limit():
     rows, truth = fake_rows(2)
     with pytest.raises(ValueError):

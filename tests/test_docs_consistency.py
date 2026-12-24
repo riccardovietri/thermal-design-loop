@@ -1,4 +1,4 @@
-"""Published text (README.md, docs/index.html, the heated-width row of docs/ASSUMPTIONS.md) against the committed results.
+"""Published text (README.md, docs/first-study.md, docs/index.html, the heated-width row of docs/ASSUMPTIONS.md) against the committed results.
 
 Every expected number is derived from the committed results files (or, for the screen counts, from re-running the analytic
 1D screen on the committed requirements file, as `run_study.py --plot-only` does). Nothing the study produces is hard-coded
@@ -24,9 +24,10 @@ from validation.level1_conjugate import GATE_PCT
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "examples" / "output"
-TEXT = {"README.md": ROOT / "README.md", "docs/index.html": ROOT / "docs" / "index.html",
+TEXT = {"README.md": ROOT / "README.md", "docs/first-study.md": ROOT / "docs" / "first-study.md", "docs/index.html": ROOT / "docs" / "index.html",
         "docs/ASSUMPTIONS.md": ROOT / "docs" / "ASSUMPTIONS.md"}
-PUBLISHED = ("README.md", "docs/index.html")
+PUBLISHED = ("README.md", "docs/first-study.md", "docs/index.html")
+FIRST_STUDY = PUBLISHED[1:]  # the pages about the 60 x 60 mm study; README.md is about the representative plate
 SUPERSEDED = ("14.93", "672", "258")  # values of earlier studies that must not reappear in the published text
 
 # A complete numeric token (4,485 or 0.39 or 18 or -1.0 / \u22121.0 with its sign), never part of a longer number or a
@@ -48,7 +49,7 @@ def ctx() -> dict:
     pv = _json(OUT / "level2_planview" / "results.json")
     _, req, space, _ = load(ROOT / "examples" / "gpu_coldplate.yaml")
     sweep = screen_1d(req, fluid_props(req.coolant, req.inlet_temp_c), space)
-    return {"l1": l1, "pv": pv, "en": _json(OUT / "entrance_effects" / "results.json"),
+    return {"plate": _json(OUT / "plate_1kw" / "results.json"), "l1": l1, "pv": pv, "en": _json(OUT / "entrance_effects" / "results.json"),
             "jets": _json(OUT / "level2_slot_jet" / "results.json"),
             "fields": _json(OUT / "level2_planview" / "fields.json"),
             "g3": _json(ROOT / "validation" / "level2_planview_straight.json"),
@@ -350,8 +351,81 @@ def capacity_direction(c) -> str:
     return "mixed"
 
 
+# ---------------------------------------------------------------- the representative plate (README.md)
+def plate(c, name, source, key):
+    return c["plate"]["plates"][name]["cases"][source][key] * 1e3
+
+
+def plate_fins(c, name):
+    f = c["plate"]["plates"][name]["fins"]
+    return [f["gap_m"] * 1e3, f["fin_m"] * 1e3, f["height_m"] * 1e3]
+
+
+def plate_row(name):
+    """Fins, fin pressure drop, then centre and hottest point under each heater, as one row of the README table."""
+    return lambda c, g: (plate_fins(c, name) + [c["plate"]["plates"][name]["fin_dp_pa"] / 1e3]
+                         + [plate(c, name, s, k) for s in ("even", "chip") for k in ("centre", "hottest")])
+
+
+def plate_change(c, key, value, what="change", source="even"):
+    return next(r[what] for r in c["plate"]["changes"][source] if r["key"] == key and r["value"] == value) * 1e3
+
+
+def plate_flat(c):
+    """The pressure limits whose best fins read within 10% of the pick, then the gaps and fins they cover."""
+    from tools.plate_report import flat_range
+    front = c["plate"]["front"]
+    lo, hi = flat_range(front, c["plate"]["plates"]["side"]["cases"]["even"]["centre"], 0.10)
+    f = [r["side"]["fins"] for r in front if lo <= r["limit_kpa"] <= hi]
+    gaps, thick = [r["gap_m"] * 1e3 for r in f], [r["fin_m"] * 1e3 for r in f]
+    return [lo, hi], [min(gaps), max(gaps), min(thick), max(thick)]
+
+
+def plate_check(c, words, unit=100):
+    return float(next(r["value"] for r in c["plate"]["checks"] if words in r["check"]).rstrip("%"))
+
+
+ROW = r" \| {N} / {N} / {N} \| {N} \| \**{N} / {N}\** \| \**{N} / {N}\**$"
+I = "docs/index.html"
+PLATE_CLAIMS = [
+    ("plate table, first study's fins", {"README.md": 1}, r"^First study's fins, side to side" + ROW, plate_row("earlier")),
+    ("plate table, the pick", {"README.md": 1}, r"^\*\*The pick, side to side\*\*" + ROW, plate_row("side")),
+    ("plate table, split flow", {"README.md": 1}, r"^The same fins, split flow" + ROW, plate_row("side_fins_split")),
+    ("the pick, in the case study's update note", {I: 1}, r"the pick is {N} mm gaps, {N} mm fins, {N} mm tall", lambda c, g: plate_fins(c, "side")),
+    ("plate, limits shown", {"README.md": 1}, r"at every pressure limit from {N} to {N} kPa",
+     lambda c, g: [c["plate"]["front"][0]["limit_kpa"], c["plate"]["front"][-1]["limit_kpa"]]),
+    ("plate, flat range", {"README.md": 1}, r"From {N} to {N} kPa the best fins read within {N}% of the pick",
+     lambda c, g: plate_flat(c)[0] + [10]),
+    ("plate, fins in the flat range", {"README.md": 1}, r"gaps of {N} to {N} mm with fins of {N} to {N} mm", lambda c, g: plate_flat(c)[1]),
+    ("plate, judged on the design case", {"README.md": 1}, r"With the allowance the pick reads {N} mK/W against {N} and {N}\.",
+     lambda c, g: [plate(c, "side", "even", "judged")] + [c["plate"]["targets"][k] * 1e3 for k in ("must", "want")]),
+    ("plate, chip-size heater", {"README.md": 1}, r"it reads {N} as calculated and {N} with the allowance\. The yardstick there is {N},",
+     lambda c, g: [plate(c, "side", "chip", "centre"), plate(c, "side", "chip", "judged"), c["plate"]["targets"]["yardstick"] * 1e3]),
+    ("plate, targets", {"README.md": 1}, r"heater is {N} mK/W at most and {N} mK/W if possible",
+     lambda c, g: [c["plate"]["targets"][k] * 1e3 for k in ("must", "want")]),
+    ("plate, allowance", {"README.md": 1}, r"is divided by {N} to allow for model error", lambda c, g: [c["plate"]["targets"]["allowance"]]),
+    ("plate, heater and interface", {"README.md": 1}, r"to chip size adds {N} mK/W\. A poorer interface adds {N}\.",
+     lambda c, g: [plate_change(c, "source", "chip"), plate_change(c, "interface_k_cm2_w", 0.2)]),
+    ("plate, modelling detail", {"README.md": 1}, r"in place of CFD changes the answer by {N}, and allowing for developing flow by {N}\.",
+     lambda c, g: [abs(c["plate"]["model"][k]) * 1e3 for k in ("screen_instead_of_cfd", "developing_flow")]),
+    ("plate, split flow", {"README.md": 1}, r"The centre reads {N} mK/W lower, .{{0,90}} The hottest point is only {N} lower\.",
+     lambda c, g: [-plate_change(c, "flow_path", "split"), -plate_change(c, "flow_path", "split", "hottest_change")]),
+    ("first study, plate size", {"README.md": 2}, r"a {N} × {N} mm plate", lambda c, g: [c["req"].footprint_width_m * 1e3, c["req"].flow_length_m * 1e3]),
+    ("earlier findings, fins", {"README.md": 1}, r"^Best fins {N} / {N} / {N} mm \| Changes\. The new pick is {N}% lower at the centre$",
+     lambda c, g: geom(rec(c)) + [100 * (1 - plate(c, "side", "even", "centre") / plate(c, "earlier", "even", "centre"))]),
+    ("earlier findings, objective", {"README.md": 1}, r"^{N} mK/W meets a {N} mK/W objective \| Dropped\. The same fins read {N} on the new problem$",
+     lambda c, g: [rp(rec(c))[0], objective_mk(c), plate(c, "earlier", "even", "centre")]),
+    ("plate, designs screened and solved", {"README.md": 1}, r"rates {N} fin shapes .{{0,160}} could win \({N} solved\)",
+     lambda c, g: [c["plate"]["n_screened"], c["plate"]["n_solved"]]),
+    ("solver agreement", {"README.md": 1}, r"finite-volume code to within {N}%, and with a 3D OpenFOAM model on two of the first study's designs to within {N}% on "
+     r"resistance and {N}% on pressure drop", lambda c, g: [GATE_PCT] + l3_straight_bounds(c)),
+    ("plate, meshes", {"README.md": 1}, r"change the fins by {N}% and the plate by {N}%\.",
+     lambda c, g: [plate_check(c, "Fin mesh, " + c["plate"]["plates"]["side"]["fins"]["design_id"]), plate_check(c, "Plate mesh")]),
+]
+
+
 # ---------------------------------------------------------------- claims
-R, I, A = "README.md", "docs/index.html", "docs/ASSUMPTIONS.md"
+R, F, I, A = "README.md", "docs/first-study.md", "docs/index.html", "docs/ASSUMPTIONS.md"
 TXT = r"([A-Za-z][A-Za-z ]*[A-Za-z])"  # a word or phrase captured for comparison, e.g. a walk-table action
 
 # (label, {file: exact number of occurrences}, pattern, builder(c, captured) -> expected values).
@@ -359,19 +433,19 @@ TXT = r"([A-Za-z][A-Za-z ]*[A-Za-z])"  # a word or phrase captured for compariso
 # with re.M, so ^ and $ anchor a table row. {N} is a complete, possibly signed, numeric token; units are part of the pattern.
 CLAIMS = [
     # Level 1 recommendation
-    # README headline table: one row of numbers under the four column heads, one row saying what each number is
-    ("headline table, numbers", {R: 1},
+    # headline table: one row of numbers under the four column heads, one row saying what each number is
+    ("headline table, numbers", {F: 1},
      r"^\*\*{N}\*\* \| \*\*{N} mK/W at {N} kPa\*\* \| \*\*{N}%\*\* average, \*\*{N}%\*\* worst \| "
      r"\*\*{N}% worse, {N}% worse, {N}% better\*\*$",
      lambda c, g: [c["n_sweep"]] + rp(rec(c)) + [c["l1"]["parity"]["mean_abs_pct"], c["l1"]["parity"]["max_abs_pct"]] + l3_pins(c)),
-    ("headline table, what the numbers are", {R: 1},
+    ("headline table, what the numbers are", {F: 1},
      r"^1D model; the {N} on the Pareto front checked with CFD \| straight copper fins: {N} mm channels, {N} mm fins, {N} mm tall \| "
      r"difference in thermal resistance over the {N} CFD designs \| three pin designs against straight fins at equal pressure drop; "
      r"a 2D plan-view model had pins {N}–{N}% ahead$",
      lambda c, g: [n_cfd(c)] + geom(rec(c)) + [n_cfd(c)] + vs_straight(c, "pin_circle")[:2]),
-    ("headline table, column heads", {R: 1}, r"^Designs screened \| Recommended design \| 1D screen vs CFD \| Circular pins in 3D$",
+    ("headline table, column heads", {F: 1}, r"^Designs screened \| Recommended design \| 1D screen vs CFD \| Circular pins in 3D$",
      lambda c, g: []),
-    ("recommended design, results table", {R: 1},
+    ("recommended design, results table", {F: 1},
      r"^Recommended \(marginal return, meets the {N} mK/W objective\) \| {N} / {N} / {N} mm \| {N} mK/W \| {N} kPa$",
      lambda c, g: [objective_mk(c)] + geom(rec(c)) + rp(rec(c))),
     ("recommended design", {I: 1}, r"Straight copper fins with {N} mm channels, {N} mm fins, {N} mm tall\. The CFD gives {N} mK/W at "
@@ -387,41 +461,41 @@ CLAIMS = [
     ("1D split of the recommended design", {I: 1}, r"The 1D model gives {N} mK/W for this design and splits it into about {N} for fins "
      r"and convection, {N} for the coolant warming up as it crosses the plate, and {N} for conduction through the base",
      lambda c, g: [1e3 * rec(c)["one_d"][k] for k in ("r_th_k_per_w", "r_conv", "r_caloric", "r_base")]),
-    ("capacity of the recommended design", {R: 1}, r"carry at a {N} K rise \({N} kW for the recommended one\)",
+    ("capacity of the recommended design", {F: 1}, r"carry at a {N} K rise \({N} kW for the recommended one\)",
      lambda c, g: [rise_k(c), rec(c)["ratios"]["capacity_kw"]]),
     ("capacity ratio: allowable rise", {I: 1}, r"Heat-removal capacity at the {N} K allowable base-to-inlet rise, per unit of pressure drop",
      lambda c, g: [rise_k(c)]),
     ("capacity ratio: trend along the fronts", {I: 1}, r"On every front in this study it (falls|rises) as pressure drop rises",
      lambda c, g: [capacity_direction(c)]),
     # flow sensitivity
-    ("flow sensitivity", {R: 1}, r"averages {N} °C at the chip interface; at {N} LPM it rises to {N} mK/W \({N} °C\), at {N} LPM it falls "
+    ("flow sensitivity", {F: 1}, r"averages {N} °C at the chip interface; at {N} LPM it rises to {N} mK/W \({N} °C\), at {N} LPM it falls "
      r"to {N} mK/W \({N} °C\)",
      lambda c, g: [flow(c, 1.5)["base_avg_temp_c"], 1.0, flow(c, 1.0)["r_th_k_per_w"] * 1e3, flow(c, 1.0)["base_avg_temp_c"],
                    2.0, flow(c, 2.0)["r_th_k_per_w"] * 1e3, flow(c, 2.0)["base_avg_temp_c"]]),
     ("flow sensitivity table row", {I: 3}, r"^{N} LPM \| {N} kPa \| {N} mK/W \| {N} °C \| {N} °C$", _flow_row),
     # counts
-    ("designs screened and solved", {R: 1}, r"screens {N} fin geometries, a conjugate CFD model checks all {N} on the Pareto front",
+    ("designs screened and solved", {F: 1}, r"screens {N} fin geometries, a conjugate CFD model checks all {N} on the Pareto front",
      lambda c, g: [c["n_sweep"], n_cfd(c)]),
-    ("designs screened, flowchart", {R: 1}, r"1D screen<br/>{N} designs", lambda c, g: [c["n_sweep"]]),
-    ("designs solved, method", {R: 1}, r"within the budget \({N} here\)", lambda c, g: [n_cfd(c)]),
+    ("designs screened, flowchart", {F: 1}, r"1D screen<br/>{N} designs", lambda c, g: [c["n_sweep"]]),
+    ("designs solved, method", {F: 1}, r"within the budget \({N} here\)", lambda c, g: [n_cfd(c)]),
     ("designs screened and feasible", {I: 1}, r"It covers {N} designs in under 20 milliseconds, and {N} of them",
      lambda c, g: [c["n_sweep"], c["n_feasible"]]),
     ("designs solved", {I: 1}, r"All {N} designs on the 1D front", lambda c, g: [n_cfd(c)]),
     ("designs solved, parity caption", {I: 1}, r"1D against CFD for the {N} designs", lambda c, g: [n_cfd(c)]),
-    ("designs solved, parity caption", {R: 1}, r"1D screen against conjugate CFD for the {N} designs on the front", lambda c, g: [n_cfd(c)]),
+    ("designs solved, parity caption", {F: 1}, r"1D screen against conjugate CFD for the {N} designs on the front", lambda c, g: [n_cfd(c)]),
     ("designs solved, entrance", {I: 1}, r"Across the {N} designs the order", lambda c, g: [n_cfd(c)]),
     ("designs solved, wetted area", {I: 1}, r"For the {N} straight-fin designs checked with CFD", lambda c, g: [n_cfd(c)]),
     # parity: each occurrence anchored separately
-    ("1D vs CFD, results section", {R: 1}, r"The 1D screen and the CFD agree on thermal resistance to {N}% on average and {N}% at worst\.",
+    ("1D vs CFD, results section", {F: 1}, r"The 1D screen and the CFD agree on thermal resistance to {N}% on average and {N}% at worst\.",
      lambda c, g: [c["l1"]["parity"]["mean_abs_pct"], c["l1"]["parity"]["max_abs_pct"]]),
     ("1D vs CFD", {I: 1}, r"For these straight-fin designs the two models agree on thermal resistance to {N}% on average and {N}% at worst\.",
      lambda c, g: [c["l1"]["parity"]["mean_abs_pct"], c["l1"]["parity"]["max_abs_pct"]]),
     # reference designs, each row tied to its label
-    ("reference: lowest ΔP meeting the objective", {R: 1},
+    ("reference: lowest ΔP meeting the objective", {F: 1},
      r"^Lowest ΔP meeting the {N} mK/W objective \| {N} / {N} / {N} mm \| {N} mK/W \| {N} kPa$", _reference("lowest_dp_meeting_objective")),
-    ("reference: lowest ΔP meeting the threshold", {R: 1},
+    ("reference: lowest ΔP meeting the threshold", {F: 1},
      r"^Lowest ΔP meeting the {N} mK/W threshold \| {N} / {N} / {N} mm \| {N} mK/W \| {N} kPa$", _reference("lowest_dp_meeting_threshold")),
-    ("reference: lowest resistance within budget", {R: 1},
+    ("reference: lowest resistance within budget", {F: 1},
      r"^Lowest resistance within {N} kPa \| {N} / {N} / {N} mm \| {N} mK/W \| {N} kPa$", _reference("lowest_r_th_within_budget")),
     # selection walk and cut-off sensitivity
     ("walk table row", {I: 3}, r"^{N} / {N} / {N} mm \| {N} mK/W \| {N} kPa \| {N} \| " + TXT + "$", _walk_row),
@@ -430,18 +504,18 @@ CLAIMS = [
     ("best return at the stop", {I: 1}, r"In the last row, {N} is the best return", lambda c, g: [walk_return(c, c["l1"]["recommended"])]),
     ("cut-off in use", {I: 1}, r"each 1% of extra pressure drop buys at least {N}% lower resistance\. The {N} cut-off",
      lambda c, g: [c["l1"]["marginal_return_cutoff"]] * 2),
-    ("cut-off sensitivity", {R: 1}, r"the pick holds from {N} to {N}; from {N} up it is the {N} mm design at {N} kPa, below {N} it moves "
+    ("cut-off sensitivity", {F: 1}, r"the pick holds from {N} to {N}; from {N} up it is the {N} mm design at {N} kPa, below {N} it moves "
      r"to higher pressure drop", lambda c, g: _cutoff_readme(c, g) + [c["l1"]["cutoff_stable_range"][0]]),
-    ("walk summary", {R: 1}, r"The rule walks the front from {N} mm channels in four steps, with returns of {N}, {N}, {N} and finally {N} "
+    ("walk summary", {F: 1}, r"The rule walks the front from {N} mm channels in four steps, with returns of {N}, {N}, {N} and finally {N} "
      r"from {N} mm to {N} mm channels \({N}% lower resistance for {N}× the pressure drop\); every further design returns {N} or less",
      _walk_summary),
     ("cut-off sensitivity", {I: 1}, r"the pick stays at {N} kPa for cut-offs of {N} and {N} and at {N} kPa \({N} mm channels, {N} mK/W\) "
      r"from {N} to {N}\. Below {N} it moves to {N} kPa and then {N} kPa", _cutoff_index),
     # entrance effects
-    ("entrance-corrected design, summary table", {R: 1},
+    ("entrance-corrected design, summary table", {F: 1},
      r"entrance effects are quantified separately \({N} mK/W at {N} kPa, objective margin {N}%",
      lambda c, g: [_entrance_values(c)[1], _entrance_values(c)[3], margin(c, entrance_rec(c)["r_th_combined"])]),
-    ("entrance-corrected design", {R: 1}, r"lowers R_th from {N} to {N} mK/W and raises the channel-core ΔP from {N} to {N} kPa, so the "
+    ("entrance-corrected design", {F: 1}, r"lowers R_th from {N} to {N} mK/W and raises the channel-core ΔP from {N} to {N} kPa, so the "
      r"objective margin grows from {N}% to {N}%",
      lambda c, g: _entrance_values(c) + [margin(c, entrance_rec(c)["r_th_fd"]), margin(c, entrance_rec(c)["r_th_combined"])]),
     ("entrance-corrected design", {I: 1}, r"the correction lowers the resistance from {N} to {N} mK/W and raises the pressure drop from "
@@ -471,21 +545,21 @@ CLAIMS = [
     ("base thickness, figure caption", {I: 1}, r"The bottom {N} mm is the copper base", lambda c, g: [c["req"].base_thickness_m * 1e3]),
     ("base thickness, figure alt text", {I: 1}, r"between copper fins above a {N} mm base", lambda c, g: [c["req"].base_thickness_m * 1e3]),
     # slot jets
-    ("best slot-jet array", {R: 1}, r"the best reaches {N} mK/W at {N} kPa", lambda c, g: best_jet(c)),
-    ("slot-jet arrays", {R: 1}, r"\[comparison\]\([^)]*\): {N} slot-jet arrays", lambda c, g: [len(c["jets"])]),
+    ("best slot-jet array", {F: 1}, r"the best reaches {N} mK/W at {N} kPa", lambda c, g: best_jet(c)),
+    ("slot-jet arrays", {F: 1}, r"\[comparison\]\([^)]*\): {N} slot-jet arrays", lambda c, g: [len(c["jets"])]),
     ("best slot-jet array", {I: 1}, r"the best of {N} arrays reached {N} mK/W", lambda c, g: [len(c["jets"]), best_jet(c)[0]]),
     # plan view
-    ("plan-view designs solved", {R: 1}, r"\({N} plan-view designs solved", lambda c, g: [len(c["pv_by_id"])]),
-    ("plan-view designs excluded", {R: 1}, r"The {N} designs whose fins are taller", lambda c, g: [len(c["pv"]["summary"]["excluded"])]),
-    ("cross-topology pick", {R: 1}, r"pins of {N} mm diameter at {N} × {N} mm pitch \({N} mK/W at {N} kPa\) across all topologies",
+    ("plan-view designs solved", {F: 1}, r"\({N} plan-view designs solved", lambda c, g: [len(c["pv_by_id"])]),
+    ("plan-view designs excluded", {F: 1}, r"The {N} designs whose fins are taller", lambda c, g: [len(c["pv"]["summary"]["excluded"])]),
+    ("cross-topology pick", {F: 1}, r"pins of {N} mm diameter at {N} × {N} mm pitch \({N} mK/W at {N} kPa\) across all topologies",
      lambda c, g: [pv_params(c)[k] for k in ("d", "s_t", "s_l")] + pv_pick_rp(c)),
-    ("straight-fin plan-view pick", {R: 1}, r"and {N} mm straight fins and channels \({N} mK/W at {N} kPa\) among straight fins",
+    ("straight-fin plan-view pick", {F: 1}, r"and {N} mm straight fins and channels \({N} mK/W at {N} kPa\) among straight fins",
      lambda c, g: [pv_params(c, "straight")["w"]] + pv_pick_rp(c, "straight")),
-    ("offset-strip walk stop", {R: 1}, r"walk stops at its first point \({N} mK/W\)", lambda c, g: _offset_first(c)[:1]),
-    ("offset-strip pick", {R: 1}, r"meets {N} mK/W \({N} mK/W at {N} kPa\)", lambda c, g: [objective_mk(c)] + pv_pick_rp(c, "offset_strip")),
+    ("offset-strip walk stop", {F: 1}, r"walk stops at its first point \({N} mK/W\)", lambda c, g: _offset_first(c)[:1]),
+    ("offset-strip pick", {F: 1}, r"meets {N} mK/W \({N} mK/W at {N} kPa\)", lambda c, g: [objective_mk(c)] + pv_pick_rp(c, "offset_strip")),
     ("offset-strip walk stop", {I: 1}, r"walk stops at its first design \({N} mK/W at {N} kPa\), which misses the {N} mK/W objective",
      lambda c, g: _offset_first(c) + [objective_mk(c)]),
-    ("pin field figure caption", {R: 1}, r"Staggered circular pins in plan view \({N} mm diameter, {N} × {N} mm pitch, {N} LPM\)",
+    ("pin field figure caption", {F: 1}, r"Staggered circular pins in plan view \({N} mm diameter, {N} × {N} mm pitch, {N} LPM\)",
      lambda c, g: [_pin_field(c)[k] for k in ("d", "s_t", "s_l")] + [c["pv"]["settings"]["flow_lpm"]]),
     ("pin field figure caption", {I: 1}, r"Circular pins, {N} mm across\.", lambda c, g: [_pin_field(c)["d"]]),
     ("plan-view table, circular pins", {I: 1}, r"^Circular pins \| {N} mm pins, {N} × {N} mm pitch \| {N} mK/W \| {N} kPa$",
@@ -506,41 +580,41 @@ CLAIMS = [
     ("against straight fins, diamond pins", {I: 1}, r"Diamond pins: {N} to {N}% higher", lambda c, g: vs_straight(c, "pin_diamond")[:2]),
     ("against straight fins, offset strips", {I: 1}, r"Offset strips: {N} to {N}% higher", lambda c, g: vs_straight(c, "offset_strip")[:2]),
     ("pin lead", {I: 1}, r"A {N} to {N}% lead for pins", lambda c, g: vs_straight(c, "pin_circle")[:2]),
-    ("pin lead", {R: 1}, r"only by {N}–{N}% at equal pressure drop", lambda c, g: vs_straight(c, "pin_circle")[:2]),
+    ("pin lead", {F: 1}, r"only by {N}–{N}% at equal pressure drop", lambda c, g: vs_straight(c, "pin_circle")[:2]),
     ("wavy-channel Reynolds numbers", {I: 1}, r"at Reynolds numbers of about {N} to {N}\.",
      lambda c, g: [("tens", f(x["result"]["reynolds_dh"] for x in c["pv_by_id"].values() if x["topology"] in ("sinusoidal", "zigzag")))
                    for f in (min, max)]),
-    ("plan-view tall-fin bias", {R: 1}, r"reads ΔP {N}% and R_th {N}% below", lambda c, g: [bias(c)[1], bias(c)[0]]),
-    ("plan-view tall-fin bias, headline", {R: 1}, r"inside the {N}% this model reads low", lambda c, g: [bias(c)[0]]),
+    ("plan-view tall-fin bias", {F: 1}, r"reads ΔP {N}% and R_th {N}% below", lambda c, g: [bias(c)[1], bias(c)[0]]),
+    ("plan-view tall-fin bias, headline", {F: 1}, r"inside the {N}% this model reads low", lambda c, g: [bias(c)[0]]),
     ("plan-view tall-fin bias", {I: 1}, r"gives resistance {N}% lower than the cross-section CFD", lambda c, g: [bias(c)[0]]),
     # Level 3: straight fins against Level 1, pins against straight fins, height profiles
-    ("3D against cross-section, bounds", {R: 1}, r"within {N}% on thermal resistance and {N}% on pressure drop",
+    ("3D against cross-section, bounds", {F: 1}, r"within {N}% on thermal resistance and {N}% on pressure drop",
      lambda c, g: l3_straight_bounds(c)),
-    ("3D against cross-section, both designs", {R: 1}, r"agrees with it to \+{N}% and \+{N}% on thermal resistance and {N}% and {N}% on "
+    ("3D against cross-section, both designs", {F: 1}, r"agrees with it to \+{N}% and \+{N}% on thermal resistance and {N}% and {N}% on "
      r"pressure drop", lambda c, g: [l3_straight(c)[0][0], l3_straight(c)[1][0], l3_straight(c)[0][1], l3_straight(c)[1][1]]),
     ("checks table: 3D against cross-section", {I: 1}, r"^Cross-section CFD against an independent 3D solver [^|\n]* \| [^|\n]* \| "
      r"[^|\n]* \| within {N}% and {N}%$", lambda c, g: l3_straight_bounds(c)),
-    ("pins against straight fins in 3D", {R: 1, I: 1}, r"three pin designs(?: checked)? are {N}% worse, {N}% worse and {N}% better than straight fins",
+    ("pins against straight fins in 3D", {F: 1, I: 1}, r"three pin designs(?: checked)? are {N}% worse, {N}% worse and {N}% better than straight fins",
      lambda c, g: l3_pins(c)),
-    ("pins against straight fins, plan view", {R: 1}, r"where the plan view had them {N} to {N}% better", lambda c, g: vs_straight(c, "pin_circle")[:2]),
+    ("pins against straight fins, plan view", {F: 1}, r"where the plan view had them {N} to {N}% better", lambda c, g: vs_straight(c, "pin_circle")[:2]),
     ("plan-view pick in 3D", {I: 1}, r"is the one that is {N}% worse", lambda c, g: [next(p["vs_straight_3d_pct"] for p in c["l3"]["pins"] if p["is_pick"])]),
-    ("pins near the low and high ΔP ends", {R: 1, I: 1}, r"Near {N} kPa pins are about {N}% worse\. Near {N} kPa the two are level[^.]*? a {N}% difference "
+    ("pins near the low and high ΔP ends", {F: 1, I: 1}, r"Near {N} kPa pins are about {N}% worse\. Near {N} kPa the two are level[^.]*? a {N}% difference "
      r"is not resolved", lambda c, g: [min(p["level3"]["dp_pa"] for p in c["l3"]["pins"]) / 1e3, l3_pins(c)[0],
                                         max(p["level3"]["dp_pa"] for p in c["l3"]["pins"]) / 1e3, l3_pins(c)[2]]),
-    ("floor heat share, plan view and 3D", {R: 1}, r"credits with {N} to {N}% of the heat, carries {N} to {N}%", lambda c, g: l3_floor(c)),
+    ("floor heat share, plan view and 3D", {F: 1}, r"credits with {N} to {N}% of the heat, carries {N} to {N}%", lambda c, g: l3_floor(c)),
     ("floor heat share, 3D and plan view", {I: 1}, r"carries {N} to {N}% of the heat, where the plan-view model assumed {N} to {N}%",
      lambda c, g: l3_floor(c)[2:] + l3_floor(c)[:2]),
-    ("coolant next to the floor", {R: 1, I: 1}, r"[Nn]ext to the floor it runs {N} K warmer than the mean", lambda c, g: l3_profile(c)[:1]),
-    ("fin wall fall, root to tip", {R: 1}, r"the pin wall falls {N} K from root to tip, the straight fin {N} K", lambda c, g: l3_profile(c)[1:]),
+    ("coolant next to the floor", {F: 1, I: 1}, r"[Nn]ext to the floor it runs {N} K warmer than the mean", lambda c, g: l3_profile(c)[:1]),
+    ("fin wall fall, root to tip", {F: 1}, r"the pin wall falls {N} K from root to tip, the straight fin {N} K", lambda c, g: l3_profile(c)[1:]),
     ("fin wall fall, root to tip", {I: 1}, r"the pin wall falls {N} K from root to tip against {N} K for the straight fin", lambda c, g: l3_profile(c)[1:]),
-    ("pin size in 3D", {R: 1, I: 1}, r"all {N} mm tall and {N} mm across", lambda c, g: l3_pin_size(c)),
+    ("pin size in 3D", {F: 1, I: 1}, r"all {N} mm tall and {N} mm across", lambda c, g: l3_pin_size(c)),
     # validation; "within" figures are error bounds, rounded up
-    ("duct toolchain error bound", {R: 1}, r"f·Re and Nu to within {N}%\.", lambda c, g: [up(duct_max_pct(c))]),
-    ("production-solver test tolerances", {R: 1}, r"older tests are looser \({N}% on f·Re, {N}% on a limiting Nusselt number\)",
+    ("duct toolchain error bound", {F: 1}, r"f·Re and Nu to within {N}%\.", lambda c, g: [up(duct_max_pct(c))]),
+    ("production-solver test tolerances", {F: 1}, r"older tests are looser \({N}% on f·Re, {N}% on a limiting Nusselt number\)",
      lambda c, g: [100 * production_tolerances()["f_re_fanning"], 100 * production_tolerances()["nu_eff"]]),
     ("production-solver test tolerance", {I: 1}, r"whose older tests are looser \({N}% on a limiting Nusselt number\)",
      lambda c, g: [100 * production_tolerances()["nu_eff"]]),
-    ("independent finite-volume solution, test gate", {R: 1}, r"on three cases, to within {N}% on thermal resistance and pressure drop",
+    ("independent finite-volume solution, test gate", {F: 1}, r"on three cases, to within {N}% on thermal resistance and pressure drop",
      lambda c, g: [GATE_PCT]),
     ("independent finite-volume solution, test gate", {I: 1}, r"to within {N}% on resistance and pressure drop in three cases",
      lambda c, g: [GATE_PCT]),
@@ -652,7 +726,7 @@ def agrees(s: str, v) -> bool:
 
 def _claim_failures(docs: dict, c, covered: dict) -> list[str]:
     out = []
-    for label, counts, pattern, build in CLAIMS:
+    for label, counts, pattern, build in CLAIMS + PLATE_CLAIMS:
         rx = re.compile(pattern.format(N=N), flags=re.M)
         for name, count in counts.items():
             matches = list(rx.finditer(docs[name]))
@@ -684,6 +758,7 @@ def _known_pairs(c) -> list[tuple[float, float]]:
     pairs += [(f["r_th_k_per_w"] * 1e3, f["dp_pa"] / 1e3) for f in c["l1"]["flow_sensitivity"]]
     pairs += [(r["cfd_anchored"]["r_th_combined"] * 1e3, r["cfd_anchored"]["dp_combined_core"] / 1e3) for r in c["en"]["one_d"]]
     pairs += [tuple(pv_rp(c, i)) for i in c["pv_by_id"]]
+    pairs += [(p["cases"][s][k] * 1e3, p["fin_dp_pa"] / 1e3) for p in c["plate"]["plates"].values() for s in p["cases"] for k in ("centre", "hottest")]
     pairs += [(j["result"]["r_th_k_per_w"] * 1e3, j["result"]["dp_pa"] / 1e3) for j in c["jets"]]
     return pairs
 
@@ -702,7 +777,7 @@ def _pair_failures(docs: dict, c) -> list[str]:
 def _geometry_row_failures(docs: dict, c) -> list[str]:
     """Every table row naming a straight-fin geometry 'w / t / h mm' carries that design's CFD R_th and ΔP."""
     out = []
-    for name in PUBLISHED:
+    for name in FIRST_STUDY:
         for row in docs[name].split("\n")[1:]:
             g = re.search(r"{N} / {N} / {N} mm".format(N=N), row)
             if not g:
@@ -723,6 +798,8 @@ def _geometry_row_failures(docs: dict, c) -> list[str]:
 # context; every numeric token inside a match is accepted.
 NOT_RESULTS = [
     (r"1D|2D|3D", "model names"),
+    (r"a 75 °C lid with 45 °C coolant", "the yardstick's two temperatures (ASSUMPTIONS N9)"),
+    (r"about 2 minutes on 4 cores", "timing, machine dependent"),
     (r"\[\d+(?:, \d+)*\]", "citation numbers"),
     (r"issues? #?\d+|#\d+", "issue numbers"),
     (r"\b(?:19|20)\d\d\b", "years"),
@@ -773,14 +850,23 @@ def _requirement_tokens(c) -> set:
     return vals
 
 
-UNIT = r"\s?(mK/W|kPa|kW|W|LPM|°C|mm|K|%|×|times|cut-off)?"
+def _plate_tokens(c) -> set:
+    """The same for README.md, from the requirements of the representative plate."""
+    p, s, t = c["plate"]["problem"], c["plate"]["sources_m"], c["plate"]["limits"]
+    vals = {("kW", p["heat_load_w"] / 1e3), ("°C", p["inlet_temp_c"]), ("L/min", p["flow_lpm"]), ("mm", p["base_m"] * 1e3), ("kPa", p["fin_dp_pa"] / 1e3),
+            ("kPa", (p["fin_dp_pa"] + p["other_dp_pa"]) / 1e3), ("mm", t["min_feature_m"] * 1e3), ("mm", t["max_height_m"] * 1e3), ("times", t["max_aspect"])}
+    return vals | {(u, v * 1e3) for v in s["even"] + s["chip"] for u in ("mm", "×")}
+
+
+UNIT = r"\s?(mK/W|kPa|kW|W|LPM|L/min|°C|mm|K|%|×|times|cut-off)?"
 
 
 def _coverage_failures(docs: dict, c, covered: dict) -> list[str]:
     """Every number in the published prose and tables is checked by a claim, is a requirement input, or is listed in
     NOT_RESULTS with a reason. A new or reworded number therefore fails until a check covers it."""
-    out, reqs = [], _requirement_tokens(c)
+    out = []
     for name in PUBLISHED:
+        reqs = _requirement_tokens(c) if name in FIRST_STUDY else _plate_tokens(c)
         doc = docs[name]
         masked = re.sub(r"```.*?```|`[^`]*`|\]\([^)]*\)|https?://\S+", lambda m: " " * len(m.group(0)), doc, flags=re.S)
         allowed = [m.span() for p, _ in NOT_RESULTS for m in re.finditer(p, masked)]
@@ -844,31 +930,31 @@ def test_document_model_reads_cells_not_markup():
 
 # Corruptions of the published text that the checks must catch: (id, file, exact old text, new text).
 MUTATIONS = [
-    ("README hero R_th gains a leading digit", "README.md", "**14.0 mK/W at 1.60 kPa**", "**114.0 mK/W at 1.60 kPa**"),
-    ("README entrance margin 88.9%", "README.md", "objective margin 8.9%", "objective margin 88.9%"),
-    ("README second parity claim disagrees", "README.md", "to 1.0% on average and 2.9% at worst", "to 1.0% on average and 3.9% at worst"),
-    ("README entrance dP 1.627 kPa", "README.md", "from 1.600 to 1.617 kPa", "from 1.600 to 1.627 kPa"),
-    ("README entrance R_th 13.56 at two decimals", "README.md", "from 14.05 to 13.66 mK/W", "from 14.05 to 13.56 mK/W"),
-    ("README pin pitch 0.8 x 1.0 mm", "README.md", "at 0.8 × 0.9 mm pitch", "at 0.8 × 1.0 mm pitch"),
-    ("README screened count", "README.md", "screens 4,485 fin geometries", "screens 4,486 fin geometries"),
-    ("README hero screened count", "README.md", "| **4,485** |", "| **4,486** |"),
-    ("README hero parity worst", "README.md", "**2.9%** worst", "**3.9%** worst"),
-    ("README hero pin result", "README.md", "**4.1% worse, 8.2% worse, 1.6% better**", "**4.1% worse, 6.2% worse, 1.6% better**"),
-    ("README hero plan-view lead", "README.md", "had pins 3–6% ahead", "had pins 3–7% ahead"),
-    ("README hero columns swapped", "README.md", "| Designs screened | Recommended design |", "| Recommended design | Designs screened |"),
-    ("README CFD count in hero table", "README.md", "over the 18 CFD designs", "over the 19 CFD designs"),
-    ("README duct bound below the saved error", "README.md", "Nu to within 0.008%", "Nu to within 0.007%"),
-    ("README reference row R_th", "README.md", "| 0.42 / 0.39 / 3.75 mm | 14.9 mK/W | 1.29 kPa |",
+    ("first study hero R_th gains a leading digit", "docs/first-study.md", "**14.0 mK/W at 1.60 kPa**", "**114.0 mK/W at 1.60 kPa**"),
+    ("first study entrance margin 88.9%", "docs/first-study.md", "objective margin 8.9%", "objective margin 88.9%"),
+    ("first study second parity claim disagrees", "docs/first-study.md", "to 1.0% on average and 2.9% at worst", "to 1.0% on average and 3.9% at worst"),
+    ("first study entrance dP 1.627 kPa", "docs/first-study.md", "from 1.600 to 1.617 kPa", "from 1.600 to 1.627 kPa"),
+    ("first study entrance R_th 13.56 at two decimals", "docs/first-study.md", "from 14.05 to 13.66 mK/W", "from 14.05 to 13.56 mK/W"),
+    ("first study pin pitch 0.8 x 1.0 mm", "docs/first-study.md", "at 0.8 × 0.9 mm pitch", "at 0.8 × 1.0 mm pitch"),
+    ("first study screened count", "docs/first-study.md", "screens 4,485 fin geometries", "screens 4,486 fin geometries"),
+    ("first study hero screened count", "docs/first-study.md", "| **4,485** |", "| **4,486** |"),
+    ("first study hero parity worst", "docs/first-study.md", "**2.9%** worst", "**3.9%** worst"),
+    ("first study hero pin result", "docs/first-study.md", "**4.1% worse, 8.2% worse, 1.6% better**", "**4.1% worse, 6.2% worse, 1.6% better**"),
+    ("first study hero plan-view lead", "docs/first-study.md", "had pins 3–6% ahead", "had pins 3–7% ahead"),
+    ("first study hero columns swapped", "docs/first-study.md", "| Designs screened | Recommended design |", "| Recommended design | Designs screened |"),
+    ("first study CFD count in hero table", "docs/first-study.md", "over the 18 CFD designs", "over the 19 CFD designs"),
+    ("first study duct bound below the saved error", "docs/first-study.md", "Nu to within 0.008%", "Nu to within 0.007%"),
+    ("first study reference row R_th", "docs/first-study.md", "| 0.42 / 0.39 / 3.75 mm | 14.9 mK/W | 1.29 kPa |",
      "| 0.42 / 0.39 / 3.75 mm | 13.9 mK/W | 1.29 kPa |"),
-    ("README 2.0 LPM flow sensitivity", "README.md", "falls to 12.8 mK/W (52.8 °C)", "falls to 12.3 mK/W (52.8 °C)"),
-    ("README plan-view straight pick", "README.md", "(13.4 mK/W at 1.31 kPa)", "(13.4 mK/W at 1.21 kPa)"),
+    ("first study 2.0 LPM flow sensitivity", "docs/first-study.md", "falls to 12.8 mK/W (52.8 °C)", "falls to 12.3 mK/W (52.8 °C)"),
+    ("first study plan-view straight pick", "docs/first-study.md", "(13.4 mK/W at 1.31 kPa)", "(13.4 mK/W at 1.21 kPa)"),
     ("index entrance dP 1.72 kPa", "docs/index.html", "from 1.60 to 1.62 kPa", "from 1.60 to 1.72 kPa"),
     ("index duct bound below the saved error", "docs/index.html", "within 0.008%", "within 0.007%"),
     ("index energy-balance bound below the saved error", "docs/index.html", "within 0.76%", "within 0.75%"),
     ("index mesh change", "docs/index.html", "0.002% change", "0.02% change"),
     ("index wetted-area range", "docs/index.html", "6.2 to 10.3 times", "6.2 to 8.3 times"),
-    ("README 3D pin difference", "README.md", "4.1% worse, 8.2% worse and 1.6% better than straight fins,", "4.1% worse, 6.2% worse and 1.6% better than straight fins,"),
-    ("README 3D straight agreement", "README.md", "−0.54% and −0.49% on pressure drop", "−0.54% and −0.39% on pressure drop"),
+    ("first study 3D pin difference", "docs/first-study.md", "4.1% worse, 8.2% worse and 1.6% better than straight fins,", "4.1% worse, 6.2% worse and 1.6% better than straight fins,"),
+    ("first study 3D straight agreement", "docs/first-study.md", "−0.54% and −0.49% on pressure drop", "−0.54% and −0.39% on pressure drop"),
     ("index pin wall fall", "docs/index.html", "falls 8.0 K from root to tip against 2.8 K", "falls 8.0 K from root to tip against 3.8 K"),
     ("index floor share", "docs/index.html", "carries 3.7 to 5.4% of the heat", "carries 3.7 to 6.4% of the heat"),
     ("index widest-channel miss", "docs/index.html", "misses by 10.8%", "misses by 1.8%"),
@@ -885,32 +971,43 @@ MUTATIONS = [
     ("index entrance gate agreement", "docs/index.html", "to within 3.1% and 2.9%", "to within 3.1% and 1.9%"),
     ("ASSUMPTIONS heated width", "docs/ASSUMPTIONS.md", "59.64 mm (77 × 0.775 mm)", "59.84 mm (77 × 0.775 mm)"),
     # second review round (Codex, 2026-11-18): its ten probes, then more of the same classes
-    ("probe: second parity maximum 9.9%", "README.md", "to 1.0% on average and 2.9% at worst.", "to 1.0% on average and 9.9% at worst."),
-    ("probe: second parity unit K", "README.md", "to 1.0% on average and 2.9% at worst.", "to 1.0% on average and 2.9 K at worst."),
-    ("probe: delete second parity sentence", "README.md",
+    ("probe: second parity maximum 9.9%", "docs/first-study.md", "to 1.0% on average and 2.9% at worst.", "to 1.0% on average and 9.9% at worst."),
+    ("probe: second parity unit K", "docs/first-study.md", "to 1.0% on average and 2.9% at worst.", "to 1.0% on average and 2.9 K at worst."),
+    ("probe: delete second parity sentence", "docs/first-study.md",
      "The 1D screen and the CFD agree on thermal resistance to 1.0% on average and 2.9% at worst.\n", ""),
-    ("probe: duct bound unit K", "README.md", "Nu to within 0.008%", "Nu to within 0.008 K"),
+    ("probe: duct bound unit K", "docs/first-study.md", "Nu to within 0.008%", "Nu to within 0.008 K"),
     ("probe: swap straight and zigzag pressure drops", "docs/index.html",
      '<td class="n">13.4 mK/W</td><td class="n">1.31 kPa</td></tr>\n      <tr><td>Zigzag</td><td>0.4 mm gap, 0.3 mm amplitude</td><td class="n">13.4 mK/W</td><td class="n">1.46 kPa</td>',
      '<td class="n">13.4 mK/W</td><td class="n">1.46 kPa</td></tr>\n      <tr><td>Zigzag</td><td>0.4 mm gap, 0.3 mm amplitude</td><td class="n">13.4 mK/W</td><td class="n">1.31 kPa</td>'),
     ("probe: walk return 0.33 to 0.93", "docs/index.html", '1.05 kPa</td><td class="n">0.33</td>', '1.05 kPa</td><td class="n">0.93</td>'),
-    ("probe: pin caption pitch", "README.md", "0.4 mm diameter, 0.7 × 0.6 mm pitch", "0.4 mm diameter, 0.8 × 0.6 mm pitch"),
-    ("probe: solver tolerance in README", "README.md", "5% on a limiting Nusselt number", "2% on a limiting Nusselt number"),
+    ("probe: pin caption pitch", "docs/first-study.md", "0.4 mm diameter, 0.7 × 0.6 mm pitch", "0.4 mm diameter, 0.8 × 0.6 mm pitch"),
+    ("probe: solver tolerance in the first study", "docs/first-study.md", "5% on a limiting Nusselt number", "2% on a limiting Nusselt number"),
     ("probe: reverse capacity trend", "docs/index.html", "On every front in this study it falls as pressure drop rises",
      "On every front in this study it rises as pressure drop rises"),
-    ("probe: parity average −1.0%", "README.md", "to 1.0% on average and 2.9% at worst.", "to −1.0% on average and 2.9% at worst."),
+    ("probe: parity average −1.0%", "docs/first-study.md", "to 1.0% on average and 2.9% at worst.", "to −1.0% on average and 2.9% at worst."),
     ("parity average -1.0% with a hyphen", "docs/index.html", "to 1.0% on average and 2.9% at worst", "to -1.0% on average and 2.9% at worst"),
     ("solver tolerance in the case study", "docs/index.html", "(5% on a limiting Nusselt number)", "(1% on a limiting Nusselt number)"),
-    ("finite-volume gate in README", "README.md", "three cases, to within 0.1% on", "three cases, to within 0.01% on"),
+    ("finite-volume gate in the first study", "docs/first-study.md", "three cases, to within 0.1% on", "three cases, to within 0.01% on"),
     ("finite-volume gate in the case study", "docs/index.html", "to within 0.1% on resistance", "to within 0.2% on resistance"),
-    ("f·Re tolerance in README", "README.md", "(0.2% on f·Re,", "(0.1% on f·Re,"),
+    ("f·Re tolerance in the first study", "docs/first-study.md", "(0.2% on f·Re,", "(0.1% on f·Re,"),
     ("index pin caption diameter", "docs/index.html", "Circular pins, 0.4 mm across.", "Circular pins, 0.5 mm across."),
     ("index objective margin unit changed", "docs/index.html", "with a 6.3% margin at rated flow", "with a 6.3 K margin at rated flow"),
     ("index walk table row deleted", "docs/index.html",
      '      <tr><td>0.46 / 0.44 / 4.0 mm</td><td class="n">15.9 mK/W</td><td class="n">1.05 kPa</td><td class="n">0.33</td><td>Keep going</td></tr>\n', ""),
     ("index walk table action swapped", "docs/index.html", '<td class="n">0.19</td><td>Stop here</td>', '<td class="n">0.19</td><td>Keep going</td>'),
-    ("README reference table row deleted", "README.md", "| Lowest resistance within 5 kPa | 0.27 / 0.26 / 2.5 mm | 11.9 mK/W | 4.66 kPa |\n", ""),
-    ("README new unchecked number", "README.md", "Straight fins remain the recommendation.", "Straight fins remain the recommendation at 17.3 mK/W."),
+    ("first study reference table row deleted", "docs/first-study.md", "| Lowest resistance within 5 kPa | 0.27 / 0.26 / 2.5 mm | 11.9 mK/W | 4.66 kPa |\n", ""),
+    ("first study new unchecked number", "docs/first-study.md", "Straight fins remain the recommendation.", "Straight fins remain the recommendation at 17.3 mK/W."),
+    # the representative plate
+    ("index update note", "docs/index.html", "the pick is 0.21 mm gaps", "the pick is 0.39 mm gaps"),
+    ("README pick, hottest under the chip-size heater", "README.md", "**27.6 / 30.8**", "**27.6 / 30.2**"),
+    ("README pick, centre and hottest swapped", "README.md", "**15.4 / 19.7**", "**19.7 / 15.4**"),
+    ("README split flow pressure", "README.md", "| 1.21 | 11.9 / 19.1", "| 4.82 | 11.9 / 19.1"),
+    ("README flat range", "README.md", "From 3 to 20 kPa the best fins", "From 1 to 20 kPa the best fins"),
+    ("README judged value", "README.md", "the pick reads 18.5 mK/W", "the pick reads 15.4 mK/W"),
+    ("README target", "README.md", "heater is 22 mK/W at most", "heater is 25 mK/W at most"),
+    ("README heater change", "README.md", "adds 12.2 mK/W", "adds 11.2 mK/W"),
+    ("README split flow at the hottest point", "README.md", "only 0.6 lower", "only 3.5 lower"),
+    ("README new unchecked number", "README.md", "Slot jets do not compete |", "Slot jets do not compete, at 23.8 mK/W |"),
     ("index base thickness in caption", "docs/index.html", "The bottom 2 mm is the copper base", "The bottom 3 mm is the copper base"),
     ("index flow table row deleted", "docs/index.html",
      '      <tr><td class="n">2.0 LPM</td><td class="n">2.13 kPa</td><td class="n">12.8 mK/W</td><td class="n">52.8 °C</td><td class="n">56.5 °C</td></tr>\n', ""),
@@ -930,7 +1027,7 @@ PRESENTATION_ONLY = [
      '<td class="n num">15.9 mK/W</td><td class="n num" style="color: red">1.05 kPa</td><td class="n num">0.33</td>'),
     ("extra CSS class on a plan-view row", "docs/index.html", "<tr><td>Straight</td><td>0.4 mm channels and fins</td>",
      '<tr class="hl"><td class="name">Straight</td><td>0.4 mm channels and fins</td>'),
-    ("README table cells padded", "README.md", "| 0.42 / 0.39 / 3.75 mm | 14.9 mK/W | 1.29 kPa |", "|  0.42 / 0.39 / 3.75 mm  |  14.9 mK/W |   1.29 kPa  |"),
+    ("first study table cells padded", "docs/first-study.md", "| 0.42 / 0.39 / 3.75 mm | 14.9 mK/W | 1.29 kPa |", "|  0.42 / 0.39 / 3.75 mm  |  14.9 mK/W |   1.29 kPa  |"),
 ]
 
 
@@ -951,7 +1048,8 @@ def test_index_images_exist():
     assert not missing, f"docs/index.html: referenced images missing from docs/: {missing}"
 
 
-def test_readme_images_exist():
-    refs = re.findall(r"!\[[^\]]*\]\(([^)]+)\)", TEXT["README.md"].read_text())
-    missing = [r for r in refs if not (ROOT / r).exists()]
-    assert not missing, f"README.md: referenced images missing: {missing}"
+@pytest.mark.parametrize("name", ["README.md", "docs/first-study.md"])
+def test_links_inside_the_repository_exist(name):
+    refs = re.findall(r"\]\((?!https?://|#)([^)#]+)[^)]*\)", TEXT[name].read_text())
+    missing = [r for r in refs if not (TEXT[name].parent / r).exists()]
+    assert refs and not missing, f"{name}: broken links: {missing}"

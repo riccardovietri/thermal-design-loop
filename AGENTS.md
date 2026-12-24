@@ -78,7 +78,7 @@ runs on this machine and repeats the committed 3D numbers.
 - External review (for example Codex, read-only) is optional input, not a merge gate. Use it when Riccardo asks for it, or for a
   change to physics, validation or selection logic where a second opinion is worth the time. Triage the findings, fix what is
   real, and stop after one round unless something major turns up.
-- Text that quotes results (README.md, docs/index.html) must pass `tests/test_docs_consistency.py`; add a check there when
+- Text that quotes results (README.md, docs/first-study.md, docs/index.html) must pass `tests/test_docs_consistency.py`; add a check there when
   a new number is quoted.
 
 ## Review guidelines

@@ -315,3 +315,9 @@ what was tried, what the numbers were, what surprised us. Keep figures and comma
   first search assumed the 1D value never reads low and would have missed designs there, so it now allows 10% and stops if a design breaks that.
 - Conduction along the fins (N5), all fin copper added to the base along the channels, 0.21 / 0.20 / 4.0 mm fins, 1.5 L/min: centre +0.1 mK/W side to
   side and +0.7 to +0.9 with split flow; hottest point −1.5 to −4.4%. An upper bound, since real fins are cooler than their roots. Left out.
+
+## 2026-12-24 (Thu) — the representative-plate study (`run_plate.py`, about 2 min on 4 cores)
+- 5,606 fins screened, 403 solved. Pick 0.21 / 0.20 / 4.00 mm: h_eff 78.7 kW/m²K, 4.82 kPa. The first study's fins: 36.7 and 1.60 kPa.
+- 1D h_eff against the CFD on the 403: −0.2 to +17.4%, inside the 10% the search allows for on the low side.
+- Fins chosen for split flow come out at the floor of the design space (0.15 / 0.15 / 2.50 mm). That is the smallest gap allowed, not an optimum.
+- Fins 40 mm square cannot carry the 50 mm heater, so that change is shown on the 35.3 mm heater only.
