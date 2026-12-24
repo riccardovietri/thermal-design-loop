@@ -20,6 +20,8 @@ from pathlib import Path
 
 import pytest
 
+from validation.level1_conjugate import GATE_PCT
+
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "examples" / "output"
 TEXT = {"README.md": ROOT / "README.md", "docs/index.html": ROOT / "docs" / "index.html",
@@ -534,10 +536,14 @@ CLAIMS = [
     ("pin size in 3D", {R: 1, I: 1}, r"all {N} mm tall and {N} mm across", lambda c, g: l3_pin_size(c)),
     # validation; "within" figures are error bounds, rounded up
     ("duct toolchain error bound", {R: 1}, r"f·Re and Nu to within {N}%\.", lambda c, g: [up(duct_max_pct(c))]),
-    ("production-solver test tolerances", {R: 1}, r"own tests are looser \({N}% on f·Re, {N}% on a limiting Nusselt number\)",
+    ("production-solver test tolerances", {R: 1}, r"older tests are looser \({N}% on f·Re, {N}% on a limiting Nusselt number\)",
      lambda c, g: [100 * production_tolerances()["f_re_fanning"], 100 * production_tolerances()["nu_eff"]]),
-    ("production-solver test tolerance", {I: 1}, r"whose own tests are looser \({N}% on a limiting Nusselt number\)",
+    ("production-solver test tolerance", {I: 1}, r"whose older tests are looser \({N}% on a limiting Nusselt number\)",
      lambda c, g: [100 * production_tolerances()["nu_eff"]]),
+    ("independent finite-volume solution, test gate", {R: 1}, r"on three cases, to within {N}% on thermal resistance and pressure drop",
+     lambda c, g: [GATE_PCT]),
+    ("independent finite-volume solution, test gate", {I: 1}, r"to within {N}% on resistance and pressure drop in three cases",
+     lambda c, g: [GATE_PCT]),
     ("checks table: duct", {I: 1}, r"^Toolchain, fluid-only rectangular ducts at four aspect ratios [^|\n]* \| Friction and Nusselt number \| "
      r"Shah and London reference values \[4\] \| within {N}%$", lambda c, g: [up(duct_max_pct(c))]),
     ("checks table: cross-section mesh", {I: 1}, r"^Cross-section mesh at twice the resolution \| [^|\n]* \| Itself \| {N}% change$",
@@ -895,6 +901,8 @@ MUTATIONS = [
     ("probe: parity average −1.0%", "README.md", "to 1.0% on average and 2.9% at worst.", "to −1.0% on average and 2.9% at worst."),
     ("parity average -1.0% with a hyphen", "docs/index.html", "to 1.0% on average and 2.9% at worst", "to -1.0% on average and 2.9% at worst"),
     ("solver tolerance in the case study", "docs/index.html", "(5% on a limiting Nusselt number)", "(1% on a limiting Nusselt number)"),
+    ("finite-volume gate in README", "README.md", "three cases, to within 0.1% on", "three cases, to within 0.01% on"),
+    ("finite-volume gate in the case study", "docs/index.html", "to within 0.1% on resistance", "to within 0.2% on resistance"),
     ("f·Re tolerance in README", "README.md", "(0.2% on f·Re,", "(0.1% on f·Re,"),
     ("index pin caption diameter", "docs/index.html", "Circular pins, 0.4 mm across.", "Circular pins, 0.5 mm across."),
     ("index objective margin unit changed", "docs/index.html", "with a 6.3% margin at rated flow", "with a 6.3 K margin at rated flow"),
