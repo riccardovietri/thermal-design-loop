@@ -14,8 +14,10 @@ Instructions for any coding agent (or person) picking this project up cold.
 
 ## Commands
 - `uv sync` then `uv run pytest` (must pass before any commit).
-- `uv run python run_study.py examples/gpu_coldplate.yaml --out examples/output/gpu_coldplate` — the whole Level 1 study, about 5 s (regenerates the committed example output).
+- `uv run python run_study.py examples/gpu_coldplate.yaml --out examples/output/gpu_coldplate` — the first Level 1 study (60 × 60 mm, superseded for design), about 5 s (regenerates the committed example output).
   `--plot-only` redraws its three figures from `results.json` and `runs/` without CFD.
+- `uv run python run_plate.py examples/plate_1kw.yaml --out examples/output/plate_1kw` — the representative 1 kW plate (SPEC Amendment 5), about
+  2 min on 4 cores; this is where design conclusions come from. `--plot-only` redraws its figures and `summary.md` from `results.json`.
 - `uv run python validation/duct_fully_developed.py` — toolchain verification (gmsh, scikit-fem) on fluid-only ducts against Shah & London.
 - `uv run python validation/level1_conjugate.py` — the production Level 1 conjugate solver against a separate finite-volume code, about 2 s.
 - `uv run python validation/level2_thermal_entrance.py` — Level 2 solver validation (developing flow between plates), about 20 s.

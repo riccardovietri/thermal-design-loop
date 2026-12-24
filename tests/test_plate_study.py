@@ -1,10 +1,12 @@
 """run_plate: the representative plate study (SPEC Amendment 5). Search, targets and requirements file, checked by hand or by brute force."""
 import dataclasses
 import random
+from pathlib import Path
 
 import pytest
 
 import run_plate as rp
+from tools import plate_report
 from tools.fluids import fluid_props
 from tools.plate import best_within
 
@@ -61,6 +63,7 @@ def test_requirements_file():
     assert p.fin_dp_pa + p.other_dp_pa == pytest.approx(15e3)  # the whole plate
     assert c.sources["even"] == (0.05, 0.05)
     assert c.targets["must"] == pytest.approx(22e-3) and c.targets["want"] == pytest.approx(17e-3)
+    assert c.targets["yardstick"] == pytest.approx((75 - 45) / p.heat_load_w)  # lid centre less coolant, both OCP
 
 
 def test_every_screened_fin_respects_the_limits():
@@ -119,3 +122,63 @@ def test_changes_shown_beside_the_design_case_move_the_right_way():
     assert get("base_mm", 1) < 0 < get("base_mm", 3)
     assert get("source", "chip") > 0
     assert get("flow_path", "split") < 0
+
+
+def test_finned_area_is_changed_on_the_source_that_fits_on_it():
+    """40 mm of fins cannot carry the 50 mm heater, so the smaller plate shows up on the chip-size source only, never as a silent gap there."""
+    c = rp.load(CONFIG)
+    sides = lambda source: [r["value"] for r in rp.plate_changes(c, FLUID, 8e4, source) if r["key"] == "finned_side_mm"]
+    assert sides("even") == [60] and sides("chip") == [40, 60]
+
+
+def test_changes_carry_the_hottest_point_too():
+    """The interface adds the same to the centre and to the hottest point; split flow helps the hottest point less than the centre."""
+    c = rp.load(CONFIG)
+    rows = {(r["key"], r["value"]): r for r in rp.plate_changes(c, FLUID, 8e4)}
+    i = rows["interface_k_cm2_w", 0.2]
+    assert i["hottest_change"] == pytest.approx(i["change"])
+    f = rows["flow_path", "split"]
+    assert f["change"] < f["hottest_change"] < 0
+
+
+def test_earlier_3d_results_on_the_new_scale_by_hand():
+    """Pins at 14.684 mK/W on 60 x 60 mm: less 1.4245 of base and 5.0004 of coolant leaves 8.2591 mK/W, so
+    h_eff = 1 / (0.0082591 x 0.0036) = 33,633 W/m2K."""
+    e = rp.earlier_shapes(FLUID)
+    pin = next(p for p in e["pins"] if p["dp_pa"] == pytest.approx(1479.7, abs=0.1))
+    assert pin["h_eff_w_m2k"] == pytest.approx(33633, rel=1e-3)
+    assert e["slot_jet"]["h_eff_w_m2k"] < min(p["h_eff_w_m2k"] for p in e["pins"])
+
+
+def test_front_rises_with_pressure_and_with_a_looser_fin_limit():
+    rows, truth = fake_rows(3)
+    solve = lambda batch: [truth[r["design_id"]] for r in batch]
+    f = rp.front(rows, [2.0, 5.0, 9.0], solve)
+    assert [p["limit_kpa"] for p in f] == [2.0, 5.0, 9.0]
+    assert f[0]["h_eff_w_m2k"] <= f[1]["h_eff_w_m2k"] <= f[2]["h_eff_w_m2k"]
+    assert all(p["dp_pa"] <= 1e3 * p["limit_kpa"] for p in f)
+
+
+RESULTS = "examples/output/plate_1kw"
+
+
+def test_committed_results_are_what_the_code_gives_now(tmp_path):
+    """The two picks solved again: a change to fluid, solver, plate model or requirements that moves a published number shows up here."""
+    c, study = rp.load(CONFIG), plate_report.read(Path(RESULTS) / "results.json")
+    for name, path in (("side", "side"), ("split", "split"), ("earlier", "side")):
+        old = study["plates"][name]
+        new = rp.on_plate(c, FLUID, rp._solve((old["fins"], c.problem, FLUID, tmp_path / name)), path)
+        assert new["fin_dp_pa"] == pytest.approx(old["fin_dp_pa"], rel=1e-3)
+        for source, was in old["cases"].items():
+            assert new["cases"][source] == pytest.approx(was, rel=1e-3, abs=1e-9)
+
+
+def test_committed_summary_matches_the_committed_results():
+    study = plate_report.read(Path(RESULTS) / "results.json")
+    assert (Path(RESULTS) / "summary.md").read_text() == plate_report.summary(study)
+
+
+def test_flat_part_of_the_front_by_hand():
+    """Readings 20, 11, 10, 9.5, 9.1 and 8.9: from 10, everything within 10% is 11 down to 9.1."""
+    f = [{"limit_kpa": k, "side": {"cases": {"even": {"centre": r}}}} for k, r in ((1, 20), (3, 11), (5, 10), (7, 9.5), (10, 9.1), (20, 8.9))]
+    assert plate_report.flat_range(f, 10.0, 0.10) == (3, 10)

@@ -17,15 +17,18 @@ from pathlib import Path
 
 import yaml
 
+from tools import plate_report
 from tools.check_confidence import LIMITS, mesh_independence, run_failures
 from tools.fluids import fluid_props
 from tools.mesh import mesh
-from tools.plate import CELL_M, PlateProblem, effective_h, interface_resistance, one_stream, plate_resistance
+from tools.plate import CELL_M, PlateProblem, effective_h, interface_resistance, one_stream, plate_resistance, solve_plate
 from tools.run_cfd import run_cfd
 from tools.screen_1d import analyze_1d
 from tools.types import Design, Fluid, check_unique_ids
 
 EARLIER = Path("examples/output/gpu_coldplate/results.json")  # the 60 x 60 mm study this one replaces
+PINS = Path("examples/output/level3_straight_equal_dp/results.json")  # 3D pins on the 60 x 60 mm problem
+JETS = Path("examples/output/level2_slot_jet/results.json")
 DP_SLACK = 1.01  # the 1D and CFD pressure drops differ by far less; the CFD value decides
 H_MARGIN = 0.10  # how far the CFD h_eff may exceed the 1D h_eff; largest found 8.5%, short wide fins (ASSUMPTIONS N14)
 
@@ -35,7 +38,7 @@ class Config:
     name: str
     problem: PlateProblem
     sources: dict  # name -> (across, along) in m
-    targets: dict  # must, want in K/W; allowance
+    targets: dict  # must, want, yardstick in K/W; allowance
     limits: dict  # fins, in m
     shown_at: dict
 
@@ -47,7 +50,8 @@ def load(path) -> Config:
                            p["coolant"], p["inlet_temp_c"], p["flow_lpm"], p["fin_dp_kpa"] * 1e3, p["other_dp_kpa"] * 1e3,
                            p["interface_k_cm2_w"])
     return Config(c["name"], problem, {k: (v[0] / 1e3, v[1] / 1e3) for k, v in c["sources_mm"].items()},
-                  {"must": t["must_mk_w"] / 1e3, "want": t["want_mk_w"] / 1e3, "allowance": t["plate_allowance"]},
+                  {"must": t["must_mk_w"] / 1e3, "want": t["want_mk_w"] / 1e3, "yardstick": t["yardstick_mk_w"] / 1e3,
+                   "allowance": t["plate_allowance"]},
                   {k.replace("_mm", "_m"): v / 1e3 if k.endswith("_mm") else v for k, v in f.items()}, c["shown_at"])
 
 
@@ -118,30 +122,30 @@ def case(cfg: Config, fluid: Fluid, source: tuple[float, float], flow_path: str,
             "judged": judged(r.r_centre_k_per_w, i, cfg.targets["allowance"]), "heat_balance_error": r.heat_balance_error}
 
 
-def plate_changes(cfg: Config, fluid: Fluid, h_eff_w_m2k: float) -> list[dict]:
-    """The centre reading with one assumption changed at a time from the design case (even heating, side to side), same fins."""
-    even = cfg.sources["even"]
-    base = case(cfg, fluid, even, "side", h_eff_w_m2k)["centre"]
+def plate_changes(cfg: Config, fluid: Fluid, h_eff_w_m2k: float, source: str = "even") -> list[dict]:
+    """Centre and hottest point with one assumption changed at a time from side-to-side flow under the named source, same fins."""
+    base = case(cfg, fluid, cfg.sources[source], "side", h_eff_w_m2k)
     rows = []
 
-    def add(key, value, **change):
-        c = replace(cfg, problem=replace(cfg.problem, **change.pop("problem", {})))
-        r = case(c, fluid, change.pop("source", even), change.pop("flow_path", "side"), h_eff_w_m2k)["centre"]
-        rows.append({"key": key, "value": value, "centre": r, "change": r - base})
+    def add(key, value, src=source, flow_path="side", **problem):
+        c = replace(cfg, problem=replace(cfg.problem, **problem))
+        r = case(c, fluid, cfg.sources[src], flow_path, h_eff_w_m2k)
+        rows.append({"key": key, "value": value, "centre": r["centre"], "change": r["centre"] - base["centre"],
+                     "hottest": r["hottest"], "hottest_change": r["hottest"] - base["hottest"]})
 
-    for name, source in cfg.sources.items():
-        if name != "even":
-            add("source", name, source=source)
+    for name in cfg.sources:
+        if name != source:
+            add("source", name, src=name)
     add("flow_path", "split", flow_path="split")
     for v in cfg.shown_at["flow_lpm"]:
-        add("flow_lpm", v, problem={"flow_lpm": v})
+        add("flow_lpm", v, flow_lpm=v)
     for v in cfg.shown_at["interface_k_cm2_w"]:
-        add("interface_k_cm2_w", v, problem={"interface_k_cm2_w": v})
+        add("interface_k_cm2_w", v, interface_k_cm2_w=v)
     for v in cfg.shown_at["base_mm"]:
-        add("base_mm", v, problem={"base_m": v / 1e3})
+        add("base_mm", v, base_m=v / 1e3)
     for v in cfg.shown_at["finned_side_mm"]:
-        if v / 1e3 >= max(even):  # the source has to fit on the fins
-            add("finned_side_mm", v, problem={"width_m": v / 1e3, "length_m": v / 1e3})
+        if v / 1e3 >= max(cfg.sources[source]):  # the source has to fit on the fins
+            add("finned_side_mm", v, width_m=v / 1e3, length_m=v / 1e3)
     return rows
 
 
@@ -169,6 +173,61 @@ def earlier_pick(problem: PlateProblem, fluid: Fluid) -> dict:
     r = analyze_1d(d, one_stream(problem, "side")[0], fluid)
     return {"design_id": d.design_id, "gap_m": d.w_ch_m, "fin_m": d.t_fin_m, "height_m": d.h_fin_m,
             "h_eff_1d": _h_eff(r.r_th_k_per_w, d, problem, fluid), "dp_side_1d": r.dp_pa}
+
+
+def earlier_shapes(fluid: Fluid) -> dict:
+    """h_eff of the 3D pins and of the best slot jet, from their committed resistances on the 60 x 60 mm, 1.5 L/min problem. A square
+    plate gives one pressure drop and one h_eff at a given total flow, whatever its size, so they compare directly with the fins here."""
+    e = load_earlier()
+
+    def convert(r_th, dp):
+        return {"h_eff_w_m2k": effective_h(r_th, e.width_m * e.length_m, e.base_m, e.solid_k, capacity(e, fluid)), "dp_pa": dp}
+
+    jet = min((x["result"] for x in json.loads(JETS.read_text())), key=lambda r: r["r_th_k_per_w"])
+    pins = json.loads(PINS.read_text())["comparisons"]
+    return {"pins": [{"design_id": c["pin_id"], "r_th_k_per_w": c["pin"]["r_th_k_per_w"], **convert(c["pin"]["r_th_k_per_w"], c["pin"]["dp_pa"])}
+                     for c in pins],
+            "slot_jet": {"design_id": jet["design_id"], "r_th_k_per_w": jet["r_th_k_per_w"], **convert(jet["r_th_k_per_w"], jet["dp_pa"])}}
+
+
+def load_earlier() -> PlateProblem:
+    """The 60 x 60 mm problem as a plate: channel core only, no interface."""
+    c = yaml.safe_load(Path("examples/gpu_coldplate.yaml").read_text())
+    r = c["requirements"]
+    return PlateProblem(float(r["heat_load_w"]), r["footprint_width_mm"] / 1e3, r["flow_length_mm"] / 1e3, r["base_thickness_mm"] / 1e3,
+                        r["solid_k_w_mk"], r["coolant"], r["inlet_temp_c"], c["design_space"]["flow_lpm"][0], r["dp_budget_kpa"] * 1e3, 0.0, 0.0)
+
+
+def even_resistance(problem: PlateProblem, fluid: Fluid, h_eff_w_m2k: float) -> float:
+    """Base average to inlet with the heat spread evenly over the finned area, as the 60 x 60 mm study reported it."""
+    area = problem.width_m * problem.length_m
+    return problem.base_m / (problem.solid_k * area) + 1 / (h_eff_w_m2k * area) + 1 / (2 * capacity(problem, fluid))
+
+
+def model_changes(cfg: Config, fluid: Fluid, pick: dict, shapes: dict) -> dict:
+    """What the choice of model and of fin shape is worth on the design case, in K/W at the centre: the items earlier work went into."""
+    even = cfg.sources["even"]
+    centre = lambda h: case(cfg, fluid, even, "side", h)["centre"]
+    base = centre(pick["h_eff_w_m2k"])
+    req, flow = one_stream(cfg.problem, "side")
+    d = _design(pick, flow)
+    developing = analyze_1d(d, req, fluid, entrance_effects=True)
+    gain = _h_eff(developing.r_th_k_per_w, d, cfg.problem, fluid) / pick["h_eff_1d"]
+    pins = [p["r_th_k_per_w"] - p["straight"][str(cfg.shown_at["max_aspect"][0])] for p in shapes["pins"]]
+    return {"screen_instead_of_cfd": centre(pick["h_eff_1d"]) - base, "developing_flow": centre(pick["h_eff_w_m2k"] * gain) - base,
+            "developing_flow_x_star": developing.x_star, "pins_at_equal_pressure": [min(pins), max(pins)],
+            "allowance": case(cfg, fluid, even, "side", pick["h_eff_w_m2k"])["plate_centre"] * (1 / cfg.targets["allowance"] - 1)}
+
+
+def front(rows: list[dict], limits_kpa: list[float], solve) -> list[dict]:
+    """The best fins at each side-to-side pressure limit."""
+    return [{"limit_kpa": k, **search(rows, 1e3 * k, solve)} for k in limits_kpa]
+
+
+def on_plate(cfg: Config, fluid: Fluid, row: dict, path: str) -> dict:
+    """One set of fins with one flow path, under every heat source."""
+    return {"flow_path": path, "fins": row, "fin_dp_pa": fin_dp(row["dp_pa"], path, cfg.problem),
+            "cases": {k: case(cfg, fluid, s, path, row["h_eff_w_m2k"]) for k, s in cfg.sources.items()}}
 
 
 def choose_fins(cfg: Config, fluid: Fluid, solve) -> dict:
@@ -232,13 +291,57 @@ def run_study(config: Path, runs_dir: Path | None = None, jobs: int = 4) -> dict
         check_unique_ids(_design(r, cfg.problem.flow_lpm) for r in fins(cfg.problem, cfg.limits, fluid))
         chosen = choose_fins(cfg, fluid, solve)
         earlier = solve([earlier_pick(cfg.problem, fluid)])[0]
+        best = front(fins(cfg.problem, cfg.limits, fluid), cfg.shown_at["front_kpa"], solve)
+        shapes = earlier_shapes(fluid)
+        e = load_earlier()
+        for pin in shapes["pins"]:  # the published comparison again, with each fin limit for the straight fins
+            pin["straight"] = {}
+            for aspect in (*cfg.shown_at["max_aspect"], cfg.limits["max_aspect"]):
+                allowed = fins(cfg.problem, {**cfg.limits, "max_aspect": aspect}, fluid)
+                pin["straight"][str(aspect)] = even_resistance(e, fluid, search(allowed, pin["dp_pa"], solve)["h_eff_w_m2k"])
     side, split = chosen["side"]["pick"], chosen["split"]["pick"]
-    plates = []
-    for name, row, path in (("Earlier fins, side to side", earlier, "side"), ("Side to side", side, "side"),
-                            ("Same fins, split flow", side, "split"), ("Split flow", split, "split")):
-        plates.append({"name": name, "flow_path": path, "fins": row, "fin_dp_pa": fin_dp(row["dp_pa"], path, cfg.problem),
-                       "cases": {k: case(cfg, fluid, s, path, row["h_eff_w_m2k"]) for k, s in cfg.sources.items()}})
+    plates = {"earlier": on_plate(cfg, fluid, earlier, "side"), "side": on_plate(cfg, fluid, side, "side"),
+              "side_fins_split": on_plate(cfg, fluid, side, "split"), "split": on_plate(cfg, fluid, split, "split")}
+    again = {path: [{**{k: a[k] for k in ("key", "value")}, **on_plate(cfg, fluid, a["pick"], path)} for a in c["again"]]
+             for path, c in chosen.items()}
     return {"name": cfg.name, "problem": asdict(cfg.problem), "sources_m": cfg.sources, "targets": cfg.targets, "limits": cfg.limits,
-            "plates": plates, "chosen_again": {k: v["again"] for k, v in chosen.items()},
-            "changes": plate_changes(cfg, fluid, side["h_eff_w_m2k"]), "n_screened": len(fins(cfg.problem, cfg.limits, fluid)),
-            "n_solved": len(solved), "checks": checks(cfg, fluid, chosen, solved, runs)}
+            "plates": plates, "chosen_again": again, "changes": {s: plate_changes(cfg, fluid, side["h_eff_w_m2k"], s) for s in cfg.sources},
+            "front": [{"limit_kpa": r["limit_kpa"], "side": on_plate(cfg, fluid, r, "side"), "split": on_plate(cfg, fluid, r, "split")}
+                      for r in best],
+            "earlier_shapes": shapes, "model": model_changes(cfg, fluid, side, shapes),
+            "n_screened": len(fins(cfg.problem, cfg.limits, fluid)), "n_solved": len(solved),
+            "checks": checks(cfg, fluid, chosen, solved, runs)}
+
+
+def temperature_maps(cfg: Config, fluid: Fluid, h_eff_w_m2k: float) -> dict:
+    """Heated-side copper temperature above the inlet (K, interface not included) for each source and flow path."""
+    p, out = cfg.problem, {}
+    for name, source in cfg.sources.items():
+        for path in ("side", "split"):
+            x, y, r = solve_plate(h_eff_w_m2k, capacity(p, fluid), p.width_m, p.length_m, p.base_m, p.solid_k, *source, path)
+            out[name, path] = {"x": x, "y": y, "t": p.heat_load_w * r, "source_m": source}
+    return out
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser(description="The representative 1 kW plate: fins, temperatures and what moves them")
+    ap.add_argument("config", type=Path)
+    ap.add_argument("--out", type=Path, required=True)
+    ap.add_argument("--jobs", type=int, default=4)
+    ap.add_argument("--plot-only", action="store_true", help="redraw figures and summary from results.json")
+    a = ap.parse_args(argv)
+    a.out.mkdir(parents=True, exist_ok=True)
+    results = a.out / "results.json"
+    if not a.plot_only:
+        results.write_text(json.dumps(run_study(a.config, jobs=a.jobs), indent=1) + "\n")
+    study = json.loads(results.read_text())
+    cfg = load(a.config)
+    fluid = fluid_props(cfg.problem.coolant, cfg.problem.inlet_temp_c)
+    plate_report.write(study, temperature_maps(cfg, fluid, study["plates"]["side"]["fins"]["h_eff_w_m2k"]), a.out)
+    failed = [c["check"] for c in study["checks"] if not c["pass"]]
+    print("\n".join(["Failed checks:", *failed]) if failed else f"All {len(study['checks'])} checks pass. Report: {a.out / 'summary.md'}")
+    return 1 if failed else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
