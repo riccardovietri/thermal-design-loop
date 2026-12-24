@@ -229,7 +229,11 @@ functions
     return {"grid": g, "q_cell_w": q_cell}
 
 
-ALLRUN = """set -e
+# Peak memory of the container in bytes: cgroup v2, else v1 (cloud containers).
+PEAK_MEMORY = "cat /sys/fs/cgroup/memory.peak 2>/dev/null || cat /sys/fs/cgroup/memory/memory.max_usage_in_bytes"
+UNPRIVILEGED = 1000  # any non-zero id
+
+ALLRUN = f"""set -e
 cd /case
 blockMesh -region fluid > log.blockMesh.fluid 2>&1
 blockMesh -region solid > log.blockMesh.solid 2>&1
@@ -239,14 +243,29 @@ chtMultiRegionSimpleFoam > log.solver 2>&1 || true
 postProcess -region fluid -func writeCellCentres -latestTime > log.centres.fluid 2>&1
 postProcess -region solid -func writeCellCentres -latestTime > log.centres.solid 2>&1
 postProcess -region fluid -func writeCellVolumes -latestTime > log.volumes.fluid 2>&1
-cat /sys/fs/cgroup/memory.peak > memory.peak
+({PEAK_MEMORY}) > memory.peak
 """
+
+
+def container_user(case: Path) -> str:
+    """`uid:gid` for `docker run --user`: the host user, so the results stay theirs.
+
+    OpenFOAM refuses to compile coded sources as root. On a root host (cloud containers) the solver runs as an ordinary
+    user instead, and the case directory is handed to that user so it can write there.
+    """
+    uid, gid = os.getuid(), os.getgid()
+    if uid != 0:
+        return f"{uid}:{gid}"
+    case = Path(case)
+    for p in [case, *case.rglob("*")]:
+        os.chown(p, UNPRIVILEGED, UNPRIVILEGED)
+    return f"{UNPRIVILEGED}:{UNPRIVILEGED}"
 
 
 def run_docker(case: Path) -> None:
     case = Path(case).resolve()
     _w(case / "Allrun", ALLRUN)
-    subprocess.run(["docker", "run", "--rm", "--cpus", "1", "--user", f"{os.getuid()}:{os.getgid()}", "-e", "HOME=/tmp", "-v", f"{case}:/case", "-w", "/case", IMAGE, "-c", "bash /case/Allrun"],
+    subprocess.run(["docker", "run", "--rm", "--cpus", "1", "--user", container_user(case), "-e", "HOME=/tmp", "-v", f"{case}:/case", "-w", "/case", IMAGE, "-c", "bash /case/Allrun"],
                    check=True)
 
 

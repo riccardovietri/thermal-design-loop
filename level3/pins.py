@@ -21,7 +21,7 @@ from pathlib import Path
 
 from tools.types import Fluid, Requirements
 
-from .foam import CU_CP, CU_RHO, IMAGE, MOLAR_MASS, T_REF_K, _field, _header, _w
+from .foam import CU_CP, CU_RHO, IMAGE, MOLAR_MASS, PEAK_MEMORY, T_REF_K, _field, _header, _w, container_user
 
 P0_SLAB_MM = 0.05  # P0 cross-check: a thin slab, one cell thick, slip floor and cover (the plan-view problem)
 # Plan mesh sizes as fractions of the minimum fluid gap; level k divides all sizes (and multiplies z cells) by 2**k.
@@ -789,7 +789,7 @@ def allrun(regions: list[str], n_procs: int = 1, application: str = "chtMultiReg
                   "reconstructPar -allRegions -latestTime > log.reconstructPar 2>&1 || true"]
     else:
         lines += [f"{application} > log.solver 2>&1 || true"]
-    lines += ["cat /sys/fs/cgroup/memory.peak > memory.peak 2>/dev/null || true"]
+    lines += [f"({PEAK_MEMORY}) > memory.peak 2>/dev/null || true"]
     return "\n".join(lines) + "\n"
 
 
@@ -799,7 +799,7 @@ def docker_cmd(case: Path, cpus: int = 1, detach: bool = False, name: str | None
     case = Path(case).resolve()
     cmd = ["docker", "run"] + (["-d"] if detach else ["--rm"]) + (["--name", name] if name else [])
     src = ["-v", f"{Path(source).resolve()}:/src:ro"] if source else []
-    return cmd + ["--cpus", str(cpus), "--shm-size", "1g", "--user", f"{os.getuid()}:{os.getgid()}", "-e", "HOME=/tmp",
+    return cmd + ["--cpus", str(cpus), "--shm-size", "1g", "--user", container_user(case), "-e", "HOME=/tmp",
                   "-v", f"{case}:/case"] + src + ["-w", "/case", IMAGE, "-c", "bash /case/Allrun"]
 
 
