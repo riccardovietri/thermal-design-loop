@@ -72,3 +72,8 @@ Format: date — decision — why — alternatives rejected.
 - 2026-12-24 — **One work plan for both repositories, in `docs/work-plan.md` here, ordered by what a measured comparison needs** (Riccardo).
   Why: two plans listed the same measured-plate comparison (issue #11 and MCP P5), and neither gave an order across both. Rejected: merging
   the repositories (thermal-mcp-server is a published package with a light install and neither imports the other).
+- 2026-12-24 — **Each pin design is compared with one straight design solved in 3D: the lowest Level 1 CFD R_th with ΔP no higher than the
+  pins', within the Level 1 limits (`level3/equal_dp.py`)**. Why: the interpolated reference (2026-11-23) sat 2.7% above a real design near 2 kPa, too
+  coarse to separate pins from straight fins near 2 kPa. The published comparison is left as it is, with the new result beside it. Rejected:
+  the nearest design on the Level 1 grid (0.25 mm height steps leave the pressure drops unequal); choosing with the 3D model (it follows
+  Level 1 within 0.2% on R_th, so the choice would not change by more than that).
