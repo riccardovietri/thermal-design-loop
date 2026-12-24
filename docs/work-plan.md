@@ -18,6 +18,9 @@ makes that comparison possible, or makes the models in it more trustworthy, come
 
 ## Order
 
+**Priority from Riccardo, 2026-12-24: piece 1 first. Pieces 8 and 10 wait until the 60 × 60 mm, 1 kW problem has been reviewed for realism
+(open question in `docs/PROGRESS.md`).** Piece 9 is done.
+
 "Alone" means an agent can finish it without a decision from Riccardo: the check in the last column settles whether it worked. Merging is
 always his.
 

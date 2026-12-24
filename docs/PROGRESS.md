@@ -17,9 +17,16 @@ On 2026-12-10 the planning files and `prototypes/` moved under `docs/` and the R
   network gives it (ASSUMPTIONS V4); the flux along the pin is nearly uniform and the thin pin falls 8.0 K root to tip (straight fin 2.8 K).
 
 **The order of work for both repositories is now in `docs/work-plan.md`** (2026-12-24), with validation first. Issue #11 has an owner.
-**Pieces 2 to 5 of that plan (issues #24, #25, #23, #20) are done**, merged 2026-12-24 as pull requests #36 to #39. Next open here:
-piece 9, straight fins in 3D at each pin design's ΔP (an agent can finish it alone, hours of compute), and piece 8, the options study
-for issue #22 (Riccardo chooses the rule). Pieces 6 and 7 are in thermal-mcp-server.
+**Pieces 2 to 5 of that plan (issues #24, #25, #23, #20) are done**, merged 2026-12-24 as pull requests #36 to #39. Pieces 6 and 7 are
+in thermal-mcp-server.
+
+**Priority set by Riccardo, 2026-12-24: compare with real measurements first. More work on the 60 × 60 mm, 1 kW problem (pieces 8 and 10)
+waits until that problem has been reviewed for realism** (first open question below).
+
+**Piece 9 is done** (`level3/equal_dp.py`, `examples/output/level3_straight_equal_dp/summary.md`): against straight fins chosen for the same ΔP
+and solved in 3D, the three pin designs are +4.3%, +8.8% and +1.0% in R_th, so the −1.6% near 2 kPa came from the interpolated reference.
+The +1.0% rests on the aspect-ratio limit of 10: with 9.5 for the straight fins only, it turns into a pin lead. The README and case study
+still quote the earlier comparison.
 
 What those four changed for anyone running the code:
 - `run_cfd()` and the 1D screen refuse impossible inputs, and `run_cfd()` refuses Re > 2000. A study with a flow-sensitivity point above
@@ -33,15 +40,19 @@ What those four changed for anyone running the code:
 The list below is the older one, kept for its reasoning.
 
 Earlier list: (1) issue #11, a measured plate, the main gap; (2) a 3D pin sweep over shorter and thicker pins, which the
-stratification argument says should lose less (not run); (3) an equal-ΔP straight-fin design run in 3D at each pin design's ΔP,
-to replace the interpolated straight reference near 2 kPa; (4) code issue #22 (#20, #23, #24 and #25 are done).
+stratification argument says should lose less (not run); (3) done 2026-12-24;
+(4) code issue #22 (#20, #23, #24 and #25 are done).
 
 `level3/` also runs in a cloud session (2026-12-23): on a root host the solver drops to an ordinary user, and peak memory falls back
 to cgroup v1. Setup is in `.claude/skills/verify/SKILL.md`; `validation/level3_smoke.py` repeats the committed coarse and production
-results there. Not tried in the cloud: the fine mesh and the pin cases. `--launch-long` still uses the macOS `caffeinate`, and
+results there. The fine mesh runs there too (about 10 min, three at once). Not tried in the cloud: the pin cases. `--launch-long` still uses the macOS `caffeinate`, and
 `run_study.py --plot-only` needs `runs/` from one full run.
 
 ## Open questions
+- **Is the design problem representative?** The flow is sourced (1.5 LPM per kW, OCP). The heat is spread evenly over the whole 60 × 60 mm
+  (ASSUMPTIONS R2, 28 W/cm²), while the 20 mK/W threshold comes from a guideline for a 30 × 30 mm heater (R8, 111 W/cm²), so the two do not
+  describe the same test. The 5 kPa budget is our own allocation (R5), and it sets how coarse the recommended fins are. To settle before more
+  design work.
 - Entrance effects (issue #12, closed): with the correction applied, the selection rule would stop at 0.42 / 0.39 / 3.75 mm
   (return 0.248 against 0.25). Selection uses fully developed values; the case study says so.
 - The 0.25 cut-off is a judgment; the pick holds for 0.20 to 0.25 (sensitivity in the report).

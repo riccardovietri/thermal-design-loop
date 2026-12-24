@@ -49,6 +49,8 @@ Instructions for any coding agent (or person) picking this project up cold.
   `uv run python validation/level3_pins.py` checks the recorded stage-two gates in seconds.
   `uv run python -m level3.height_profile --runs runs/level3` reads the saved pin and straight cases and writes
   `height_profiles.json` and `.png` (temperature and heat flux along the fin height); `--plot-only` redraws from the committed json.
+- Straight fins at each pin design's ΔP in 3D: `uv run python -m level3.equal_dp --select` (choose the designs, about 1 min), `--run` (three
+  mesh levels in Docker, about 15 min), no option (rewrite `examples/output/level3_straight_equal_dp/` from `runs/level3/`, seconds).
 - Figures share one style, `tools/plotstyle.py` (8 in wide, 200 dpi, text ≥ 10 pt so it stays legible at 700 px). Titles are one
   short line; conditions and caveats go in the markdown caption next to the figure.
 - `uv run python -m level2.sweep` — slot-jet mesh study, the 18-case sweep at rated flow and the comparison plot with fins, 10–20 minutes.
@@ -60,6 +62,9 @@ runs on this machine and repeats the committed 3D numbers.
 
 ## Rules
 - Every tool in `tools/` is a plain function with typed, JSON-serialisable inputs and outputs. No LLM calls in the pipeline.
+- Before any run or study that takes hours: list its assumptions in `docs/ASSUMPTIONS.md` with their basis, compare them with published
+  hardware data, and say what an experienced cold-plate engineer would object to. If a main assumption has no empirical basis, stop and ask
+  Riccardo first (Riccardo, 2026-12-24).
 - A physics change needs: a row in `docs/ASSUMPTIONS.md` or `docs/DECISIONS.md`, and a test against a hand calculation or a published value.
 - Do not weaken a test or a confidence-check limit to make a run pass.
 - Every CFD number must trace to `runs/<study>/<design_id>/`.
