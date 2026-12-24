@@ -9,7 +9,7 @@ import numpy as np
 import pytest
 from scipy.linalg import expm
 
-from tools.plate import (PlateProblem, best_within, film_conductance, interface_resistance, one_stream, plate_resistance,
+from tools.plate import (PlateProblem, best_within, effective_h, interface_resistance, one_stream, plate_resistance,
                          solve_plate)
 from tools.screen_1d import analyze_1d
 from tools.types import Design, Fluid, Requirements
@@ -139,22 +139,22 @@ def test_interface_by_hand():
     assert interface_resistance(0.08, 0.05, 0.05) == pytest.approx(3.2e-3)
 
 
-@pytest.mark.parametrize("change", [{"source_width_m": 0.051}, {"source_length_m": 0.0}, {"film_w_m2k": math.nan},
+@pytest.mark.parametrize("change", [{"source_width_m": 0.051}, {"source_length_m": 0.0}, {"h_eff_w_m2k": math.nan},
                                     {"capacity_w_k": -1.0}, {"base_m": 0.0}, {"flow_path": "diagonal"}, {"cell_m": 0.0}])
 def test_impossible_inputs_are_refused(change):
-    args = dict(film_w_m2k=FILM, capacity_w_k=C15, width_m=W, length_m=L, base_m=BASE, solid_k=COPPER, source_width_m=CHIP,
+    args = dict(h_eff_w_m2k=FILM, capacity_w_k=C15, width_m=W, length_m=L, base_m=BASE, solid_k=COPPER, source_width_m=CHIP,
                 source_length_m=CHIP, flow_path="side", cell_m=1.25e-3)
     with pytest.raises(ValueError):
         plate_resistance(**{**args, **change})
 
 
 # ---------------------------------------------------------------- from the fins to the plate
-def test_film_conductance_by_hand():
+def test_effective_h_by_hand():
     """1 kW-class plate, 60 x 60 mm, 2 mm copper, 100 W/K of coolant: 14.0 mK/W in total leaves 14.0 - 1.4245 - 5.0 = 7.5755 mK/W
     for the fins, which is 1 / (0.0075755 x 0.0036) = 36,668 W/m2K."""
-    assert film_conductance(14.0e-3, 0.0036, 2e-3, 390.0, 100.0) == pytest.approx(36668, rel=1e-4)
+    assert effective_h(14.0e-3, 0.0036, 2e-3, 390.0, 100.0) == pytest.approx(36668, rel=1e-4)
     with pytest.raises(ValueError):  # nothing left for the fins
-        film_conductance(6.0e-3, 0.0036, 2e-3, 390.0, 100.0)
+        effective_h(6.0e-3, 0.0036, 2e-3, 390.0, 100.0)
 
 
 def test_one_stream_of_a_split_plate_is_half_a_plate():
@@ -169,19 +169,19 @@ def test_one_stream_of_a_split_plate_is_half_a_plate():
     a = analyze_1d(Design(0.2e-3, 0.2e-3, 4e-3, q_side), side, fluid)
     b = analyze_1d(Design(0.2e-3, 0.2e-3, 4e-3, q_split), split, fluid)
     assert b.dp_pa == pytest.approx(a.dp_pa / 4)
-    films = [film_conductance(r.r_th_k_per_w, 0.05 * q.flow_length_m, 2e-3, 390.0, 1000 * 4000 * f / 6e4)
+    films = [effective_h(r.r_th_k_per_w, 0.05 * q.flow_length_m, 2e-3, 390.0, 1000 * 4000 * f / 6e4)
              for r, q, f in ((a, side, q_side), (b, split, q_split))]
     assert films[0] == pytest.approx(films[1])
 
 
-def test_film_and_pressure_do_not_change_with_the_size_of_a_square_plate():
+def test_h_eff_and_pressure_do_not_change_with_the_size_of_a_square_plate():
     """Why the earlier 60 x 60 mm results carry over: at one total flow, speed rises as the plate narrows and the path shortens."""
     fluid = Fluid("test", 40.0, 1000.0, 4000.0, 0.5, 1.0e-3)
     d = Design(0.25e-3, 0.25e-3, 3e-3, 1.5)
     out = []
     for side in (0.05, 0.06):  # 100 and 120 channels fill both plates exactly
         r = analyze_1d(d, Requirements(1000.0, side, side, 2e-3, 390.0, 40.0, 5e3, "PG25"), fluid)
-        out.append((r.dp_pa, film_conductance(r.r_th_k_per_w, side * side, 2e-3, 390.0, 100.0)))
+        out.append((r.dp_pa, effective_h(r.r_th_k_per_w, side * side, 2e-3, 390.0, 100.0)))
     assert out[0] == pytest.approx(out[1])
 
 
@@ -196,11 +196,11 @@ def test_better_fins_are_better_under_every_heat_source(flow_path):
                 assert v[0] > v[1] > v[2]
 
 
-ROWS = [{"id": "a", "dp_pa": 1000.0, "film_w_m2k": 3e4}, {"id": "b", "dp_pa": 4900.0, "film_w_m2k": 9e4},
-        {"id": "c", "dp_pa": 5000.0, "film_w_m2k": 8e4}, {"id": "d", "dp_pa": 5001.0, "film_w_m2k": 2e5}]
+ROWS = [{"id": "a", "dp_pa": 1000.0, "h_eff_w_m2k": 3e4}, {"id": "b", "dp_pa": 4900.0, "h_eff_w_m2k": 9e4},
+        {"id": "c", "dp_pa": 5000.0, "h_eff_w_m2k": 8e4}, {"id": "d", "dp_pa": 5001.0, "h_eff_w_m2k": 2e5}]
 
 
-def test_the_pick_is_the_best_film_inside_the_pressure_limit():
+def test_the_pick_is_the_best_h_eff_inside_the_pressure_limit():
     assert best_within(ROWS, 5000.0)["id"] == "b"
     assert best_within(ROWS, 5001.0)["id"] == "d"  # the limit itself is allowed
     assert best_within(ROWS, 1000.0)["id"] == "a"
@@ -210,6 +210,6 @@ def test_the_pick_is_the_best_film_inside_the_pressure_limit():
 
 def test_better_fins_without_more_pressure_never_lose():
     """Adding a design to the list can only improve the pick, unlike the earlier marginal-return walk (issue #22)."""
-    more = ROWS + [{"id": "e", "dp_pa": 2000.0, "film_w_m2k": 5e4}]
+    more = ROWS + [{"id": "e", "dp_pa": 2000.0, "h_eff_w_m2k": 5e4}]
     assert best_within(more, 5000.0)["id"] == "b"
     assert best_within(more, 3000.0)["id"] == "e"
