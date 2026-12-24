@@ -1,5 +1,16 @@
-"""Typed, JSON-serialisable inputs and outputs shared by the tools."""
+"""Typed, JSON-serialisable inputs and outputs shared by the tools, and the checks on them at the solver boundary."""
+import math
 from dataclasses import asdict, dataclass
+from numbers import Real
+
+RE_LAMINAR_LIMIT = 2000.0
+
+
+def require_positive(**values) -> None:
+    """Raise ValueError naming the first value that is not a finite positive number."""
+    for name, v in values.items():
+        if not (isinstance(v, Real) and math.isfinite(v) and v > 0):
+            raise ValueError(f"{name} must be a finite positive number, got {v!r}")
 
 
 @dataclass(frozen=True)
@@ -76,6 +87,28 @@ class CfdResult:
 
 def to_dict(obj) -> dict:
     return asdict(obj)
+
+
+def check_inputs(design: Design, req: Requirements, fluid: Fluid) -> None:
+    """Raise ValueError unless the case is physically possible: positive sizes, flow, heat and properties, and a channel that fits."""
+    require_positive(w_ch_m=design.w_ch_m, t_fin_m=design.t_fin_m, h_fin_m=design.h_fin_m, flow_lpm=design.flow_lpm,
+                     heat_load_w=req.heat_load_w, footprint_width_m=req.footprint_width_m, flow_length_m=req.flow_length_m,
+                     base_thickness_m=req.base_thickness_m, solid_k=req.solid_k, rho=fluid.rho, cp=fluid.cp, k=fluid.k, mu=fluid.mu)
+    if not (isinstance(req.inlet_temp_c, Real) and math.isfinite(req.inlet_temp_c)):
+        raise ValueError(f"inlet_temp_c must be a finite number, got {req.inlet_temp_c!r}")
+    if design.n_channels(req.footprint_width_m) < 1:
+        raise ValueError(f"no channel fits: pitch {1e3 * (design.w_ch_m + design.t_fin_m):g} mm is wider than the "
+                         f"{1e3 * req.footprint_width_m:g} mm footprint")
+
+
+def check_unique_ids(designs) -> None:
+    """Raise ValueError if two different designs round to one design_id: they would overwrite each other's run directory."""
+    seen = {}
+    for d in designs:
+        other = seen.setdefault(d.design_id, d)
+        if other != d:
+            raise ValueError(f"two different designs share the identifier {d.design_id} (sizes are rounded to 1 µm and flow to "
+                             f"0.01 LPM): {other} and {d}")
 
 
 @dataclass(frozen=True)
