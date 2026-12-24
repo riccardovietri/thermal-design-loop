@@ -306,3 +306,12 @@ what was tried, what the numbers were, what surprised us. Keep figures and comma
   and 13.31 mK/W at 1.471, 1.504 and 1.980 kPa. Against Level 1 +0.16 to +0.17% R_th, −0.55% ΔP; 2× finer +0.12%, −0.41%. All gates pass.
 - Pins against them: +4.3%, +8.8%, +1.0% (published, against the interpolated line: +4.1%, +8.2%, −1.6%).
 - The last figure is fragile: with an aspect-ratio limit of 9.5 instead of 10 for the straight fins only, the pins lead there.
+
+## 2026-12-24 (Thu) — before the representative-plate study (SPEC Amendment 5)
+- One number carries a fin design to any plate: h_eff, fin root to local coolant per base area. In developed laminar flow it does not depend on flow,
+  plate size or heat source, so one Level 1 solve per fin shape serves side-to-side and split flow (half the flow over half the length: a quarter of the
+  fin pressure drop).
+- 1D against CFD on a spread of 200 fins inside the limits: h_eff −8.5 to +13.7%, pressure drop within 0.06%. The low end is short, wide fins. The
+  first search assumed the 1D value never reads low and would have missed designs there, so it now allows 10% and stops if a design breaks that.
+- Conduction along the fins (N5), all fin copper added to the base along the channels, 0.21 / 0.20 / 4.0 mm fins, 1.5 L/min: centre +0.1 mK/W side to
+  side and +0.7 to +0.9 with split flow; hottest point −1.5 to −4.4%. An upper bound, since real fins are cooler than their roots. Left out.

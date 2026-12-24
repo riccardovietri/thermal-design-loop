@@ -141,3 +141,34 @@ Adds to the recommendation rule of Amendment 3 and to the Level 1 study size; ev
 4. The rule stays a pure function in `tools/pareto.py` (`recommend_marginal_return_objective`); `recommend_marginal_return`,
    `recommend` and `knee_index` stay in the code. A cut-off sensitivity (0.05 to 0.60 in steps of 0.05) is reported beside the
    recommendation; it does not change how the recommendation is made.
+
+## Amendment 5 (2026-12-24, approved by Riccardo)
+**Design conclusions move to a representative plate.** The 60 × 60 mm problem above spread the heat over the whole plate (28 W/cm²) and
+judged it by a limit measured on a 30 × 30 mm heater, so the two did not describe the same test. It also set one flow path and an
+aspect-ratio limit that shut out plates already on sale. Its results stay as published, marked as earlier work, and still serve as
+solver checks.
+
+1. **The problem** is `examples/plate_1kw.yaml`. Every value has a row in `docs/ASSUMPTIONS.md` (N1 to N16) with its source and the
+   strongest objection to it.
+
+   | | Design case | Harder case |
+   |---|---|---|
+   | Heat, 1 kW | even over 50 × 50 mm, 40 W/cm² | even over 35.3 × 35.3 mm with no lid, 80 W/cm² |
+   | Finned copper | 50 × 50 mm on a 2 mm base | same |
+   | Coolant | PG25 at 40 °C, 1.5 L/min | same |
+   | Flow path | side to side, and split flow beside it | same |
+   | Interface | 0.08 K·cm²/W | same |
+   | Requirement, centre to inlet with interface | must 22, want 17 mK/W, after the plate part is divided by 0.8 | none; 30 mK/W as a yardstick, **indicative** |
+   | Pressure drop at 1.5 L/min | 15 kPa: 10 for ports and manifolds (not modelled), 5 for the fins | same |
+   | Fins | straight, skived; gap and fin ≥ 0.15 mm; height ≤ 4 mm and ≤ 20 × the thinner of the two | same |
+
+2. **Reported:** centre, mean and hottest point, with plate and interface shown separately.
+3. **One rule picks the fins:** the lowest resistance inside the pressure limit. It replaces the marginal-return rule and the objective
+   clause of Amendments 3 and 4 for this problem. The same choice at limits from 1 to 20 kPa is reported beside it, because the limit is
+   an allocation.
+4. **One assumption is changed at a time** from the design case, with the fins fixed, and the effect is shown for each. The changes are listed
+   under `shown_at`.
+5. **No ranking on differences under 10%** without a measurement.
+6. **Left out:** pins, slot jets, ports and manifolds, uneven flow. Left out is not ruled out.
+7. **What was known beforehand.** Quick 1D and CFD runs of this problem were made while the code was written. No value above was changed
+   because of them.

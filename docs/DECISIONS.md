@@ -77,3 +77,19 @@ Format: date — decision — why — alternatives rejected.
   coarse to separate pins from straight fins near 2 kPa. The published comparison is left as it is, with the new result beside it. Rejected:
   the nearest design on the Level 1 grid (0.25 mm height steps leave the pressure drops unequal); choosing with the 3D model (it follows
   Level 1 within 0.2% on R_th, so the choice would not change by more than that).
+- 2026-12-24 — **Design conclusions move from the 60 × 60 mm, 1 kW problem to the representative plate of SPEC Amendment 5** (Riccardo).
+  Why: the old problem spread the heat over the whole plate and was judged by a limit measured on a 30 × 30 mm heater, had one flow path
+  and an aspect-ratio limit of 10. Rejected: retuning the old problem (its published results would lose their inputs); making the
+  35.3 mm source the only case (published plates are mostly tested on larger heaters, and the spreading is not confirmed by a measurement).
+- 2026-12-24 — **Fins are ranked by h_eff and picked by one rule, the lowest resistance inside the fin pressure limit.** Why: resistance falls
+  as h_eff rises under any heat source, interface or base, so one ranking serves every case; the marginal-return cut-off was a judgment
+  that could move the pick. The best fins at each limit from 1 to 20 kPa are shown, since the limit is ours. Rejected: the widest gap that
+  meets a temperature requirement (no source gives a requirement for a bare chip-size heater).
+- 2026-12-24 — **Pins are left out of the representative plate, not ruled out.** Why: the plan-view solver heats the pin wall evenly, which a
+  copper pin does not do; the 3D runs cover three layouts of round 0.4 mm pins; and the earlier sweep tried only round pins and square
+  diamonds. Published measurements have long slim diamonds 9–20% below straight fins of the
+  same smallest feature (0.5 mm) above 2 L/min of water, for somewhat more pressure drop (Pinkus et al. 2026).
+  Rejected: quoting plan-view pin numbers beside straight fins; calling straight fins better than pins.
+- 2026-12-24 — **The new fins are not solved again in 3D.** Why: 3D reproduced the Level 1 CFD within 0.3% on resistance for five straight designs, and
+  what is missing now (ports, uneven flow, a source smaller than the fins) is not in the periodic 3D cell either. Rejected: a 3D run
+  for the sake of a third model.

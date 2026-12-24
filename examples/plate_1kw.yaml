@@ -1,4 +1,4 @@
-name: plate_1kw              # SPEC Amendment 5. Every value has a row in docs/ASSUMPTIONS.md (N1 to N15).
+name: plate_1kw              # SPEC Amendment 5. Every value has a row in docs/ASSUMPTIONS.md (N1 to N16).
 problem:
   heat_load_w: 1000
   width_mm: 50               # finned area across the channels
@@ -17,6 +17,7 @@ sources_mm:                  # even heating, centred: across x along the channel
 targets:                     # centre of the heated face to coolant inlet, interface included
   must_mk_w: 22
   want_mk_w: 17
+  yardstick_mk_w: 30         # 75 C case less 45 C coolant at 1 kW; shown beside the chip case, not a pass or fail
   plate_allowance: 0.8       # the model's plate resistance is divided by this before it is compared
 fins:                        # skived copper
   min_feature_mm: 0.15       # gap and fin
@@ -35,3 +36,4 @@ shown_at:                    # one change at a time from the design case
   fin_dp_kpa: [3, 10]        # fins chosen again
   max_aspect: [10]           # fins chosen again
   min_feature_mm: [0.2]      # fins chosen again
+  front_kpa: [1, 2, 3, 5, 7, 10, 15, 20]   # side-to-side pressure limits for the chart of fins; split flow is the same fins at a quarter

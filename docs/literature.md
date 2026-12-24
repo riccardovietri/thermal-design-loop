@@ -170,3 +170,46 @@ Looked for a tabulated K(∞) for parallel plates or rectangular ducts by aspect
 - **Wanted, not obtained:** Shah & London (1971), Stanford report AD0736260 on DTIC (has the rectangular-duct fRe, K(∞), L+
   table; download refused here); Steinke & Kandlikar (2006), Int. J. Therm. Sci. 45, 1073–1083 (paywalled); the MDPI 2023
   Micromachines entrance-length paper (access refused).
+
+## Fifth pass (2026-12-24, representative plate, SPEC Amendment 5)
+Opened and read for the numbers quoted. Values marked "read off a plot" carry ±0.5 mK/W unless stated.
+
+**What a 1 kW test looks like**
+- **OCP OAI System Liquid Cooling Guidelines** (March 2023, link in the second pass): main chip of a 1,000 W module "roughly 60~80W/cm^2"; lid
+  temperature "monitored at the top center of the copper lid, which is recommended to maintain below 75C". Fig. 7, four plates at 1.5 L/min, PG25,
+  read off the plot: 21.1, 21.1, 22.3, 22.3 mK/W.
+- **OCP Cold Plate Test Specification V1.0.0** (2026): "Fluid temperature typically 45°C ± 2°C"; particles under 50 µm; no pressure-drop limit.
+  https://www.opencompute.org/wp-content/uploads/2026/10/OCP-Cold-Plate-Test-Specification-V1.0.0.pdf
+- **Shahi et al. (2023)**: 1 kW even over 50 × 50 mm, PG25; 25.3 mK/W and about 5 kPa near 1.5 L/min, read off the plots.
+  https://par.nsf.gov/servlets/purl/10537461
+- **Heydari et al. (2024)**: three plates at 550 W, 21.9, 23.5 and 25.3 mK/W, read off the plot. https://par.nsf.gov/servlets/purl/10529800
+- **Martinez et al. (2024)**: two plates, 17.3 and 28.4 mK/W, read off the plot; different definitions of the resistance differ by 42.9% on
+  average. https://par.nsf.gov/servlets/purl/10537555
+- **Martinez, Caceres and Ortega (2025)**, "Experimental Validation of the Effectiveness-NTU Approach for Single-Phase Liquid Cold Plates and a
+  Consistent Definition of Thermal Resistance", preprint. Used for the size of its ceramic heater only, 35.3 × 35.3 mm.
+
+**Measured plates with published fin sizes**
+- **Pinkus et al. (2026)**, Int. J. Heat Mass Transfer 256, 128080, https://doi.org/10.1016/j.ijheatmasstransfer.2025.128080 (open copy
+  https://www.osti.gov/servlets/purl/3375134): straight 0.5 / 0.5 / 4 mm fins against long diamond pins, copper and copper-tungsten, 1 kW over 75 × 75 mm,
+  water. "Diamond-shaped pins achieve 9% to 20% lower thermal resistance than straight fins beyond 2 LPM", with more pressure drop at every flow
+  ([summary by the authors](https://www.electronics-cooling.com/2026/04/high-performance-copper-tungsten-cold-plates-for-direct-to-chip-single-phase-liquid-cooling/)).
+  The best pins are 1 mm wide and 4 mm long with 0.5 mm gaps. Our plan-view sweep had no such shape.
+- **Radmard et al. (2023)**, J. Electron. Packag. 145, 021001, https://par.nsf.gov/servlets/purl/10435668: split flow, 0.232 mm gaps, 0.076 mm fins,
+  2.29 mm tall, 0.7 mm base, 25.4 mm heater, water; 6.2 kPa across the plate at 1.46 L/min with the fittings subtracted, read off the plot.
+
+**Flow path, fins, interface**
+- **Kisitu and Ortega (2023)**, 3D laminar CFD of split and side-to-side flow with the same fins: fin pressure drop about four times lower, resistance
+  3–12% higher, read off the plots. https://par.nsf.gov/servlets/purl/10447506
+- Split flow in use: Google TPU plates (https://hc2025.hotchips.org/assets/program/tutorials/HC2025.T1DCRacks.S3.Padilla.pdf, slide 8); CoolIT
+  Split-Flow brief (2024, vendor). No published measurement was found that compares both paths with the same copper fins in single-phase flow.
+- Skiving: MES Inc. (October 2026), C11000 fins from 0.15–0.20 mm, height 25–30 × thickness comfortable, gaps under about 0.15 mm hard to clean
+  (https://mesinc.net/why-a-thin-skived-fin-can-cost-up-to-3-more-aspect-ratio-limits-for-data-center-cold-plates/, vendor, "not guaranteed limits").
+  Fallahtafti et al. (2024), commercial plate 0.10 / 0.10 / 3 mm (https://par.nsf.gov/servlets/purl/10529789).
+- Coolant filters: 25–50 µm in the main flow (OCP PG25 guidelines, September 2026,
+  https://www.opencompute.org/wp-content/uploads/2026/10/OCP-PG25-Guidelines-V1.0.0.pdf).
+- Interface: Honeywell PTM7950 data sheet, 0.040 K·cm²/W at 40 psi and 0.057 at 10 psi, read off the chart
+  (https://gzhls.at/blob/ldb/e/0/a/8/fe3a295a703189bd8f3592683e9203177563.pdf); Narumanchi et al., NREL/CP-540-42972 (2008), 0.07–0.115 on older phase-change
+  materials at 25 psi; Mohanty and Nguyen, IMAPS 2024, 0.23 at 10 psi and 0.15 at 25 psi for an unnamed product
+  (https://imapsource.org/article/129758.pdf).
+- A real plate at 1.5 L/min: 8.2 kPa for a GB300 GPU plate, coolant not stated, sponsored article
+  (https://www.storagereview.com/review/msi-xpertstation-ws300-thermals-why-a-1300w-gb300-does-not-throttle-on-a-desk).
