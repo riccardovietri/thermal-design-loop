@@ -7,6 +7,7 @@ from . import plotstyle as ps
 MK = 1e3
 PATHS = {"side": "side to side", "split": "split flow"}
 COLOUR = {"side": ps.BLUE, "split": ps.ACCENT}
+IN_3D = Path("validation/level3_plate.json")  # written by validation/level3_plate.py --run
 
 
 def fins_text(row: dict) -> str:
@@ -18,10 +19,27 @@ def source_text(study: dict, name: str) -> str:
     return f"{MK * w:g} × {MK * l:g} mm"
 
 
-def flat_range(front: list[dict], centre: float, within: float) -> tuple[float, float]:
-    """The lowest and highest pressure limits whose best fins read within the given fraction of `centre` on the design case."""
-    ok = [r["limit_kpa"] for r in front if abs(r["side"]["cases"]["even"]["centre"] / centre - 1) <= within + 1e-12]
+def flat_range(front: list[dict], pick: dict, within: float) -> tuple[float, float]:
+    """The lowest and highest pressure limits whose best fins read within the given fraction of the pick's cases: centre and hottest point,
+    under every heater."""
+    ok = [r["limit_kpa"] for r in front if all(abs(r["side"]["cases"][s][k] / pick[s][k] - 1) <= within + 1e-12
+                                               for s in pick for k in ("centre", "hottest"))]
     return min(ok), max(ok)
+
+
+def in_3d(design_id: str, saved: Path = IN_3D) -> str:
+    """What OpenFOAM says about these fins, or that it has not been asked."""
+    data = json.loads(saved.read_text()) if saved.exists() else {}
+    if data.get("design_id") != design_id:
+        return "The new fins have not been solved in 3D"
+    r, dp = (100 * (data["levels"]["1"][k] / data["level1"][k] - 1) for k in ("r_th_k_per_w", "dp_pa"))
+    return f"3D gives {r:+.1f}% in resistance and {dp:+.1f}% in pressure drop on the new fins"
+
+
+def flow_note(study: dict, flow_lpm: float) -> str:
+    """Said beside a flow at which the new fins need more pressure than the limit they were chosen for."""
+    dp = study["plates"]["side"]["fin_dp_pa"] * flow_lpm / study["problem"]["flow_lpm"]
+    return f", which takes {dp / 1e3:.1f} kPa in the fins" if dp > study["problem"]["fin_dp_pa"] else ""
 
 
 def plot_front(study: dict, out: Path) -> None:
@@ -131,19 +149,22 @@ def summary(study: dict) -> str:
     p, t, plates = study["problem"], study["targets"], study["plates"]
     side, same, old = plates["side"], plates["side_fins_split"], plates["earlier"]
     get = lambda q, src, key: MK * q["cases"][src][key]
-    verdict = lambda v: "meets want" if v <= t["want"] else ("meets must" if v <= t["must"] else "misses must")
-    lo, hi = flat_range(study["front"], side["cases"]["even"]["centre"], 0.10)
+    failed = [c["check"] for c in study["checks"] if not c["pass"]]
+    verdict = lambda v: "no verdict" if failed else "meets want" if v <= t["want"] else ("meets must" if v <= t["must"] else "misses must")
+    lo, hi = flat_range(study["front"], side["cases"], 0.10)
     flat = [r["side"]["fins"] for r in study["front"] if lo <= r["limit_kpa"] <= hi]
-    gaps, thick = [f["gap_m"] for f in flat], [f["fin_m"] for f in flat]
+    gaps = [f["gap_m"] for f in flat]
     names = {"earlier": "Earlier fins, side to side", "side": "**New fins, side to side**", "side_fins_split": "**Same new fins, split flow**",
              "split": "Fins chosen for split flow"}
     L = ["# The representative 1 kW plate", "",
          f"Problem: SPEC Amendment 5. Every input has a source and an objection in [ASSUMPTIONS](../../../docs/ASSUMPTIONS.md), rows N1 to N16. "
          f"{study['n_screened']:,} fin shapes screened in 1D, {study['n_solved']} solved with the Level 1 CFD. **Model results. Nothing here is a "
          "measurement, and ports, manifolds and uneven flow are not modelled.**", "",
-         f"**Pick: {fins_text(side['fins'])} mm (gap / fin / height), straight skived copper fins.** Side to side at {p['flow_lpm']:g} L/min it reads "
+         *([f"**Checks failed: {'; '.join(failed)}. This study makes no recommendation.** The fins below are what the rule would pick; they are provisional.",
+            ""] if failed else []),
+         f"**{'Provisional, not recommended' if failed else 'Pick'}: {fins_text(side['fins'])} mm (gap / fin / height), straight skived copper fins.** Side to side at {p['flow_lpm']:g} L/min it reads "
          f"{get(side, 'even', 'centre'):.1f} mK/W at the centre of a 50 × 50 mm heater, interface included, for {side['fin_dp_pa'] / 1e3:.1f} kPa in the "
-         f"fins. The earlier pick reads {get(old, 'even', 'centre'):.1f}.", "", "## Plates", ""]
+         f"fins. The earlier pick reads {get(old, 'even', 'centre'):.1f} for {old['fin_dp_pa'] / 1e3:.1f} kPa.", "", "## Plates", ""]
     for name, title in (("even", "Design case"), ("chip", "Chip-size source, indicative")):
         L += [f"**{title}: 1 kW over {source_text(study, name)}** (mK/W, heated face to inlet, interface included)", "",
               "| Plate | Gap / fin / height (mm) | Fins only (kPa) | Centre | Mean | Hottest | Plate + interface at the centre |"
@@ -156,7 +177,8 @@ def summary(study: dict) -> str:
         L.append("")
     L += [f"- Judged: the plate part divided by {t['allowance']:g} for model error, plus the interface, against must {MK * t['must']:g} and want "
           f"{MK * t['want']:g} mK/W.",
-          f"- Yardstick for the chip-size source: {MK * t['yardstick']:g} mK/W at the centre is 75 °C with 45 °C coolant. Side to side, the new fins read "
+          f"- Yardstick for the chip-size source: {MK * t['yardstick']:g} mK/W at the centre is 75 °C with 45 °C coolant. The 75 °C is OCP's advice for the lid of its test "
+          "heater, and this source has no lid. Side to side, the new fins read "
           f"{get(side, 'chip', 'centre'):.1f} as calculated and {get(side, 'chip', 'judged'):.1f} with the same allowance for model error, so this case is "
           "**not settled** by the model.",
           "- The centre flatters split flow: the coldest coolant enters right under the sensor, and conduction along the fins, left out here, would add up to "
@@ -165,13 +187,17 @@ def summary(study: dict) -> str:
           "closer than the models can separate.", "",
           "![Best fins at each pressure limit](front.png)", "",
           "The best fins at every pressure limit from 1 to 20 kPa side to side, and the same fins with split flow. Circles: the new fins. Dotted "
-          "line: the 5 kPa allocation.", "",
-          f"**From {lo:g} to {hi:g} kPa the best fins read within 10% of the pick, which is less than the models can separate (N15).** So the choice is a range, "
-          f"gaps of {MK * min(gaps):.2f} to {MK * max(gaps):.2f} mm with fins {MK * min(thick):.2f} to {MK * max(thick):.2f} mm thick, and the wider gaps are "
-          "the easier ones to make and keep clean.", "", "| Limit, side to side (kPa) | Gap / fin / height (mm) | Centre, design case | Hottest, chip-size source |",
+          "line: the 5 kPa allocation. From 15 kPa side to side the best fins sit at the smallest gap and fin allowed, so the curve ends there.", "",
+          f"**From {lo:g} to {hi:g} kPa the best fins read within 10% of the pick under both heaters, which is less than the models can separate (N15).** The "
+          f"gaps there run from {MK * min(gaps):.2f} to {MK * max(gaps):.2f} mm.", "", "| Limit, side to side (kPa) | Gap / fin / height (mm) | Centre, design case | Hottest, chip-size source |",
           "|---:|---|---:|---:|"]
     L += [f"| {r['limit_kpa']:g} | {fins_text(r['side']['fins'])} | {get(r['side'], 'even', 'centre'):.1f} | {get(r['side'], 'chip', 'hottest'):.1f} |"
           for r in study["front"]]
+    L += ["", f"**Thicker fins cost little.** The best fins inside {p['fin_dp_pa'] / 1e3:g} kPa at each thickness. A fabricator calls 0.25 to 0.40 mm comfortable in "
+          "copper and 0.15 to 0.20 mm the practical minimum (N12).", "", "| Fin (mm) | Gap / fin / height (mm) | Fins only (kPa) | Centre, design case | Hottest, chip-size source |",
+          "|---:|---|---:|---:|---:|"]
+    L += [f"| {MK * r['fins']['fin_m']:.2f} | {fins_text(r['fins'])} | {r['fin_dp_pa'] / 1e3:.2f} | {get(r, 'even', 'centre'):.1f} ({100 * (get(r, 'even', 'centre') / get(side, 'even', 'centre') - 1):+.0f}%) | "
+          f"{get(r, 'chip', 'hottest'):.1f} |" for r in study["thickness"]]
     label = {"source": "Heat source", "flow_path": "Flow path", "flow_lpm": "Flow (L/min)", "interface_k_cm2_w": "Interface (K·cm²/W)",
              "base_mm": "Base (mm)", "finned_side_mm": "Finned square (mm)", "fin_dp_kpa": "Pressure for the fins (kPa)",
              "max_aspect": "Height limit (× gap or fin)", "min_feature_mm": "Smallest gap and fin (mm)"}
@@ -182,7 +208,8 @@ def summary(study: dict) -> str:
     cell = lambda r: f"{MK * r['change']:+.1f} / {MK * r['hottest_change']:+.1f}" if r else "—"
     for key in dict.fromkeys([*ch["even"], *ch["chip"]]):
         if key[0] != "source":
-            L.append(f"| {label[key[0]]} | {PATHS.get(key[1], key[1])} | {cell(ch['even'].get(key))} | {cell(ch['chip'].get(key))} |")
+            note = flow_note(study, key[1]) if key[0] == "flow_lpm" else ""
+            L.append(f"| {label[key[0]]} | {PATHS.get(key[1], key[1])}{note} | {cell(ch['even'].get(key))} | {cell(ch['chip'].get(key))} |")
     for r in study["chosen_again"]["side"]:
         d = [f"{MK * (r['cases'][s]['centre'] - side['cases'][s]['centre']):+.1f} / {MK * (r['cases'][s]['hottest'] - side['cases'][s]['hottest']):+.1f}"
              for s in ("even", "chip")]
@@ -200,21 +227,28 @@ def scoreboard(study: dict) -> list[str]:
     get = lambda q, src, key: MK * q["cases"][src][key]
     lower = 100 * (1 - get(side, "even", "centre") / get(old, "even", "centre"))
     pins = study["earlier_shapes"]["pins"]
-    old_limit, new_limit = sorted(pins[0]["straight"], key=int)
-    worse = {a: [100 * (q["r_th_k_per_w"] / q["straight"][a] - 1) for q in pins] for a in (old_limit, new_limit)}
+    old_limit = min(pins[0]["straight"], key=int)
+    worse = [100 * (q["r_th_k_per_w"] / q["straight"][old_limit] - 1) for q in pins]
+    high = lambda q: 100 * (q["fins"]["h_eff_1d"] / q["fins"]["h_eff_w_m2k"] - 1)
+    same_dp, jet = study["same_pressure"], study["earlier_shapes"]["slot_jet"]
     span = lambda v: f"{min(v):+.0f} to {max(v):+.0f}%"
     return ["| Earlier finding | Now | Why |", "|---|---|---|",
-            f"| Best fins {fins_text(old['fins'])} mm | **Changes** to {fins_text(side['fins'])} mm, {lower:.0f}% lower at the centre | The height limit of "
-            f"{old_limit}:1 and the marginal-return rule kept the fins coarse |",
+            f"| Best fins {fins_text(old['fins'])} mm | **Changes** to {fins_text(side['fins'])} mm, {lower:.0f}% lower at the centre for "
+            f"{side['fin_dp_pa'] / old['fin_dp_pa']:.0f} times the fin pressure drop | The marginal-return rule stopped early, and the height limit of {old_limit}:1 kept the "
+            f"fins coarse. At the earlier fins' own pressure drop the new limits give {get(same_dp['earlier'], 'even', 'centre'):.1f}, "
+            f"{100 * (1 - get(same_dp['earlier'], 'even', 'centre') / get(old, 'even', 'centre')):.0f}% lower |",
             f"| 14.05 mK/W meets the 15 mK/W objective | **Dropped** | Heat over the whole 60 × 60 mm plate, no interface. The same fins read "
             f"{get(old, 'even', 'centre'):.1f} here and {get(old, 'chip', 'centre'):.1f} under a chip-size source |",
-            f"| 1D, 2D and 3D models agree for straight fins | **Stands** | 1D instead of CFD moves the new answer {MK * m['screen_instead_of_cfd']:+.1f} mK/W |",
-            f"| Developing flow is a small correction | **Stands** | {MK * m['developing_flow']:+.1f} mK/W |",
-            f"| Round pins lose to straight fins at equal pressure drop | **Stands for those three pin layouts only** | {span(worse[old_limit])} in resistance "
-            f"with straight fins held to {old_limit}:1, {span(worse[new_limit])} at {new_limit}:1. Slim diamond pins, which beat straight fins in published "
-            "tests, were never tried |",
-            "| Slot jets do not compete | **Stands** at these gaps | Best jet h_eff "
-            f"{study['earlier_shapes']['slot_jet']['h_eff_w_m2k'] / 1e3:.0f} against {side['fins']['h_eff_w_m2k'] / 1e3:.0f} kW/m²K for the new fins |",
+            f"| 1D, 2D and 3D models agree for straight fins | **Narrowed**: 2D and 3D, not 1D | The 1D fin conductance reads {high(side):.0f}% high on the new fins against "
+            f"{high(old):.0f}% on the earlier ones. In place of CFD it moves the centre by {MK * m['screen_instead_of_cfd']:+.1f} mK/W, or "
+            f"{MK * m['screen_instead_of_cfd_chip']:+.1f} under the chip-size source. {in_3d(side['fins']['design_id'])} |",
+            f"| Developing flow is a small correction | **Stands** | {MK * m['developing_flow']:+.1f} mK/W side to side, averaged along the channel. Not worked out for the centre "
+            "with split flow, where it would lower the reading more |",
+            f"| Round pins lose to straight fins at equal pressure drop | **Not resolved** | The three pin layouts solved in 3D read {span(worse)} in resistance against straight fins with the "
+            f"same {old_limit}:1 limit, less than the models can separate. Pins were not chosen again for the new limits, and slim diamond pins, which beat straight "
+            "fins in published tests, were never tried |",
+            f"| Slot jets do not compete | **Stands** for jets onto a flat face, as tried | At the best jet's own {jet['dp_pa'] / 1e3:.1f} kPa, "
+            f"{jet['h_eff_w_m2k'] / 1e3:.0f} against {same_dp['slot_jet']['fins']['h_eff_w_m2k'] / 1e3:.0f} kW/m²K for straight fins |",
             f"| Flow path was never tested | **New** | Same fins, split flow: a quarter of the fin pressure drop, centre "
             f"{get(same, 'even', 'centre') - get(side, 'even', 'centre'):+.1f}, hottest point {get(same, 'even', 'hottest') - get(side, 'even', 'hottest'):+.1f} mK/W |"]
 

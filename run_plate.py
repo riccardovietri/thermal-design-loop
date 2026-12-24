@@ -30,7 +30,7 @@ EARLIER = Path("examples/output/gpu_coldplate/results.json")  # the 60 x 60 mm s
 PINS = Path("examples/output/level3_straight_equal_dp/results.json")  # 3D pins on the 60 x 60 mm problem
 JETS = Path("examples/output/level2_slot_jet/results.json")
 DP_SLACK = 1.01  # the 1D and CFD pressure drops differ by far less; the CFD value decides
-H_MARGIN = 0.10  # how far the CFD h_eff may exceed the 1D h_eff; largest found 8.5%, short wide fins (ASSUMPTIONS N14)
+H_MARGIN = 0.10  # how far the CFD h_eff may exceed the 1D h_eff; largest found 9.4%, short wide fins that never win (ASSUMPTIONS N14)
 
 
 @dataclass(frozen=True)
@@ -53,6 +53,24 @@ def load(path) -> Config:
                   {"must": t["must_mk_w"] / 1e3, "want": t["want_mk_w"] / 1e3, "yardstick": t["yardstick_mk_w"] / 1e3,
                    "allowance": t["plate_allowance"]},
                   {k.replace("_mm", "_m"): v / 1e3 if k.endswith("_mm") else v for k, v in f.items()}, c["shown_at"])
+
+
+def inputs(cfg: Config, fluid: Fluid) -> dict:
+    """Everything the results depend on, as it is written to results.json."""
+    return json.loads(json.dumps({"name": cfg.name, "problem": asdict(cfg.problem), "fluid": asdict(fluid), "sources_m": cfg.sources,
+                                  "targets": cfg.targets, "limits": cfg.limits, "shown_at": cfg.shown_at}))
+
+
+def changed_inputs(saved: dict, now: dict) -> list[str]:
+    """Inputs that differ from the ones the saved results were solved with."""
+    out = []
+    for group, value in now.items():
+        old = saved.get(group)
+        if isinstance(value, dict) and isinstance(old, dict):
+            out += [f"{group}.{k}" for k in sorted({*value, *old}) if value.get(k) != old.get(k)]
+        elif value != old:
+            out.append(group)
+    return out
 
 
 def capacity(problem: PlateProblem, fluid: Fluid) -> float:
@@ -207,14 +225,16 @@ def even_resistance(problem: PlateProblem, fluid: Fluid, h_eff_w_m2k: float) -> 
 def model_changes(cfg: Config, fluid: Fluid, pick: dict, shapes: dict) -> dict:
     """What the choice of model and of fin shape is worth on the design case, in K/W at the centre: the items earlier work went into."""
     even = cfg.sources["even"]
-    centre = lambda h: case(cfg, fluid, even, "side", h)["centre"]
+    centre = lambda h, source=even: case(cfg, fluid, source, "side", h)["centre"]
     base = centre(pick["h_eff_w_m2k"])
     req, flow = one_stream(cfg.problem, "side")
     d = _design(pick, flow)
     developing = analyze_1d(d, req, fluid, entrance_effects=True)
     gain = _h_eff(developing.r_th_k_per_w, d, cfg.problem, fluid) / pick["h_eff_1d"]
     pins = [p["r_th_k_per_w"] - p["straight"][str(cfg.shown_at["max_aspect"][0])] for p in shapes["pins"]]
-    return {"screen_instead_of_cfd": centre(pick["h_eff_1d"]) - base, "developing_flow": centre(pick["h_eff_w_m2k"] * gain) - base,
+    chip = [centre(pick[k], cfg.sources["chip"]) for k in ("h_eff_1d", "h_eff_w_m2k")]
+    return {"screen_instead_of_cfd": centre(pick["h_eff_1d"]) - base, "screen_instead_of_cfd_chip": chip[0] - chip[1],
+            "developing_flow": centre(pick["h_eff_w_m2k"] * gain) - base,
             "developing_flow_x_star": developing.x_star, "pins_at_equal_pressure": [min(pins), max(pins)],
             "allowance": case(cfg, fluid, even, "side", pick["h_eff_w_m2k"])["plate_centre"] * (1 / cfg.targets["allowance"] - 1)}
 
@@ -222,6 +242,11 @@ def model_changes(cfg: Config, fluid: Fluid, pick: dict, shapes: dict) -> dict:
 def front(rows: list[dict], limits_kpa: list[float], solve) -> list[dict]:
     """The best fins at each side-to-side pressure limit."""
     return [{"limit_kpa": k, **search(rows, 1e3 * k, solve)} for k in limits_kpa]
+
+
+def by_thickness(rows: list[dict], dp_limit_pa: float, thicknesses_mm: list[float], solve) -> list[dict]:
+    """The best fins inside the pressure limit at each fin thickness: what an easier-to-make fin costs."""
+    return [search([r for r in rows if abs(1e3 * r["fin_m"] - t) < 1e-6], dp_limit_pa, solve) for t in thicknesses_mm]
 
 
 def on_plate(cfg: Config, fluid: Fluid, row: dict, path: str) -> dict:
@@ -291,8 +316,11 @@ def run_study(config: Path, runs_dir: Path | None = None, jobs: int = 4) -> dict
         check_unique_ids(_design(r, cfg.problem.flow_lpm) for r in fins(cfg.problem, cfg.limits, fluid))
         chosen = choose_fins(cfg, fluid, solve)
         earlier = solve([earlier_pick(cfg.problem, fluid)])[0]
-        best = front(fins(cfg.problem, cfg.limits, fluid), cfg.shown_at["front_kpa"], solve)
+        allowed = fins(cfg.problem, cfg.limits, fluid)
+        best = front(allowed, cfg.shown_at["front_kpa"], solve)
+        thickness = by_thickness(allowed, cfg.problem.fin_dp_pa, cfg.shown_at["fin_mm"], solve)
         shapes = earlier_shapes(fluid)
+        same_dp = {"earlier": search(allowed, earlier["dp_pa"], solve), "slot_jet": search(allowed, shapes["slot_jet"]["dp_pa"], solve)}
         e = load_earlier()
         for pin in shapes["pins"]:  # the published comparison again, with each fin limit for the straight fins
             pin["straight"] = {}
@@ -304,8 +332,9 @@ def run_study(config: Path, runs_dir: Path | None = None, jobs: int = 4) -> dict
               "side_fins_split": on_plate(cfg, fluid, side, "split"), "split": on_plate(cfg, fluid, split, "split")}
     again = {path: [{**{k: a[k] for k in ("key", "value")}, **on_plate(cfg, fluid, a["pick"], path)} for a in c["again"]]
              for path, c in chosen.items()}
-    return {"name": cfg.name, "problem": asdict(cfg.problem), "sources_m": cfg.sources, "targets": cfg.targets, "limits": cfg.limits,
-            "plates": plates, "chosen_again": again, "changes": {s: plate_changes(cfg, fluid, side["h_eff_w_m2k"], s) for s in cfg.sources},
+    return {**inputs(cfg, fluid), "plates": plates, "thickness": [on_plate(cfg, fluid, r, "side") for r in thickness],
+            "same_pressure": {k: on_plate(cfg, fluid, r, "side") for k, r in same_dp.items()}, "chosen_again": again,
+            "changes": {s: plate_changes(cfg, fluid, side["h_eff_w_m2k"], s) for s in cfg.sources},
             "front": [{"limit_kpa": r["limit_kpa"], "side": on_plate(cfg, fluid, r, "side"), "split": on_plate(cfg, fluid, r, "split")}
                       for r in best],
             "earlier_shapes": shapes, "model": model_changes(cfg, fluid, side, shapes),
@@ -337,6 +366,8 @@ def main(argv=None) -> int:
     study = json.loads(results.read_text())
     cfg = load(a.config)
     fluid = fluid_props(cfg.problem.coolant, cfg.problem.inlet_temp_c)
+    if changed := changed_inputs(study, inputs(cfg, fluid)):
+        raise SystemExit(f"{results} was solved with other inputs ({', '.join(changed)}). Run without --plot-only.")
     plate_report.write(study, temperature_maps(cfg, fluid, study["plates"]["side"]["fins"]["h_eff_w_m2k"]), a.out)
     failed = [c["check"] for c in study["checks"] if not c["pass"]]
     print("\n".join(["Failed checks:", *failed]) if failed else f"All {len(study['checks'])} checks pass. Report: {a.out / 'summary.md'}")

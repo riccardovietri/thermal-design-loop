@@ -1,6 +1,9 @@
 """run_plate: the representative plate study (SPEC Amendment 5). Search, targets and requirements file, checked by hand or by brute force."""
 import dataclasses
+import importlib.util
+import json
 import random
+import shutil
 from pathlib import Path
 
 import pytest
@@ -186,6 +189,69 @@ def test_committed_summary_matches_the_committed_results():
 
 
 def test_flat_part_of_the_front_by_hand():
-    """Readings 20, 11, 10, 9.5, 9.1 and 8.9: from 10, everything within 10% is 11 down to 9.1."""
-    f = [{"limit_kpa": k, "side": {"cases": {"even": {"centre": r}}}} for k, r in ((1, 20), (3, 11), (5, 10), (7, 9.5), (10, 9.1), (20, 8.9))]
-    assert plate_report.flat_range(f, 10.0, 0.10) == (3, 10)
+    """From 10, within 10% is 9 to 11. The chip-size heater's hottest point leaves that at 10 kPa (8.9), so the range ends at 7 there."""
+    def row(k, even, chip_hot):
+        return {"limit_kpa": k, "side": {"cases": {"even": {"centre": even, "hottest": even}, "chip": {"centre": even, "hottest": chip_hot}}}}
+    front = [row(1, 20, 20), row(3, 11, 11), row(5, 10, 10), row(7, 9.5, 9.5), row(10, 9.1, 8.9), row(20, 8.9, 8.9)]
+    assert plate_report.flat_range(front, front[2]["side"]["cases"], 0.10) == (3, 7)
+
+
+def test_best_fin_at_each_thickness():
+    """The best fit inside the limit among fins of one thickness, for each thickness asked for: checked against looking at every design."""
+    rows, truth = fake_rows(3)
+    for i, r in enumerate(rows):
+        r["fin_m"] = truth[r["design_id"]]["fin_m"] = (2e-4, 3e-4, 4e-4)[i % 3]
+    best = rp.by_thickness(rows, 5000.0, [0.2, 0.3], lambda batch: [truth[r["design_id"]] for r in batch])
+    for b, t in zip(best, (2e-4, 3e-4)):
+        assert b["design_id"] == best_within([r for r in truth.values() if r["fin_m"] == t], 5000.0)["design_id"]
+    assert len(best) == 2
+
+
+def test_more_flow_needs_more_pressure_by_hand():
+    """4.824 kPa at 1.5 L/min is 6.43 kPa at 2.0, over the 5 kPa set aside for the fins, and the report has to say so."""
+    study = plate_report.read(Path(RESULTS) / "results.json")
+    assert plate_report.flow_note(study, 2.0) == ", which takes 6.4 kPa in the fins"
+    assert plate_report.flow_note(study, 1.25) == ""
+
+
+def test_3d_sentence_by_hand(tmp_path):
+    """12.24 against 12.00 is +2.0%, 4900 against 5000 is -2.0%. A saved 3D result for other fins must not be quoted."""
+    saved = tmp_path / "level3.json"
+    level = {"r_th_k_per_w": 0.01224, "dp_pa": 4900.0}
+    saved.write_text(json.dumps({"design_id": "a", "level1": {"r_th_k_per_w": 0.012, "dp_pa": 5000.0}, "levels": {"0": {}, "1": level, "2": {}}}))
+    assert plate_report.in_3d("a", saved) == "3D gives +2.0% in resistance and -2.0% in pressure drop on the new fins"
+    assert plate_report.in_3d("b", saved) == "The new fins have not been solved in 3D"
+
+
+def test_saved_3d_result_is_for_the_current_pick_and_passes(monkeypatch):
+    """The committed OpenFOAM result has to be for the fins the study picks, against the values the study holds, and inside every gate."""
+    monkeypatch.setattr("sys.argv", ["level3_plate.py"])
+    spec = importlib.util.spec_from_file_location("level3_plate", "validation/level3_plate.py")
+    check = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(check)
+    assert check.main() == 0
+
+
+def test_a_failed_check_withdraws_the_recommendation():
+    """A 5% fin-mesh change: the summary must open with the failure, call the fins provisional and stop saying they meet a target."""
+    study = plate_report.read(Path(RESULTS) / "results.json")
+    assert "**Pick: " in plate_report.summary(study) and "meets must" in plate_report.summary(study)
+    study["checks"][0].update(value="5.000%", **{"pass": False})
+    text = plate_report.summary(study)
+    assert "**Pick: " not in text and "meets" not in text.split("## Earlier findings")[0]
+    assert text.index(study["checks"][0]["check"]) < text.index("Provisional") < text.index("## Plates")
+
+
+@pytest.mark.parametrize("old, new, named", [("flow_lpm: 1.5\n", "flow_lpm: 2.0\n", "flow_lpm"), ("chip: [35.3, 35.3]", "chip: [30, 30]", "chip"),
+                                             ("solid_k_w_mk: 390", "solid_k_w_mk: 200", "solid_k"), ("fin_mm: [0.15, ", "fin_mm: [", "fin_mm")])
+def test_plot_only_refuses_results_saved_for_other_inputs(tmp_path, old, new, named):
+    """Redrawing must not put a map solved at 2.0 L/min beside results saved at 1.5."""
+    text = Path(CONFIG).read_text()
+    assert text.count(old) == 1
+    changed, out = tmp_path / "changed.yaml", tmp_path / "out"
+    changed.write_text(text.replace(old, new))
+    out.mkdir()
+    shutil.copy(Path(RESULTS) / "results.json", out)
+    with pytest.raises(SystemExit, match=named):
+        rp.main([str(changed), "--out", str(out), "--plot-only"])
+    assert [f.name for f in out.iterdir()] == ["results.json"]

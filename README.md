@@ -36,8 +36,8 @@ plates. Before it is compared, the plate part of each result is divided by 0.8 t
 
 ## What it found
 
-**The pick is really a range.** From 3 to 20 kPa the best fins read within 10% of the pick, and the models cannot separate differences that small. That covers
-gaps of 0.15 to 0.26 mm with fins of 0.15 to 0.20 mm. The wider gaps are easier to make and keep clean.
+**The pick is really a range.** From 3 to 10 kPa the best fins read within 10% of the pick under both heaters, and the models cannot separate differences that
+small. Those gaps run from 0.17 to 0.26 mm. Thicker fins cost little too: at 0.30 mm, which is easier to make, the best fins inside 5 kPa read 15.9 mK/W instead of 15.4.
 
 **It meets the limit, not the wish.** With the allowance the pick reads 18.5 mK/W against 22 and 17. On the chip-size heater it reads 27.6 as calculated and
 32.9 with the allowance. The yardstick there is 30, which is a 75 °C lid with 45 °C coolant, so that case is not settled.
@@ -56,18 +56,18 @@ lower, partly because the coldest coolant arrives right under the sensor. The ho
 
 | Earlier finding | Now |
 |---|---|
-| Best fins 0.39 / 0.39 / 3.75 mm | Changes. The new pick is 27% lower at the centre |
+| Best fins 0.39 / 0.39 / 3.75 mm | Changes. The new pick is 27% lower at the centre, for 3 times the fin pressure drop |
 | 14.0 mK/W meets a 15 mK/W objective | Dropped. The same fins read 21.2 on the new problem |
-| 1D, 2D and 3D models agree for straight fins | Stands |
-| Slot jets do not compete | Stands, for the gaps tried |
-| Round pins lose to straight fins | Stands for the three layouts solved in 3D, and no further |
+| 1D, 2D and 3D models agree for straight fins | Narrowed. 2D and 3D still agree on the new fins, where the 1D fin conductance reads 17% high |
+| Slot jets do not compete | Stands, for jets onto a flat face |
+| Round pins lose to straight fins | Not resolved. The gap is smaller than the models can separate |
 
 Pins are left out here, not ruled out. Slim diamond pins were never tried, and [published tests](docs/literature.md) have them ahead of straight fins with the same smallest feature.
 
 ## How it works
 
 1. **Screen.** A 1D model rates 5,606 fin shapes at the rated flow.
-2. **Solve.** A 2D conjugate CFD model of the channel cross-section solves them, best first, until no fin left could win (403 solved).
+2. **Solve.** A 2D conjugate CFD model of the channel cross-section solves them, best first, until no fin left could win (474 solved).
 3. **Put them on a plate.** A plate model adds the heater, the interface, heat spreading in the base and the flow path.
 4. **Change one assumption at a time**, and check the meshes and the heat balance.
 
@@ -80,7 +80,7 @@ uv sync
 uv run python run_plate.py examples/plate_1kw.yaml --out examples/output/plate_1kw
 ```
 
-This takes about 2 minutes on 4 cores. On Linux, gmsh also needs a few system libraries:
+This takes about 4 minutes on 4 cores. On Linux, gmsh also needs a few system libraries:
 `sudo apt-get install -y libglu1-mesa libxcursor1 libxinerama1 libxft2`.
 
 How it was built: I set the direction and the requirements and accepted the assumptions. AI coding agents did the research, wrote most of the code and ran the studies.
@@ -88,8 +88,8 @@ The pipeline itself is deterministic and calls no LLM.
 
 ## What has been checked
 
-- The CFD of the cross-section agrees with a separate finite-volume code to within 0.1%, and with a 3D OpenFOAM model on two of the first study's designs to
-  within 0.3% on resistance and 0.6% on pressure drop.
+- The CFD of the cross-section agrees with a separate finite-volume code to within 0.1%, and with a 3D OpenFOAM model, on the new fins and on two of the
+  first study's designs, to within 0.3% on resistance and 0.7% on pressure drop.
 - The plate model reproduces exact solutions for spreading and for coolant warming ([tests](tests/test_plate.py)).
 - Meshes twice as fine change the fins by 0.002% and the plate by 0.20%.
 
@@ -97,8 +97,8 @@ This shows the equations are solved correctly. It does not show that they descri
 
 ## The first study
 
-The first study picked fins for a 60 × 60 mm plate, then checked them in 2D and 3D and against slot jets, wavy fins and pins. **Its pick is superseded.** Its solver checks and its
-explanation of why tall round pins lose still stand. It is written up in the [case study](https://riccardovietri.github.io/thermal-design-loop/) and in
+The first study picked fins for a 60 × 60 mm plate, then checked them in 2D and 3D and against slot jets, wavy fins and pins. **Its pick is superseded.** Its solver checks still stand, and so
+does its explanation of why a 2D view flatters tall round pins. It is written up in the [case study](https://riccardovietri.github.io/thermal-design-loop/) and in
 [docs/first-study.md](docs/first-study.md).
 
 ## Layout

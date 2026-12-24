@@ -49,7 +49,8 @@ def ctx() -> dict:
     pv = _json(OUT / "level2_planview" / "results.json")
     _, req, space, _ = load(ROOT / "examples" / "gpu_coldplate.yaml")
     sweep = screen_1d(req, fluid_props(req.coolant, req.inlet_temp_c), space)
-    return {"plate": _json(OUT / "plate_1kw" / "results.json"), "l1": l1, "pv": pv, "en": _json(OUT / "entrance_effects" / "results.json"),
+    return {"plate": _json(OUT / "plate_1kw" / "results.json"), "plate_3d": _json(ROOT / "validation" / "level3_plate.json"),
+            "l1": l1, "pv": pv, "en": _json(OUT / "entrance_effects" / "results.json"),
             "jets": _json(OUT / "level2_slot_jet" / "results.json"),
             "fields": _json(OUT / "level2_planview" / "fields.json"),
             "g3": _json(ROOT / "validation" / "level2_planview_straight.json"),
@@ -206,6 +207,12 @@ def l3_straight(c):
 
 def l3_straight_bounds(c):
     return [up(max(abs(d[0]) for d in l3_straight(c))), up(max(abs(d[1]) for d in l3_straight(c)))]
+
+
+def l3_plate_bounds(c):
+    """3D production mesh against the Level 1 CFD for the fins of the representative plate, in % (R_th, ΔP)."""
+    p, ref = c["plate_3d"]["levels"]["1"], c["plate_3d"]["level1"]
+    return [up(100 * abs(p[k] / ref[k] - 1)) for k in ("r_th_k_per_w", "dp_pa")]
 
 
 def l3_pins(c):
@@ -372,13 +379,16 @@ def plate_change(c, key, value, what="change", source="even"):
 
 
 def plate_flat(c):
-    """The pressure limits whose best fins read within 10% of the pick, then the gaps and fins they cover."""
+    """The pressure limits whose best fins read within 10% of the pick, then the gaps they cover."""
     from tools.plate_report import flat_range
     front = c["plate"]["front"]
-    lo, hi = flat_range(front, c["plate"]["plates"]["side"]["cases"]["even"]["centre"], 0.10)
-    f = [r["side"]["fins"] for r in front if lo <= r["limit_kpa"] <= hi]
-    gaps, thick = [r["gap_m"] * 1e3 for r in f], [r["fin_m"] * 1e3 for r in f]
-    return [lo, hi], [min(gaps), max(gaps), min(thick), max(thick)]
+    lo, hi = flat_range(front, c["plate"]["plates"]["side"]["cases"], 0.10)
+    gaps = [r["side"]["fins"]["gap_m"] * 1e3 for r in front if lo <= r["limit_kpa"] <= hi]
+    return [lo, hi], [min(gaps), max(gaps)]
+
+
+def thicker(c, fin_mm):
+    return next(r["cases"]["even"]["centre"] for r in c["plate"]["thickness"] if agrees(fin_mm, r["fins"]["fin_m"] * 1e3)) * 1e3
 
 
 def plate_check(c, words, unit=100):
@@ -394,9 +404,11 @@ PLATE_CLAIMS = [
     ("the pick, in the case study's update note", {I: 1}, r"the pick is {N} mm gaps, {N} mm fins, {N} mm tall", lambda c, g: plate_fins(c, "side")),
     ("plate, limits shown", {"README.md": 1}, r"at every pressure limit from {N} to {N} kPa",
      lambda c, g: [c["plate"]["front"][0]["limit_kpa"], c["plate"]["front"][-1]["limit_kpa"]]),
-    ("plate, flat range", {"README.md": 1}, r"From {N} to {N} kPa the best fins read within {N}% of the pick",
+    ("plate, flat range", {"README.md": 1}, r"From {N} to {N} kPa the best fins read within {N}% of the pick under both heaters",
      lambda c, g: plate_flat(c)[0] + [10]),
-    ("plate, fins in the flat range", {"README.md": 1}, r"gaps of {N} to {N} mm with fins of {N} to {N} mm", lambda c, g: plate_flat(c)[1]),
+    ("plate, fins in the flat range", {"README.md": 1}, r"Those gaps run from {N} to {N} mm", lambda c, g: plate_flat(c)[1]),
+    ("plate, thicker fins", {"README.md": 1}, r"at {N} mm, which is easier to make, the best fins inside {N} kPa read {N} mK/W instead of {N}\.", lambda c, g: [
+        g[0], c["plate"]["problem"]["fin_dp_pa"] / 1e3, thicker(c, g[0]), plate(c, "side", "even", "centre")]),
     ("plate, judged on the design case", {"README.md": 1}, r"With the allowance the pick reads {N} mK/W against {N} and {N}\.",
      lambda c, g: [plate(c, "side", "even", "judged")] + [c["plate"]["targets"][k] * 1e3 for k in ("must", "want")]),
     ("plate, chip-size heater", {"README.md": 1}, r"it reads {N} as calculated and {N} with the allowance\. The yardstick there is {N},",
@@ -411,14 +423,17 @@ PLATE_CLAIMS = [
     ("plate, split flow", {"README.md": 1}, r"The centre reads {N} mK/W lower, .{{0,90}} The hottest point is only {N} lower\.",
      lambda c, g: [-plate_change(c, "flow_path", "split"), -plate_change(c, "flow_path", "split", "hottest_change")]),
     ("first study, plate size", {"README.md": 2}, r"a {N} × {N} mm plate", lambda c, g: [c["req"].footprint_width_m * 1e3, c["req"].flow_length_m * 1e3]),
-    ("earlier findings, fins", {"README.md": 1}, r"^Best fins {N} / {N} / {N} mm \| Changes\. The new pick is {N}% lower at the centre$",
-     lambda c, g: geom(rec(c)) + [100 * (1 - plate(c, "side", "even", "centre") / plate(c, "earlier", "even", "centre"))]),
+    ("earlier findings, fins", {"README.md": 1}, r"^Best fins {N} / {N} / {N} mm \| Changes\. The new pick is {N}% lower at the centre, for {N} times the fin "
+     r"pressure drop$", lambda c, g: geom(rec(c)) + [100 * (1 - plate(c, "side", "even", "centre") / plate(c, "earlier", "even", "centre")),
+                                                     c["plate"]["plates"]["side"]["fin_dp_pa"] / c["plate"]["plates"]["earlier"]["fin_dp_pa"]]),
+    ("earlier findings, 1D", {"README.md": 1}, r"where the 1D fin conductance reads {N}% high", lambda c, g: [
+        100 * (c["plate"]["plates"]["side"]["fins"]["h_eff_1d"] / c["plate"]["plates"]["side"]["fins"]["h_eff_w_m2k"] - 1)]),
     ("earlier findings, objective", {"README.md": 1}, r"^{N} mK/W meets a {N} mK/W objective \| Dropped\. The same fins read {N} on the new problem$",
      lambda c, g: [rp(rec(c))[0], objective_mk(c), plate(c, "earlier", "even", "centre")]),
     ("plate, designs screened and solved", {"README.md": 1}, r"rates {N} fin shapes .{{0,160}} could win \({N} solved\)",
      lambda c, g: [c["plate"]["n_screened"], c["plate"]["n_solved"]]),
-    ("solver agreement", {"README.md": 1}, r"finite-volume code to within {N}%, and with a 3D OpenFOAM model on two of the first study's designs to within {N}% on "
-     r"resistance and {N}% on pressure drop", lambda c, g: [GATE_PCT] + l3_straight_bounds(c)),
+    ("solver agreement", {"README.md": 1}, r"finite-volume code to within {N}%, and with a 3D OpenFOAM model, on the new fins and on two of the first study's "
+     r"designs, to within {N}% on resistance and {N}% on pressure drop", lambda c, g: [GATE_PCT] + [max(b) for b in zip(l3_straight_bounds(c), l3_plate_bounds(c))]),
     ("plate, meshes", {"README.md": 1}, r"change the fins by {N}% and the plate by {N}%\.",
      lambda c, g: [plate_check(c, "Fin mesh, " + c["plate"]["plates"]["side"]["fins"]["design_id"]), plate_check(c, "Plate mesh")]),
 ]
@@ -799,7 +814,7 @@ def _geometry_row_failures(docs: dict, c) -> list[str]:
 NOT_RESULTS = [
     (r"1D|2D|3D", "model names"),
     (r"a 75 °C lid with 45 °C coolant", "the yardstick's two temperatures (ASSUMPTIONS N9)"),
-    (r"about 2 minutes on 4 cores", "timing, machine dependent"),
+    (r"about 4 minutes on 4 cores", "timing, machine dependent"),
     (r"\[\d+(?:, \d+)*\]", "citation numbers"),
     (r"issues? #?\d+|#\d+", "issue numbers"),
     (r"\b(?:19|20)\d\d\b", "years"),
@@ -1002,7 +1017,8 @@ MUTATIONS = [
     ("README pick, hottest under the chip-size heater", "README.md", "**27.6 / 30.8**", "**27.6 / 30.2**"),
     ("README pick, centre and hottest swapped", "README.md", "**15.4 / 19.7**", "**19.7 / 15.4**"),
     ("README split flow pressure", "README.md", "| 1.21 | 11.9 / 19.1", "| 4.82 | 11.9 / 19.1"),
-    ("README flat range", "README.md", "From 3 to 20 kPa the best fins", "From 1 to 20 kPa the best fins"),
+    ("README flat range", "README.md", "From 3 to 10 kPa the best fins", "From 3 to 20 kPa the best fins"),
+    ("README thicker fins", "README.md", "read 15.9 mK/W instead of 15.4", "read 15.6 mK/W instead of 15.4"),
     ("README judged value", "README.md", "the pick reads 18.5 mK/W", "the pick reads 15.4 mK/W"),
     ("README target", "README.md", "heater is 22 mK/W at most", "heater is 25 mK/W at most"),
     ("README heater change", "README.md", "adds 12.2 mK/W", "adds 11.2 mK/W"),

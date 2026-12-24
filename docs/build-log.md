@@ -321,3 +321,16 @@ what was tried, what the numbers were, what surprised us. Keep figures and comma
 - 1D h_eff against the CFD on the 403: −0.2 to +17.4%, inside the 10% the search allows for on the low side.
 - Fins chosen for split flow come out at the floor of the design space (0.15 / 0.15 / 2.50 mm). That is the smallest gap allowed, not an optimum.
 - Fins 40 mm square cannot carry the 50 mm heater, so that change is shown on the 35.3 mm heater only.
+- Independent review before merging (own cross-section solver, own plate solution): 4.82 kPa, 15.42 at the centre, 30.83 at the hottest point of the 35.3 mm
+  heater, against 4.82, 15.41 and 30.81 here. It found no unit or area error. It did find claims stronger than their evidence, now corrected: pins "lose"
+  (0 to 8%, below what N15 lets us rank), 1D "agrees" (17% high on the new fins), jets compared at a different pressure drop, "27% lower" without saying it takes
+  three times the pressure, and Pinkus quoted as needing more pressure when the paper compares at equal pressure.
+- What the review added: the best fins at each thickness. Going from 0.20 to 0.30 mm costs about 0.5 mK/W.
+- The search allows the 1D h_eff to read 10% low. Checked on 60 fins across the whole allowed range: worst 9.2% (0.50 / 0.50 / 1.00 mm, h_eff 8). The review found 9.4%.
+  Close to the limit, but every such fin has under a third of the winning h_eff, and the study stops if a solved fin breaks it.
+- The automatic Codex review of the pull request found two more, both real: a failed mesh check left the summary saying "Pick" and "meets must", and `--plot-only` would
+  redraw maps with a changed configuration beside results saved for the old one. A failed check now withdraws the recommendation at the top of the
+  summary, and `--plot-only` stops when any saved input (problem, fluid, heater, limits, targets, sweep values) differs.
+- The new fins in 3D (`validation/level3_plate.py --run`, OpenFOAM v2406, 1,080 / 8,640 / 69,120 cells, 9.5 min): 12.212 mK/W and 4,795 Pa on the production mesh
+  against 12.191 and 4,824 from the CFD (+0.17%, −0.61%); 12.199 and 4,817 on the fine mesh. Every gate of the first study passes. This is the plate part under
+  even heat: no interface, no small heater, no ports.

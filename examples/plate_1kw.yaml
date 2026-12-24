@@ -36,4 +36,5 @@ shown_at:                    # one change at a time from the design case
   fin_dp_kpa: [3, 10]        # fins chosen again
   max_aspect: [10]           # fins chosen again
   min_feature_mm: [0.2]      # fins chosen again
+  fin_mm: [0.15, 0.2, 0.25, 0.3, 0.35, 0.4]  # best fins at each thickness: what an easier-to-make fin costs
   front_kpa: [1, 2, 3, 5, 7, 10, 15, 20]   # side-to-side pressure limits for the chart of fins; split flow is the same fins at a quarter

@@ -28,7 +28,7 @@ more. Not worth doing: finer sweeps, more meshes or more fin shapes. The best fi
 | Claim | Evidence it needs | Where we are |
 |---|---|---|
 | Verified | The code solves its equations: known solutions, hand calculations, mesh refinement, energy balance | Both repositories |
-| Agrees with another model | Two models with the same assumptions, difference stated | 1D against 2D against 3D for straight fins |
+| Agrees with another model | Two models with the same assumptions, difference stated | 2D against 3D for straight fins, the new pick included. 1D reads 17% high on the new pick |
 | Compared with a measurement | Published test, every input marked as read, digitised or assumed, error stated | Nothing published yet (issue #11) |
 | Validated | The above with complete geometry, an acceptance error fixed before the run, measurement uncertainty included, and the range stated | Not yet. Do not use the word |
 

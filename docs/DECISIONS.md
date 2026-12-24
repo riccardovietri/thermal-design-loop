@@ -88,8 +88,8 @@ Format: date — decision — why — alternatives rejected.
 - 2026-12-24 — **Pins are left out of the representative plate, not ruled out.** Why: the plan-view solver heats the pin wall evenly, which a
   copper pin does not do; the 3D runs cover three layouts of round 0.4 mm pins; and the earlier sweep tried only round pins and square
   diamonds. Published measurements have long slim diamonds 9–20% below straight fins of the
-  same smallest feature (0.5 mm) above 2 L/min of water, for somewhat more pressure drop (Pinkus et al. 2026).
+  same smallest feature (0.5 mm) above 2 L/min of water, at the same pressure drop (Pinkus et al. 2026).
   Rejected: quoting plan-view pin numbers beside straight fins; calling straight fins better than pins.
-- 2026-12-24 — **The new fins are not solved again in 3D.** Why: 3D reproduced the Level 1 CFD within 0.3% on resistance for five straight designs, and
-  what is missing now (ports, uneven flow, a source smaller than the fins) is not in the periodic 3D cell either. Rejected: a 3D run
-  for the sake of a third model.
+- 2026-12-24 — **The new fins are solved once in 3D (`validation/level3_plate.py`), as a check and not as a design tool.** Why: the review pointed out that the 1D
+  screen reads 17% high on them, so the earlier agreement on coarser fins could not be carried over. The periodic cell still has no ports, uneven
+  flow or small heat source. Rejected: resting on the five earlier designs; solving the whole study in 3D.

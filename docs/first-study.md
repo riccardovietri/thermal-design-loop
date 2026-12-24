@@ -1,8 +1,8 @@
 # The first study: straight fins on a 60 × 60 mm plate
 
 > **Superseded for design.** This study heats the whole 60 × 60 mm plate evenly and leaves out the interface material, which is milder than a real chip.
-> The current pick and its limits are in the [README](../README.md). What still stands here: the solver checks, the agreement between the 1D, 2D and 3D models,
-> and why tall round pins lose. The pins result covers three layouts of round pins only. Slim diamond pins were never tried.
+> The current pick and its limits are in the [README](../README.md). What still stands here: the solver checks, the agreement between the 1D, 2D and 3D models on these fins,
+> and why a 2D view flatters tall round pins. Whether pins lose is not resolved: the differences below are smaller than the models can separate, and slim diamond pins were never tried.
 
 **Choosing the fins of a liquid cold plate for a 1 kW chip: a 1D model screens the designs, 2D and 3D CFD check it,
 and the answer is plain straight fins.**

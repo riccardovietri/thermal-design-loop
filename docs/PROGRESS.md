@@ -6,8 +6,12 @@
 The older README text is in `docs/first-study.md`, and `docs/index.html` carries a note that its pick is superseded.
 
 - Pick: 0.21 / 0.20 / 4.00 mm (gap / fin / height), 15.4 mK/W at the centre and 19.7 at the hottest point of a 50 × 50 mm heater, interface included,
-  4.8 kPa in the fins. On a 35.3 × 35.3 mm heater: 27.6 and 30.8. The best fins from 3 to 20 kPa are within 10% of it.
-- The heater size (+12.2) and the interface (−1.6 to +4.8) move the centre reading more than any modelling detail in the first study (0.7 or less).
+  4.8 kPa in the fins. On a 35.3 × 35.3 mm heater: 27.6 and 30.8. The best fins from 3 to 10 kPa are within 10% of it, and
+  a 0.30 mm fin costs 0.5 mK/W.
+- The heater size (+12.2) and the interface (−1.6 to +4.8) move the centre reading more than any modelling detail in the first study (0.7 or less, 1.4 on the
+  smaller heater).
+- Reviewed on 2026-12-24 by an independent agent and by Codex; findings and fixes are in `docs/build-log.md`. The new fins agree with a 3D solve within 0.2% on
+  resistance and 0.7% on pressure drop (`validation/level3_plate.py`). The 1D screen reads 17% high on them, so do not quote it for tall, thin fins.
 - Still open: no published comparison with a measurement, no ports, manifolds or uneven flow, spreading from a small source not confirmed, pins not covered.
 - **Next: the steps under "Finish line" in `docs/work-plan.md`.**
 

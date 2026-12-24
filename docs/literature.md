@@ -191,7 +191,8 @@ Opened and read for the numbers quoted. Values marked "read off a plot" carry ±
 **Measured plates with published fin sizes**
 - **Pinkus et al. (2026)**, Int. J. Heat Mass Transfer 256, 128080, https://doi.org/10.1016/j.ijheatmasstransfer.2025.128080 (open copy
   https://www.osti.gov/servlets/purl/3375134): straight 0.5 / 0.5 / 4 mm fins against long diamond pins, copper and copper-tungsten, 1 kW over 75 × 75 mm,
-  water. "Diamond-shaped pins achieve 9% to 20% lower thermal resistance than straight fins beyond 2 LPM", with more pressure drop at every flow
+  water. Section 4.3: beyond 2 L/min the diamond pins "achieve between 9 % and 20 % lower thermal resistance than the straight-fin
+  microchannel, for the same pressure drop"; section 5: at 3.3 kPa, 19.8% in copper and 9.1% in copper-tungsten. At equal flow they need more pressure
   ([summary by the authors](https://www.electronics-cooling.com/2026/04/high-performance-copper-tungsten-cold-plates-for-direct-to-chip-single-phase-liquid-cooling/)).
   The best pins are 1 mm wide and 4 mm long with 0.5 mm gaps. Our plan-view sweep had no such shape.
 - **Radmard et al. (2023)**, J. Electron. Packag. 145, 021001, https://par.nsf.gov/servlets/purl/10435668: split flow, 0.232 mm gaps, 0.076 mm fins,
@@ -202,7 +203,7 @@ Opened and read for the numbers quoted. Values marked "read off a plot" carry ±
   3–12% higher, read off the plots. https://par.nsf.gov/servlets/purl/10447506
 - Split flow in use: Google TPU plates (https://hc2025.hotchips.org/assets/program/tutorials/HC2025.T1DCRacks.S3.Padilla.pdf, slide 8); CoolIT
   Split-Flow brief (2024, vendor). No published measurement was found that compares both paths with the same copper fins in single-phase flow.
-- Skiving: MES Inc. (October 2026), C11000 fins from 0.15–0.20 mm, height 25–30 × thickness comfortable, gaps under about 0.15 mm hard to clean
+- Skiving: MES Inc. (October 2026), C11000 fins from 0.15–0.20 mm, 0.25–0.40 mm more comfortable for yield, pitch at least 0.30–0.40 mm, height 25–30 × thickness comfortable, gaps under about 0.15 mm hard to clean
   (https://mesinc.net/why-a-thin-skived-fin-can-cost-up-to-3-more-aspect-ratio-limits-for-data-center-cold-plates/, vendor, "not guaranteed limits").
   Fallahtafti et al. (2024), commercial plate 0.10 / 0.10 / 3 mm (https://par.nsf.gov/servlets/purl/10529789).
 - Coolant filters: 25–50 µm in the main flow (OCP PG25 guidelines, September 2026,
