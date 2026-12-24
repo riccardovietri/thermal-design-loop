@@ -11,7 +11,8 @@ Optional, off by default (`entrance_effects=True`): developing flow and inlet/ou
     m = 2.27 + 1.65 Pr^(1/3). Their entrance asymptotes are blended with the screen's own developed value (Shah & London
     Nu_H1, expressed on sqrt(A)) instead of their Eq. 31, so the long-channel limit is exactly the fully developed model.
     Under uniform flux R_th depends on the length-mean of (wall - bulk) temperature, so the effective h is the harmonic
-    mean of the local h over the length.
+    mean of the local h over the length. The peak base temperature uses the local h at the outlet instead (no heat spreading
+    along the base, which would lower the peak).
   Hydrodynamic: fully developed friction plus an incremental pressure drop K(inf) rho U^2 / 2 (U = channel mean velocity),
     K(inf) = 0.680 for a parallel-plate channel: Ray, Durst & Ray (2017), arXiv:1707.04947, Table 2, channel, Kn = 1e-4,
     C2 = 0, the high-Re asymptote K1 of K_fd (Navier-Stokes, uniform inlet). Used for every aspect ratio (no open source
@@ -202,11 +203,13 @@ def _with_entrance_effects(fd: Screen1DResult, req: Requirements, fluid: Fluid) 
     nu_comb = effective_nu_factor(eps, l_plus / pr, pr, nu_fd=nu_anchor)
     r_th_only, _ = r_conv(nu_th)
     r_comb, eta = r_conv(nu_comb)
+    # Local h only falls and the coolant only warms along the channel, so the base is hottest at the outlet, with h taken there.
+    r_outlet, _ = r_conv(nu_combined_sqrt_a(eps, l_plus / pr, pr, nu_fd=nu_anchor) / nu_anchor)
     violations = [v for v in fd.violations if v != "dp_over_budget"]
     if dp > req.dp_budget_pa:
         violations.insert(0, "dp_over_budget")
     base = {k: getattr(fd, k) for k in fd.__dataclass_fields__}
-    base.update(dp_pa=dp, r_th_k_per_w=fd.r_base + r_comb + fd.r_caloric, r_th_max_k_per_w=fd.r_base + r_comb + 2 * fd.r_caloric,
+    base.update(dp_pa=dp, r_th_k_per_w=fd.r_base + r_comb + fd.r_caloric, r_th_max_k_per_w=fd.r_base + r_outlet + 2 * fd.r_caloric,
                 r_conv=r_comb, fin_efficiency=eta, nusselt=fd.nusselt * nu_comb, feasible=not violations,
                 violations=tuple(violations))
     return Screen1DEntranceResult(

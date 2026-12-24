@@ -111,7 +111,8 @@ class Screen1DEntranceResult(Screen1DResult):
     """Screen1DResult with developing-flow and inlet/outlet terms (`analyze_1d(..., entrance_effects=True)`).
 
     dp_pa is the channel-core pressure drop with hydrodynamically developing flow; r_th_k_per_w uses the simultaneously
-    developing (combined-entry) heat transfer. The fully developed values and each contribution are kept separately;
+    developing (combined-entry) heat transfer, and r_th_max_k_per_w the local h at the outlet, where the base is hottest.
+    The fully developed values and each contribution are kept separately;
     inlet/outlet losses are in dp_inlet_outlet_pa and are not added to dp_pa.
     """
     dp_fully_developed_pa: float = 0.0
