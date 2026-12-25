@@ -9,7 +9,10 @@ The older README text is in `docs/first-study.md`. The case study, `docs/index.h
   **On a branch, not ready to merge.** An adversarial review on 2026-12-25 found that visible markers were left out of `measured_plates_data.json`, and they have the largest errors.
   Until that is fixed, do not quote "within 3.5%" or the pass for the slim copper-tungsten pins, on the case study, in the README or anywhere else. With the markers
   in, the straight fins read about -7.4 to +3.1% and still pass, and the slim copper-tungsten pins fail. Two plates of nine pass, both with the same 0.5 mm straight fins.
-- **Slim diamond pins in 3D** (`validation/level3_diamond_pins.py`): only the half-size mesh is saved. No verdict until the full mesh is in and the gates are tightened.
+- **Slim diamond pins in 3D** (`validation/level3_diamond_pins.py`), against the measured copper plate: -7.0% at 0.96, +3.2% at 2.45 and +8.8% at 3.85 L/min. That meets the rule
+  (within 10% at the lowest and highest flow), and every solver gate is met on both meshes. **It is a narrow pass.** Refining the mesh moved the top end up by 2.3%, so a still finer one
+  could end near or past 10%. A 0.6 K/kW error in the interface value moves it by 8 points. The 3D model also falls too little with flow: 45% from the lowest to the highest
+  flow, against 53% measured. The script's check still has the gaps the review found. The same pins on the 1 kW plate are not solved yet.
 - Pick: 0.21 / 0.20 / 4.00 mm (gap / fin / height), 15.4 mK/W at the centre and 19.7 at the hottest point of a 50 × 50 mm heater, interface included,
   4.8 kPa in the fins. On a 35.3 × 35.3 mm heater: 27.6 and 30.8. The best fins from 3 to 10 kPa are within 10% of it, and
   a 0.30 mm fin costs 0.5 mK/W.
