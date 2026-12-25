@@ -1,11 +1,12 @@
 """Nine published, measured cold plates against the models this project uses. Nothing is fitted.
 
     uv run python validation/measured_plates.py          # compare the saved predictions with the measurements, redraw the figure
-    uv run python validation/measured_plates.py --run    # predict again first (about 2 min on 4 cores)
+    uv run python validation/measured_plates.py --run    # predict again first (about 6 min on 4 cores)
 
 Measurements and geometry: `measured_plates_data.json` (Pinkus et al. 2026, eight plates; Radmard et al. 2023, one). Inputs and objections: docs/ASSUMPTIONS.md C1 to C8.
-The rules were fixed before the first run. The main one: every measured point from 0.95 L/min up within 10%, plate by plate. Then the four layouts in the
-measured order, and the slim pins' lead over straight fins within 5 points. The pressure drop was compared too, but not published: those points are not checked by eye.
+The rules were fixed before the first run. The main one: every measured point from 0.95 L/min up within 10%, plate by plate, solved at the measured flow. Then
+the four layouts in the measured order, and the slim pins' lead over straight fins within 5 points. The pressure drop was compared too, but is not quoted: those
+points have not been checked against the chart the way the temperatures have.
 """
 import argparse
 import hashlib
@@ -31,15 +32,19 @@ from tools.types import Design, Fluid, Requirements  # noqa: E402
 HERE = Path(__file__).parent
 OUT, FIGURE = HERE / "measured_plates.json", HERE.parent / "docs/img/measured_plates.png"
 DATA = json.loads((HERE / "measured_plates_data.json").read_text())
-FLOWS = (0.95, 1.5, 2.0, 2.5, 3.0, 3.5, 3.9)  # L/min; straight lines in between
 CELLS = 6.0  # plan-view cells across half a slot
 PINKUS, RADMARD = DATA["sources"]["pinkus"], DATA["sources"]["radmard"]
 
 
+def _flows(plate: dict) -> list[float]:
+    return [q for q, _ in plate["measured_lpm_mk_per_w"]]
+
+
 def inputs() -> dict:
-    """What a saved prediction depends on: geometry and conditions, not the measured points."""
-    fixed = {"sources": DATA["sources"], "plates": [{k: v for k, v in p.items() if k in ("id", "kind", "k_w_mk", "geometry_mm")} for p in DATA["plates"]]}
-    return {"flows_lpm": list(FLOWS), "cells": CELLS, "data": hashlib.sha256(json.dumps(fixed, sort_keys=True).encode()).hexdigest()[:16]}
+    """What a saved prediction depends on: geometry, conditions and flows, not the measured temperatures."""
+    fixed = {"sources": DATA["sources"], "plates": [{k: v for k, v in p.items() if k in ("id", "kind", "k_w_mk", "geometry_mm")} for p in DATA["plates"]],
+             "flows_lpm": [_flows(p) for p in DATA["plates"]]}
+    return {"cells": CELLS, "data": hashlib.sha256(json.dumps(fixed, sort_keys=True).encode()).hexdigest()[:16]}
 
 
 def water(flow_lpm: float) -> Fluid:
@@ -66,8 +71,9 @@ def _centre(h_eff: float, flow_lpm: float, k: float, base_m: float, f: Fluid) ->
     return 1e3 * p.r_centre_k_per_w + PINKUS["interface_k_per_kw"]
 
 
-def straight(plate: dict, flow_lpm: float) -> float:
-    """Level 1 cross-section CFD, then the 1D correction for flow that is still developing at the middle of the heater, where the sensor is."""
+def straight(plate: dict, flow_lpm: float) -> tuple[float, float]:
+    """Level 1 cross-section CFD, then the 1D correction for flow that is still developing at the middle of the heater, where the sensor is.
+    Returns the result with and without that correction: the pick on the 1 kW plate leaves it out."""
     g, k, f = plate["geometry_mm"], plate["k_w_mk"], water(flow_lpm)
     w, t, height, base = (g[x] * 1e-3 for x in ("gap", "fin", "height", "base"))
     side, length = PINKUS["heater_mm"][0] * 1e-3, PINKUS["straight_fin_length_mm"] * 1e-3
@@ -81,7 +87,7 @@ def straight(plate: dict, flow_lpm: float) -> float:
     def footprint_h(x):
         m = math.sqrt(2 * x * nu * f.k / dh / (k * t))
         return x * (w + 2 * math.tanh(m * height) / m) / (w + t)
-    return _centre(h * footprint_h(factor) / footprint_h(1.0), flow_lpm, k, base, f)
+    return _centre(h * footprint_h(factor) / footprint_h(1.0), flow_lpm, k, base, f), _centre(h, flow_lpm, k, base, f)
 
 
 def pin_flow(geometry: dict, flow_lpm: float):
@@ -116,22 +122,25 @@ def _job(args):
 
 
 def predict(workers: int | None = None) -> dict:
-    jobs = [("straight", p, q) for p in DATA["plates"] if p["kind"] == "straight" for q in FLOWS]
-    jobs += [("split", p, q) for p in DATA["plates"] if p["kind"] == "split" for q, _ in p["measured_lpm_mk_per_w"]]
-    shapes = {json.dumps(p["geometry_mm"]): p["geometry_mm"] for p in DATA["plates"] if p["kind"] == "pins"}
-    jobs += [("pins", g, q) for g in shapes.values() for q in FLOWS]
+    """Every plate at its own measured flows. The straight fins also without the developing-flow correction."""
+    jobs = [(p["kind"], p["geometry_mm"] if p["kind"] == "pins" else p, q) for p in DATA["plates"] for q in _flows(p)]
     with Pool(workers) as pool:
-        done = dict(zip([json.dumps(j) for j in jobs], pool.map(_job, jobs, chunksize=1)))
-    out = {}
+        done = pool.map(_job, jobs, chunksize=1)
+    got = iter(done)
+    out, developed = {}, {}
     for p in DATA["plates"]:
-        flows = FLOWS if p["kind"] != "split" else [q for q, _ in p["measured_lpm_mk_per_w"]]
-        what = p["geometry_mm"] if p["kind"] == "pins" else p
-        got = {q: done[json.dumps((p["kind"], what, q))] for q in flows}
-        out[p["id"]] = {f"{q:g}": round(pins(p, q, *v) if p["kind"] == "pins" else v, 4) for q, v in got.items()}
-    return {"inputs": inputs(), "predicted_k_per_kw": out}
+        rows = {q: next(got) for q in _flows(p)}
+        if p["kind"] == "pins":
+            rows = {q: pins(p, q, *v) for q, v in rows.items()}
+        elif p["kind"] == "straight":
+            developed[p["id"]] = {f"{q:g}": round(v[1], 4) for q, v in rows.items()}
+            rows = {q: v[0] for q, v in rows.items()}
+        out[p["id"]] = {f"{q:g}": round(v, 4) for q, v in rows.items()}
+    return {"inputs": inputs(), "predicted_k_per_kw": out, "without_developing_flow_k_per_kw": developed}
 
 
 def _at(curve: dict, q: float) -> float:
+    """Straight line between neighbours, only for comparing plates at one flow: their measured flows differ by a few hundredths."""
     xs = sorted(curve)
     if not xs[0] <= q <= xs[-1]:
         raise ValueError(f"{q} L/min is outside the solved flows")
@@ -140,8 +149,19 @@ def _at(curve: dict, q: float) -> float:
 
 
 def errors(curve: dict, measured: list) -> list[float]:
-    """Prediction over measurement, minus one, at each measured flow."""
-    return [_at(curve, q) / r - 1 for q, r in measured]
+    """Prediction over measurement, minus one. Every measured flow has to be solved, not filled in."""
+    return [curve[q] / r - 1 for q, r in measured]
+
+
+def given(plate: dict, flow_lpm: float) -> float:
+    """K/kW that is not the fins, for the evenly heated plates: interface, conduction through the base, half of the water's warming."""
+    side, f = PINKUS["heater_mm"][0] * 1e-3, water(flow_lpm)
+    return PINKUS["interface_k_per_kw"] + 1e3 * (plate["geometry_mm"]["base"] * 1e-3 / (plate["k_w_mk"] * side**2) + 1 / (2 * f.rho * f.cp * flow_lpm / 60e3))
+
+
+def fins_error(plate: dict, curve: dict, measured: list) -> list[float]:
+    """The error on the part that belongs to the fins, with the rest taken off both sides."""
+    return [(curve[q] - given(plate, q)) / (r - given(plate, q)) - 1 for q, r in measured]
 
 
 def wrong_pairs(measured: dict, predicted: dict, apart: float = 0.05) -> list[tuple]:
@@ -152,25 +172,20 @@ def wrong_pairs(measured: dict, predicted: dict, apart: float = 0.05) -> list[tu
 
 
 def order(saved: dict, flows=(1.5, 2.5, 3.5)) -> list[dict]:
-    """The second and third rules of the run: the four Pinkus layouts in the measured order, and the slim pins' lead over straight fins within 5 points.
-    A plate with no readable points around a flow is left out there."""
+    """The second and third rules of the run: the four Pinkus layouts in the measured order, and the slim pins' lead over straight fins within 5 points."""
     out = []
     for metal in ("copper", "copper-tungsten"):
         plates = {p["id"]: p for p in DATA["plates"] if p["source"] == "pinkus" and p["id"].endswith(", " + metal)}
         for q in flows:
-            read = {k: dict(p["measured_lpm_mk_per_w"]) for k, p in plates.items()}
-            read = {k: r for k, r in read.items() if min(r) <= q <= max(r)}
-            m = {shape({"id": k}): _at(r, q) for k, r in read.items()}
-            c = {shape({"id": k}): _at({float(f): r for f, r in saved["predicted_k_per_kw"][k].items()}, q) for k in read}
-            row = {"metal": metal, "flow_lpm": q, "plates": len(m), "wrong_pairs": wrong_pairs(m, c)}
-            if {"slim pins", "straight"} <= set(m):
-                row["lead_measured"], row["lead_predicted"] = (x["slim pins"] / x["straight"] - 1 for x in (m, c))
-            out.append(row)
+            m = {shape(p): _at(dict(p["measured_lpm_mk_per_w"]), q) for p in plates.values()}
+            c = {shape(p): _at({float(f): r for f, r in saved["predicted_k_per_kw"][k].items()}, q) for k, p in plates.items()}
+            lead_m, lead_c = (x["slim pins"] / x["straight"] - 1 for x in (m, c))
+            out.append({"metal": metal, "flow_lpm": q, "plates": len(m), "wrong_pairs": wrong_pairs(m, c), "lead_measured": lead_m, "lead_predicted": lead_c})
     return out
 
 
 def verdict(err: list[float], limit: float = DATA["limit"]) -> str:
-    return "pass" if max(abs(e) for e in err) <= limit + 1e-12 else "fail"
+    return "pass" if err and all(abs(e) <= limit + 1e-12 for e in err) else "fail"
 
 
 def compare(saved: dict) -> list[dict]:
@@ -235,8 +250,16 @@ def main() -> int:
         print(f"{r['id']:44s} {100 * r['low']:+5.1f} to {100 * r['high']:+5.1f}%  {r['inside']:2d} of {r['points']:2d} within 10%  {r['verdict']}")
     for r in order(saved):
         wrong = "; ".join(" / ".join(p) for p in r["wrong_pairs"]) or "none"
-        lead = f". Slim pins against straight: measured {100 * r['lead_measured']:+.0f}%, predicted {100 * r['lead_predicted']:+.0f}%" if "lead_measured" in r else ""
-        print(f"{r['metal']}, {r['flow_lpm']} L/min, {r['plates']} layouts, wrong order: {wrong}{lead}")
+        print(f"{r['metal']}, {r['flow_lpm']} L/min, wrong order: {wrong}. "
+              f"Slim pins against straight: measured {100 * r['lead_measured']:+.0f}%, predicted {100 * r['lead_predicted']:+.0f}%")
+    for name, curve in saved["without_developing_flow_k_per_kw"].items():
+        e = errors({float(q): v for q, v in curve.items()}, next(p for p in DATA["plates"] if p["id"] == name)["measured_lpm_mk_per_w"])
+        plate = next(p for p in DATA["plates"] if p["id"] == name)
+        first, last = plate["measured_lpm_mk_per_w"][0], plate["measured_lpm_mk_per_w"][-1]
+        fins = fins_error(plate, {float(q): v for q, v in saved["predicted_k_per_kw"][name].items()}, [first, last])
+        print(f"{name}, without the developing-flow correction: {100 * min(e):+.1f} to {100 * max(e):+.1f}%")
+        for (q, reading), own in zip((first, last), fins):
+            print(f"  at {q:g} L/min {100 * given(plate, q) / reading:.0f}% of the reading is interface, base and water; on the rest the model is {100 * own:+.0f}% off")
     plot(rows)
     return 0
 

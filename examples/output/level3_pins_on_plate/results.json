@@ -1,0 +1,145 @@
+{
+ "problem": {
+  "heat_load_w": 1000.0,
+  "width_m": 0.05,
+  "length_m": 0.05,
+  "base_m": 0.002,
+  "solid_k": 390,
+  "coolant": "PG25",
+  "inlet_temp_c": 40,
+  "flow_lpm": 1.5,
+  "fin_dp_pa": 5000.0,
+  "other_dp_pa": 10000.0,
+  "interface_k_cm2_w": 0.08
+ },
+ "pins_mm": {
+  "x": 1.0,
+  "y": 4.0,
+  "gap": 0.5,
+  "h_fin": 4.0
+ },
+ "mesh": 0.5,
+ "solved": {
+  "r_th_k_per_w": 0.019115518708405922,
+  "dpdx_pa_per_m": 18392.0734841,
+  "n_cells": 27258,
+  "iterations": 3000,
+  "seconds": 235.17189954399998,
+  "max_final_residual_used": 1.12402261522e-10,
+  "flat_last_10pct": {
+   "r_th": 7.213510655468269e-08,
+   "dp": 0.0
+  },
+  "energy_balance_error": 1.0245087889160231e-08,
+  "re_d_max": 266.46526250357033
+ },
+ "plates": {
+  "pins": {
+   "flow_path": "side",
+   "fins": {
+    "design_id": "pin_long_diamond_x1000_y4000_gap0500_h_fin4000",
+    "dp_pa": 919.6036742050001,
+    "h_eff_w_m2k": 33156.99306248696
+   },
+   "fin_dp_pa": 919.6036742050001,
+   "cases": {
+    "even": {
+     "plate_centre": 0.019190277001358724,
+     "plate_mean": 0.01917784137879783,
+     "plate_hottest": 0.023127858912078497,
+     "interface": 0.0031999999999999997,
+     "centre": 0.022390277001358726,
+     "hottest": 0.0263278589120785,
+     "judged": 0.027187846251698407,
+     "heat_balance_error": -3.141931159689193e-14
+    },
+    "chip": {
+     "plate_centre": 0.03350301565071278,
+     "plate_mean": 0.02747999361526867,
+     "plate_hottest": 0.03499528705699408,
+     "interface": 0.006420082016547764,
+     "centre": 0.03992309766726054,
+     "hottest": 0.04141536907354185,
+     "judged": 0.04829885157993873,
+     "heat_balance_error": -4.873879078104437e-14
+    }
+   }
+  },
+  "any": {
+   "flow_path": "side",
+   "fins": {
+    "design_id": "w0430_t0200_h4000_q150",
+    "gap_m": 0.00043,
+    "fin_m": 0.0002,
+    "height_m": 0.004,
+    "h_eff_1d": 37655.52638506083,
+    "dp_side_1d": 892.9909060017167,
+    "h_eff_w_m2k": 34837.96848853418,
+    "dp_pa": 892.7157965402807,
+    "reynolds": 103.5810588097962,
+    "n_channels": 79
+   },
+   "fin_dp_pa": 892.7157965402807,
+   "cases": {
+    "even": {
+     "plate_centre": 0.018608480884077273,
+     "plate_mean": 0.01859610303529331,
+     "plate_hottest": 0.02256818665021779,
+     "interface": 0.0031999999999999997,
+     "centre": 0.021808480884077275,
+     "hottest": 0.025768186650217788,
+     "judged": 0.02646060110509659,
+     "heat_balance_error": -2.930988785010413e-14
+    },
+    "chip": {
+     "plate_centre": 0.032529214326785585,
+     "plate_mean": 0.026731363909804247,
+     "plate_hottest": 0.034111605627795756,
+     "interface": 0.006420082016547764,
+     "centre": 0.03894929634333335,
+     "hottest": 0.04053168764434352,
+     "judged": 0.04708159992502974,
+     "heat_balance_error": -4.3076653355456074e-14
+    }
+   }
+  },
+  "same_slot": {
+   "flow_path": "side",
+   "fins": {
+    "design_id": "w0500_t0500_h4000_q150",
+    "gap_m": 0.0005,
+    "fin_m": 0.0005,
+    "height_m": 0.004,
+    "h_eff_1d": 25456.18514802877,
+    "dp_side_1d": 908.1188417002843,
+    "h_eff_w_m2k": 25418.841059840266,
+    "dp_pa": 907.8927418305728,
+    "reynolds": 161.11228067406392,
+    "n_channels": 50
+   },
+   "fin_dp_pa": 907.8927418305728,
+   "cases": {
+    "even": {
+     "plate_centre": 0.0228608158583294,
+     "plate_mean": 0.022848299679694144,
+     "plate_hottest": 0.026669088275539862,
+     "interface": 0.0031999999999999997,
+     "centre": 0.0260608158583294,
+     "hottest": 0.029869088275539864,
+     "judged": 0.03177601982291175,
+     "heat_balance_error": -3.3306690738754696e-14
+    },
+    "chip": {
+     "plate_centre": 0.03945797354424285,
+     "plate_mean": 0.03210444283040027,
+     "plate_hottest": 0.040503092324910867,
+     "interface": 0.006420082016547764,
+     "centre": 0.045878055560790616,
+     "hottest": 0.04692317434145863,
+     "judged": 0.05574254894685133,
+     "heat_balance_error": -5.473399511402022e-14
+    }
+   }
+  }
+ }
+}

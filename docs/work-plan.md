@@ -15,10 +15,10 @@ far the same model was from measured plates. Five steps get there. Each has a po
 | Step | State | Stop when |
 |---|---|---|
 | A. A problem an experienced engineer would accept | Done 2026-12-24: SPEC Amendment 5, `examples/output/plate_1kw/` | Done |
-| B. The straight-fin model against measured plates (piece 1) | Nine plates compared, 2026-12-24. Both straight-fin plates pass, most pins and the split-flow plate do not | The signed errors are published with every input marked as read, digitised or assumed |
-| C. Slim diamond pins in 3D against a published measurement (piece 10) | Not started | Within ±10% at the lowest and highest flow: pins join the design space. Otherwise they stay out, and the text says so |
+| B. The straight-fin model against measured plates (piece 1) | Nine plates compared, corrected 2026-12-25. Both straight-fin plates pass, within 8%. All six pin plates and the split-flow plate fail | The signed errors are published with every input marked as read, digitised or assumed |
+| C. Slim diamond pins in 3D against a published measurement (piece 10) | Done 2026-12-25: a narrow pass. On the 1 kW plate they tie with the best straight fins at the same pressure drop, so the pick stays | Within ±10% at the lowest and highest flow: pins join the design space. Otherwise they stay out, and the text says so |
 | D. Whole-plate pressure drop (piece 7) | Not started | A loss budget from sources that were read replaces the assumed split of 10 kPa for ports and 5 for the fins |
-| E. The case study rewritten around the new problem | Written on a branch, 2026-12-24. Waits for an adversarial review and for Riccardo, whose name is on it | Published |
+| E. The case study rewritten around the new problem | Written on a branch and corrected after an adversarial review, 2026-12-25. Waits for Riccardo, whose name is on it | Published |
 
 Heat spreading from a source smaller than the fins stays "indicative" unless a test with every dimension turns up. After E, only a bench test would teach
 more. Not worth doing: finer sweeps, more meshes or more fin shapes. The best fins already differ by less than the models can separate.
@@ -51,7 +51,7 @@ always his.
 | 7 | Manifold and minor losses, MCP issue #35 | MCP | Draft only | Hand-calculated loss budget from a source that was read |
 | 8 | Selection rule, issue #22 | loop | Done for new work | New studies take the lowest resistance inside the pressure limit (N14). The marginal-return rule stays only to reproduce the first study |
 | 9 | Straight fins in 3D at each pin design's ΔP | loop | Yes, hours of compute | Gates G1 to G4 below |
-| 10 | Slim diamond copper pins in 3D, one layout at three flows | loop | Yes, about an hour of compute | Step C above. Acceptance limits written down before the run |
+| 10 | Slim diamond copper pins in 3D, one layout at three flows | loop | Done | Step C above. Acceptance limits written down before the run |
 | 11 | MCP Milestone 2, constrained rack sizing | MCP | No | `docs/product-thesis-review.md` in that repository |
 
 Any time: command-line wrappers (issue #14) and memo snapshot tests (MCP issue #30).
@@ -100,7 +100,7 @@ included and also listed on its own. Pressure drop is for the fins only. Operati
 - **Comparisons between designs are at equal total flow and equal footprint**, then read at equal ΔP. Never at equal Reynolds number.
 
 ## Issue #11: validation against a measured cold plate
-**Status: first comparison done (2026-12-24).** Nine plates from two papers with complete geometry, `validation/measured_plates.py`, inputs C1 to C8. Resistance only.
+**Status: first comparison done (2026-12-24, corrected 2026-12-25).** Two of nine pass. Nine plates from two papers with complete geometry, `validation/measured_plates.py`, inputs C1 to C8. Resistance only.
 A separate workstream is comparing the model with another published experiment. Do not start a second one. Its findings are unpublished: nothing from it goes
 into this public repository, an issue or a pull request until Riccardo releases it. This piece also covers P5 of the `thermal-mcp-server` plan: one
 experiment, both models.
@@ -133,6 +133,12 @@ If no complete data set exists, a short note listing what was searched and what 
 - **Forecast.** About −11% at 0.96 and +9% at 3.85 L/min, from the plan-view flow with each pin at one temperature round its section.
 - **If it passes,** the same pins are solved on the representative plate at 1.5 L/min beside straight fins with the same pressure drop, and pins may enter the design space.
   **If it fails,** no pin ranking from our models is published, and the text rests on the measurements alone. The limit does not move either way.
+
+**Result, 2026-12-25** (`validation/level3_diamond_pins.py`): -7.0% at 0.96, +3.2% at 2.45 and +8.8% at 3.85 L/min, every solver gate met on both meshes. It meets the rule, narrowly.
+The finer mesh moved the top end up by 2.3%, so a still finer one could end near or past 10%, and an interface value 0.6 mK/W too low or high moves it by 8 points. The model falls
+45% from the lowest to the highest flow, against 53% measured.
+On the 1 kW plate (`level3/pins_on_plate.py`, half-size mesh, 0.92 kPa): pins 22.4 mK/W, the best straight fins 21.8, straight fins with gaps and fins of 0.5 mm or more 26.1. The first two are
+too close to rank. The pins lead by 14% only where finer fins can't be made.
 
 ## Issue #14: command-line entry points
 Thin `argparse` wrappers for `run_cfd`, `check_confidence`, `pareto` and `report`, JSON in and out, one test each. No behaviour changes.

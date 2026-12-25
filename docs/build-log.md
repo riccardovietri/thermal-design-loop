@@ -336,9 +336,24 @@ what was tried, what the numbers were, what surprised us. Keep figures and comma
   even heat: no interface, no small heater, no ports.
 
 ## 2026-12-24 (Thu) — nine measured plates (`validation/measured_plates.py`, about 2 min on 4 cores)
+**Superseded by the entry of 2026-12-25: 22 visible markers were missing from these readings.**
 - Prediction against measurement, points within 10%: straight fins 14 of 14 (copper) and 9 of 9 (copper-tungsten); slim pins 10 of 14 and 17 of 17; wide pins 4 of 18 and 6 of 18;
   wide pins with wide slots 0 of 19 twice; split flow 2 of 5. Three plates of nine pass every point.
 - Order of the four layouts: wrong for copper at 1.5, 2.5 and 3.5 L/min, right for copper-tungsten at 1.5 L/min only.
 - Why pins miss: the plan-view solver heats the pin wall evenly. A copper pin holds nearly one temperature round its section, so its nose takes more heat. For the wide pins
   at 3.9 L/min the film also moves 11 to 19% between two meshes, so there is no settled steady answer. Part of why split flow reads high: the thin thermal layer where the cold water enters, under the sensor, is left out.
 - Reading the plots: 20 automatic readings from figure 12A of the pins paper were white gaps between markers or hidden markers. All were dropped after a check by eye. No verdict changed.
+
+## 2026-12-25 (Fri) — the nine plates again, after an adversarial review
+- The review found visible markers missing from the readings. A sweep of every curve in figure 12A found 22: 5 for straight copper, 10 for straight copper-tungsten, 5 and 2 for the slim pins.
+  Seven more were up to 0.1 mK/W off and are corrected. Two wide-pin markers at 0.94 L/min stay out: the rule starts at 0.95. How they were read: fit the outline of each marker to the pixels of its colour;
+  on markers in full view the fit repeats the earlier readings to 0.02 mK/W, and figure 13C repeats the slim copper pins to 0.03.
+- Solved at each measured flow instead of filling in between seven flows. The straight line had hidden up to 2 points of error at low flow.
+- Points within 10%: straight fins 19 of 19 in both metals; slim pins 15 of 19 and 17 of 19; wide pins 5 of 18 and 6 of 18; wide slots 0 of 19 twice; split flow 2 of 5. **Two plates of nine pass, not three.**
+  The slim copper-tungsten pins had passed only because their two lowest flows were missing.
+- Straight fins: -7.4 to -0.3% (copper), -5.1 to +3.1% (copper-tungsten). 42 to 57% of each reading is interface, base and water. On the rest the copper error runs from -17% at 0.97 L/min to -0.5% at 3.89.
+- A second solver, written by the reviewer, gives the same resistances within 1.2% on six points (`tests/test_measured_plates.py`).
+- Order of the four layouts: wrong at every flow in copper, right only at 1.5 L/min in copper-tungsten. Lead of the slim copper pins over straight fins: measured 8, 13 and 19% at 1.5, 2.5 and 3.5 L/min, predicted 8% each time.
+- The check on the 3D pins could pass on a number that was not finite, ignored the half-size mesh's own gates and said nothing about the middle flow. Fixed; the rule and the verdict did not change.
+- Slim pins on the 1 kW plate (`level3/pins_on_plate.py --run`, 27,258 cells, 4 min): 0.92 kPa, 22.4 mK/W at the centre and 26.3 at the hottest point under the 50 mm heater, 39.9 and 41.4 under the 35.3 mm one.
+  Best straight fins inside that pressure drop, 0.43 / 0.20 / 4.00 mm: 21.8 and 25.8, 38.9 and 40.5. Straight fins of 0.5 mm or more, 0.50 / 0.50 / 4.00 mm: 26.1 and 29.9, 45.9 and 46.9.

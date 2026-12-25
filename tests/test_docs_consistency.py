@@ -20,7 +20,7 @@ from pathlib import Path
 
 import pytest
 
-from validation import measured_plates
+from validation import level3_diamond_pins, measured_plates
 from validation.level1_conjugate import GATE_PCT
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -52,6 +52,8 @@ def ctx() -> dict:
     sweep = screen_1d(req, fluid_props(req.coolant, req.inlet_temp_c), space)
     return {"plate": _json(OUT / "plate_1kw" / "results.json"), "plate_3d": _json(ROOT / "validation" / "level3_plate.json"),
             "measured": {r["id"]: r for r in measured_plates.compare(_json(measured_plates.OUT))}, "measured_order": measured_plates.order(_json(measured_plates.OUT)),
+            "measured_saved": _json(measured_plates.OUT), "pins_3d": level3_diamond_pins.judge(_json(level3_diamond_pins.OUT)),
+            "pins_on_plate": _json(OUT / "level3_pins_on_plate" / "results.json")["plates"],
             "l1": l1, "pv": pv, "en": _json(OUT / "entrance_effects" / "results.json"),
             "jets": _json(OUT / "level2_slot_jet" / "results.json"),
             "fields": _json(OUT / "level2_planview" / "fields.json"),
@@ -410,13 +412,38 @@ def shape_of(name):
     return next(p["geometry_mm"] for p in measured_plates.DATA["plates"] if p["id"] == name)
 
 
+def fins_own(c, name, flow):
+    """Error in percent on the part of one reading that belongs to the fins."""
+    p = next(p for p in measured_plates.DATA["plates"] if p["id"] == name)
+    curve = {float(q): v for q, v in c["measured_saved"]["predicted_k_per_kw"][name].items()}
+    return 100 * measured_plates.fins_error(p, curve, [p["measured_lpm_mk_per_w"][flow]])[0]
+
+
+def share_not_fins(name):
+    p = next(p for p in measured_plates.DATA["plates"] if p["id"] == name)
+    return [measured_plates.given(p, q) / r for q, r in p["measured_lpm_mk_per_w"]]
+
+
+def without_correction(c):
+    """Errors of both straight-fin plates in percent, without the correction for developing flow."""
+    out = []
+    for name, curve in c["measured_saved"]["without_developing_flow_k_per_kw"].items():
+        points = next(p for p in measured_plates.DATA["plates"] if p["id"] == name)["measured_lpm_mk_per_w"]
+        out += [100 * e for e in measured_plates.errors({float(q): v for q, v in curve.items()}, points)]
+    return out
+
+
+def pins_plate(c, name, case="even"):
+    return c["pins_on_plate"][name]["cases"][case]["centre"] * 1e3
+
+
 RANGE = r" \| [+]?{N} to [+]?{N}%"
 ROW = r" \| {N} / {N} / {N} \| {N} \| \**{N} / {N}\** \| \**{N} / {N}\**$"
 I = "docs/index.html"
 PLATE_CLAIMS = [
     ("plate table, first study's fins", {"README.md": 1, I: 1}, r"^First study's fins, side to side" + ROW, plate_row("earlier")),
     ("plate table, the pick", {"README.md": 1, I: 1}, r"^\**The pick, side to side\**" + ROW, plate_row("side")),
-    ("plate table, split flow", {"README.md": 1, I: 1}, r"^The same fins, split flow" + ROW, plate_row("side_fins_split")),
+    ("plate table, split flow", {"README.md": 1, I: 1}, r"^The same fins, split flow \(model not trusted yet\)" + ROW, plate_row("side_fins_split")),
     ("plate, limits shown", {"README.md": 1, I: 1}, r"at every pressure limit from {N} to {N} kPa",
      lambda c, g: [c["plate"]["front"][0]["limit_kpa"], c["plate"]["front"][-1]["limit_kpa"]]),
     ("plate, flat range", {"README.md": 1, I: 1}, r"From {N} to {N} kPa the best fins read within {N}% of the pick under both heaters",
@@ -460,7 +487,7 @@ PLATE_CLAIMS = [
     ("the new fins in 1D", {I: 1}, r"its fin conductance reads {N}% high", lambda c, g: [
         100 * (c["plate"]["plates"]["side"]["fins"]["h_eff_1d"] / c["plate"]["plates"]["side"]["fins"]["h_eff_w_m2k"] - 1)]),
     # the nine measured plates (validation/measured_plates.py)
-    ("measured, straight fins", {"README.md": 1, I: 1}, r"(?:Straight fins pass\*\*, within|the prediction landed within) {N}%",
+    ("measured, straight fins", {"README.md": 1, I: 1}, r"(?:Straight fins pass\*\*, within|the prediction landed within) {N}%(?: in copper and in copper-tungsten| of the measurement at every flow)",
      lambda c, g: [worst(c, "straight")]),
     ("measured, the largest miss", {"README.md": 1, I: 1}, r"miss(?:es|ed) by up to {N}%", lambda c, g: [worst(c, "")]),
     ("measured, the limit", {"README.md": 1, I: 1}, r"every measured point within {N}%", lambda c, g: [100 * measured_plates.DATA["limit"]]),
@@ -476,7 +503,19 @@ PLATE_CLAIMS = [
         [r["flow_lpm"], -100 * r["lead_measured"], -100 * r["lead_predicted"]] for r in c["measured_order"] if r["metal"] == "copper" and r["flow_lpm"] == 3.5)),
     ("measured, slim copper pins", {I: 1}, r"misses the slim copper pins by more than {N}% at {N} of {N} flows", lambda c, g: [100 * measured_plates.DATA["limit"]] + [
         c["measured"]["slim pins, copper"]["points"] - c["measured"]["slim pins, copper"]["inside"], c["measured"]["slim pins, copper"]["points"]]),
-    ("measured, slots of the slim pins", {"README.md": 1, I: 1}, r"(?:the same|Both had) {N} mm gaps", lambda c, g: [shape_of("slim pins, copper")["gap"]]),
+    ("measured, split flow in the introduction", {I: 1}, r"split flow read {N} to {N}% high", lambda c, g: ranges(c, "split flow", ("copper",))),
+    ("measured, the fins' own part", {"README.md": 1, I: 1}, r"the model reads {N}% low on the copper plate at the lowest flow and within {N}% at the highest",
+     lambda c, g: [-fins_own(c, "straight, copper", 0), ("ceil", abs(fins_own(c, "straight, copper", -1)))]),
+    ("measured, without the correction", {"README.md": 1, I: 1}, r"Without it they read {N} to [+]{N}% and still pass", lambda c, g: [
+        min(without_correction(c)), max(without_correction(c))]),
+    ("slim pins in 3D", {"README.md": 1, I: 1}, r"land within {N}% of the (?:measurement|measured copper plate) at three flows", lambda c, g: [
+        ("ceil", 100 * max(map(abs, c["pins_3d"]["error"].values())))]),
+    ("slim pins in 3D, trend", {I: 1}, r"the 3D model falls {N}% from the lowest flow to the highest where the measurement falls {N}%", lambda c, g: [
+        100 * c["pins_3d"]["fall"][k] for k in ("solved", "measured")]),
+    ("slim pins on the 1 kW plate", {"README.md": 1, I: 1}, r"read {N} mK/W at {N} kPa\. The best straight fins at that pressure drop read {N}\b", lambda c, g: [
+        pins_plate(c, "pins"), c["pins_on_plate"]["pins"]["fin_dp_pa"] / 1e3, pins_plate(c, "any")]),
+    ("slim pins against equal gaps", {"README.md": 1, I: 1}, r"finer than {N} mm, the pins read {N}% lower", lambda c, g: [
+        1e3 * c["pins_on_plate"]["same_slot"]["fins"]["gap_m"], 100 * (1 - pins_plate(c, "pins") / pins_plate(c, "same_slot"))]),
     ("measured, uncertainty", {I: 1}, r"The measurements carry about {N}% of their own", lambda c, g: [100 * measured_plates.PINKUS["uncertainty"]]),
     ("measured table, straight", {I: 1}, r"^Straight fins, {N} mm gaps" + RANGE + RANGE + "$", lambda c, g: [shape_of("straight, copper")["gap"]] + ranges(c, "straight")),
 ] + [(f"measured table, {name}", {I: 1}, rf"^{words}, {{N}} × {{N}} mm, ({gap}) mm slots" + RANGE + RANGE + "$",
@@ -720,6 +759,7 @@ def _known_pairs(c) -> list[tuple[float, float]]:
     pairs += [(r["cfd_anchored"]["r_th_combined"] * 1e3, r["cfd_anchored"]["dp_combined_core"] / 1e3) for r in c["en"]["one_d"]]
     pairs += [tuple(pv_rp(c, i)) for i in c["pv_by_id"]]
     pairs += [(p["cases"][s][k] * 1e3, p["fin_dp_pa"] / 1e3) for p in c["plate"]["plates"].values() for s in p["cases"] for k in ("centre", "hottest")]
+    pairs += [(d["cases"]["even"]["centre"] * 1e3, d["fin_dp_pa"] / 1e3) for d in c["pins_on_plate"].values()]
     pairs += [(j["result"]["r_th_k_per_w"] * 1e3, j["result"]["dp_pa"] / 1e3) for j in c["jets"]]
     return pairs
 
@@ -764,7 +804,6 @@ NOT_RESULTS = [
     (r"\[\d+(?:, \d+)*\]", "citation numbers"),
     (r"issues? #?\d+|#\d+", "issue numbers"),
     (r"\b(?:19|20)\d\d\b", "years"),
-    (r"9 to 20% lower than straight fins", "read in Pinkus 2026, section 4.3 (literature.md)"),
     (r"128080|021001|Transfer 256|Packag\. 145", "article numbers"),
     (r"PG\d+|\d+% propylene glycol", "coolant name"),
     (r"15 ms|under 20 milliseconds|about five seconds|about 70 minutes", "timings, machine dependent"),
@@ -834,12 +873,50 @@ def _coverage_failures(docs: dict, c, covered: dict) -> list[str]:
     return out
 
 
+def _passed(c) -> set:
+    return {name for name, r in c["measured"].items() if r["verdict"] == "pass"}
+
+
+def _wrong(c, metal) -> bool:
+    return any(r["wrong_pairs"] for r in c["measured_order"] if r["metal"] == metal)
+
+
+# Verdicts given in words: the sentence has to be there, and the results have to say the same.
+VERDICTS = [
+    (I, "It was not a blind test.", lambda c: True),
+    ("README.md", "It was not a blind test:", lambda c: True),
+    (I, "Two passed, the two with straight fins.", lambda c: _passed(c) == {"straight, copper", "straight, copper-tungsten"}),
+    (I, "The other seven did not pass.", lambda c: len(c["measured"]) - len(_passed(c)) == 7),
+    (I, "and it is one that failed.", lambda c: c["measured"]["split flow, copper"]["verdict"] == "fail"),
+    (I, "to put the fin shapes in the measured order. That failed.", lambda c: _wrong(c, "copper") and _wrong(c, "copper-tungsten")),
+    (I, "About half of each reading is not the fins at all.", lambda c: all(0.40 < x < 0.60 for m in ("copper", "copper-tungsten") for x in share_not_fins(f"straight, {m}"))),
+    (I, "That is a narrow pass.", lambda c: c["pins_3d"]["verdict"] == "pass" and max(map(abs, c["pins_3d"]["error"].values())) > 0.08),
+    (I, "which is too close to call.", lambda c: abs(pins_plate(c, "pins") / pins_plate(c, "any") - 1) < 0.10),
+    ("README.md", "**Two of the nine pass.**", lambda c: len(_passed(c)) == 2 and len(c["measured"]) == 9),
+    ("README.md", "**Straight fins pass**", lambda c: _passed(c) == {"straight, copper", "straight, copper-tungsten"}),
+    ("README.md", "**Pins do not.**", lambda c: not any("pins" in name for name in _passed(c))),
+    ("README.md", "and it fails.", lambda c: c["measured"]["split flow, copper"]["verdict"] == "fail"),
+    ("README.md", "a narrow pass.", lambda c: c["pins_3d"]["verdict"] == "pass"),
+    ("README.md", "too close to call.", lambda c: abs(pins_plate(c, "pins") / pins_plate(c, "any") - 1) < 0.10),
+]
+
+
+def _verdict_failures(texts: dict, c) -> list[str]:
+    out = []
+    for name, words, holds in VERDICTS:
+        if words not in re.sub(r"\s+", " ", texts[name]):
+            out.append(f"{name}: the verdict '{words}' is missing or reworded")
+        elif not holds(c):
+            out.append(f"{name}: the results no longer support '{words}'")
+    return out
+
+
 def failures(texts: dict) -> list[str]:
     """Every disagreement between the published text (file name -> raw text) and the committed results."""
     c = ctx()
     docs = {name: document(name, t) for name, t in texts.items()}
     covered = {name: [] for name in docs}
-    out = _claim_failures(docs, c, covered) + _pair_failures(docs, c) + _geometry_row_failures(docs, c)
+    out = _claim_failures(docs, c, covered) + _pair_failures(docs, c) + _geometry_row_failures(docs, c) + _verdict_failures(texts, c)
     out += _coverage_failures(docs, c, covered)
     for name in PUBLISHED:
         for value in SUPERSEDED:
@@ -881,11 +958,21 @@ def test_document_model_reads_cells_not_markup():
 
 # Corruptions of the published text that the checks must catch: (id, file, exact old text, new text).
 MUTATIONS = [
-    ("case study, straight-fin error", "docs/index.html", "landed within 3.5% of", "landed within 2.5% of"),
-    ("case study, largest miss", "docs/index.html", "missed by up to 39.7%", "missed by up to 29.7%"),
-    ("case study, slim pins row", "docs/index.html", "-9.1 to +14.7%", "-9.1 to +9.7%"),
-    ("case study, a sign lost", "docs/index.html", "-2.6 to +30.0%", "+2.6 to +30.0%"),
-    ("case study, two rows swapped", "docs/index.html", "+20.9 to +39.7%", "+0.5 to +38.9%"),
+    ("case study, straight-fin error", "docs/index.html", "landed within 8% of", "landed within 4% of"),
+    ("case study, largest miss", "docs/index.html", "missed by up to 40%", "missed by up to 30%"),
+    ("case study, slim pins row", "docs/index.html", "-9.3 to +14.7%", "-9.3 to +9.7%"),
+    ("case study, a sign lost", "docs/index.html", "-4.1 to +30.0%", "+4.1 to +30.0%"),
+    ("case study, two rows swapped", "docs/index.html", "+20.7 to +39.4%", "-1.4 to +38.9%"),
+    ("case study, how many passed", "docs/index.html", "Two passed, the two with straight fins", "Three passed, two of them with straight fins"),
+    ("case study, the order test", "docs/index.html", "That failed. In copper", "That passed. In copper"),
+    ("case study, the closest plate", "docs/index.html", "it is one that failed", "it is one that passed"),
+    ("case study, the fins' own error", "docs/index.html", "the model reads 17% low", "the model reads 7% low"),
+    ("case study, without the correction", "docs/index.html", "-7.2 to +5.9%", "-7.2 to +3.2%"),
+    ("case study, the 3D trend", "docs/index.html", "where the measurement falls 53%", "where the measurement falls 45%"),
+    ("case study, pins on the plate", "docs/index.html", "pressure drop read 21.8", "pressure drop read 26.1"),
+    ("README, pins against equal gaps", "README.md", "the pins read 14% lower", "the pins read 24% lower"),
+    ("README, how many pass", "README.md", "Two of the nine pass", "Three of the nine pass"),
+    ("README, split flow verdict", "README.md", "and it fails.", "and it passes."),
     ("case study, slots of the wide pins", "docs/index.html", "Wide pins, 2 × 4 mm, 1.0 mm slots", "Wide pins, 2 × 4 mm, 1.5 mm slots"),
     ("case study, the pick's gap", "docs/index.html", "fins: 0.21 mm gaps", "fins: 0.31 mm gaps"),
     ("case study, the pick's row", "docs/index.html", "27.6 / 30.8", "26.6 / 30.8"),

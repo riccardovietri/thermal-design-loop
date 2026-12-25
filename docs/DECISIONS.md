@@ -100,3 +100,7 @@ Format: date — decision — why — alternatives rejected.
   by interpolation.
 - 2026-12-24 — **3D solves with sharp pin tips run in two stages:** limited diffusion correction in the copper to settle, then the full correction with 0.99 damping. Why: with the
   limited one the copper residual stalls at 2e-3, and the full one without damping blows up on cells 66 degrees off square. Rejected: loosening the residual gate.
+- 2026-12-25 — **Predictions are solved at each measured flow, not filled in between.** Why: the straight line between seven flows hid up to 2 points of error. Rejected: more flows and the same line.
+- 2026-12-25 — **Slim diamond pins stay out of the pick.** Why: in 3D they pass against the measured plate, and on the 1 kW plate they tie with the best straight fins at the same pressure drop. They lead by 14% only
+  against fins of 0.5 mm or more. Rejected: a pin sweep, because the layout with the most evidence behind it changes nothing.
+- 2026-12-25 — **The text says that agents did the work** (Riccardo). Why: the page spoke as if one person had run the studies. The direction, the requirements and the acceptance of the assumptions are Riccardo's.

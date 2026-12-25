@@ -1,9 +1,12 @@
 """The rules of piece 10 in docs/work-plan.md: slim diamond pins in 3D against a published measurement. No solver runs here."""
 import copy
+import json
+import math
 
 import pytest
 
 from validation import level3_diamond_pins as v
+from validation import measured_plates as mp
 
 
 def saved(errors=(0.0, 0.0, 0.0), coarse_shift=0.0, **bad):
@@ -47,3 +50,43 @@ def test_the_water_is_at_the_mean_of_inlet_and_outlet():
     f = v.water(0.962)
     assert 1000 / (f.rho * f.cp * 0.962 / 60e3) == pytest.approx(15.0, abs=0.1)
     assert f.mu == pytest.approx(7.4e-4, rel=0.01)  # IAPWS, 33.5 C
+
+
+@pytest.mark.parametrize("key", ["r_th_k_per_w", "max_final_residual_used", "energy_balance_error"])
+@pytest.mark.parametrize("mesh", ["1", "0.5"])
+def test_a_number_that_is_not_finite_is_no_verdict(key, mesh):
+    for flow in ("0.962", "2.446", "3.847"):
+        data = saved()
+        data[mesh][flow][key] = math.nan  # max() and abs() let a nan through
+        assert v.judge(data)["verdict"] == "no verdict", flow
+
+
+@pytest.mark.parametrize("bad", [{"max_final_residual_used": 2e-8}, {"flat_last_10pct": {"r_th": 1e-6, "dp": 2e-3}}, {"energy_balance_error": -0.02}])
+def test_the_half_size_mesh_has_to_settle_too(bad):
+    data = saved()
+    data["0.5"]["2.446"].update(bad)
+    assert v.judge(data)["verdict"] == "no verdict"
+
+
+def test_the_middle_flow_and_the_trend_are_always_reported():
+    # the rule judges the two ends, so what it leaves out has to be printed: here +50% in the middle
+    out = v.judge(saved((-0.05, 0.5, 0.05)))
+    assert out["verdict"] == "pass" and out["outside"] == ["2.446"]
+    # 16.06 to 7.60 K/kW is a fall of 52.7%; 0.95 x 16.06 to 1.05 x 7.60 a fall of 47.7%
+    assert out["fall"] == pytest.approx({"measured": 0.527, "solved": 0.477}, abs=1e-3)
+
+
+def test_the_measurement_and_the_interface_are_those_of_the_nine_plate_comparison():
+    plate = next(p for p in mp.DATA["plates"] if p["id"] == "slim pins, copper")
+    points = dict(map(tuple, plate["measured_lpm_mk_per_w"]))
+    assert v.MEASURED == {q: points[q] for q in v.MEASURED}
+    assert v.INTERFACE == pytest.approx(1e-3 * mp.PINKUS["interface_k_per_kw"]) == 1.2e-3
+    assert v.PINS == {"x": 1.0, "y": 4.0, "gap": 0.5, "h_fin": 4.0} and (v.COPPER, v.BASE_M) == (plate["k_w_mk"], 1e-3 * plate["geometry_mm"]["base"])
+
+
+def test_the_committed_result():
+    data = json.loads(v.OUT.read_text())
+    assert set(data) == {"0.5", "1"}
+    assert all(list(rows) == [f"{f:g}" for f in v.MEASURED] for rows in data.values())
+    out = v.judge(data)
+    assert out["verdict"] == "pass" and out["outside"] == []

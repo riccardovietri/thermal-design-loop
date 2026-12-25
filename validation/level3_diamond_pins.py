@@ -8,6 +8,7 @@ lowest and the highest flow, solver gates as below, no verdict if the steady sol
 """
 import argparse
 import json
+import math
 import sys
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -46,18 +47,31 @@ def write(flow_lpm: float, mesh: float) -> Path:
     return prepare(PINS, "conjugate", mesh, N_ITER[mesh][0], case=case, cell=cell(flow_lpm), finish=N_ITER[mesh][1])
 
 
+def gates(rows: list[dict]) -> dict:
+    """How far from settled the worst of these solves is. A number that is not finite counts as infinitely far, because max() would drop it."""
+    def worst(values):
+        values = [abs(v) for v in values]
+        return max(values) if all(map(math.isfinite, values)) else math.inf
+    return {"residual": worst(r["max_final_residual_used"] for r in rows), "flat": worst(v for r in rows for v in r["flat_last_10pct"].values()),
+            "energy": worst(r["energy_balance_error"] for r in rows)}
+
+
+def settled(g: dict) -> bool:
+    return all(x < LIMITS[k] for k, x in g.items())
+
+
 def judge(saved: dict) -> dict:
-    """The declared tests on the saved numbers. The interface is added here; the solver knows only the plate."""
-    main, coarse = saved["1"], saved["0.5"]
+    """The declared tests on the saved numbers. The interface is added here; the solver knows only the plate.
+    The rule judges the lowest and the highest flow. Flows outside the limit anywhere, and the fall in resistance with flow, are reported beside it."""
     q = [f"{f:g}" for f in MEASURED]
-    r = {f: main[f]["r_th_k_per_w"] + INTERFACE for f in q}
+    r, coarse = ({f: saved[mesh][f]["r_th_k_per_w"] + INTERFACE for f in q} for mesh in ("1", "0.5"))
     err = {f: r[f] / (1e-3 * m) - 1 for f, m in zip(q, MEASURED.values())}
-    gates = {"residual": max(main[f]["max_final_residual_used"] for f in q), "flat": max(v for f in q for v in main[f]["flat_last_10pct"].values()),
-             "energy": max(abs(main[f]["energy_balance_error"]) for f in q),
-             "mesh": abs((coarse[q[-1]]["r_th_k_per_w"] + INTERFACE) / r[q[-1]] - 1)}
-    settled = all(gates[k] < LIMITS[k] for k in gates)
+    g = {**gates([saved[mesh][f] for mesh in ("1", "0.5") for f in q]), "mesh": abs(coarse[q[-1]] / r[q[-1]] - 1)}
+    ok = settled(g) and all(math.isfinite(x) for x in (*r.values(), *coarse.values()))
     ends = all(abs(err[f]) <= LIMITS["error"] for f in (q[0], q[-1]))
-    return {"r_k_per_w": r, "error": err, "gates": gates, "verdict": ("pass" if ends else "fail") if settled else "no verdict"}
+    m = list(MEASURED.values())
+    return {"r_k_per_w": r, "error": err, "gates": g, "outside": [f for f in q if not abs(err[f]) <= LIMITS["error"]],
+            "fall": {"measured": 1 - m[-1] / m[0], "solved": 1 - r[q[-1]] / r[q[0]]}, "verdict": ("pass" if ends else "fail") if ok else "no verdict"}
 
 
 def main() -> int:
@@ -81,7 +95,8 @@ def main() -> int:
     for (f, m), r, e in zip(MEASURED.items(), v["r_k_per_w"].values(), v["error"].values()):
         print(f"{f:g} L/min: measured {m:.2f}, 3D {1e3 * r:.2f} K/kW ({100 * e:+.1f}%)")
     print("; ".join(f"{k} {x:.2g} (limit {LIMITS[k]:g})" for k, x in v["gates"].items()))
-    print("Verdict:", v["verdict"])
+    print("From the lowest to the highest flow the resistance falls {measured:.0%} measured, {solved:.0%} in 3D".format(**v["fall"]))
+    print(f"Verdict on the lowest and the highest flow: {v['verdict']}. Flows outside the limit: {', '.join(v['outside']) or 'none'}")
     return 0
 
 

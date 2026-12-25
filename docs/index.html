@@ -50,11 +50,12 @@ hr { border: 0; border-top: 1px solid var(--rule); width: 100%; margin: 26px 0 0
   <h1>Choosing a cold plate for a 1 kW chip</h1>
   <p class="byline">Riccardo Vietri, December 2026. Code, data and full results: <a href="https://github.com/riccardovietri/thermal-design-loop">github.com/riccardovietri/thermal-design-loop</a></p>
 
-  <p>This is a study of the copper fins inside a liquid cold plate for a 1 kW chip. My pick is thin, tall, straight fins: 0.21 mm gaps, 0.20 mm fins, 4.00 mm tall.</p>
-  <p>That plate has not been built or measured, so the real question is how far to trust the models behind it. I ran them on nine cold plates that other people built and measured. For the two plates with straight fins, the prediction landed within 3.5% of the measurement at every flow I compared. For pins and for split flow it missed by up to 39.7%. So I use the models to size straight fins, and not to rank other shapes.</p>
+  <p>This is a study of the copper fins inside a liquid cold plate for a 1 kW chip. The pick is thin, tall, straight fins: 0.21 mm gaps, 0.20 mm fins, 4.00 mm tall.</p>
+  <p>That plate has not been built or measured, so the real question is how far to trust the models behind it. The study ran them on nine cold plates that other people built and measured. Two passed, the two with straight fins. There the prediction landed within 8% of the measurement at every flow. The other seven did not pass. Pins missed by up to 40%, and split flow read 4 to 13% high. So the models are used here to size straight fins, and not to rank other shapes.</p>
+  <p>Even for straight fins the evidence is narrow. Both plates have the same fins, tested with water and a large, evenly heated face. They have gaps of 0.5 mm instead of 0.21, and the pick also has glycol and a smaller heater. The split-flow plate is the closest to the pick, with fine gaps and a small heater, and it is one that failed.</p>
 
-  <figure><img src="img/measured_plates.png" alt="Prediction error for each measured plate at every measured flow. Both straight-fin plates sit close to zero. Slim pins mostly fall inside the 10% band. Wide pins and split flow read too high.">
-    <figcaption>One mark per measured flow. Green is within 10%, the limit I set before the run. Blue plates pass at every flow, orange plates do not. Measurements from [1], and from [2] for split flow.</figcaption></figure>
+  <figure><img src="img/measured_plates.png" alt="Prediction error for each measured plate at every measured flow. Both straight-fin plates fall inside the 10% band. Slim pins mostly fall inside it. Wide pins and split flow read too high.">
+    <figcaption>One mark per flow compared. Green is within 10%, the limit set before the run. Blue passes at every flow, orange does not. The 3D row covers three flows only. Measurements from [1], and from [2] for split flow.</figcaption></figure>
 
   <h2>The problem</h2>
   <p>A 1 kW chip, cooled by 25% propylene glycol that enters at 40 °C and flows at 1.5 L/min. Resistance runs from the heated face to the coolant inlet, with the interface material included.</p>
@@ -63,9 +64,9 @@ hr { border: 0; border-top: 1px solid var(--rule); width: 100%; margin: 26px 0 0
     <tbody>
       <tr><td>Heated area, design case</td><td class="n">50 × 50 mm</td><td>Published plate tests use heaters like it. It is mild for a chip</td></tr>
       <tr><td>Heated area, harder case</td><td class="n">35.3 × 35.3 mm</td><td>Closer to a chip. Indicative only</td></tr>
-      <tr><td>Pressure drop in the fins</td><td class="n">≤ 5 kPa</td><td>My share of 15 kPa for the plate. No standard I found sets a limit</td></tr>
+      <tr><td>Pressure drop in the fins</td><td class="n">≤ 5 kPa</td><td>A third of the 15 kPa allowed for the plate. No standard was found that sets a limit</td></tr>
       <tr><td>Smallest gap and fin</td><td class="n">0.15 mm</td><td>The practical minimum a fabricator gives for skived copper</td></tr>
-      <tr><td>Target, design case</td><td class="n">22 mK/W, better 17</td><td>The median and the best of ten published plates</td></tr>
+      <tr><td>Target, design case</td><td class="n">22 mK/W, better 17</td><td>The median and the best of ten published plates, on heaters of several sizes</td></tr>
     </tbody>
   </table></div>
 
@@ -75,50 +76,52 @@ hr { border: 0; border-top: 1px solid var(--rule); width: 100%; margin: 26px 0 0
     <tbody>
       <tr><td>First study's fins, side to side</td><td class="n">0.39 / 0.39 / 3.75</td><td class="n">1.60</td><td class="n">21.2 / 25.2</td><td class="n">38.0 / 39.6</td></tr>
       <tr><td>The pick, side to side</td><td class="n">0.21 / 0.20 / 4.00</td><td class="n">4.82</td><td class="n">15.4 / 19.7</td><td class="n">27.6 / 30.8</td></tr>
-      <tr><td>The same fins, split flow</td><td class="n">0.21 / 0.20 / 4.00</td><td class="n">1.21</td><td class="n">11.9 / 19.1</td><td class="n">23.6 / 28.9</td></tr>
+      <tr><td>The same fins, split flow (model not trusted yet)</td><td class="n">0.21 / 0.20 / 4.00</td><td class="n">1.21</td><td class="n">11.9 / 19.1</td><td class="n">23.6 / 28.9</td></tr>
     </tbody>
   </table></div>
   <figure><img src="img/plate_front.png" alt="Resistance of the best straight fins at each pressure limit. It falls quickly at first and then flattens.">
     <figcaption>The best fins at every pressure limit from 1 to 20 kPa. Circles are the pick, squares are the first study's fins.</figcaption></figure>
-  <p>The pick is really a range. From 3 to 10 kPa the best fins read within 10% of the pick under both heaters, and I don't rank differences that small. Those gaps run from 0.17 to 0.26 mm. Thicker fins cost little too: at 0.30 mm, which is easier to make, the best fins inside 5 kPa read 15.9 mK/W instead of 15.4.</p>
+  <p>The pick is really a range. From 3 to 10 kPa the best fins read within 10% of the pick under both heaters, and the models can't separate differences that small. Those gaps run from 0.17 to 0.26 mm. Thicker fins cost little too: at 0.30 mm, which is easier to make, the best fins inside 5 kPa read 15.9 mK/W instead of 15.4.</p>
   <p>Before it is compared with the target, the plate part of each result is divided by 0.8 to allow for model error. With the allowance the pick reads 18.5 mK/W against 22 and 17. It meets the limit and misses the better number. On the chip-size heater it reads 27.6 as calculated and 32.9 with the allowance. The yardstick there is 30, so that case is not settled.</p>
 
   <h2>What matters more than the fins</h2>
   <figure><img src="img/plate_changes.png" alt="Change in resistance when one assumption changes at a time. The heater size and the interface material move it most. The modelling details move it least.">
     <figcaption>One assumption changed at a time. Blue is the problem, orange is the modelling detail.</figcaption></figure>
-  <p>Shrinking the heater to chip size adds 12.2 mK/W. A poorer interface adds 4.8. Using the 1D model in place of CFD changes the answer by 0.7, and allowing for developing flow by 0.1. The details I spent most of my early effort on matter least.</p>
+  <p>Shrinking the heater to chip size adds 12.2 mK/W. A poorer interface adds 4.8. Using the 1D model in place of CFD changes the answer by 0.7, and allowing for developing flow by 0.1. The details that took most of the early effort matter least.</p>
 
   <h2>Against measured plates</h2>
-  <p>The main rule was set before the run: every measured point within 10%, plate by plate, with nothing fitted. Points below about 1 L/min were left out from the start. It was not a blind test, because the measured points had already been read off the published plots.</p>
+  <p>The main rule was set before the run: every measured point within 10%, plate by plate, with nothing fitted. Points below about 1 L/min were left out from the start. It was not a blind test. The measured points had already been read off the published plots, and earlier hand estimates had come close on two of the plates.</p>
   <div class="tablewrap"><table>
     <thead><tr><th>Plate</th><th>Copper</th><th>Copper-tungsten</th></tr></thead>
     <tbody>
-      <tr><td>Straight fins, 0.5 mm gaps</td><td class="n">-3.5 to -0.3%</td><td class="n">+1.5 to +3.1%</td></tr>
-      <tr><td>Slim pins, 1 × 4 mm, 0.5 mm slots</td><td class="n">-9.1 to +14.7%</td><td class="n">-8.7 to +4.6%</td></tr>
-      <tr><td>Wide pins, 2 × 4 mm, 0.5 mm slots</td><td class="n">+0.5 to +38.9%</td><td class="n">-2.6 to +30.0%</td></tr>
-      <tr><td>Wide pins, 2 × 4 mm, 1.0 mm slots</td><td class="n">+20.9 to +39.7%</td><td class="n">+21.8 to +37.4%</td></tr>
+      <tr><td>Straight fins, 0.5 mm gaps</td><td class="n">-7.4 to -0.3%</td><td class="n">-5.1 to +3.1%</td></tr>
+      <tr><td>Slim pins, 1 × 4 mm, 0.5 mm slots</td><td class="n">-9.3 to +14.7%</td><td class="n">-11.7 to +4.3%</td></tr>
+      <tr><td>Wide pins, 2 × 4 mm, 0.5 mm slots</td><td class="n">-1.4 to +38.9%</td><td class="n">-4.1 to +30.0%</td></tr>
+      <tr><td>Wide pins, 2 × 4 mm, 1.0 mm slots</td><td class="n">+20.7 to +39.4%</td><td class="n">+21.5 to +37.8%</td></tr>
       <tr><td>Split flow, 0.232 mm gaps, 0.076 mm fins</td><td class="n">+4.2 to +13.0%</td><td></td></tr>
     </tbody>
   </table></div>
-  <p>The measurements carry about 7% of their own uncertainty [1]. The straight-fin plates also differ from my pick: water instead of glycol, gaps of 0.5 mm instead of 0.21, and heat spread evenly over all the fins. The one plate with a small heater and fine gaps is the split-flow one, and that one fails. Pressure drop is not compared, because the papers measure the whole plate and I only model the fins.</p>
-  <p>A second rule was to put the fin shapes in the measured order. That failed too. In copper, the wide pins measured better than straight fins at 1.5, 2.5 and 3.5 L/min, and the model says the opposite each time. At 3.5 L/min the slim pins measured 19% better than straight fins, and the model gives 8%.</p>
+  <p>The straight-fin result is weaker than it looks. The measurements carry about 7% of their own uncertainty [1], so a closer match would prove little. About half of each reading is not the fins at all. It is the interface, the base and the water warming up, and those are given or easy to predict. On the part that belongs to the fins, the model reads 17% low on the copper plate at the lowest flow and within 1% at the highest.</p>
+  <p>The straight-fin predictions here also include a correction for developing flow that the pick leaves out. Without it they read -7.2 to +5.9% and still pass. Pressure drop was compared too, but those plot readings have not been checked, so no numbers are given.</p>
+  <p>A second rule was to put the fin shapes in the measured order. That failed. In copper, the wide pins measured better than straight fins at 1.5, 2.5 and 3.5 L/min, and the model says the opposite each time. At 3.5 L/min the slim pins measured 19% better than straight fins, and the model gives 8%.</p>
 
   <h2>Pins</h2>
-  <p>Pins are left out of the pick, not ruled out. In the same tests, long, slim diamond pins read 9 to 20% lower than straight fins at the same pressure drop, above 2 L/min of water [1]. Both had 0.5 mm gaps. The flat model I first used for pins looks at the plate from above and assumes even heating along each pin wall. A copper pin does not work that way, and the model misses the slim copper pins by more than 10% at 4 of 14 flows.</p>
+  <p>The first model for pins looks at the plate from above and assumes even heating along each pin wall. A copper pin does not work that way, and the model misses the slim copper pins by more than 10% at 4 of 19 flows. Solved in 3D, the same pins land within 9% of the measurement at three flows. That is a narrow pass. A finer mesh moved the result at the highest flow further from the measurement, and the 3D model falls 45% from the lowest flow to the highest where the measurement falls 53%.</p>
+  <p>On the 1 kW plate, those pins in 3D read 22.4 mK/W at 0.92 kPa. The best straight fins at that pressure drop read 21.8, which is too close to call. If a shop can't cut gaps and fins finer than 0.5 mm, the pins read 14% lower than straight fins at the same pressure drop. So pins are worth a look when fine fins can't be made, and they don't change the pick.</p>
 
-  <h2>What I got wrong first</h2>
-  <p>My <a href="https://github.com/riccardovietri/thermal-design-loop/blob/main/docs/first-study.md">first study</a> heated a 60 × 60 mm plate evenly and left out the interface material. That is far easier than a real chip. It picked 0.39 mm gaps, and I then compared fin shapes whose differences were smaller than the models' own error. On the new problem those fins read 21.2 mK/W. The new pick is 27% lower, for 3 times the fin pressure drop.</p>
-  <p>The solver checks from that study still hold. On the new fins, the 2D cross-section model and a 3D model agree within 0.2% on resistance. The 1D model does not: its fin conductance reads 17% high, so I only use it to decide which fins to solve first.</p>
+  <h2>What the first study got wrong</h2>
+  <p>The <a href="https://github.com/riccardovietri/thermal-design-loop/blob/main/docs/first-study.md">first study</a> heated a 60 × 60 mm plate evenly and left out the interface material. That is far easier than a real chip. It picked 0.39 mm gaps, and then compared fin shapes whose differences were smaller than the models' own error. On the new problem those fins read 21.2 mK/W. The new pick is 27% lower, for 3 times the fin pressure drop.</p>
+  <p>The solver checks from that study still hold. On the new fins, the 2D cross-section model and a 3D model agree within 0.2% on resistance. The 1D model does not: its fin conductance reads 17% high, so it only decides which fins to solve first.</p>
 
   <h2>Still open</h2>
   <ul>
-    <li>A measured plate with gaps as fine as the pick's, glycol and a chip-size heater, and every dimension published. I have not found one.</li>
-    <li>Ports, manifolds and uneven flow between channels. They are not modelled, so I give no pressure drop for a whole plate.</li>
+    <li>A measured plate with gaps as fine as the pick's, glycol and a chip-size heater, and every dimension published. None has been found yet.</li>
+    <li>Ports, manifolds and uneven flow between channels. They are not modelled, so there is no pressure drop here for a whole plate.</li>
     <li>Split flow. It cuts the fin pressure drop to a quarter, but the model has not earned trust there yet.</li>
   </ul>
 
   <h2>How it was built</h2>
-  <p>I set the direction and the requirements and accepted the assumptions. AI coding agents did the research, wrote most of the code and ran the studies. The pipeline itself is deterministic and calls no language model. Every input, its source and the strongest objection to it are in the <a href="https://github.com/riccardovietri/thermal-design-loop/blob/main/docs/ASSUMPTIONS.md">assumptions register</a>.</p>
+  <p>I set the direction and the requirements and accepted the assumptions. AI coding agents did the research, wrote the code and ran the studies. The pipeline itself is deterministic and calls no language model. Every input, its source and the strongest objection to it are in the <a href="https://github.com/riccardovietri/thermal-design-loop/blob/main/docs/ASSUMPTIONS.md">assumptions register</a>.</p>
 
   <hr>
   <h2>References</h2>
