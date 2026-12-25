@@ -18,7 +18,8 @@ From the repository root. The rows marked always are independent, so run them in
 | Level 2 against known solutions | `uv run python validation/level2_thermal_entrance.py` and `uv run python validation/level2_planview_straight.py` | always |
 | Representative plate, about 4 min | `uv run python run_plate.py examples/plate_1kw.yaml --out <temporary directory>` | the solvers, fluids, plate model or `examples/plate_1kw.yaml` changed |
 | Whole Level 1 study | `uv run python run_study.py examples/gpu_coldplate.yaml --out <temporary directory>` | always |
-| Saved 3D gates | `uv run python validation/level3_straight.py`, `uv run python validation/level3_pins.py` and `uv run python validation/level3_plate.py` | always |
+| Saved 3D gates | `uv run python validation/level3_straight.py`, `uv run python validation/level3_pins.py`, `uv run python validation/level3_plate.py` and `uv run python validation/level3_diamond_pins.py` | always |
+| Nine measured plates | `uv run python validation/measured_plates.py` | always; add `--run` (about 2 min) when the solvers, fluids or plate model changed |
 | 3D solve with OpenFOAM | `uv run python validation/level3_smoke.py` | `level3/`, fluids or the Level 1 recommendation changed |
 | 3D gates from scratch, about 10 min | `uv run python validation/level3_straight.py --run` | the 3D formulation or mesh changed |
 | The representative plate's fins in 3D, about 10 min | `uv run python validation/level3_plate.py --run` | the pick changed |
@@ -41,4 +42,5 @@ Then try to break the change: NaN, zero and negative inputs, both sides of a sel
 2. **Tried to break:** the inputs you chose and what came back.
 3. **Moved:** R_th, ΔP and the recommended design, before and after. Say "none" if none did.
 4. **Evidence level:** tests, a known solution, agreement between solvers, or measured hardware. Level 1 and OpenFOAM agreeing
-   is "two solvers agree on the same idealised problem", never "validated". No measured plate exists yet (issue #11).
+   is "two solvers agree on the same idealised problem", never "validated". Nine measured plates are compared in `validation/measured_plates.py`: say which
+   plates pass and which miss, and that they cover resistance with water and gaps from 0.23 to 1.0 mm only.

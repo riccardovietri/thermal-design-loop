@@ -4,8 +4,8 @@ One plan for both repositories, for whoever picks up the work, human or agent. C
 `docs/work-plan.md` in [thermal-mcp-server](https://github.com/riccardovietri/thermal-mcp-server). It says what to do, in what order and
 when to stop. Read `AGENTS.md` first, or `CLAUDE.md` in the other repository; the rules of the repository you are editing apply.
 
-**Goal: a comparison with measured hardware that a reader can check.** Everything published so far is one model against another. Work that
-makes that comparison possible, or makes the models in it more trustworthy, comes first.
+**Goal: a comparison with measured hardware that a reader can check.** The first one, nine published plates, is in `validation/measured_plates.py`. Work that
+widens it, or makes the models in it more trustworthy, comes first.
 
 ## Finish line
 
@@ -15,10 +15,10 @@ far the same model was from measured plates. Five steps get there. Each has a po
 | Step | State | Stop when |
 |---|---|---|
 | A. A problem an experienced engineer would accept | Done 2026-12-24: SPEC Amendment 5, `examples/output/plate_1kw/` | Done |
-| B. The straight-fin model against measured plates (piece 1) | Riccardo decides what is published | The signed errors are published with every input marked as read, digitised or assumed |
+| B. The straight-fin model against measured plates (piece 1) | Nine plates compared, 2026-12-24. Both straight-fin plates pass, most pins and the split-flow plate do not | The signed errors are published with every input marked as read, digitised or assumed |
 | C. Slim diamond pins in 3D against a published measurement (piece 10) | Not started | Within ±10% at the lowest and highest flow: pins join the design space. Otherwise they stay out, and the text says so |
 | D. Whole-plate pressure drop (piece 7) | Not started | A loss budget from sources that were read replaces the assumed split of 10 kPa for ports and 5 for the fins |
-| E. The case study rewritten around the new problem | Waits for B and for Riccardo, whose name is on it | Published |
+| E. The case study rewritten around the new problem | Written on a branch, 2026-12-24. Waits for an adversarial review and for Riccardo, whose name is on it | Published |
 
 Heat spreading from a source smaller than the fins stays "indicative" unless a test with every dimension turns up. After E, only a bench test would teach
 more. Not worth doing: finer sweeps, more meshes or more fin shapes. The best fins already differ by less than the models can separate.
@@ -29,7 +29,7 @@ more. Not worth doing: finer sweeps, more meshes or more fin shapes. The best fi
 |---|---|---|
 | Verified | The code solves its equations: known solutions, hand calculations, mesh refinement, energy balance | Both repositories |
 | Agrees with another model | Two models with the same assumptions, difference stated | 2D against 3D for straight fins, the new pick included. 1D reads 17% high on the new pick |
-| Compared with a measurement | Published test, every input marked as read, digitised or assumed, error stated | Nothing published yet (issue #11) |
+| Compared with a measurement | Published test, every input marked as read, digitised or assumed, error stated | Resistance of nine plates (ASSUMPTIONS C1 to C8). No pressure drop, no 0.2 mm gaps, no glycol |
 | Validated | The above with complete geometry, an acceptance error fixed before the run, measurement uncertainty included, and the range stated | Not yet. Do not use the word |
 
 ## Order
@@ -42,7 +42,7 @@ always his.
 
 | # | Piece | Repository | Alone? | Settled by |
 |---|---|---|---|---|
-| 1 | Measured plate, issue #11 (also MCP P5) | both | No, has an owner | Acceptance error fixed before the comparison |
+| 1 | Measured plates, issue #11 (also MCP P5) | both | First comparison done | Acceptance error fixed before the comparison |
 | 2 | Conjugate benchmark through `run_cfd()`, issue #24 | loop | Yes | An independent solution; the test fails if an interface or fin term is wrong |
 | 3 | Input checks and the laminar limit, issue #25 | loop | Yes | The bad inputs listed in the issue, each a failing test first |
 | 4 | Saved plan-view results reused after settings change, issue #23 | loop | Yes | Changing flow, conductivity or mesh forces a new solve |
@@ -71,7 +71,7 @@ manifolds. Without both, a measured comparison is limited to thermal resistance 
 
 - The package resistance defaults in the MCP schema, which are unsourced placeholders.
 - The glycol property source for piece 6.
-- What may be said in public about the measured comparison, and when.
+- The rewritten case study and README, before anything is merged.
 
 ## Ground rules
 - **One owner per issue.** Comment "taking this" on the issue before starting and say when you stop. Do not work on an issue someone else has claimed.
@@ -100,10 +100,11 @@ included and also listed on its own. Pressure drop is for the fins only. Operati
 - **Comparisons between designs are at equal total flow and equal footprint**, then read at equal ΔP. Never at equal Reynolds number.
 
 ## Issue #11: validation against a measured cold plate
-**Status: active, with an owner.** A separate workstream is comparing the model with a published experiment. Do not start a second one. Its
-findings are unpublished: nothing from it goes into this public repository, an issue or a pull request until Riccardo releases it.
-What is already public is the literature search and the indicative run in the issue #11 comment. This piece also covers P5 of the
-`thermal-mcp-server` plan: one experiment, both models.
+**Status: first comparison done (2026-12-24).** Nine plates from two papers with complete geometry, `validation/measured_plates.py`, inputs C1 to C8. Resistance only.
+A separate workstream is comparing the model with another published experiment. Do not start a second one. Its findings are unpublished: nothing from it goes
+into this public repository, an issue or a pull request until Riccardo releases it. This piece also covers P5 of the `thermal-mcp-server` plan: one
+experiment, both models.
+**Still missing:** a plate with gaps near 0.2 mm, glycol and a small heater, and any comparison of pressure drop.
 
 **Question.** How far is the model from a real plate?
 
@@ -119,6 +120,19 @@ What is already public is the literature search and the indicative run in the is
 **Done when.** A script under `validation/` with the reference data and citation, a model-against-measurement plot, and a stated error.
 If no complete data set exists, a short note listing what was searched and what each candidate lacked is an acceptable result.
 **Do not.** Fill missing geometry with guesses and present the result as validation. A sensitivity band over a stated assumption is fine if labelled.
+
+## Piece 10: slim diamond pins in 3D against a measurement
+**Rules, fixed on 2026-12-24 before the first solve.** Inputs and objections: `docs/ASSUMPTIONS.md` C1 to C8.
+
+- **Plate.** Pinkus et al. (2026), sample 9: copper pins 1 mm across, 4 mm along the flow, 4 mm tall, 0.5 mm slots, 2 mm base, 1 kW even over 75 × 75 mm, water at 26 °C.
+- **Runs.** The periodic 3D cell (`level3/pins.py`) at three measured flows: 0.96, 2.45 and 3.85 L/min. Nothing is fitted.
+- **Pass.** Resistance within ±10% of the measured one at 0.96 **and** at 3.85 L/min. The measurement itself is good to about ±7%.
+- **Solver gates.** Residuals below 1e-8, resistance and pressure drop flat to 0.1% over the last tenth of the run, heat balance within 1%, and a mesh half as fine
+  within 3% on resistance at 3.85 L/min. If the steady solver does not settle, the answer is "no verdict", not a pass.
+- **Not blind.** The measured points were read before the run, and the plan-view model had been compared with them.
+- **Forecast.** About −11% at 0.96 and +9% at 3.85 L/min, from the plan-view flow with each pin at one temperature round its section.
+- **If it passes,** the same pins are solved on the representative plate at 1.5 L/min beside straight fins with the same pressure drop, and pins may enter the design space.
+  **If it fails,** no pin ranking from our models is published, and the text rests on the measurements alone. The limit does not move either way.
 
 ## Issue #14: command-line entry points
 Thin `argparse` wrappers for `run_cfd`, `check_confidence`, `pareto` and `report`, JSON in and out, one test each. No behaviour changes.

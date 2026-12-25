@@ -28,6 +28,21 @@ on them. Resistances are heated face to coolant inlet, interface included, unles
 | N15 | Resolution | Differences under 10% are not ranked without a measurement | assumed | The model errors in N10; Pinkus 2026 give ±0.5–0.8 mK/W on about 10 for a careful test | Most of what the earlier studies ranked was smaller than this |
 | N16 | Plate model | `tools/plate.py`: 3D conduction in the base, h_eff to coolant that warms along each channel; 1.25 mm cells, 8 through the base; even flow in every channel, developed flow | checked per study | Exact solutions in `tests/test_plate.py`; each study repeats a 2× finer mesh and the heat balance | Uneven flow between channels would raise the hottest point and is not modelled |
 
+## Measured plates (`validation/measured_plates.py`, `validation/level3_diamond_pins.py`)
+Sources: Pinkus et al. (2026), eight plates, and Radmard et al. (2023), one split-flow plate. Both are in [literature.md](literature.md). Every input is in
+`validation/measured_plates_data.json`. Nothing is fitted.
+
+| ID | Assumption | Value | Status | Basis | Strongest objection |
+|---|---|---|---|---|---|
+| C1 | Measured points | Read off the published plots: ±0.05 mK/W for Pinkus, ±0.1 where another marker hides part of one, ±0.1 for Radmard | digitised | Pinkus, figure 12A; Radmard, figure 11. Every marker was checked by eye on an enlarged plot | A first automatic reading took white gaps between overlapping markers for points; 20 readings were dropped. Hidden points leave no straight copper-tungsten reading below 2.6 L/min. Points below 0.95 L/min were left out before the run, so the lowest flows are not tested |
+| C2 | Measurement error | About ±7% on resistance (Pinkus), about ±5% (Radmard) | read; read off the plot | Pinkus, section 4.3 and appendix C; error bars in Radmard, figure 11 | One sample of each design |
+| C3 | Interface | 1.2 mK/W (Pinkus), 0.061 K·cm²/W (Radmard), the same at every flow | read | The values the papers state | Not measured in place. 1.2 of 7.6 mK/W is 16% of the lowest reading, so an error here hides or creates agreement |
+| C4 | Conductivity | Copper 380 and copper-tungsten 174.1 W/m·K (Pinkus); copper 385 (Radmard) | read; 385 assumed | Pinkus, table 2 | The copper-tungsten plates test this input hardest and also pass for straight fins |
+| C5 | Coolant | Water at the mean of inlet (26 °C) and outlet for 1 kW; at the inlet (32 °C) for Radmard, whose heat load is not given | derived | Energy balance | Properties vary along the plate. At 1 L/min the water warms by 14 K |
+| C6 | Fin and pin layout | Slots 0.5 or 1.0 mm wide, measured square to the cut; straight fins 81 mm long | read; derived | "Spacing … physically represents the cut width"; the straight-fin surface area in table 5 gives the length | Real pin tips are not perfectly sharp |
+| C7 | Where it is read | Centre of the heater to inlet. Straight fins get the 1D correction for developing flow at 37.5 mm; pins are periodic from the first row; split flow has no correction | derived | The papers' definition of resistance | The first rows of pins run cooler than the periodic value. Developing flow would lower the split-flow prediction |
+| C8 | Heating and clearance | Even heat over the finned area (Pinkus) or over the 25.4 mm heater (Radmard), no gap above the fins, even flow in every channel | assumed | A 104 mm tall copper block; covers that leave 0.1 mm | Flow over the tips or round the sides would raise the resistance. Radmard's copper block evens out the temperature, so the truth lies between the centre and the mean |
+
 ## Requirements (60 × 60 mm study)
 | ID | Assumption | Value | Status | Basis | Effect if wrong |
 |---|---|---|---|---|---|

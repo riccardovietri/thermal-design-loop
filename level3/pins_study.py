@@ -17,6 +17,7 @@ import subprocess
 import sys
 import time
 from concurrent.futures import ThreadPoolExecutor
+from dataclasses import asdict
 from pathlib import Path
 
 import numpy as np
@@ -79,17 +80,18 @@ def case_dir(design_id: str, kind: str, factor: int, n_procs: int = 1, root: Pat
 
 
 def prepare(params: dict, kind: str, factor: int, n_iter: int, n_procs: int = 1, full_pitch: bool = False,
-            case: Path | None = None) -> Path:
-    _, req, fluid = setup()
-    cell = lp.pin_cell(params, req, fluid, full_pitch=full_pitch)
+            case: Path | None = None, cell: lp.PinCell | None = None, finish: int = 0) -> Path:
+    if cell is None:
+        _, req, fluid = setup()
+        cell = lp.pin_cell(params, req, fluid, full_pitch=full_pitch)
     case = Path(case or case_dir(cell.design_id, kind, factor, n_procs))
     shutil.rmtree(case, ignore_errors=True)
     mode = "p0" if kind == "p0" else "conjugate"
     mesh = lp.write_mesh(case / "mesh.msh", params, factor, mode, full_pitch)
     info = lp.write_pin_case(case, cell, mesh, mode, n_iter, n_procs=n_procs)
-    (case / "Allrun").write_text(lp.allrun(info["regions"], n_procs))
+    (case / "Allrun").write_text(lp.allrun(info["regions"], n_procs, finish=(n_iter, finish) if finish else None))
     (case / "setup.json").write_text(json.dumps({"params_mm": params, "kind": kind, "factor": factor, "n_iter": n_iter,
-                                                 "n_procs": n_procs, "full_pitch": full_pitch, "mesh": mesh, "case": info},
+                                                 "n_procs": n_procs, "full_pitch": full_pitch, "mesh": mesh, "case": info, "cell": asdict(cell)},
                                                 indent=2))
     return case
 
@@ -122,6 +124,8 @@ def run(case: Path, cpus: int = 1) -> dict:
 
 
 def _cell(s: dict) -> lp.PinCell:
+    if "cell" in s:
+        return lp.PinCell(**s["cell"])
     _, req, fluid = setup()
     return lp.pin_cell(s["params_mm"], req, fluid, full_pitch=s["full_pitch"])
 

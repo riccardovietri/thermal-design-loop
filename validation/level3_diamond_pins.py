@@ -1,0 +1,89 @@
+"""Slim copper diamond pins in 3D (OpenFOAM) against the published measurement of the same plate, at three measured flows.
+
+    uv run python validation/level3_diamond_pins.py          # judge the saved result (seconds, no solver)
+    uv run python validation/level3_diamond_pins.py --run    # solve again on two meshes (Docker, about 45 min on 4 cores)
+
+Plate: Pinkus et al. (2026), Int. J. Heat Mass Transfer 256, 128080, sample 9. The rules were fixed before the run: within 10% of the measured resistance at the
+lowest and the highest flow, solver gates as below, no verdict if the steady solver does not settle. Nothing is fitted.
+"""
+import argparse
+import json
+import sys
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from level3 import pins as lp  # noqa: E402
+from level3.pins_study import RUNS, prepare, run  # noqa: E402
+from tools.fluids import fluid_props  # noqa: E402
+from tools.types import Fluid, Requirements  # noqa: E402
+
+OUT = Path(__file__).with_suffix(".json")
+PINS = {"x": 1.0, "y": 4.0, "gap": 0.5, "h_fin": 4.0}
+MEASURED = {0.962: 16.06, 2.446: 9.51, 3.847: 7.60}  # L/min: K/kW, centre of the heater to inlet, read off figure 12A
+SIDE_M, BASE_M, HEAT_W, INLET_C, COPPER, INTERFACE = 0.075, 0.002, 1000.0, 26.0, 380.0, 1.2e-3
+LIMITS = {"error": 0.10, "residual": 1e-8, "flat": 1e-3, "energy": 0.01, "mesh": 0.03}
+MESHES, N_ITER = (0.5, 1), {0.5: (2000, 1000), 1: (2500, 1000)}  # iterations to settle, then with the full correction (level3.pins.allrun)
+KEEP = ("r_th_k_per_w", "dpdx_pa_per_m", "n_cells", "iterations", "seconds", "max_final_residual_used", "flat_last_10pct", "energy_balance_error", "re_d_max")
+
+
+def water(flow_lpm: float) -> Fluid:
+    """At the mean of inlet and outlet."""
+    f = fluid_props("water", INLET_C)
+    for _ in range(4):
+        f = fluid_props("water", INLET_C + HEAT_W / (2 * f.rho * f.cp * flow_lpm / 60e3))
+    return f
+
+
+def cell(flow_lpm: float) -> lp.PinCell:
+    req = Requirements(HEAT_W, SIDE_M, SIDE_M, BASE_M, COPPER, INLET_C, 1e6, "water")
+    return lp.pin_cell(PINS, req, water(flow_lpm), flow_lpm)
+
+
+def write(flow_lpm: float, mesh: float) -> Path:
+    case = RUNS / lp.design_id(PINS) / f"q{flow_lpm:g}_mesh{mesh:g}"
+    return prepare(PINS, "conjugate", mesh, N_ITER[mesh][0], case=case, cell=cell(flow_lpm), finish=N_ITER[mesh][1])
+
+
+def judge(saved: dict) -> dict:
+    """The declared tests on the saved numbers. The interface is added here; the solver knows only the plate."""
+    main, coarse = saved["1"], saved["0.5"]
+    q = [f"{f:g}" for f in MEASURED]
+    r = {f: main[f]["r_th_k_per_w"] + INTERFACE for f in q}
+    err = {f: r[f] / (1e-3 * m) - 1 for f, m in zip(q, MEASURED.values())}
+    gates = {"residual": max(main[f]["max_final_residual_used"] for f in q), "flat": max(v for f in q for v in main[f]["flat_last_10pct"].values()),
+             "energy": max(abs(main[f]["energy_balance_error"]) for f in q),
+             "mesh": abs((coarse[q[-1]]["r_th_k_per_w"] + INTERFACE) / r[q[-1]] - 1)}
+    settled = all(gates[k] < LIMITS[k] for k in gates)
+    ends = all(abs(err[f]) <= LIMITS["error"] for f in (q[0], q[-1]))
+    return {"r_k_per_w": r, "error": err, "gates": gates, "verdict": ("pass" if ends else "fail") if settled else "no verdict"}
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--run", action="store_true", help="solve again (Docker)")
+    ap.add_argument("--mesh", type=float, nargs="+", default=MESHES, help="with --run: which meshes")
+    a = ap.parse_args()
+    if a.run:
+        saved = json.loads(OUT.read_text()) if OUT.exists() else {}
+        for mesh in sorted(a.mesh):
+            cases = [write(f, mesh) for f in MEASURED]  # gmsh works in the main thread only
+            with ThreadPoolExecutor(len(MEASURED)) as pool:
+                rows = list(pool.map(run, cases))
+            saved[f"{mesh:g}"] = {f"{f:g}": {k: r[k] for k in KEEP} for f, r in zip(MEASURED, rows)}
+            OUT.write_text(json.dumps(saved, indent=1) + "\n")
+    saved = json.loads(OUT.read_text())
+    if set(saved) != {f"{m:g}" for m in MESHES}:
+        print(f"meshes solved so far: {', '.join(sorted(saved))}")
+        return 1
+    v = judge(saved)
+    for (f, m), r, e in zip(MEASURED.items(), v["r_k_per_w"].values(), v["error"].values()):
+        print(f"{f:g} L/min: measured {m:.2f}, 3D {1e3 * r:.2f} K/kW ({100 * e:+.1f}%)")
+    print("; ".join(f"{k} {x:.2g} (limit {LIMITS[k]:g})" for k, x in v["gates"].items()))
+    print("Verdict:", v["verdict"])
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

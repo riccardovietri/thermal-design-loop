@@ -1,4 +1,4 @@
-"""Level 3 stage two: staggered circular pins in 3D (OpenFOAM), bookkeeping, gmsh mesh and case files.
+"""Level 3 stage two: staggered pins in 3D (OpenFOAM), circular or long diamonds: bookkeeping, gmsh mesh and case files.
 
 Plan geometry exactly as `level2.planforms.pin_circle` (staggered pins of diameter d, transverse pitch S_T, row pitch S_L,
 row B shifted S_T / 2 laterally and S_L streamwise; period 2 S_L). Coordinates in mm inside gmsh, metres in OpenFOAM:
@@ -6,6 +6,8 @@ row B shifted S_T / 2 laterally and S_L streamwise; period 2 S_L). Coordinates i
     y lateral: symmetric cell [0, S_T / 2] (half pin A on y = 0 at x = 0, half pin B on y = S_T / 2 at x = S_L, both
       lateral planes symmetry), or full pitch [-S_T / 2, S_T / 2] (whole pin A, half pins B on lateral periodic planes);
     z up from the chip interface (z = 0, uniform flux) through the base (0 .. t_b) to the cover (t_b + H).
+Long diamonds (`level2.planforms.pin_long_diamond`, params x, y, gap) overlap along the flow, so the boundaries in x cut both pins; fluid and
+copper are both periodic there. Symmetric cell only.
 The 2D plan is meshed with quads (gmsh, Frontal-Delaunay for quads, recombined) and extruded in z into hexahedra (and a
 few prisms), so the fluid-solid interface is conformal: pin walls and the floor between the pins.
 
@@ -31,9 +33,13 @@ GRADING = {"fluid_z": 4.0, "base_z": 0.25}  # last / first in each half of the f
 MESH_LEVELS = {0: 1, 1: 2, 2: 4}
 
 
+def is_diamond(params: dict) -> bool:
+    return "gap" in params
+
+
 def design_id(params: dict) -> str:
-    """Same id as `level2.planview.design_id` for a circular-pin planform."""
-    return "pin_circle_" + "_".join(f"{k}{v * 1000:04.0f}" for k, v in params.items())
+    """Same id as `level2.planview.design_id` for the planform."""
+    return ("pin_long_diamond_" if is_diamond(params) else "pin_circle_") + "_".join(f"{k}{v * 1000:04.0f}" for k, v in params.items())
 
 
 @dataclass(frozen=True)
@@ -54,9 +60,13 @@ class PinCell:
     k_fluid: float
     k_solid: float
     full_pitch: bool = False
+    y_m: float | None = None  # length along the flow of a diamond d wide with slots gap_m wide; None for a circular pin
+    gap_m: float | None = None
 
     @property
     def params_mm(self) -> dict:
+        if self.y_m:
+            return {"x": self.d_m * 1e3, "y": self.y_m * 1e3, "gap": self.gap_m * 1e3, "h_fin": self.height_m * 1e3}
         return {"d": self.d_m * 1e3, "s_t": self.s_t_m * 1e3, "s_l": self.s_l_m * 1e3, "h_fin": self.height_m * 1e3}
 
     @property
@@ -74,7 +84,7 @@ class PinCell:
     @property
     def pin_area_m2(self) -> float:
         n_pins = 2 if self.full_pitch else 1  # per period: half pin A + half pin B, or a whole A and two half B
-        return n_pins * math.pi * self.d_m**2 / 4
+        return n_pins * (self.d_m * self.y_m / 2 if self.y_m else math.pi * self.d_m**2 / 4)
 
     @property
     def porosity(self) -> float:
@@ -114,7 +124,20 @@ class PinCell:
         return dpdx_pa_per_m * self.flow_length_m
 
 
+def diamond_pitches(params: dict) -> tuple[float, float]:
+    """(across the flow, row to row) in mm: one pin with half the slots around it is the same diamond, scaled up."""
+    x, y = params["x"], params["y"]
+    scale = 1 + params["gap"] * math.hypot(x, y) / (x * y)
+    return x * scale, y * scale / 2
+
+
 def pin_cell(params: dict, req: Requirements, fluid: Fluid, flow_lpm: float = 1.5, full_pitch: bool = False) -> PinCell:
+    if is_diamond(params):
+        p = {k: params[k] for k in ("x", "y", "gap", "h_fin")}
+        s_t, s_l = diamond_pitches(p)
+        return PinCell(design_id(p), p["x"] * 1e-3, s_t * 1e-3, s_l * 1e-3, p["h_fin"] * 1e-3, req.base_thickness_m, req.footprint_width_m,
+                       req.flow_length_m, req.heat_load_w, flow_lpm / 60e3, fluid.rho, fluid.cp, fluid.mu, fluid.k, req.solid_k, full_pitch,
+                       p["y"] * 1e-3, p["gap"] * 1e-3)
     p = {k: params[k] for k in ("d", "s_t", "s_l", "h_fin")}
     return PinCell(design_id(p), p["d"] * 1e-3, p["s_t"] * 1e-3, p["s_l"] * 1e-3, p["h_fin"] * 1e-3, req.base_thickness_m,
                    req.footprint_width_m, req.flow_length_m, req.heat_load_w, flow_lpm / 60e3, fluid.rho, fluid.cp,
@@ -162,6 +185,8 @@ def pin_centres(params: dict, full_pitch: bool) -> list[tuple]:
 
 
 def min_gap_mm(params: dict) -> float:
+    if is_diamond(params):
+        return params["gap"]
     d, s_t, s_l = params["d"], params["s_t"], params["s_l"]
     return min(s_t - d, math.hypot(s_l, s_t / 2) - d, 2 * s_l - d)
 
@@ -173,6 +198,8 @@ def min_gap_mm(params: dict) -> float:
 def _plan_geometry(params: dict, full_pitch: bool, with_pins: bool):
     """Build the plan in the geo kernel. Returns dict of tags: fluid surface, pin surfaces, boundary curves."""
     import gmsh
+    if is_diamond(params):
+        return _diamond_plan(params, full_pitch, with_pins)
     geo = gmsh.model.geo
     d, s_t, s_l = params["d"], params["s_t"], params["s_l"]
     r = d / 2
@@ -244,8 +271,49 @@ def _plan_geometry(params: dict, full_pitch: bool, with_pins: bool):
     hl = [geo.addCurveLoop(h) for h in holes]
     fluid = geo.addPlaneSurface([fl] + hl)
     pin_surfs = [geo.addPlaneSurface([geo.addCurveLoop(pl)]) for pl in pin_loops] if with_pins else []
-    return {"fluid": fluid, "pins": pin_surfs, "arcs": arcs, "left": left, "right": right, "bot": bot_f + bot_s,
+    return {"fluid": fluid, "pins": pin_surfs, "arcs": arcs, "left": [left], "right": [right], "bot": bot_f + bot_s,
             "top": top_f + top_s, "box": (x0, x1, y0, y1)}
+
+
+def _diamond_plan(params: dict, full_pitch: bool, with_pins: bool) -> dict:
+    """Half pin A on y = 0 at x = 0 and half pin B on y = S_T / 2 at x = S_L. The cell ends at x = -S_L / 2 and 3 S_L / 2, where it cuts A (or its image)
+    at the bottom and B (or its image) at the top."""
+    import gmsh
+    geo = gmsh.model.geo
+    if full_pitch or not with_pins:
+        raise ValueError("long diamonds: no full pitch or fluid-only cell")
+    a, b = params["y"] / 2, params["x"] / 2
+    s_t, s_l = diamond_pitches(params)
+    top, x0, x1 = s_t / 2, -s_l / 2, 1.5 * s_l
+    if a <= s_l / 2:
+        raise ValueError("long diamonds: the slots are too wide for the cell boundary to cut the pins")
+    cut = b * (1 - s_l / 2 / a)  # half width of a pin where the boundary cuts it
+    pt, ln = {}, {}
+
+    def line(p, q):
+        for v in (p, q):
+            if v not in pt:
+                pt[v] = geo.addPoint(*v, 0)
+        if (q, p) in ln:
+            return -ln[q, p]
+        if (p, q) not in ln:
+            ln[p, q] = geo.addLine(pt[p], pt[q])
+        return ln[p, q]
+
+    def surface(corners):
+        return geo.addPlaneSurface([geo.addCurveLoop([line(p, q) for p, q in zip(corners, corners[1:] + corners[:1])])])
+
+    lower = [(x0, cut), (0.0, b), (a, 0.0), (2 * s_l - a, 0.0), (x1, cut)]
+    upper = [(x0, top - cut), (a - s_l, top), (s_l - a, top), (s_l, top - b), (x1, top - cut)]
+    fluid = surface(lower + upper[::-1])
+    pins = [surface([(x0, 0.0), (a, 0.0), (0.0, b), (x0, cut)]), surface([(2 * s_l - a, 0.0), (x1, 0.0), (x1, cut)]),
+            surface([(x0, top), (x0, top - cut), (a - s_l, top)]), surface([(s_l - a, top), (s_l, top - b), (x1, top - cut), (x1, top)])]
+    walls = [abs(line(p, q)) for p, q in ((lower[0], lower[1]), (lower[1], lower[2]), (lower[3], lower[4]),
+                                          (upper[0], upper[1]), (upper[2], upper[3]), (upper[3], upper[4]))]
+    side = lambda x: [abs(line((x, p), (x, q))) for p, q in ((0.0, cut), (cut, top - cut), (top - cut, top))]
+    left, right = side(x0), side(x1)
+    along = lambda y: [t for (p, q), t in ln.items() if p[1] == q[1] == y]
+    return {"fluid": fluid, "pins": pins, "arcs": walls, "left": left, "right": right, "bot": along(0.0), "top": along(top), "box": (x0, x1, 0.0, top)}
 
 
 def _size_field(arcs, wall_mm, core_mm, ramp_mm):
@@ -295,9 +363,8 @@ def _plan_stats(g: dict) -> dict:
                     tot += math.dist(pa[:2], pb[:2])
         return tot
 
-    def ys(curve):
-        tags, coords, _ = gmsh.model.mesh.getNodes(1, curve, includeBoundary=True)
-        return sorted(round(v, 9) for v in coords.reshape(-1, 3)[:, 1])
+    def ys(curves):
+        return sorted(round(v, 9) for c in curves for v in gmsh.model.mesh.getNodes(1, c, includeBoundary=True)[1].reshape(-1, 3)[:, 1])
 
     fa, nf = area(g["fluid"])
     x0, x1, y0, y1 = g["box"]
@@ -312,7 +379,7 @@ def _plan_stats(g: dict) -> dict:
 def _set_periodic(g: dict, full_pitch: bool):
     import gmsh
     x0, x1, y0, y1 = g["box"]
-    gmsh.model.mesh.setPeriodic(1, [g["right"]], [g["left"]], [1, 0, 0, x1 - x0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1])
+    gmsh.model.mesh.setPeriodic(1, g["right"], g["left"], [1, 0, 0, x1 - x0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1])
     if full_pitch:
         bot = sorted(g["bot"], key=lambda c: gmsh.model.getBoundingBox(1, c)[0])
         top = sorted(g["top"], key=lambda c: gmsh.model.getBoundingBox(1, c)[0])
@@ -356,7 +423,7 @@ def write_mesh(path: Path, params: dict, factor: int, mode: str, full_pitch: boo
         g = _plan_geometry(params, full_pitch, with_pins=(mode == "conjugate"))
         plan = [g["fluid"]] + g["pins"]
         if mode == "conjugate":
-            nb, nz = Z_CELLS["n_base"] * factor, Z_CELLS["n_fluid_z"] * factor
+            nb, nz = round(Z_CELLS["n_base"] * factor), round(Z_CELLS["n_fluid_z"] * factor)
             hb = layer_heights(nb, GRADING["base_z"], symmetric=False)
             hz = layer_heights(nz, GRADING["fluid_z"], symmetric=True)
             ext_b = geo.extrude([(2, s) for s in plan], 0, 0, tb_mm, [1] * nb, hb, recombine=True)
@@ -769,8 +836,12 @@ functions
     return {"ubar_m_s": ubar, "q_cell_w": q_cell, "q_wall_w_m2": q_wall, "fluid_area_m2": fluid_area, "regions": regions}
 
 
-def allrun(regions: list[str], n_procs: int = 1, application: str = "chtMultiRegionSimpleFoam", mesh: bool = True) -> str:
-    """Shell script run inside the container."""
+def allrun(regions: list[str], n_procs: int = 1, application: str = "chtMultiRegionSimpleFoam", mesh: bool = True, finish: tuple[int, int] | None = None) -> str:
+    """Shell script run inside the container.
+
+    finish = (n, extra), serial only: after n iterations, `extra` more with the full diffusion correction in the copper. The sharp tips of a diamond give
+    copper cells up to 66 degrees off square; the limited correction keeps switching there and its residual stalls at 2e-3. The full correction needs a
+    little damping, which would slow the warm-up if it were on from the start."""
     lines = ["set -e", "cd /case"]
     if mesh:
         lines += ["gmshToFoam mesh.msh > log.gmshToFoam 2>&1",
@@ -789,6 +860,12 @@ def allrun(regions: list[str], n_procs: int = 1, application: str = "chtMultiReg
                   "reconstructPar -allRegions -latestTime > log.reconstructPar 2>&1 || true"]
     else:
         lines += [f"{application} > log.solver 2>&1 || true"]
+    if finish:
+        n, extra = finish
+        lines += [f"sed -i 's/^startFrom .*/startFrom latestTime;/; s/^endTime .*/endTime {n + extra};/; s/^writeInterval .*/writeInterval {extra};/' system/controlDict",
+                  "sed -i 's/limited corrected 0.5/corrected/; s/h 1;/h 0.99;/' system/solid/fvSchemes system/solid/fvSolution",
+                  f"{application} >> log.solver 2>&1 || true",
+                  f"for f in postProcessing/*/*/{n}/*.dat; do grep -v '^#' $f >> ${{f/\\/{n}\\//\\/0\\/}}; done"]
     lines += [f"({PEAK_MEMORY}) > memory.peak 2>/dev/null || true"]
     return "\n".join(lines) + "\n"
 

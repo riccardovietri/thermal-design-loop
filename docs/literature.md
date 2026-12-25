@@ -194,7 +194,8 @@ Opened and read for the numbers quoted. Values marked "read off a plot" carry ±
   water. Section 4.3: beyond 2 L/min the diamond pins "achieve between 9 % and 20 % lower thermal resistance than the straight-fin
   microchannel, for the same pressure drop"; section 5: at 3.3 kPa, 19.8% in copper and 9.1% in copper-tungsten. At equal flow they need more pressure
   ([summary by the authors](https://www.electronics-cooling.com/2026/04/high-performance-copper-tungsten-cold-plates-for-direct-to-chip-single-phase-liquid-cooling/)).
-  The best pins are 1 mm wide and 4 mm long with 0.5 mm gaps. Our plan-view sweep had no such shape.
+  The best pins are 1 mm wide and 4 mm long with 0.5 mm gaps. Our plan-view sweep had no such shape. Figure 12A and table 5 are the reference for
+  `validation/measured_plates.py`. The article is CC BY-NC-ND, so its figures are not reproduced here.
 - **Radmard et al. (2023)**, J. Electron. Packag. 145, 021001, https://par.nsf.gov/servlets/purl/10435668: split flow, 0.232 mm gaps, 0.076 mm fins,
   2.29 mm tall, 0.7 mm base, 25.4 mm heater, water; 6.2 kPa across the plate at 1.46 L/min with the fittings subtracted, read off the plot.
 

@@ -172,3 +172,51 @@ def test_height_profile_committed_data_is_consistent():
         assert d["heat_floor_w"] / (d["heat_floor_w"] + d["heat_fin_wall_w"]) == pytest.approx(d["floor_fraction"], abs=5e-5)
         assert np.all(np.diff(d["t_wall_k"]) <= 0)     # the fin cools monotonically from root to tip
     assert data[STRAIGHT]["t_wall_k"][0] - data[STRAIGHT]["t_wall_k"][-1] < 0.5 * (data[PIN]["t_wall_k"][0] - data[PIN]["t_wall_k"][-1])
+
+
+SLIM = {"x": 1.0, "y": 4.0, "gap": 0.5, "h_fin": 4.0}  # diamonds 1 mm across, 4 mm along the flow, 0.5 mm slots
+
+
+def test_long_diamond_cell_by_hand():
+    """Side sqrt(0.5^2 + 2^2) = 2.06155, face to face 1 * 4 / 2 / 2.06155 = 0.97014, so one pin with half its slots is the same diamond 1.51539 times
+    larger: 1.51539 mm across and 6.06155 mm along the flow."""
+    c = pin_cell(SLIM, REQ, FLUID)
+    assert c.design_id == "pin_long_diamond_x1000_y4000_gap0500_h_fin4000"
+    assert c.lateral_m == pytest.approx(0.757694e-3, rel=1e-5) and c.period_m == pytest.approx(6.061553e-3, rel=1e-5)
+    assert c.pin_area_m2 == pytest.approx(2e-6)  # one pin, 1 x 4 / 2 mm2, in two halves
+    assert c.porosity == pytest.approx(1 - 1 / 1.515388**2, rel=1e-5)
+    assert c.params_mm == pytest.approx(SLIM)
+
+
+def test_long_diamond_plan_mesh_is_periodic_and_has_the_drawn_area_and_perimeter():
+    """The cell boundary cuts the pins, so both the fluid and the copper have to match across it."""
+    s = plan_mesh_stats(SLIM, 0.04, 0.08)
+    assert s["periodic_nodes_match"]
+    assert s["pin_area_mm2"] == pytest.approx(2.0, rel=1e-9)  # straight sides: the mesh is exact
+    assert s["fluid_area_mm2"] == pytest.approx(0.757694 * 6.061553 - 2.0, rel=1e-5)
+    assert s["pin_perimeter_mm"] == pytest.approx(4 * 2.061553, rel=1e-6)
+
+
+def test_long_diamond_refuses_cells_it_cannot_draw():
+    with pytest.raises(ValueError, match="full pitch"):
+        plan_mesh_stats(SLIM, 0.04, 0.08, full_pitch=True)
+    with pytest.raises(ValueError, match="slots"):  # so wide that the cell boundary would miss the pins
+        plan_mesh_stats({**SLIM, "gap": 2.0}, 0.04, 0.08)
+
+
+def test_a_case_remembers_its_own_plate(tmp_path):
+    """Analysis must use the plate and coolant the case was written for, not the 60 x 60 mm problem."""
+    from dataclasses import asdict
+
+    from level3.pins_study import _cell
+    c = pin_cell(SLIM, Requirements(1000.0, 0.075, 0.075, 0.002, 380.0, 26.0, 5e3, "water"), Fluid("water", 28.0, 996.2, 4179.0, 0.6117, 8.33e-4), 3.8)
+    assert _cell({"cell": asdict(c), "params_mm": SLIM, "full_pitch": False}) == c
+
+
+def test_finishing_stage_restarts_from_the_settled_solution_and_keeps_one_history():
+    from level3.pins import allrun
+    plain = allrun(["fluid", "solid"])
+    assert "latestTime" not in plain and plain.count("chtMultiRegionSimpleFoam >") == 1  # other cases run as before
+    s = allrun(["fluid", "solid"], finish=(5000, 1500))
+    first, second = s.index("> log.solver"), s.index(">> log.solver")
+    assert first < s.index("latestTime") < s.index("endTime 6500;") < s.index("h 0.99;") < second < s.index("postProcessing/*/*/5000")

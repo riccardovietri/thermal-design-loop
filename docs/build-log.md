@@ -334,3 +334,11 @@ what was tried, what the numbers were, what surprised us. Keep figures and comma
 - The new fins in 3D (`validation/level3_plate.py --run`, OpenFOAM v2406, 1,080 / 8,640 / 69,120 cells, 9.5 min): 12.212 mK/W and 4,795 Pa on the production mesh
   against 12.191 and 4,824 from the CFD (+0.17%, −0.61%); 12.199 and 4,817 on the fine mesh. Every gate of the first study passes. This is the plate part under
   even heat: no interface, no small heater, no ports.
+
+## 2026-12-24 (Thu) — nine measured plates (`validation/measured_plates.py`, about 2 min on 4 cores)
+- Prediction against measurement, points within 10%: straight fins 14 of 14 (copper) and 9 of 9 (copper-tungsten); slim pins 10 of 14 and 17 of 17; wide pins 4 of 18 and 6 of 18;
+  wide pins with wide slots 0 of 19 twice; split flow 2 of 5. Three plates of nine pass every point.
+- Order of the four layouts: wrong for copper at 1.5, 2.5 and 3.5 L/min, right for copper-tungsten at 1.5 L/min only.
+- Why pins miss: the plan-view solver heats the pin wall evenly. A copper pin holds nearly one temperature round its section, so its nose takes more heat. For the wide pins
+  at 3.9 L/min the film also moves 11 to 19% between two meshes, so there is no settled steady answer. Part of why split flow reads high: the thin thermal layer where the cold water enters, under the sensor, is left out.
+- Reading the plots: 20 automatic readings from figure 12A of the pins paper were white gaps between markers or hidden markers. All were dropped after a check by eye. No verdict changed.

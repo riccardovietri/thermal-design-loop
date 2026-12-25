@@ -2,7 +2,7 @@
 
 > **Superseded for design.** This study heats the whole 60 × 60 mm plate evenly and leaves out the interface material, which is milder than a real chip.
 > The current pick and its limits are in the [README](../README.md). What still stands here: the solver checks, the agreement between the 1D, 2D and 3D models on these fins,
-> and why a 2D view flatters tall round pins. Whether pins lose is not resolved: the differences below are smaller than the models can separate, and slim diamond pins were never tried.
+> and why a 2D view flatters tall round pins. Whether pins lose is not resolved: the differences below are smaller than the models can separate, and slim diamond pins were not tried here.
 
 **Choosing the fins of a liquid cold plate for a 1 kW chip: a 1D model screens the designs, 2D and 3D CFD check it,
 and the answer is plain straight fins.**
@@ -17,10 +17,9 @@ with the 20 mK/W threshold (light) and the 15 mK/W objective (darker).*
 | **4,485** | **14.0 mK/W at 1.60 kPa** | **1.0%** average, **2.9%** worst | **4.1% worse, 8.2% worse, 1.6% better** |
 | 1D model; the 18 on the Pareto front checked with CFD | straight copper fins: 0.39 mm channels, 0.39 mm fins, 3.75 mm tall | difference in thermal resistance over the 18 CFD designs | three pin designs against straight fins at equal pressure drop; a 2D plan-view model had pins 3–6% ahead |
 
-Limits: everything here is model against model. No comparison with a measured plate is published here yet
-([issue #11](https://github.com/riccardovietri/thermal-design-loop/issues/11)).
+Limits: everything on this page is model against model. The comparison with measured plates came later and is in the [README](../README.md#against-measured-plates).
 
-**[Read the case study: Choosing a cold plate for a 1 kW chip](https://riccardovietri.github.io/thermal-design-loop/)**
+The case study written for this problem was replaced in December 2026. Its last version is [here](https://github.com/riccardovietri/thermal-design-loop/blob/05caa20/docs/index.html).
 
 ![Temperature and heat flux along the fin height](../examples/output/level3_pins_vs_straight/height_profiles.png)
 
@@ -102,7 +101,7 @@ All at the 1.5 LPM rated flow. The recommended design averages 54.0 °C at the c
 The 1D screen and the CFD agree on thermal resistance to 1.0% on average and 2.9% at worst.
 For the straight-fin designs studied here (laminar, fully developed, uniform heat flux, 2D cross-section), the 1D model gives the
 same answer as the CFD; the CFD is the evidence for that statement, not a replacement for it. Agreement between two models is not
-agreement with hardware: no comparison with a measured plate is published here yet ([issue #11](https://github.com/riccardovietri/thermal-design-loop/issues/11)).
+agreement with hardware, which is tested in the [README](../README.md#against-measured-plates).
 
 ![1D vs CFD](../examples/output/gpu_coldplate/parity.png)
 
@@ -204,8 +203,7 @@ The default study (1D screen and CFD) is a 2D cross-section with fully developed
 (13.7 mK/W at 1.62 kPa, objective margin 8.9%, [summary](../examples/output/entrance_effects/summary.md)). For the recommended design,
 developing flow lowers R_th from 14.05 to 13.66 mK/W and raises the channel-core ΔP from 1.600 to 1.617 kPa, so the objective margin
 grows from 6.3% to 8.9%. That correction is checked only between parallel plates (tall-fin limit), not in the real duct. The study does
-not capture manifolds, flow maldistribution, or any geometry that varies along the flow, and no comparison with a measured
-plate is published here yet. Every assumption is listed with its basis in [`docs/ASSUMPTIONS.md`](ASSUMPTIONS.md).
+not capture manifolds, flow maldistribution, or any geometry that varies along the flow. Every assumption is listed with its basis in [`docs/ASSUMPTIONS.md`](ASSUMPTIONS.md).
 
 ## Reproducing the figures
 

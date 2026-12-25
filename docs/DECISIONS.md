@@ -93,3 +93,10 @@ Format: date — decision — why — alternatives rejected.
 - 2026-12-24 — **The new fins are solved once in 3D (`validation/level3_plate.py`), as a check and not as a design tool.** Why: the review pointed out that the 1D
   screen reads 17% high on them, so the earlier agreement on coarser fins could not be carried over. The periodic cell still has no ports, uneven
   flow or small heat source. Rejected: resting on the five earlier designs; solving the whole study in 3D.
+- 2026-12-24 — **The comparison with nine published plates is public, misses included** (Riccardo). Why: it is the only measured evidence the project has, and the misses say where the models
+  must not be used. Rejected: publishing the two straight-fin plates alone.
+- 2026-12-24 — **The case study is rewritten around the 1 kW plate** (Riccardo). Why: the old page argued a pick that has been replaced. The old text stays at commit 05caa20.
+- 2026-12-24 — **Only readings that sit on a visible marker count.** Why: a first automatic reading took white gaps between overlapping markers for points. Rejected: filling hidden stretches
+  by interpolation.
+- 2026-12-24 — **3D solves with sharp pin tips run in two stages:** limited diffusion correction in the copper to settle, then the full correction with 0.99 damping. Why: with the
+  limited one the copper residual stalls at 2e-3, and the full one without damping blows up on cells 66 degrees off square. Rejected: loosening the residual gate.
