@@ -93,4 +93,15 @@ Format: date — decision — why — alternatives rejected.
 - 2026-12-24 — **The new fins are solved once in 3D (`validation/level3_plate.py`), as a check and not as a design tool.** Why: the review pointed out that the 1D
   screen reads 17% high on them, so the earlier agreement on coarser fins could not be carried over. The periodic cell still has no ports, uneven
   flow or small heat source. Rejected: resting on the five earlier designs; solving the whole study in 3D.
+- 2026-12-24 — **The comparison with nine published plates is public, misses included** (Riccardo). Why: it is the only measured evidence the project has, and the misses say where the models
+  must not be used. Rejected: publishing the two straight-fin plates alone.
+- 2026-12-24 — **The case study is rewritten around the 1 kW plate** (Riccardo). Why: the old page argued a pick that has been replaced. The old text stays at commit 05caa20.
+- 2026-12-24 — **Only readings that sit on a visible marker count.** Why: a first automatic reading took white gaps between overlapping markers for points. Rejected: filling hidden stretches
+  by interpolation.
+- 2026-12-24 — **3D solves with sharp pin tips run in two stages:** limited diffusion correction in the copper to settle, then the full correction with 0.99 damping. Why: with the
+  limited one the copper residual stalls at 2e-3, and the full one without damping blows up on cells 66 degrees off square. Rejected: loosening the residual gate.
+- 2026-12-25 — **Predictions are solved at each measured flow, not filled in between.** Why: the straight line between seven flows hid up to 2 points of error. Rejected: more flows and the same line.
+- 2026-12-25 — **Slim diamond pins stay out of the pick.** Why: in 3D they pass against the measured plate, and on the 1 kW plate they tie with the best straight fins at the same pressure drop. They lead by 14% only
+  against fins of 0.5 mm or more. Rejected: a pin sweep, because the layout with the most evidence behind it changes nothing.
+- 2026-12-25 — **The text says that agents did the work** (Riccardo). Why: the page spoke as if one person had run the studies. The direction, the requirements and the acceptance of the assumptions are Riccardo's.
 - 2026-12-29 — **Reproduce hotspot maps separately from the design search.** The single centred heater solver uses symmetry that the unequal loads break. Solve the full plate in `validation/hotspots.py`, check the two flow directions against an independent negligible-spreading limit, and preserve the original design choice. See H1 and H2.

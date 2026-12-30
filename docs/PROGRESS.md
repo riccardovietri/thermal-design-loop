@@ -3,10 +3,16 @@
 ## Resume here
 **2026-12-29.** [Same power. Different hotspots.](hotspots/index.html) explores source footprint and coolant routing on the 50 mm plate. Its [comparison](hotspots/comparison.html) uses published measurements on other plates. The glycol plate remains untested. The original case study and design recommendation are unchanged. Run `uv run python -m validation.hotspots` to reproduce the embedded maps and refinement differences.
 
-**State on 2026-12-24: the design problem has been replaced.** Riccardo judged the 60 × 60 mm problem unrealistic and accepted a new set of assumptions
+**State on 2026-12-25: the design problem has been replaced.** Riccardo judged the 60 × 60 mm problem unrealistic and accepted a new set of assumptions
 (SPEC Amendment 5, ASSUMPTIONS N1 to N16). `run_plate.py` solves it and `examples/output/plate_1kw/summary.md` has the results. The README leads with them.
-The older README text is in `docs/first-study.md`, and `docs/index.html` carries a note that its pick is superseded.
+The older README text is in `docs/first-study.md`. The case study, `docs/index.html`, is rewritten around the new problem.
 
+- **Measured plates** (`validation/measured_plates.py`, ASSUMPTIONS C1 to C8): nine published plates, nothing fitted, every point within 10% or the plate fails. **Two pass, both with the same
+  0.5 mm straight fins, in copper (-7.4 to -0.3%) and copper-tungsten (-5.1 to +3.1%).** All six pin plates and the split-flow plate fail. The readings were corrected on 2026-12-25 after a review found
+  missing markers: ignore every earlier number, "within 3.5%" and "three of nine" included.
+- **Slim diamond pins in 3D** (`validation/level3_diamond_pins.py`): -7.0, +3.2 and +8.8% against the measured copper plate. A narrow pass. On the 1 kW plate (`level3/pins_on_plate.py`) they read 22.4 mK/W
+  against 21.8 for the best straight fins at the same pressure drop: too close to rank, so the pick stays.
+- **State: on the branch `claude/vibrant-lamport-06i27m`, review findings fixed, waiting for Riccardo to read the page before anything is merged.**
 - Pick: 0.21 / 0.20 / 4.00 mm (gap / fin / height), 15.4 mK/W at the centre and 19.7 at the hottest point of a 50 × 50 mm heater, interface included,
   4.8 kPa in the fins. On a 35.3 × 35.3 mm heater: 27.6 and 30.8. The best fins from 3 to 10 kPa are within 10% of it, and
   a 0.30 mm fin costs 0.5 mK/W.
@@ -14,7 +20,7 @@ The older README text is in `docs/first-study.md`, and `docs/index.html` carries
   smaller heater).
 - Reviewed on 2026-12-24 by an independent agent and by Codex; findings and fixes are in `docs/build-log.md`. The new fins agree with a 3D solve within 0.2% on
   resistance and 0.7% on pressure drop (`validation/level3_plate.py`). The 1D screen reads 17% high on them, so do not quote it for tall, thin fins.
-- Still open: no published comparison with a measurement, no ports, manifolds or uneven flow, spreading from a small source not confirmed, pins not covered.
+- Still open: no ports, manifolds or uneven flow, no measured plate with fins as fine as the pick, spreading from a small source not confirmed.
 - **Next: the steps under "Finish line" in `docs/work-plan.md`.**
 
 ### The first study (60 × 60 mm), as it stood

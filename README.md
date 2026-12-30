@@ -6,6 +6,8 @@ among good fins.**
 
 ![Best fins at each pressure limit](examples/output/plate_1kw/front.png)
 
+**[Read the case study](https://riccardovietri.github.io/thermal-design-loop/)**
+
 *The best straight fins at every pressure limit from 1 to 20 kPa: side to side (blue), and the same fins with split flow (orange). Circles:
 the pick. Squares: the pick of the first study. Dotted line: the 5 kPa allotted to the fins. 1 kW, 25% propylene glycol at 40 °C, 1.5 L/min.*
 
@@ -13,12 +15,12 @@ the pick. Squares: the pick of the first study. Dotted line: the 5 kPa allotted 
 |---|---|---:|---:|---:|
 | First study's fins, side to side | 0.39 / 0.39 / 3.75 | 1.60 | 21.2 / 25.2 | 38.0 / 39.6 |
 | **The pick, side to side** | 0.21 / 0.20 / 4.00 | 4.82 | **15.4 / 19.7** | **27.6 / 30.8** |
-| The same fins, split flow | 0.21 / 0.20 / 4.00 | 1.21 | 11.9 / 19.1 | 23.6 / 28.9 |
+| The same fins, split flow (model not trusted yet) | 0.21 / 0.20 / 4.00 | 1.21 | 11.9 / 19.1 | 23.6 / 28.9 |
 
 *Resistance from the heated face to the coolant inlet, in mK/W (the same as °C per kW), interface material included.*
 
 **Limits**
-- These are model results. No comparison with a measured plate is published here yet ([issue #11](https://github.com/riccardovietri/thermal-design-loop/issues/11)).
+- These are model results. The pick has not been built or measured. [Nine published plates](#against-measured-plates) show how far the models can be trusted.
 - Ports, manifolds and uneven flow between channels are not modelled, so no pressure drop is given for a whole plate.
 - The 35.3 mm column is indicative. How heat spreads from a source smaller than the fins has not been confirmed by a measurement.
 
@@ -32,7 +34,7 @@ plate tests. The 35.3 × 35.3 mm one is closer to a chip, and harder.
 
 Of the 15 kPa allowed for the plate, 5 kPa goes to the fins. Gaps and fins are at least 0.15 mm, and fins are at most 4 mm tall and 20 times as tall
 as the thinner of the two. The target on the 50 × 50 mm heater is 22 mK/W at most and 17 mK/W if possible, the median and the best of ten published
-plates. Before it is compared, the plate part of each result is divided by 0.8 to allow for model error.
+plates, on heaters of several sizes. Before it is compared, the plate part of each result is divided by 0.8 to allow for model error.
 
 ## What it found
 
@@ -62,7 +64,29 @@ lower, partly because the coldest coolant arrives right under the sensor. The ho
 | Slot jets do not compete | Stands, for jets onto a flat face |
 | Round pins lose to straight fins | Not resolved. The gap is smaller than the models can separate |
 
-Pins are left out here, not ruled out. Slim diamond pins were never tried, and [published tests](docs/literature.md) have them ahead of straight fins with the same smallest feature.
+## Against measured plates
+
+The same models were run on nine cold plates that other people built and measured, with nothing fitted. The main rule was fixed before the run: every measured point within 10%, plate by plate. Points below about 1 L/min were left out from the start.
+**Two of the nine pass.**
+
+![Prediction error on nine measured plates](docs/img/measured_plates.png)
+
+*One mark per flow compared. Blue passes at every flow, orange does not. The 3D row covers three flows only. Measurements: [Pinkus et al. 2026](https://doi.org/10.1016/j.ijheatmasstransfer.2025.128080) and, for
+split flow, [Radmard et al. 2023](https://par.nsf.gov/servlets/purl/10435668).*
+
+- **Straight fins pass**, within 8% in copper and in copper-tungsten. It is one fin size in two metals. About half of each reading is the interface, the base and the water warming up, not the fins.
+  On the fins' own part the model reads 17% low on the copper plate at the lowest flow and within 1% at the highest.
+- **Pins do not.** The plan-view model misses by up to 40% and puts the shapes in the wrong order: in copper, the wide pins measured better than straight fins at 1.5, 2.5 and 3.5 L/min,
+  and the model says the opposite each time. It is not used to rank pins.
+- **Split flow does not**: 2 of 5 points are inside, and the worst reads 13.0% high.
+
+What this does not cover: the straight-fin plates have 0.5 mm gaps and use water, while the pick has 0.21 mm gaps and uses glycol. The split-flow plate is the closest to the pick, with fine gaps and a small heater, and it fails.
+Pressure drop was compared too, but those plot readings have not been checked, so no numbers are given. It was not a blind test: the measured points had been read before the run. The straight fins here also get a correction for developing
+flow that the pick leaves out. Without it they read -7.2 to +5.9% and still pass. Inputs and objections: [assumptions C1 to C8](docs/ASSUMPTIONS.md).
+Run it with `uv run python validation/measured_plates.py --run`.
+
+**Slim diamond pins do not change the pick.** Solved in 3D they land within 9% of the measured copper plate at three flows, a narrow pass. On the 1 kW plate they read 22.4 mK/W at 0.92 kPa. The best straight fins
+at that pressure drop read 21.8, too close to call. Against straight fins with gaps and fins no finer than 0.5 mm, the pins read 14% lower. They are worth a look only if finer fins can't be made.
 
 ## How it works
 
@@ -83,7 +107,7 @@ uv run python run_plate.py examples/plate_1kw.yaml --out examples/output/plate_1
 This takes about 4 minutes on 4 cores. On Linux, gmsh also needs a few system libraries:
 `sudo apt-get install -y libglu1-mesa libxcursor1 libxinerama1 libxft2`.
 
-How it was built: I set the direction and the requirements and accepted the assumptions. AI coding agents did the research, wrote most of the code and ran the studies.
+How it was built: I set the direction and the requirements and accepted the assumptions. AI coding agents did the research, wrote the code and ran the studies.
 The pipeline itself is deterministic and calls no LLM.
 
 ## What has been checked
@@ -93,13 +117,12 @@ The pipeline itself is deterministic and calls no LLM.
 - The plate model reproduces exact solutions for spreading and for coolant warming ([tests](tests/test_plate.py)).
 - Meshes twice as fine change the fins by 0.002% and the plate by 0.20%.
 
-This shows the equations are solved correctly. It does not show that they describe a real plate.
+This shows the equations are solved correctly. Whether they describe a real plate is what the [measured plates](#against-measured-plates) test.
 
 ## The first study
 
 The first study picked fins for a 60 × 60 mm plate, then checked them in 2D and 3D and against slot jets, wavy fins and pins. **Its pick is superseded.** Its solver checks still stand, and so
-does its explanation of why a 2D view flatters tall round pins. It is written up in the [case study](https://riccardovietri.github.io/thermal-design-loop/) and in
-[docs/first-study.md](docs/first-study.md).
+does its explanation of why a 2D view flatters tall round pins. It is written up in [docs/first-study.md](docs/first-study.md).
 
 ## Layout
 
