@@ -1,10 +1,10 @@
-"""One cold plate, two heat sources, coolant from either side: which way is cooler, and would a sensor at the center know?
+"""One cold plate, 1 kW, four heat layouts: how hot does the hottest point get, and does the flow direction matter?
 
     uv run python -m validation.hotspots          # solve again and compare with the saved numbers (seconds)
-    uv run python -m validation.hotspots --write  # solve again, save the numbers and redraw the figure
+    uv run python -m validation.hotspots --write  # solve again, save the numbers, redraw the figures and the maps behind the 3D view
 
 Uses the fins picked in examples/output/plate_1kw/results.json. The plate model is the one in tools/plate.py, solved over the full plate because
-uneven loads break the symmetry that one relies on. For even heat it has to give the same center and hottest point. Inputs: docs/ASSUMPTIONS.md H1, H2.
+uneven loads break the symmetry that one relies on. For the two square heaters it has to give the same hottest point. Inputs: docs/ASSUMPTIONS.md H1, H2.
 """
 import argparse
 import json
@@ -19,13 +19,18 @@ from tools import plotstyle as ps
 from tools.plate import _edges
 
 ROOT = Path(__file__).resolve().parents[1]
-OUT, FIGURE = Path(__file__).with_suffix(".json"), ROOT / "docs/img/hotspot_reversal.png"
+OUT, IMG, MAPS = Path(__file__).with_suffix(".json"), ROOT / "docs/img", ROOT / "docs/js/maps.js"
 REFERENCE = json.loads((ROOT / "examples/output/plate_1kw/results.json").read_text())
 P, PICK = REFERENCE["problem"], REFERENCE["plates"]["side"]
 C = REFERENCE["fluid"]["rho"] * REFERENCE["fluid"]["cp"] * P["flow_lpm"] / 60000
 assert P["length_m"] == P["width_m"] == 0.05 and P["heat_load_w"] == 1000
 # Source rectangles, fixed on the plate: x0, x1, y0, y1 in mm and power in W. Coolant runs along x.
-LOADS = {"even": [(0, 50, 0, 50, 1000)], "pair": [(2.5, 22.5, 10, 40, 625), (27.5, 47.5, 10, 40, 375)]}
+LOADS = {
+    "even": [(0, 50, 0, 50, 1000)],
+    "chip": [(7.35, 42.65, 7.35, 42.65, 1000)],
+    "memory": [(12.5, 37.5, 10, 40, 800)] + [(x, x + 7.5, y, y + 12.5, 50) for x in (2.5, 40) for y in (10, 27.5)],
+    "pair": [(2.5, 22.5, 10, 40, 625), (27.5, 47.5, 10, 40, 375)],
+}
 FORWARD, REVERSE = "forward", "reverse"  # inlet at x = 0, inlet at x = 50 mm
 
 
@@ -126,7 +131,7 @@ def run(load, direction, step_mm=1.25):
 
 
 def solve_all() -> dict:
-    """Both loads, both directions, and how far the hottest point moves on a grid twice as fine."""
+    """Every load, both directions, and how far the hottest point moves on a grid twice as fine."""
     out = {}
     for load in LOADS:
         out[load] = {}
@@ -137,38 +142,93 @@ def solve_all() -> dict:
     return out
 
 
-def plot(path: Path = FIGURE) -> None:
-    fig, axes = ps.figure(4.9, 1, 2, sharey=True)
-    maps = [run("pair", d) for d in (FORWARD, REVERSE)]
-    lo, hi = P["inlet_temp_c"], max(m["hottest_c"] for m in maps)
-    for ax, m, title, tail, head in zip(axes, maps, ("Coolant meets 625 W first", "Coolant meets 375 W first"), (1, 49), (49, 1)):
-        im = ax.pcolormesh(m["x"], m["y"], np.ma.masked_where(~m["heated"], m["t"]).T, cmap="inferno", vmin=lo, vmax=hi)
-        ax.set_facecolor("#e5e7eb")
-        i, j = np.unravel_index(np.where(m["heated"], m["t"], -1).argmax(), m["t"].shape)
-        ax.plot((m["x"][i] + m["x"][i + 1]) / 2, 25, "x", color="black", ms=10, mew=2.5)
-        ax.plot(25, 25, "o", color="white", mec=ps.INK, mew=1.5, ms=9)
-        for (a, b, c, d, w) in LOADS["pair"]:
-            ax.text((a + b) / 2, 41.5, f"{w} W", ha="center", fontsize=ps.SMALL, color=ps.INK)
-        ax.annotate("", (head, 4.5), (tail, 4.5), arrowprops={"arrowstyle": "-|>", "color": ps.BLUE, "lw": 2})
-        ax.text(25, 5.6, "coolant", ha="center", fontsize=ps.SMALL, color=ps.BLUE)
-        ax.set(aspect="equal", xlim=(0, 50), ylim=(0, 50), title=title)
-        ax.set_xlabel(f"Hottest point {m['hottest_c']:.1f} °C\nCenter sensor {m['sensor_c']:.1f} °C", fontsize=12.5)
-        ax.set_xticks([]), ax.set_yticks([])
-    ps.no_grid(*axes)
-    fig.colorbar(im, ax=axes, shrink=0.75, label="Heated side (°C)")
-    ps.save(fig, path)
+SCALE = (40, 80)  # deg C, the same in every map
+
+
+def flux(load: str) -> float:
+    """Highest heat flux of a load in W/cm2."""
+    return max(100 * w / ((b - a) * (d - c)) for a, b, c, d, w in LOADS[load])
+
+
+def _map(ax, load, m, reverse=False):
+    im = ax.pcolormesh(m["x"], m["y"], np.ma.masked_where(~m["heated"], m["t"]).T, cmap="inferno", vmin=SCALE[0], vmax=SCALE[1])
+    ax.set_facecolor("#dfe3e8")
+    hot = np.argwhere(np.where(m["heated"], m["t"], -1) > m["hottest_c"] - 0.005)
+    i, j = hot[len(hot) // 2]
+    ax.plot(min((m["x"][i] + m["x"][i + 1]) / 2, 47), (m["y"][j] + m["y"][j + 1]) / 2 if len(hot) > 1 else 25, "x", color="black", ms=9, mew=2.4)
+    tail, head = (48, 2) if reverse else (2, 48)
+    ax.annotate("", (head, -4), (tail, -4), arrowprops={"arrowstyle": "-|>", "color": ps.BLUE, "lw": 2}, annotation_clip=False)
+    ax.set(aspect="equal", xlim=(0, 50), ylim=(0, 50))
+    ax.set_xticks([]), ax.set_yticks([])
+    ps.no_grid(ax)
+    for side in ax.spines.values():
+        side.set_visible(False)
+    return im
+
+
+def plot_layouts(path: Path) -> None:
+    """The same 1 kW in four footprints, on one temperature scale."""
+    fig, axes = ps.figure(3.9, 1, 4)
+    names = {"even": "Spread evenly", "chip": "One 35 mm chip", "pair": "Two chips", "memory": "Processor + memory"}
+    for ax, (load, name) in zip(axes, names.items()):
+        m = run(load, FORWARD)
+        im = _map(ax, load, m)
+        ax.set_title(name, fontsize=11.5, color=ps.INK)
+        ax.text(25, -9, f"{m['hottest_c']:.1f} °C", ha="center", va="top", fontsize=17, fontweight="bold", color=ps.INK)
+        ax.text(25, -21, f"{flux(load):.0f} W/cm² peak", ha="center", va="top", fontsize=ps.SMALL, color=ps.MUTED)
+        if load in ("memory", "pair"):
+            for a, b, c, d, w in LOADS[load]:
+                if w > 50:
+                    ax.text((a + b) / 2, d + 1.5, f"{w} W", ha="center", fontsize=ps.SMALL, color=ps.INK)
+        if load == "memory":
+            ax.text(6.25, 41.5, "50 W", ha="center", fontsize=8.5, color=ps.INK)
+    bar = fig.colorbar(im, ax=axes, orientation="horizontal", shrink=0.45, aspect=40, pad=0.1)
+    bar.set_label("Temperature (°C)")
+    ps.save(fig, path, trim=True)
+
+
+def plot_reversal(path: Path) -> None:
+    """Two chips, coolant from either side, with what a sensor at the center of the plate would read."""
+    fig, axes = ps.figure(5.0, 1, 2)
+    for ax, direction, title in zip(axes, (FORWARD, REVERSE), ("Coolant meets the 625 W chip first", "Coolant meets the 375 W chip first")):
+        m = run("pair", direction)
+        im = _map(ax, "pair", m, direction == REVERSE)
+        ax.plot(25, 25, "o", color="white", mec=ps.INK, mew=1.6, ms=10)
+        ax.text(25, 21, "sensor", ha="center", va="top", rotation=90, fontsize=ps.SMALL, color=ps.INK)
+        for a, b, c, d, w in LOADS["pair"]:
+            ax.text((a + b) / 2, d + 1.5, f"{w} W", ha="center", fontsize=ps.SMALL, color=ps.INK)
+        ax.set_title(title, color=ps.INK)
+        ax.text(25, -7, f"hottest {m['hottest_c']:.1f} °C", ha="center", va="top", fontsize=16, fontweight="bold", color=ps.INK)
+        ax.text(25, -13.5, f"sensor reads {m['sensor_c']:.1f} °C", ha="center", va="top", fontsize=12, color=ps.MUTED)
+    fig.colorbar(im, ax=axes, shrink=0.7, label="Temperature (°C)")
+    ps.save(fig, path, trim=True)
+
+
+def write_maps(path: Path) -> None:
+    """The maps behind the 3D view on the page, as a script so that the page also works from disk."""
+    out = {}
+    for load, direction in [(k, FORWARD) for k in LOADS] + [("pair", REVERSE)]:
+        m = run(load, direction)
+        out[load if direction == FORWARD else load + "_reversed"] = {
+            "hottest": round(m["hottest_c"], 2), "sensor": round(m["sensor_c"], 2), "x": m["x"].round(3).tolist(), "y": m["y"].round(3).tolist(),
+            "t": [[round(float(t), 1) if h else None for t, h in zip(*row)] for row in zip(m["t"], m["heated"])]}
+    path.parent.mkdir(exist_ok=True)
+    path.write_text("// Written by validation/hotspots.py --write. Temperatures in deg C on the heated side of the interface; null is unheated.\n"
+                    f"const MAPS = {json.dumps(out, separators=(',', ':'))};\n")
 
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--write", action="store_true", help="save the numbers and redraw the figure")
+    ap.add_argument("--write", action="store_true", help="save the numbers and redraw the figures")
     now = solve_all()
     if ap.parse_args().write:
         OUT.write_text(json.dumps(now, indent=1) + "\n")
-        plot()
+        plot_layouts(IMG / "heat_layouts.png")
+        plot_reversal(IMG / "hotspot_reversal.png")
+        write_maps(MAPS)
     for load, rows in now.items():
         for direction, r in rows.items():
-            print(f"{load:5s} {direction:8s} hottest {r['hottest_c']:.2f}  center sensor {r['sensor_c']:.2f}  finer grid {r['finer_grid_k']:+.3f} K")
+            print(f"{load:6s} {direction:8s} hottest {r['hottest_c']:.2f}  center sensor {r['sensor_c']:.2f}  finer grid {r['finer_grid_k']:+.3f} K")
     same = now == json.loads(OUT.read_text())
     print("Matches the saved numbers." if same else "Differs from the saved numbers.")
     return 0 if same else 1

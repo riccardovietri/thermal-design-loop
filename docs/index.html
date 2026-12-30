@@ -3,83 +3,120 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>How far can you trust a cheap cooling model?</title>
-<meta name="description" content="An agent-built pipeline picks the fins of a 1 kW cold plate, then its models are tested on nine plates other people built and measured.">
-<meta property="og:title" content="How far can you trust a cheap cooling model?">
-<meta property="og:image" content="https://riccardovietri.github.io/thermal-design-loop/img/measured_plates.png">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&display=swap">
-<style>body{margin:0} img{max-width:100%}</style>
+<title>Cooling a 1 kW chip, and checking the model against real hardware</title>
+<meta name="description" content="Picking the fins of a cold plate for a 1 kW chip, mapping where it gets hot, and testing the models on nine plates other people built and measured.">
+<meta property="og:title" content="Cooling a 1 kW chip, and checking the model against real hardware">
+<meta property="og:image" content="https://riccardovietri.github.io/thermal-design-loop/img/heat_layouts.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;500;600;700&display=swap">
 <style>
-/* Layout: a single article column. Figures run slightly wider than the prose and sit before the text that discusses them. */
-:root {
-  --bg: #ffffff; --fg: #1b1f24; --muted: #5d6670; --rule: #e3e6ea; --link: #1a4fc4; --plate: #ffffff;
-  --head: "Source Serif 4", Georgia, "Times New Roman", serif;
-  --body: "Libre Franklin", "Helvetica Neue", Arial, sans-serif;
-}
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) { --bg: #14171b; --fg: #e7e9ec; --muted: #9ea7b1; --rule: #2b3138; --link: #8fb1ff; --plate: #f5f6f7; color-scheme: dark; }
-}
-:root[data-theme="dark"] { --bg: #14171b; --fg: #e7e9ec; --muted: #9ea7b1; --rule: #2b3138; --link: #8fb1ff; --plate: #f5f6f7; color-scheme: dark; }
-body { background: var(--bg); color: var(--fg); font-family: var(--body); font-size: 17px; line-height: 1.65; }
-article { max-width: 880px; margin: 0 auto; padding-block: 56px 88px;
-  padding-left: max(20px, env(safe-area-inset-left, 0px)); padding-right: max(20px, env(safe-area-inset-right, 0px));
-  display: flex; flex-direction: column; gap: 22px; }
-article > p, article > ul, article > ol, article > h1, article > h2, article > h3 { max-width: 680px; margin: 0; }
-h1, h2, h3 { font-family: var(--head); font-weight: 600; line-height: 1.2; text-wrap: balance; }
-h1 { font-size: clamp(2.1rem, 5vw, 3rem); letter-spacing: -0.015em; }
-h2 { font-size: 1.6rem; margin-top: 30px !important; }
-h3 { font-size: 1.2rem; font-weight: 500; margin-top: 10px !important; }
-.byline { color: var(--muted); font-size: 0.95rem; }
+/* One column. Prose is held to 680px, pictures and the 3D view use the full width. Light only, because the figures are white. */
+:root { --ink: #1b1f24; --muted: #59636e; --rule: #e1e5ea; --link: #1a4fc4; --copper: #b5622f; --night: #14202b; color-scheme: light; }
+* { box-sizing: border-box; min-width: 0; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: #fff; color: var(--ink); font: 17px/1.6 "Libre Franklin", "Helvetica Neue", Arial, sans-serif; }
+article { max-width: 1000px; margin: 0 auto; padding: 48px 20px 80px; }
+h1, h2, h3 { line-height: 1.15; text-wrap: balance; }
+h1 { font-size: clamp(2rem, 5vw, 3.1rem); letter-spacing: -0.025em; margin: 0 0 18px; max-width: 820px; }
+h2 { font-size: clamp(1.5rem, 3.2vw, 2rem); letter-spacing: -0.015em; margin: 72px 0 12px; max-width: 760px; }
+h3 { font-size: 1.15rem; margin: 32px 0 8px; }
+p, li { max-width: 680px; }
+p { margin: 0 0 16px; }
+.lede { font-size: 1.12rem; }
+.byline, .small, figcaption { color: var(--muted); font-size: 0.9rem; line-height: 1.5; }
 a { color: var(--link); text-underline-offset: 2px; }
-a:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
-ul, ol { padding-left: 1.2em; display: flex; flex-direction: column; gap: 8px; }
-figure { margin: 6px 0; display: flex; flex-direction: column; gap: 10px; }
-figure img { display: block; width: 100%; height: auto; background: var(--plate); border-radius: 4px; }
-figcaption { font-size: 0.9rem; color: var(--muted); max-width: 680px; line-height: 1.5; }
-.tablewrap { overflow-x: auto; }
+a:focus-visible, button:focus-visible, canvas:focus-visible, summary:focus-visible { outline: 3px solid #f59e0b; outline-offset: 2px; }
+figure { margin: 24px 0 20px; }
+figure img { display: block; width: 100%; height: auto; }
+figcaption { max-width: 760px; margin-top: 10px; }
+.results { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 12px 32px; margin: 32px 0 0; }
+.results a { display: block; padding-top: 12px; border-top: 4px solid var(--copper); color: inherit; text-decoration: none; }
+.results b { display: block; font-size: 1.55rem; line-height: 1.2; letter-spacing: -0.01em; }
+.results a:hover b { text-decoration: underline; }
+.results span { display: block; margin-top: 4px; color: var(--muted); font-size: 0.95rem; line-height: 1.4; }
+.stage { margin: 36px 0 0; background: var(--night); color: #f1f5f9; border-radius: 12px; overflow: hidden; }
+.views { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; padding: 14px 14px 0; }
+.views button { font: inherit; font-size: 0.86rem; line-height: 1.25; color: #dbe4ee; background: #22313f; border: 1px solid #3a4b5c; border-radius: 8px; padding: 10px; text-align: left; cursor: pointer; display: flex; flex-direction: column; justify-content: space-between; gap: 4px; }
+.views button b { font-size: 1.15rem; color: #fff; }
+.views button[aria-pressed=true] { background: #f8fafc; color: var(--ink); border-color: #f8fafc; }
+.views button[aria-pressed=true] b { color: var(--ink); }
+.stage canvas { display: block; width: 100%; height: 440px; cursor: grab; touch-action: pan-y; }
+.readout { display: flex; gap: 20px; align-items: center; padding: 0 20px 20px; }
+.readout b { flex: none; font-size: 2.1rem; white-space: nowrap; letter-spacing: -0.02em; }
+.readout p { margin: 0; font-size: 0.98rem; }
+.scale { margin-left: auto; flex: none; font-size: 0.82rem; color: #cbd5e1; white-space: nowrap; }
+.scale i { display: inline-block; vertical-align: middle; width: 120px; height: 10px; margin: 0 6px; background: linear-gradient(90deg, #000004, #280b54, #65156e, #9f2a63, #d44842, #f57d15, #fac127, #fcffa4); }
+.use { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 8px 40px; }
+ul, ol { padding-left: 1.2em; margin: 0 0 16px; }
+li { margin-bottom: 8px; }
+details { border-top: 1px solid var(--rule); padding: 18px 0; }
+details:last-of-type { border-bottom: 1px solid var(--rule); }
+summary { font-weight: 600; font-size: 1.08rem; cursor: pointer; }
+details[open] summary { margin-bottom: 14px; }
+.tablewrap { overflow-x: auto; margin: 0 0 16px; }
 table { border-collapse: collapse; width: 100%; font-size: 0.93rem; font-variant-numeric: tabular-nums; }
 th, td { text-align: left; padding: 10px 14px 10px 0; border-bottom: 1px solid var(--rule); vertical-align: top; }
-th { font-weight: 600; color: var(--muted); font-size: 0.85rem; }
+th { color: var(--muted); font-size: 0.85rem; }
 td.n { white-space: nowrap; }
-hr { border: 0; border-top: 1px solid var(--rule); width: 100%; margin: 26px 0 0; }
-.small { font-size: 0.9rem; color: var(--muted); }
+@media (max-width: 760px) {
+  .views { grid-template-columns: repeat(2, 1fr); }
+  .stage canvas { height: 330px; }
+  .readout { flex-wrap: wrap; gap: 6px 16px; }
+  .scale { margin-left: 0; }
+}
 </style>
 </head>
 <body>
 <article>
-  <h1>How far can you trust a cheap cooling model?</h1>
-  <p class="byline">Riccardo Vietri, December 2026. Code, data and full results: <a href="https://github.com/riccardovietri/thermal-design-loop">github.com/riccardovietri/thermal-design-loop</a></p>
+  <h1>Cooling a 1 kW chip, and checking the model against real hardware</h1>
+  <p class="lede">A cold plate is a copper block with coolant running between thin fins inside it. I had AI coding agents build a pipeline that picks the fins, maps where the chip gets hot, and tests its own models on nine cold plates that other people built and measured.</p>
+  <p class="byline">Riccardo Vietri, December 2026. <a href="https://github.com/riccardovietri/thermal-design-loop">Code and data on GitHub</a></p>
 
-  <p>Simple models can pick a cold plate in minutes. The hard part is knowing when to believe them before you build hardware.</p>
-  <p>I had AI coding agents build a pipeline that picks the copper fins inside a liquid cold plate for a 1 kW chip. Then the same models were run on nine cold plates that other people built and measured. Two passed, the two with straight fins. There the prediction landed within 8% of the measurement at every flow. The other seven did not pass. Pins missed by up to 40%, and split flow read 4 to 13% high.</p>
-  <p>So I use these models to size straight fins, and not to rank other shapes.</p>
+  <div class="results">
+    <a href="#fins"><b>5,606 fins, one pick</b> <span>The coolest plate that stays inside the pressure allowed</span></a>
+    <a href="#hotspot"><b>59.7 to 78.1 °C</b> <span>Same 1 kW, same fins. Only the heat layout and the flow direction change</span></a>
+    <a href="#measured"><b>Within 8%, or off by 40%</b> <span>Straight fins match the measurements. Pins don't, so I don't use the model for them</span></a>
+  </div>
 
-  <figure><img src="img/measured_plates.png" alt="Prediction error for each measured plate at every measured flow. Both straight-fin plates fall inside the 10% band. Slim pins mostly fall inside it. Wide pins and split flow read too high.">
-    <figcaption>One mark per flow compared. Green is within 10%, the limit set before the run. Blue passes at every flow, orange does not. The 3D row covers three flows only. Measurements from [1], and from [2] for split flow.</figcaption></figure>
+  <div class="stage" hidden>
+    <div class="views" id="views" role="group" aria-label="Heat layout"></div>
+    <canvas id="plate" tabindex="0" role="img"></canvas>
+    <div class="readout"><b id="hot"></b><p id="why" aria-live="polite"></p><span class="scale">40 °C <i></i> 80 °C</span></div>
+  </div>
+  <p class="small" style="margin-top:10px">The picked plate with 1 kW on it. Choose where the heat sits, or drag to turn it. X is the hottest point. Simulated, on a plate nobody has built.</p>
 
-  <h2>One loop, three questions</h2>
-  <ol>
-    <li><b>Screen.</b> A 1D model rates 5,606 fin shapes at the rated flow.</li>
-    <li><b>Solve.</b> 2D CFD of the channel cross-section solves them, best first, until no fin left could win (474 solved).</li>
-    <li><b>Map.</b> A plate model adds the heat source, the interface material and the coolant warming up, and gives the temperature everywhere.</li>
-    <li><b>Check.</b> The same models predict plates that someone has measured.</li>
-  </ol>
-  <p>The rest of this page asks that loop three questions. Each one holds something fixed and changes something else.</p>
-  <div class="tablewrap"><table>
-    <thead><tr><th>Question</th><th>What changes</th><th>Answer</th></tr></thead>
-    <tbody>
-      <tr><td><a href="#fins">Which fins?</a></td><td>The fins. The heat stays the same</td><td>Thin, tall, straight fins</td></tr>
-      <tr><td><a href="#hotspot">Where does it get hot?</a></td><td>The heat layout and the flow direction. The fins stay the same</td><td>It depends on which source the coolant meets first, and one sensor can miss it</td></tr>
-      <tr><td><a href="#measured">Can I trust it?</a></td><td>The plate, for ones that were measured</td><td>For straight fins, yes, in a narrow range. For pins, no</td></tr>
-    </tbody>
-  </table></div>
+  <h2 id="fins">1. Which fins keep it coolest?</h2>
+  <p>Finer gaps cool better, but it takes more pressure to push coolant through them. The curve is the best you can do at each pressure.</p>
+  <figure><img src="img/plate_choice.png" alt="Left, 5,606 fin shapes plotted by pressure drop and hottest temperature, with the best at each pressure drawn as a blue curve that flattens out. The pick sits at 59.7 °C just inside the 5 kPa limit. Right, the best fins at 1 kPa, at the pick and at 20 kPa, drawn to scale. Gaps get narrower from left to right.">
+    <figcaption>Coolant is 25% propylene glycol at 40 °C and 1.5 L/min, with even heat. Gray dots are a quick 1D estimate, cropped at 100 °C and 100 kPa. The blue curve is solved with 2D CFD. Fins are drawn to scale, 2 mm wide.</figcaption></figure>
+  <p><b>The answer is thin, tall, straight fins: 0.21 mm gaps, 0.20 mm fins, 4.00 mm tall.</b> Going from 1 to 5 kPa buys about 6 °C. Going on to 20 kPa buys only about 1 °C more, so there is little reason to push harder.</p>
 
-  <h2 id="fins">Which fins?</h2>
-  <p>The problem is a 1 kW chip cooled by 25% propylene glycol that enters at 40 °C and flows at 1.5 L/min. The fins get 5 kPa of pressure drop.</p>
-  <figure><img src="img/plate_loop.png" alt="Left, the hottest point of the best fins at each pressure limit, falling quickly and then flattening. Right, the temperature map of the picked fins, hottest at the outlet edge.">
-    <figcaption>Left: the best fins at every pressure limit from 1 to 20 kPa. Dotted line: the 5 kPa allowed. Right: the map behind the blue dot, with coolant flowing left to right. Even heat over 50 × 50 mm.</figcaption></figure>
-  <p>The two pictures show the same simulation. Every point on the curve is a full temperature map, reduced to its hottest spot. The curve compares many fins. The map shows what one of them does.</p>
-  <p>The pick is thin, tall, straight fins: 0.21 mm gaps, 0.20 mm fins, 4.00 mm tall.</p>
+  <h2 id="hotspot">2. Where does it get hot?</h2>
+  <p>The curve above assumes the heat is spread evenly. Real chips concentrate it. Here are the same fins and the same 1 kW, with the heat in four different places.</p>
+  <figure><img src="img/heat_layouts.png" alt="Four temperature maps of the same plate at 1 kW. Heat spread evenly reaches 59.7 °C, one 35 mm chip 70.8 °C, two chips 72.3 °C, and a processor with four memory blocks 76.9 °C.">
+    <figcaption>Coolant flows left to right. X is the hottest point. All four use one temperature scale. The 59.7 °C on the left is the blue dot in the figure above.</figcaption></figure>
+  <p><b>Concentrating the heat costs up to 17 °C.</b> That is far more than any choice left on the fin curve.</p>
+  <h3>Flow direction matters too, and one sensor can miss it</h3>
+  <p>With two uneven chips, the only thing that changes between these maps is which side the coolant comes from.</p>
+  <figure><img src="img/hotspot_reversal.png" alt="Two temperature maps of the two-chip layout. When the coolant meets the 625 W chip first the hottest point is 72.3 °C and the center sensor reads 56.0 °C. Reversed, the hottest point is 78.1 °C and the sensor reads 52.6 °C.">
+    <figcaption>The circle is a temperature sensor in the copper at the center of the plate.</figcaption></figure>
+  <p><b>Reversing the flow makes the hottest point about 6 °C hotter and the center sensor about 3 °C cooler.</b> Anyone choosing the direction from that sensor would choose the wrong one. The sensor sits between the chips, so it follows the coolant passing under it and not the hot chip.</p>
+
+  <h2 id="measured">3. Does the model match real plates?</h2>
+  <p>Nobody has built the plate above, so I ran the same models on plates that people have built and measured. Nothing was fitted. To pass, a plate had to be within 10% at every flow.</p>
+  <figure><img src="img/measured_plates.png" alt="Four panels, each with a top view of the fins and the temperature rise against water flow. For straight fins the model line runs through the measured points. For slim pins it drifts away at high flow. For wide pins and wide pins with wide slots the model sits well above the measured points.">
+    <figcaption>Top row: each plate from above, to scale, with water flowing left to right. Below: measured points and the model's line, with the gap between them shaded. All four are copper, from [1].</figcaption></figure>
+  <p><b>Straight fins pass and pins don't.</b> For straight fins the prediction landed within 8% of the measurement at every flow. Pins missed by up to 40%, mostly by reading too hot. The same shapes in copper-tungsten gave the same verdicts, and a ninth plate with split flow missed too. Two of the nine passed.</p>
+  <p>That is why the pick is a straight fin, and why there are no pins in the first figure.</p>
+
+  <h2>What I'd use it for</h2>
+  <div class="use">
+    <div><h3>Yes</h3><ul><li>Sizing straight fins before paying for CFD or a prototype</li><li>Seeing how much a heat layout or flow direction is worth</li><li>Deciding where a temperature sensor should go</li></ul></div>
+    <div><h3>No</h3><ul><li>Ranking pins or other shapes against straight fins</li><li>Predicting the chip's own temperature. The model stops at the interface</li><li>Total pressure drop. Ports, manifolds and uneven flow are not modeled</li></ul></div>
+  </div>
+  <p>The straight fins that passed have gaps of 0.5 mm instead of 0.21, and they ran on water with even heat. So the pick and the hotspot maps still need a test of their own. The one I'd run first is the flow reversal: two heaters, both directions, same flow.</p>
+
+  <h2>For thermal engineers</h2>
+  <details><summary>The pick in numbers, and how sure it is</summary>
   <div class="tablewrap"><table>
     <thead><tr><th>Plate</th><th>Gap / fin / height (mm)</th><th>Fins only (kPa)</th><th>50 × 50 mm heater: center / hottest (mK/W)</th><th>35.3 × 35.3 mm heater: center / hottest (mK/W)</th></tr></thead>
     <tbody>
@@ -90,23 +127,13 @@ hr { border: 0; border-top: 1px solid var(--rule); width: 100%; margin: 26px 0 0
   <p class="small">Resistance from the heated face to the coolant inlet, interface material included. 1 mK/W is 1 °C at 1 kW. The smaller heater is closer to a chip, and that column is indicative only.</p>
   <p>The pick is really a range. From 3 to 10 kPa the best fins read within 10% of the pick under both heaters, and the models can't separate differences that small. Those gaps run from 0.17 to 0.26 mm. Thicker fins cost little too: at 0.30 mm, which is easier to make, the best fins inside 5 kPa read 15.9 mK/W instead of 15.4.</p>
   <p>The target for the larger heater is 22 mK/W at most and 17 mK/W if possible, the median and the best of ten published plates. Before it is compared, the plate part of each result is divided by 0.8 to allow for model error. With the allowance the pick reads 18.5 mK/W against 22 and 17. It meets the limit and misses the better number. On the chip-size heater it reads 27.6 as calculated and 32.9 with the allowance. The yardstick there is 30, so that case is not settled.</p>
-
-  <h3>The fins are not what matters most</h3>
+  </details>
+  <details><summary>What moves the answer most</summary>
   <figure><img src="img/plate_changes.png" alt="Change in resistance when one assumption changes at a time. The heater size and the interface material move it most. The modeling details move it least.">
     <figcaption>One assumption changed at a time. Blue is the problem, orange is the modeling detail.</figcaption></figure>
-  <p>Shrinking the heater to chip size adds 12.2 mK/W. A poorer interface adds 4.8. Using the 1D model in place of CFD changes the answer by 0.7, and allowing for developing flow by 0.1. The details that took most of the early effort matter least.</p>
-
-  <h2 id="hotspot">Where does it get hot?</h2>
-  <p>Now keep the picked fins and change the heat. Two sources share the plate, one at 625 W and one at 375 W, like two uneven chiplets or a pair of power switches. The only thing that changes between these maps is the flow direction.</p>
-  <figure><img src="img/hotspot_reversal.png" alt="Two temperature maps of the same plate. When the coolant meets the 625 W source first the hottest point is 72.3 °C and the center sensor reads 56.0 °C. Reversed, the hottest point is 78.1 °C and the sensor reads 52.6 °C.">
-    <figcaption>X is the hottest point, on the heated side of the interface. The circle is a sensor in the copper at the center of the plate.</figcaption></figure>
-  <p>Reversing the flow makes the hottest point about 6 °C hotter and the center sensor about 3 °C cooler. Anyone choosing the direction from that sensor would choose the wrong one.</p>
-  <p>The sensor sits between the sources, so it mostly follows the coolant passing under it. Reversed, that coolant has picked up heat from the 375 W source instead of the 625 W one, so it is cooler there. It then has to cool the larger source with what is left.</p>
-  <p>With even heat over the whole plate, reversing changes nothing: the hottest point is 59.7 °C both ways. The direction only matters when the heat is uneven.</p>
-  <p>This is a prediction for a plate nobody has built. It assumes every channel gets the same flow, and it stops at the interface, so it says nothing about the chip junction.</p>
-
-  <h2 id="measured">Can I trust it?</h2>
-  <p>The main rule was set before the run: every measured point within 10%, plate by plate, with nothing fitted. Points below about 1 L/min were left out from the start. It was not a blind test. The measured points had already been read off the published plots, and earlier hand estimates had come close on two of the plates.</p>
+  <p>Shrinking the heater to chip size adds 12.2 mK/W. A poorer interface adds 4.8. Using the 1D model in place of CFD changes the answer by 0.7, and allowing for developing flow by 0.1.</p>
+  </details>
+  <details><summary>All nine measured plates, and why the pins miss</summary>
   <div class="tablewrap"><table>
     <thead><tr><th>Plate</th><th>Copper</th><th>Copper-tungsten</th></tr></thead>
     <tbody>
@@ -118,44 +145,28 @@ hr { border: 0; border-top: 1px solid var(--rule); width: 100%; margin: 26px 0 0
     </tbody>
   </table></div>
 
-  <h3>Straight fins: yes, in a narrow range</h3>
-  <p>Both plates that passed have the same fins, tested with water and a large, evenly heated face. They have gaps of 0.5 mm instead of 0.21, and the pick also has glycol and a smaller heater. The hotspot maps in the section above are further still from anything measured here.</p>
-  <p>The result is also weaker than it looks. The measurements carry about 7% of their own uncertainty [1], so a closer match would prove little. About half of each reading is not the fins at all. It is the interface, the base and the water warming up, and those are given or easy to predict. On the part that belongs to the fins, the model reads 17% low on the copper plate at the lowest flow and within 1% at the highest.</p>
-  <p>The straight-fin predictions here include a correction for developing flow that the pick leaves out. Without it they read -7.2 to +5.9% and still pass. Pressure drop was compared too, but those plot readings have not been checked, so no numbers are given.</p>
-
-  <h3>Pins: no, and part of the reason is known</h3>
-  <p>The model for pins looks at the plate from above and assumes even heating along each pin wall. A copper pin holds nearly one temperature around its section instead, so its leading edge takes more heat than the model gives it. That makes the model read too hot.</p>
-  <p>It also gets the order wrong. A second rule was to put the fin shapes in the measured order. That failed. In copper, the wide pins measured better than straight fins at 1.5, 2.5 and 3.5 L/min, and the model says the opposite each time. At 3.5 L/min the slim pins measured 19% better than straight fins, and the model gives 8%.</p>
-  <p><b>Slim pins</b> are mostly explained. The simple model misses the slim copper pins by more than 10% at 4 of 19 flows. Solved in 3D, with conduction inside the copper, the same pins land within 9% of the measurement at three flows. That is a narrow pass. A finer mesh moved the result at the highest flow further from the measurement, and the 3D model falls 45% from the lowest flow to the highest where the measurement falls 53%.</p>
-  <p><b>Wide pins</b>, where the misses reach 40%, are still open. They have not been solved in 3D here. At the highest flow the simple model's own answer also moves with the mesh, so there may be no steady flow to find.</p>
-  <p>Would pins change the pick? On the 1 kW plate, the slim pins in 3D read 22.4 mK/W at 0.92 kPa. The best straight fins at that pressure drop read 21.8, which is too close to call. If a shop can't cut gaps and fins finer than 0.5 mm, the pins read 14% lower than straight fins at the same pressure drop. So pins are worth a look when fine fins can't be made, and they don't change the pick.</p>
-
-  <h3>Split flow: not yet</h3>
-  <p>Here the coolant enters across the middle and leaves at both ends. The plate tested has fine gaps and a small heater, so it is the closest to the pick, and it is one that failed. Its paper gives the base as 0.7 mm in a table and 0.07 mm in the text. The table value is used here, because 0.07 mm could not carry these fins. With 0.07 mm every point would land inside 10%, and three of the nine plates would pass.</p>
-
-  <h2>What went wrong along the way</h2>
+  <p>Points below about 1 L/min were left out from the start. The main rule was set before the run: every measured point within 10%, plate by plate. It was not a blind test. The measured points had already been read off the published plots, and earlier hand estimates had come close on two of the plates.</p>
+  <p><b>Straight fins.</b> The result is weaker than it looks. The measurements carry about 7% of their own uncertainty [1], so a closer match would prove little. About half of each reading is not the fins at all. It is the interface, the base and the water warming up, and those are given or easy to predict. On the part that belongs to the fins, the model reads 17% low on the copper plate at the lowest flow and within 1% at the highest. The predictions include a correction for developing flow that the pick leaves out. Without it they read -7.2 to +5.9% and still pass.</p>
+  <p><b>Pins.</b> The model for pins looks at the plate from above and assumes even heating along each pin wall. A copper pin holds nearly one temperature around its section instead, so its leading edge takes more heat than the model gives it. That makes the model read too hot. It also gets the order wrong. A second rule was to put the fin shapes in the measured order. That failed. In copper, the wide pins measured better than straight fins at 1.5, 2.5 and 3.5 L/min, and the model says the opposite each time. At 3.5 L/min the slim pins measured 19% better than straight fins, and the model gives 8%.</p>
+  <p>Slim pins are mostly explained. The simple model misses the slim copper pins by more than 10% at 4 of 19 flows. Solved in 3D, with conduction inside the copper, the same pins land within 9% of the measurement at three flows. That is a narrow pass. A finer mesh moved the result at the highest flow further from the measurement, and the 3D model falls 45% from the lowest flow to the highest where the measurement falls 53%. Wide pins, where the misses reach 40%, have not been solved in 3D. At the highest flow the simple model's own answer also moves with the mesh, so there may be no steady flow to find.</p>
+  <p>Would pins change the pick? On the 1 kW plate, the slim pins in 3D read 22.4 mK/W at 0.92 kPa. The best straight fins at that pressure drop read 21.8, which is too close to call. If a shop can't cut gaps and fins finer than 0.5 mm, the pins read 14% lower than straight fins at the same pressure drop.</p>
+  <p><b>Split flow.</b> The coolant enters across the middle and leaves at both ends. The plate tested has fine gaps and a small heater, so it is the closest to the pick, and it is one that failed: split flow read 4 to 13% high. Its paper gives the base as 0.7 mm in a table and 0.07 mm in the text. The table value is used here, because 0.07 mm could not carry these fins. With 0.07 mm every point would land inside 10%, and three of the nine plates would pass.</p>
+  </details>
+  <details><summary>How the solvers were checked</summary>
+  <p>A 1D model rates 5,606 fin shapes at the rated flow. 2D CFD of the channel cross-section then solves them, best first, until no fin left could win (474 solved). A plate model adds the heat source, the interface material and the coolant warming up.</p>
+  <p>The CFD of the cross-section matches a separate finite-volume code to within 0.1%, and a 3D OpenFOAM model, on the new fins and on two of the first study's designs, to within 0.3% on resistance and 0.7% on pressure drop. Meshes twice as fine change the fins by 0.002% and the plate by 0.20%. The 1D model is looser: its fin conductance reads 17% high, so it only decides which fins to solve first. That shows the equations are solved correctly. Only the measured plates test whether they describe a real one.</p>
+  <p>With even heat over the whole plate, reversing changes nothing: the hottest point is 59.7 °C both ways.</p>
+  </details>
+  <details><summary>How it was built, and what went wrong along the way</summary>
+  <p>I set the direction and the requirements and accepted the assumptions. AI coding agents did the research, wrote the code and ran the studies. The pipeline itself is deterministic and calls no language model. Every input, its source and the strongest objection to it are in the <a href="https://github.com/riccardovietri/thermal-design-loop/blob/main/docs/ASSUMPTIONS.md">assumptions register</a>.</p>
   <ul>
-    <li><b>The first problem was too easy.</b> The <a href="https://github.com/riccardovietri/thermal-design-loop/blob/main/docs/first-study.md">first study</a> heated a 60 × 60 mm plate evenly and left out the interface material. It picked 0.39 mm gaps, and then compared fin shapes whose differences were smaller than the models' own error. I replaced it with the problem on this page. There, those fins read 21.2 mK/W. The new pick is 27% lower, for 3 times the fin pressure drop.</li>
+    <li><b>The first problem was too easy.</b> The first study heated a 60 × 60 mm plate evenly and left out the interface material. It picked 0.39 mm gaps, and then compared fin shapes whose differences were smaller than the models' own error. I replaced it with the problem on this page. There, those fins read 21.2 mK/W. The new pick is 27% lower, for 3 times the fin pressure drop.</li>
     <li><b>Points were missing from the comparison.</b> An adversarial review found 22 visible markers that the first reading of the published plots had skipped. With them in, the count fell from three plates passing to two.</li>
     <li><b>A simpler model gave the wrong winner.</b> In the first study a 2D view from above put round pins ahead of straight fins. In 3D the lead went away.</li>
   </ul>
+  <p>The quick 1D version of this model is packaged for AI assistants as <a href="https://github.com/riccardovietri/thermal-mcp-server">thermal-mcp-server</a>.</p>
+  </details>
 
-  <h2>What was checked</h2>
-  <p>The solvers agree with each other. The CFD of the cross-section matches a separate finite-volume code to within 0.1%, and a 3D OpenFOAM model, on the new fins and on two of the first study's designs, to within 0.3% on resistance and 0.7% on pressure drop. Meshes twice as fine change the fins by 0.002% and the plate by 0.20%. The 1D model is looser: its fin conductance reads 17% high, so it only decides which fins to solve first.</p>
-  <p>That shows the equations are solved correctly. Only the measured plates test whether they describe a real one.</p>
-
-  <h2>Still open</h2>
-  <ul>
-    <li>A measured plate with gaps as fine as the pick's, glycol and a chip-size heater, with every dimension published. None has been found yet.</li>
-    <li>Ports, manifolds and uneven flow between channels. They are not modeled, so there is no pressure drop here for a whole plate.</li>
-    <li>The flow reversal, measured: temperature maps in both directions at the same flow and heat.</li>
-    <li>The wide pins in 3D.</li>
-  </ul>
-
-  <h2>How it was built</h2>
-  <p>I set the direction and the requirements and accepted the assumptions. AI coding agents did the research, wrote the code and ran the studies. The pipeline itself is deterministic and calls no language model. Every input, its source and the strongest objection to it are in the <a href="https://github.com/riccardovietri/thermal-design-loop/blob/main/docs/ASSUMPTIONS.md">assumptions register</a>. The quick 1D version of this model is packaged for AI assistants as <a href="https://github.com/riccardovietri/thermal-mcp-server">thermal-mcp-server</a>.</p>
-
-  <hr>
   <h2>References</h2>
   <ol class="small">
     <li>I. Pinkus et al., <a href="https://doi.org/10.1016/j.ijheatmasstransfer.2025.128080">Int. J. Heat Mass Transfer 256, 128080</a>, 2026. Eight of its twelve plates are used. The four printed aluminum ones are left out, because the authors report rough surfaces and poor dimensions.</li>
@@ -163,6 +174,7 @@ hr { border: 0; border-top: 1px solid var(--rule); width: 100%; margin: 26px 0 0
   </ol>
   <p class="small">Points were read off the published plots and are listed, with every input, in the <a href="https://github.com/riccardovietri/thermal-design-loop/blob/main/validation/measured_plates_data.json">data file</a>. Sources for the problem and the targets are in the assumptions register, rows N1 to N16.</p>
 </article>
-
+<script src="js/maps.js"></script>
+<script src="js/plate3d.js"></script>
 </body>
 </html>

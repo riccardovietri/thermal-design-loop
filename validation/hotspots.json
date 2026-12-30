@@ -11,6 +11,30 @@
    "finer_grid_k": 0.0073
   }
  },
+ "chip": {
+  "forward": {
+   "hottest_c": 70.806,
+   "sensor_c": 61.1976,
+   "finer_grid_k": 0.0063
+  },
+  "reverse": {
+   "hottest_c": 70.806,
+   "sensor_c": 61.1976,
+   "finer_grid_k": 0.0063
+  }
+ },
+ "memory": {
+  "forward": {
+   "hottest_c": 76.8998,
+   "sensor_c": 66.2602,
+   "finer_grid_k": -0.001
+  },
+  "reverse": {
+   "hottest_c": 76.8998,
+   "sensor_c": 66.2602,
+   "finer_grid_k": -0.001
+  }
+ },
  "pair": {
   "forward": {
    "hottest_c": 72.2762,

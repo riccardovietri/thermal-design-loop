@@ -145,32 +145,56 @@ def plot_maps(study: dict, maps: dict, out: Path) -> None:
     ps.save(fig, out)
 
 
-def plot_loop(study: dict, maps: dict, out: Path) -> None:
-    """How the two views connect: the hottest point of the best fins at each pressure limit, and the full map behind the pick's dot."""
-    fig, (a, b) = ps.figure(4.3, 1, 2, gridspec_kw={"width_ratios": [1, 1]})
-    side, old, watts = study["plates"]["side"], study["plates"]["earlier"], study["problem"]["heat_load_w"]
-    a.plot([r["side"]["fin_dp_pa"] / 1e3 for r in study["front"]], [watts * r["side"]["cases"]["even"]["hottest"] for r in study["front"]], color=ps.BLUE)
-    a.axvline(study["problem"]["fin_dp_pa"] / 1e3, color=ps.INK, lw=1, ls=":")
-    for q, mark, color, name, dy in ((side, "o", ps.BLUE, "The pick", -20), (old, "s", ps.MUTED, "First study", 16)):
-        x, y = q["fin_dp_pa"] / 1e3, watts * q["cases"]["even"]["hottest"]
-        a.plot(x, y, mark, color=color, ms=9, mec="white", mew=1.5, zorder=5)
-        a.annotate(f"{name}, {y:.1f} °C", (x, y), xytext=(0, dy), textcoords="offset points", ha="center", va="center", color=color, fontsize=ps.SMALL,
-                   bbox={"fc": "white", "ec": "none", "pad": 1})
+def _section(ax, fins: dict, title: str, note: str, strong: bool) -> None:
+    """Fins of one design seen along the flow, 2 mm wide and to scale: copper, with coolant between."""
+    from matplotlib.patches import Rectangle
+    gap, fin, height, wide, base = (*(fins[k] * 1e3 for k in ("gap_m", "fin_m", "height_m")), 2.0, 0.5)
+    ax.add_patch(Rectangle((0, base), wide, height, color="#bfdbfe", lw=0))
+    ax.add_patch(Rectangle((0, 0), wide, base, color=ps.COPPER, lw=0))
+    x = gap / 2
+    while x < wide:
+        ax.add_patch(Rectangle((x, base), min(fin, wide - x), height, color=ps.COPPER, lw=0))
+        x += gap + fin
+    ax.set(xlim=(0, wide), ylim=(0, 4.5), aspect="equal", xticks=[], yticks=[])
+    ax.set_title(title, fontsize=11.5, fontweight="bold" if strong else "normal", color=ps.BLUE if strong else ps.INK)
+    ax.set_xlabel(note, fontsize=ps.SMALL, color=ps.INK, linespacing=1.5)
+    ps.no_grid(ax)
+    for spine in ax.spines.values():
+        spine.set_visible(False)
+
+
+def plot_choice(study: dict, screened: tuple, out: Path) -> None:
+    """Every fin shape tried, the best at each pressure limit, the pick, and what three of the best look like."""
+    inlet, watts, budget = study["problem"]["inlet_temp_c"], study["problem"]["heat_load_w"], study["problem"]["fin_dp_pa"] / 1e3
+    ps.apply()
+    fig = ps.plt.figure(figsize=(ps.WIDTH_IN, 4.7), constrained_layout=True)
+    grid = fig.add_gridspec(1, 4, width_ratios=[3.7, 1, 1, 1])
+    a = fig.add_subplot(grid[0])
+    dp, r = screened
+    a.axvspan(budget, 100, color="#f3f4f6", zorder=0)
+    a.plot(dp / 1e3, inlet + watts * r, ".", ms=2.6, color="#9ca3af", mew=0, alpha=0.75, zorder=1, rasterized=True)
+    best = [q["side"] for q in study["front"]]
+    temp = lambda q: inlet + watts * q["cases"]["even"]["hottest"]
+    a.plot([q["fin_dp_pa"] / 1e3 for q in best], [temp(q) for q in best], "-", color=ps.BLUE, lw=2.6, zorder=3)
+    pick = study["plates"]["side"]
+    x, y = pick["fin_dp_pa"] / 1e3, temp(pick)
+    a.plot(x, y, "o", color=ps.BLUE, ms=12, mec="white", mew=2, zorder=5)
     a.set_xscale("log")
-    a.set_xlim(0.8, 24)
-    ps.plain_log_ticks(a, 0.8, 24, ticks=(1, 2, 5, 10, 20))
-    a.set_ylim(0, 30)
-    a.set_box_aspect(1)
-    a.set(title="Many fins, one number each", xlabel="Pressure drop in the fins (kPa)", ylabel="Hottest point, above the inlet (°C)")
-    m = maps["even", "side"]
-    t = m["t"] + watts * side["cases"]["even"]["interface"]
-    c = b.contourf(MK * m["x"], MK * m["y"], t.T, levels=ps.field_levels(0, t.max()), cmap="inferno")
-    b.set(aspect="equal", title="One set of fins, the whole map", xlabel="Along the channels (mm)", ylabel="Across (mm)")
-    b.annotate("hottest", (MK * m["x"][-1], 0), xytext=(-46, 0), textcoords="offset points", va="center", fontsize=ps.SMALL, color="black",
-               arrowprops={"arrowstyle": "-|>", "color": "black"})
-    ps.no_grid(b)
-    ps.colorbar(fig, c, b, "Above the inlet (°C)", 0, t.max(), shrink=0.8)
-    ps.save(fig, out)
+    a.set(xlim=(0.4, 100), ylim=(50, 100), xlabel="Pressure drop in the fins (kPa)", ylabel="Hottest point at 1 kW (°C)")
+    ps.plain_log_ticks(a, 0.4, 100, ticks=(1, 2, 5, 10, 20, 50))
+    a.text(budget * 1.12, 98, "over the 5 kPa\nallowed", va="top", fontsize=ps.SMALL, color=ps.MUTED)
+    a.annotate(f"the pick, {y:.1f} °C", (x, y), (x, 53.2), ha="left", color=ps.BLUE, fontsize=12, fontweight="bold",
+               arrowprops={"arrowstyle": "-", "color": ps.BLUE, "lw": 1.2, "shrinkB": 6})
+    a.annotate("best fins at\neach pressure", (best[0]["fin_dp_pa"] / 1e3, temp(best[0])), (0.46, 54.5), color=ps.BLUE, fontsize=ps.SMALL,
+               arrowprops={"arrowstyle": "-", "color": ps.BLUE, "lw": 1.2})
+    a.text(0.46, 98, f"{study['n_screened']:,} fin shapes,\none dot each", va="top", color=ps.INK, fontsize=ps.SMALL)
+    at = {q["limit_kpa"]: q["side"] for q in study["front"]}
+    for k, (limit, strong) in enumerate(((1, False), (5, True), (20, False))):
+        q = at[limit]
+        f = q["fins"]
+        _section(fig.add_subplot(grid[k + 1]), f, "The pick" if strong else f"At {limit} kPa",
+                 f"{temp(q):.1f} °C\n{MK * f['gap_m']:.2f} mm gaps\n{MK * f['fin_m']:.2f} mm fins\n{MK * f['height_m']:.2f} mm tall", strong)
+    ps.save(fig, out, trim=True)
 
 
 def summary(study: dict) -> str:
@@ -281,11 +305,11 @@ def scoreboard(study: dict) -> list[str]:
             f"{get(same, 'even', 'centre') - get(side, 'even', 'centre'):+.1f}, hottest point {get(same, 'even', 'hottest') - get(side, 'even', 'hottest'):+.1f} mK/W |"]
 
 
-def write(study: dict, maps: dict, out: Path) -> None:
+def write(study: dict, maps: dict, screened: tuple, out: Path) -> None:
     plot_front(study, out / "front.png")
     plot_changes(study, out / "changes.png")
     plot_maps(study, maps, out / "maps.png")
-    plot_loop(study, maps, out / "loop.png")
+    plot_choice(study, screened, out / "choice.png")
     (out / "summary.md").write_text(summary(study))
 
 

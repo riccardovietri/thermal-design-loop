@@ -1,4 +1,4 @@
-"""Published text (README.md, docs/first-study.md, docs/index.html, the heated-width row of docs/ASSUMPTIONS.md) against the committed results.
+"""Published text (README.md, docs/notes/first-study.md, docs/index.html, the heated-width row of docs/ASSUMPTIONS.md) against the committed results.
 
 Every expected number is derived from the committed results files (or, for the screen counts, from re-running the analytic
 1D screen on the committed requirements file, as `run_study.py --plot-only` does). Nothing the study produces is hard-coded
@@ -25,10 +25,10 @@ from validation.level1_conjugate import GATE_PCT
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "examples" / "output"
-TEXT = {"README.md": ROOT / "README.md", "docs/first-study.md": ROOT / "docs" / "first-study.md", "docs/index.html": ROOT / "docs" / "index.html",
+TEXT = {"README.md": ROOT / "README.md", "docs/notes/first-study.md": ROOT / "docs" / "notes" / "first-study.md", "docs/index.html": ROOT / "docs" / "index.html",
         "docs/ASSUMPTIONS.md": ROOT / "docs" / "ASSUMPTIONS.md"}
-PUBLISHED = ("README.md", "docs/first-study.md", "docs/index.html")
-FIRST_STUDY = ("docs/first-study.md",)  # the page about the 60 x 60 mm study; the other two are about the representative plate
+PUBLISHED = ("README.md", "docs/notes/first-study.md", "docs/index.html")
+FIRST_STUDY = ("docs/notes/first-study.md",)  # the page about the 60 x 60 mm study; the other two are about the representative plate
 OTHER_BASE_MM = 0.07  # Radmard et al. give the split-flow base as 0.7 mm in a table (used) and 0.07 mm in the text (docs/ASSUMPTIONS.md)
 SUPERSEDED = ("14.93", "672", "258")  # values of earlier studies that must not reappear in the published text
 
@@ -442,6 +442,16 @@ def split_other_base():
     return [measured_plates.split(q, flow) / r - 1 for flow, r in p["measured_lpm_mk_per_w"]]
 
 
+def best_at(c, limit_kpa):
+    """Hottest point in deg C of the best fins inside one pressure limit, even heat."""
+    row = next(r for r in c["plate"]["front"] if r["limit_kpa"] == limit_kpa)
+    return c["plate"]["problem"]["inlet_temp_c"] + c["plate"]["problem"]["heat_load_w"] * row["side"]["cases"]["even"]["hottest"]
+
+
+def hot(c, load, direction="forward"):
+    return c["hot"][load][direction]["hottest_c"]
+
+
 def pins_plate(c, name, case="even"):
     return c["pins_on_plate"][name]["cases"][case]["centre"] * 1e3
 
@@ -452,8 +462,6 @@ I = "docs/index.html"
 PLATE_CLAIMS = [
     ("plate table, first study's fins", {I: 1}, r"^First study's fins, side to side" + ROW, plate_row("earlier")),
     ("plate table, the pick", {I: 1}, r"^\**The pick, side to side\**" + ROW, plate_row("side")),
-    ("plate, limits shown", {I: 1}, r"at every pressure limit from {N} to {N} kPa",
-     lambda c, g: [c["plate"]["front"][0]["limit_kpa"], c["plate"]["front"][-1]["limit_kpa"]]),
     ("plate, flat range", {I: 1}, r"From {N} to {N} kPa the best fins read within {N}% of the pick under both heaters",
      lambda c, g: plate_flat(c)[0] + [10]),
     ("plate, fins in the flat range", {I: 1}, r"Those gaps run from {N} to {N} mm", lambda c, g: plate_flat(c)[1]),
@@ -471,7 +479,7 @@ PLATE_CLAIMS = [
     ("plate, modelling detail", {I: 1}, r"in place of CFD changes the answer by {N}, and allowing for developing flow by {N}\.",
      lambda c, g: [abs(c["plate"]["model"][k]) * 1e3 for k in ("screen_instead_of_cfd", "developing_flow")]),
     ("first study, plate size", {I: 1}, r"a {N} × {N} mm plate", lambda c, g: [c["req"].footprint_width_m * 1e3, c["req"].flow_length_m * 1e3]),
-    ("plate, designs screened and solved", {"README.md": 1, I: 1}, r"rates {N} fin shapes .{{0,160}} could win \({N} solved\)",
+    ("plate, designs screened and solved", {I: 1}, r"rates {N} fin shapes .{{0,160}} could win \({N} solved\)",
      lambda c, g: [c["plate"]["n_screened"], c["plate"]["n_solved"]]),
     ("solver agreement", {I: 1}, r"finite-volume code to within {N}%, and a 3D OpenFOAM model, on the new fins and on two of the first study's "
      r"designs, to within {N}% on resistance and {N}% on pressure drop", lambda c, g: [GATE_PCT] + [max(b) for b in zip(l3_straight_bounds(c), l3_plate_bounds(c))]),
@@ -487,7 +495,6 @@ PLATE_CLAIMS = [
      lambda c, g: [worst(c, "straight") if x else None for x in g]),
     ("measured, the largest miss", {"README.md": 1, I: 2}, r"(?:missed by up to|where the misses reach) {N}%", lambda c, g: [worst(c, "")]),
     ("measured, the limit", {I: 1}, r"every measured point within {N}%", lambda c, g: [100 * measured_plates.DATA["limit"]]),
-    ("measured, the limit in the figure", {I: 2}, r"(?:Green is within|fall inside the) {N}%", lambda c, g: [100 * measured_plates.DATA["limit"]]),
     ("measured, how they differ from the pick", {"README.md": 1, I: 1}, r"(?:straight fins that passed have|gaps of) {N} mm (?:gaps and ran on water\. The pick has|instead of) {N}\b",
      lambda c, g: [shape_of("straight, copper")["gap"], plate_fins(c, "side")[0]]),
     ("measured, lowest flow", {I: 1}, r"Points below about {N} L/min were left out", lambda c, g: [measured_plates.DATA["lowest_flow_lpm"]]),
@@ -499,13 +506,26 @@ PLATE_CLAIMS = [
         c["measured"]["slim pins, copper"]["points"] - c["measured"]["slim pins, copper"]["inside"], c["measured"]["slim pins, copper"]["points"]]),
     ("measured, split flow and the base thickness", {I: 1}, r"gives the base as {N} mm in a table and {N} mm in the text\. The table value is used here, because {N} mm could not carry these fins\. With {N} mm every point would land inside {N}%",
      lambda c, g: [shape_of("split flow, copper")["base"], OTHER_BASE_MM, OTHER_BASE_MM, OTHER_BASE_MM, 100 * measured_plates.DATA["limit"]]),
-    # one plate, two sources (validation/hotspots.py)
-    ("reversal, the change", {"README.md": 1, I: 1}, r"makes the hottest point about {N} °C hotter and the center sensor about {N} °C cooler", lambda c, g: [
+    ("measured, the limit in the main text", {I: 1}, r"a plate had to be within {N}% at every flow", lambda c, g: [100 * measured_plates.DATA["limit"]]),
+    ("results strip, errors", {I: 1}, r"Within {N}%, or off by {N}%", lambda c, g: [worst(c, "straight"), worst(c, "")]),
+    # every fin shape and the curve, in deg C (examples/output/plate_1kw)
+    ("fins screened", {"README.md": 1, I: 3}, r"(?:screened )?{N} fin(?:s, one pick| shapes)", lambda c, g: [c["plate"]["n_screened"]]),
+    ("the pick in the figure", {"README.md": 1, I: 1}, r"[Tt]he pick (?:sits )?at {N} °C", lambda c, g: [best_at(c, 5)]),
+    ("curve, limits drawn to scale", {I: 1}, r"the best fins at {N} kPa, at the pick and at {N} kPa", lambda c, g: [c["plate"]["front"][k]["limit_kpa"] for k in (0, -1)]),
+    ("curve, what more pressure buys", {I: 1}, r"Going from {N} to {N} kPa buys about {N} °C\. Going on to {N} kPa buys only about {N} °C more", lambda c, g: [
+        1, 5, best_at(c, 1) - best_at(c, 5), 20, best_at(c, 5) - best_at(c, 20)]),
+    # one plate, four heat layouts (validation/hotspots.py)
+    ("layouts, the range", {I: 1}, r"{N} to {N} °C Same 1 kW", lambda c, g: [hot(c, "even"), hot(c, "pair", "reverse")]),
+    ("layouts, the range in the README", {"README.md": 1}, r"the hottest point goes from {N} to {N} °C", lambda c, g: [hot(c, "even"), hot(c, "memory")]),
+    ("layouts, each one", {I: 1}, r"evenly reaches {N} °C, one 35 mm chip {N} °C, two chips {N} °C, and a processor with four memory blocks {N} °C",
+     lambda c, g: [hot(c, k) for k in ("even", "chip", "pair", "memory")]),
+    ("layouts, the same number twice", {I: 1}, r"The {N} °C on the left is the blue dot in the figure above", lambda c, g: [hot(c, "even")]),
+    ("layouts, the cost", {I: 1}, r"Concentrating the heat costs up to {N} °C", lambda c, g: [hot(c, "memory") - hot(c, "even")]),
+    ("layouts, color scale", {I: 1}, r"{N} °C {N} °C The picked plate", lambda c, g: list(hotspots.SCALE)),
+    ("reversal, the change", {I: 1}, r"makes the hottest point about {N} °C hotter and the center sensor about {N} °C cooler", lambda c, g: [
         c["hot"]["pair"]["reverse"]["hottest_c"] - c["hot"]["pair"]["forward"]["hottest_c"], c["hot"]["pair"]["forward"]["sensor_c"] - c["hot"]["pair"]["reverse"]["sensor_c"]]),
-    ("reversal, the four readings", {I: 1}, r"meets the {N} W source first the hottest point is {N} °C and the center sensor reads {N} °C\. Reversed, the hottest point is {N} °C and the "
+    ("reversal, the four readings", {I: 1}, r"meets the {N} W chip first the hottest point is {N} °C and the center sensor reads {N} °C\. Reversed, the hottest point is {N} °C and the "
      r"sensor reads {N} °C", lambda c, g: [hotspots.LOADS["pair"][0][4]] + [c["hot"]["pair"][d][k] for d in ("forward", "reverse") for k in ("hottest_c", "sensor_c")]),
-    ("reversal, the sources", {I: 1}, r"one at {N} W and one at {N} W", lambda c, g: [r[4] for r in hotspots.LOADS["pair"]]),
-    ("reversal, why", {I: 1}, r"heat from the {N} W source instead of the {N} W one", lambda c, g: [r[4] for r in hotspots.LOADS["pair"]][::-1]),
     ("reversal, even heat", {I: 1}, r"reversing changes nothing: the hottest point is {N} °C both ways", lambda c, g: [c["hot"]["even"][d]["hottest_c"] for d in ("reverse",)]),
     ("measured, split flow in the introduction", {I: 1}, r"split flow read {N} to {N}% high", lambda c, g: ranges(c, "split flow", ("copper",))),
     ("measured, the fins' own part", {I: 1}, r"the model reads {N}% low on the copper plate at the lowest flow and within {N}% at the highest",
@@ -533,7 +553,7 @@ PLATE_CLAIMS = [
 
 
 # ---------------------------------------------------------------- claims
-R, F, I, A = "README.md", "docs/first-study.md", "docs/index.html", "docs/ASSUMPTIONS.md"
+R, F, I, A = "README.md", "docs/notes/first-study.md", "docs/index.html", "docs/ASSUMPTIONS.md"
 TXT = r"([A-Za-z][A-Za-z ]*[A-Za-z])"  # a word or phrase captured for comparison, e.g. a walk-table action
 
 # (label, {file: exact number of occurrences}, pattern, builder(c, captured) -> expected values).
@@ -805,6 +825,9 @@ def _geometry_row_failures(docs: dict, c) -> list[str]:
 # context; every numeric token inside a match is accepted.
 NOT_RESULTS = [
     (r"1D|2D|3D", "model names"),
+    (r"(?<=[ .])[123]\. (?=Which fins keep|Where does it get|Does the model match)|### [123]\. (?=It )", "section numbers"),
+    (r"cropped at 100 °C and 100 kPa", "the figure's axes"),
+    (r"one 35 mm chip", "name of the 35.3 mm layout"),
     (r"1 mK/W is 1 °C at 1 kW", "meaning of the unit, arithmetic"),
     (r"found 22 visible markers", "count of a past correction (docs/notes/build-log.md, 2026-12-25)"),
     (r"\[\d+(?:, \d+)*\]", "citation numbers"),
@@ -890,9 +913,12 @@ def _wrong(c, metal) -> bool:
 # Verdicts given in words: the sentence has to be there, and the results have to say the same.
 VERDICTS = [
     (I, "It was not a blind test.", lambda c: True),
-    (I, "Two passed, the two with straight fins.", lambda c: _passed(c) == {"straight, copper", "straight, copper-tungsten"}),
-    (I, "The other seven did not pass.", lambda c: len(c["measured"]) - len(_passed(c)) == 7),
-    (I, "and it is one that failed.", lambda c: c["measured"]["split flow, copper"]["verdict"] == "fail"),
+    (I, "Two of the nine passed.", lambda c: len(c["measured"]) == 9 and _passed(c) == {"straight, copper", "straight, copper-tungsten"}),
+    (I, "The same shapes in copper-tungsten gave the same verdicts, and a ninth plate with split flow missed too.", lambda c: "split flow, copper" not in _passed(c) and all(
+        (n in _passed(c)) == (n + "-tungsten" in _passed(c)) for n in c["measured"] if n.endswith(", copper") and n != "split flow, copper")),
+    (I, "Pins missed by up to 40%, mostly by reading too hot.", lambda c: sum(e > 0 for n, q in c["measured"].items() if "pins" in n for e in q["errors"] if abs(e) > 0.10) > (
+        0.8 * sum(abs(e) > 0.10 for n, q in c["measured"].items() if "pins" in n for e in q["errors"]))),
+    (I, "and it is one that failed", lambda c: c["measured"]["split flow, copper"]["verdict"] == "fail"),
     (I, "to put the fin shapes in the measured order. That failed.", lambda c: _wrong(c, "copper") and _wrong(c, "copper-tungsten")),
     (I, "every point would land inside 10%, and three of the nine plates would pass", lambda c: len(_passed(c)) == 2 and measured_plates.verdict(split_other_base()) == "pass"),
     (I, "With even heat over the whole plate, reversing changes nothing", lambda c: c["hot"]["even"]["forward"] == c["hot"]["even"]["reverse"]),
@@ -967,7 +993,7 @@ MUTATIONS = [
     ("case study, slim pins row", "docs/index.html", "-9.3 to +14.7%", "-9.3 to +9.7%"),
     ("case study, a sign lost", "docs/index.html", "-4.1 to +30.0%", "+4.1 to +30.0%"),
     ("case study, two rows swapped", "docs/index.html", "+20.7 to +39.4%", "-1.4 to +38.9%"),
-    ("case study, how many passed", "docs/index.html", "Two passed, the two with straight fins", "Three passed, two of them with straight fins"),
+    ("case study, how many passed", "docs/index.html", "Two of the nine passed", "Three of the nine passed"),
     ("case study, the order test", "docs/index.html", "That failed. In copper", "That passed. In copper"),
     ("case study, the closest plate", "docs/index.html", "it is one that failed", "it is one that passed"),
     ("case study, the fins' own error", "docs/index.html", "the model reads 17% low", "the model reads 7% low"),
@@ -984,45 +1010,49 @@ MUTATIONS = [
     ("case study, the limit moved", "docs/index.html", "every measured point within 10%", "every measured point within 15%"),
     ("case study, the failed order", "docs/index.html", "better than straight fins at 1.5, 2.5 and 3.5", "better than straight fins at 1.5, 2.0 and 3.5"),
     ("case study, lead of the slim pins", "docs/index.html", "the model gives 8%", "the model gives 18%"),
-    ("README, reversal", "README.md", "about 6 °C hotter", "about 3 °C hotter"),
+    ("README, layouts", "README.md", "from 59.7 to 76.9 °C", "from 59.7 to 79.6 °C"),
+    ("case study, layouts", "docs/index.html", "two chips 72.3 °C", "two chips 77.3 °C"),
+    ("case study, cost of concentrating", "docs/index.html", "costs up to 17 °C", "costs up to 27 °C"),
+    ("case study, more pressure", "docs/index.html", "buys only about 1 °C more", "buys only about 3 °C more"),
+    ("case study, results strip", "docs/index.html", "or off by 40%", "or off by 14%"),
     ("case study, reversal", "docs/index.html", "about 3 °C cooler", "about 3 °C hotter"),
     ("case study, sensor reading", "docs/index.html", "the sensor reads 52.6 °C", "the sensor reads 56.2 °C"),
     ("case study, the other base thickness", "docs/index.html", "With 0.07 mm every", "With 0.7 mm every"),
     ("case study, solved designs", "docs/index.html", "(474 solved)", "(447 solved)"),
-    ("first study hero R_th gains a leading digit", "docs/first-study.md", "**14.0 mK/W at 1.60 kPa**", "**114.0 mK/W at 1.60 kPa**"),
-    ("first study entrance margin 88.9%", "docs/first-study.md", "objective margin 8.9%", "objective margin 88.9%"),
-    ("first study second parity claim disagrees", "docs/first-study.md", "to 1.0% on average and 2.9% at worst", "to 1.0% on average and 3.9% at worst"),
-    ("first study entrance dP 1.627 kPa", "docs/first-study.md", "from 1.600 to 1.617 kPa", "from 1.600 to 1.627 kPa"),
-    ("first study entrance R_th 13.56 at two decimals", "docs/first-study.md", "from 14.05 to 13.66 mK/W", "from 14.05 to 13.56 mK/W"),
-    ("first study pin pitch 0.8 x 1.0 mm", "docs/first-study.md", "at 0.8 × 0.9 mm pitch", "at 0.8 × 1.0 mm pitch"),
-    ("first study screened count", "docs/first-study.md", "screens 4,485 fin geometries", "screens 4,486 fin geometries"),
-    ("first study hero screened count", "docs/first-study.md", "| **4,485** |", "| **4,486** |"),
-    ("first study hero parity worst", "docs/first-study.md", "**2.9%** worst", "**3.9%** worst"),
-    ("first study hero pin result", "docs/first-study.md", "**4.1% worse, 8.2% worse, 1.6% better**", "**4.1% worse, 6.2% worse, 1.6% better**"),
-    ("first study hero plan-view lead", "docs/first-study.md", "had pins 3–6% ahead", "had pins 3–7% ahead"),
-    ("first study hero columns swapped", "docs/first-study.md", "| Designs screened | Recommended design |", "| Recommended design | Designs screened |"),
-    ("first study CFD count in hero table", "docs/first-study.md", "over the 18 CFD designs", "over the 19 CFD designs"),
-    ("first study duct bound below the saved error", "docs/first-study.md", "Nu to within 0.008%", "Nu to within 0.007%"),
-    ("first study reference row R_th", "docs/first-study.md", "| 0.42 / 0.39 / 3.75 mm | 14.9 mK/W | 1.29 kPa |",
+    ("first study hero R_th gains a leading digit", "docs/notes/first-study.md", "**14.0 mK/W at 1.60 kPa**", "**114.0 mK/W at 1.60 kPa**"),
+    ("first study entrance margin 88.9%", "docs/notes/first-study.md", "objective margin 8.9%", "objective margin 88.9%"),
+    ("first study second parity claim disagrees", "docs/notes/first-study.md", "to 1.0% on average and 2.9% at worst", "to 1.0% on average and 3.9% at worst"),
+    ("first study entrance dP 1.627 kPa", "docs/notes/first-study.md", "from 1.600 to 1.617 kPa", "from 1.600 to 1.627 kPa"),
+    ("first study entrance R_th 13.56 at two decimals", "docs/notes/first-study.md", "from 14.05 to 13.66 mK/W", "from 14.05 to 13.56 mK/W"),
+    ("first study pin pitch 0.8 x 1.0 mm", "docs/notes/first-study.md", "at 0.8 × 0.9 mm pitch", "at 0.8 × 1.0 mm pitch"),
+    ("first study screened count", "docs/notes/first-study.md", "screens 4,485 fin geometries", "screens 4,486 fin geometries"),
+    ("first study hero screened count", "docs/notes/first-study.md", "| **4,485** |", "| **4,486** |"),
+    ("first study hero parity worst", "docs/notes/first-study.md", "**2.9%** worst", "**3.9%** worst"),
+    ("first study hero pin result", "docs/notes/first-study.md", "**4.1% worse, 8.2% worse, 1.6% better**", "**4.1% worse, 6.2% worse, 1.6% better**"),
+    ("first study hero plan-view lead", "docs/notes/first-study.md", "had pins 3–6% ahead", "had pins 3–7% ahead"),
+    ("first study hero columns swapped", "docs/notes/first-study.md", "| Designs screened | Recommended design |", "| Recommended design | Designs screened |"),
+    ("first study CFD count in hero table", "docs/notes/first-study.md", "over the 18 CFD designs", "over the 19 CFD designs"),
+    ("first study duct bound below the saved error", "docs/notes/first-study.md", "Nu to within 0.008%", "Nu to within 0.007%"),
+    ("first study reference row R_th", "docs/notes/first-study.md", "| 0.42 / 0.39 / 3.75 mm | 14.9 mK/W | 1.29 kPa |",
      "| 0.42 / 0.39 / 3.75 mm | 13.9 mK/W | 1.29 kPa |"),
-    ("first study 2.0 LPM flow sensitivity", "docs/first-study.md", "falls to 12.8 mK/W (52.8 °C)", "falls to 12.3 mK/W (52.8 °C)"),
-    ("first study plan-view straight pick", "docs/first-study.md", "(13.4 mK/W at 1.31 kPa)", "(13.4 mK/W at 1.21 kPa)"),
-    ("first study 3D pin difference", "docs/first-study.md", "4.1% worse, 8.2% worse and 1.6% better than straight fins,", "4.1% worse, 6.2% worse and 1.6% better than straight fins,"),
-    ("first study 3D straight agreement", "docs/first-study.md", "−0.54% and −0.49% on pressure drop", "−0.54% and −0.39% on pressure drop"),
+    ("first study 2.0 LPM flow sensitivity", "docs/notes/first-study.md", "falls to 12.8 mK/W (52.8 °C)", "falls to 12.3 mK/W (52.8 °C)"),
+    ("first study plan-view straight pick", "docs/notes/first-study.md", "(13.4 mK/W at 1.31 kPa)", "(13.4 mK/W at 1.21 kPa)"),
+    ("first study 3D pin difference", "docs/notes/first-study.md", "4.1% worse, 8.2% worse and 1.6% better than straight fins,", "4.1% worse, 6.2% worse and 1.6% better than straight fins,"),
+    ("first study 3D straight agreement", "docs/notes/first-study.md", "−0.54% and −0.49% on pressure drop", "−0.54% and −0.39% on pressure drop"),
     ("ASSUMPTIONS heated width", "docs/ASSUMPTIONS.md", "59.64 mm (77 × 0.775 mm)", "59.84 mm (77 × 0.775 mm)"),
     # second review round (Codex, 2026-11-18): its ten probes, then more of the same classes
-    ("probe: second parity maximum 9.9%", "docs/first-study.md", "to 1.0% on average and 2.9% at worst.", "to 1.0% on average and 9.9% at worst."),
-    ("probe: second parity unit K", "docs/first-study.md", "to 1.0% on average and 2.9% at worst.", "to 1.0% on average and 2.9 K at worst."),
-    ("probe: delete second parity sentence", "docs/first-study.md",
+    ("probe: second parity maximum 9.9%", "docs/notes/first-study.md", "to 1.0% on average and 2.9% at worst.", "to 1.0% on average and 9.9% at worst."),
+    ("probe: second parity unit K", "docs/notes/first-study.md", "to 1.0% on average and 2.9% at worst.", "to 1.0% on average and 2.9 K at worst."),
+    ("probe: delete second parity sentence", "docs/notes/first-study.md",
      "The 1D screen and the CFD agree on thermal resistance to 1.0% on average and 2.9% at worst.\n", ""),
-    ("probe: duct bound unit K", "docs/first-study.md", "Nu to within 0.008%", "Nu to within 0.008 K"),
-    ("probe: pin caption pitch", "docs/first-study.md", "0.4 mm diameter, 0.7 × 0.6 mm pitch", "0.4 mm diameter, 0.8 × 0.6 mm pitch"),
-    ("probe: solver tolerance in the first study", "docs/first-study.md", "5% on a limiting Nusselt number", "2% on a limiting Nusselt number"),
-    ("probe: parity average −1.0%", "docs/first-study.md", "to 1.0% on average and 2.9% at worst.", "to −1.0% on average and 2.9% at worst."),
-    ("finite-volume gate in the first study", "docs/first-study.md", "three cases, to within 0.1% on", "three cases, to within 0.01% on"),
-    ("f·Re tolerance in the first study", "docs/first-study.md", "(0.2% on f·Re,", "(0.1% on f·Re,"),
-    ("first study reference table row deleted", "docs/first-study.md", "| Lowest resistance within 5 kPa | 0.27 / 0.26 / 2.5 mm | 11.9 mK/W | 4.66 kPa |\n", ""),
-    ("first study new unchecked number", "docs/first-study.md", "Straight fins remain the recommendation.", "Straight fins remain the recommendation at 17.3 mK/W."),
+    ("probe: duct bound unit K", "docs/notes/first-study.md", "Nu to within 0.008%", "Nu to within 0.008 K"),
+    ("probe: pin caption pitch", "docs/notes/first-study.md", "0.4 mm diameter, 0.7 × 0.6 mm pitch", "0.4 mm diameter, 0.8 × 0.6 mm pitch"),
+    ("probe: solver tolerance in the first study", "docs/notes/first-study.md", "5% on a limiting Nusselt number", "2% on a limiting Nusselt number"),
+    ("probe: parity average −1.0%", "docs/notes/first-study.md", "to 1.0% on average and 2.9% at worst.", "to −1.0% on average and 2.9% at worst."),
+    ("finite-volume gate in the first study", "docs/notes/first-study.md", "three cases, to within 0.1% on", "three cases, to within 0.01% on"),
+    ("f·Re tolerance in the first study", "docs/notes/first-study.md", "(0.2% on f·Re,", "(0.1% on f·Re,"),
+    ("first study reference table row deleted", "docs/notes/first-study.md", "| Lowest resistance within 5 kPa | 0.27 / 0.26 / 2.5 mm | 11.9 mK/W | 4.66 kPa |\n", ""),
+    ("first study new unchecked number", "docs/notes/first-study.md", "Straight fins remain the recommendation.", "Straight fins remain the recommendation at 17.3 mK/W."),
     # the representative plate
     ("case study, centre and hottest swapped", "docs/index.html", "15.4 / 19.7", "19.7 / 15.4"),
     ("case study, flat range", "docs/index.html", "From 3 to 10 kPa the best fins", "From 3 to 20 kPa the best fins"),
@@ -1044,7 +1074,7 @@ def test_checks_catch_mutation(name, old, new):
 
 
 PRESENTATION_ONLY = [
-    ("first study table cells padded", "docs/first-study.md", "| 0.42 / 0.39 / 3.75 mm | 14.9 mK/W | 1.29 kPa |", "|  0.42 / 0.39 / 3.75 mm  |  14.9 mK/W |   1.29 kPa  |"),
+    ("first study table cells padded", "docs/notes/first-study.md", "| 0.42 / 0.39 / 3.75 mm | 14.9 mK/W | 1.29 kPa |", "|  0.42 / 0.39 / 3.75 mm  |  14.9 mK/W |   1.29 kPa  |"),
 ]
 
 
@@ -1057,7 +1087,7 @@ def test_presentation_changes_do_not_fail(name, old, new):
     assert not found, "\n".join(found)
 
 
-SOURCES = {"plate_loop.png": "examples/output/plate_1kw/loop.png", "plate_changes.png": "examples/output/plate_1kw/changes.png"}
+SOURCES = {"plate_choice.png": "examples/output/plate_1kw/choice.png", "plate_changes.png": "examples/output/plate_1kw/changes.png"}
 
 
 def test_index_images_are_current():
@@ -1074,7 +1104,7 @@ def test_index_images_exist():
     assert not missing, f"docs/index.html: referenced images missing from docs/: {missing}"
 
 
-@pytest.mark.parametrize("name", ["README.md", "docs/first-study.md"])
+@pytest.mark.parametrize("name", ["README.md", "docs/notes/first-study.md"])
 def test_links_inside_the_repository_exist(name):
     refs = re.findall(r"\]\((?!https?://|#)([^)#]+)[^)]*\)", TEXT[name].read_text())
     missing = [r for r in refs if not (TEXT[name].parent / r).exists()]

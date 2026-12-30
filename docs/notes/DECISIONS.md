@@ -105,7 +105,8 @@ Format: date — decision — why — alternatives rejected.
   against fins of 0.5 mm or more. Rejected: a pin sweep, because the layout with the most evidence behind it changes nothing.
 - 2026-12-25 — **The text says that agents did the work** (Riccardo). Why: the page spoke as if one person had run the studies. The direction, the requirements and the acceptance of the assumptions are Riccardo's.
 - 2026-12-29 — **Reproduce hotspot maps separately from the design search.** The single centred heater solver uses symmetry that the unequal loads break. Solve the full plate in `validation/hotspots.py`, check the two flow directions against an independent negligible-spreading limit, and preserve the original design choice. See H1 and H2.
-- 2026-12-29 — **One public page, led by the nine measured plates.** Riccardo asked for that lead and pointed out that the curve and the hotspot map come from the same loop. Why: the pressure curve, the hotspot map and the measured check are three views of one loop, and on separate pages
-  a newcomer could not see that. Rejected: a shorter standalone hotspot page.
-- 2026-12-29 — **The hotspot study keeps one uneven load and two flow directions.** Why: with even or symmetric heat the direction changes nothing, and split flow missed its measured plate, so maps of
-  it would say more than the model can support. Rejected: four loads in five routings.
+- 2026-12-29 — **One public page, told in pictures.** Riccardo asked for the measured plates to be prominent, pointed out that the curve and the hotspot map come from the same loop, and rejected a first
+  draft whose figures a newcomer could not read. Why: the measured result is in the first screen in words, and its figure comes after the reader has seen what a plate is. Rejected: opening with the
+  error chart, and a separate hotspot page.
+- 2026-12-29 — **The hotspot study keeps the four heat layouts, and reverses the flow only for the uneven one.** Why: the other three are symmetric along the flow, so reversing changes nothing. Split flow is
+  out because it missed its measured plate. Rejected: four layouts in five routings, and a first cut to the two-chip layout alone, which lost the point that concentrating heat matters most.

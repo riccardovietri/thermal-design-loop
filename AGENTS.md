@@ -58,10 +58,11 @@ Instructions for any coding agent (or person) picking this project up cold.
   first (about 6 min). A plate that fails is a result. Do not tune a model to it.
 - `uv run python validation/level3_diamond_pins.py` judges the slim diamond pins in 3D against their measurement (seconds); `--run` solves both meshes in Docker (about 45 min).
   `uv run python -m level3.pins_on_plate` sets the same pins beside straight fins on the 1 kW plate; `--run` solves again (Docker, a few minutes).
-- `uv run python -m validation.hotspots` solves the picked fins with two uneven sources, coolant from either side (seconds), and compares with the saved numbers; `--write` saves them and
-  redraws `docs/img/hotspot_reversal.png`.
-- `docs/index.html` is the one public page, served from `docs/`. It holds copies of `loop.png` and `changes.png` from `examples/output/plate_1kw/`; copy them again after a new run.
-  `docs/hotspots/` only redirects old links to it. Use US spelling in public text.
+- `uv run python -m validation.hotspots` solves the picked fins under four heat layouts, coolant from either side (seconds), and compares with the saved numbers; `--write` saves them,
+  redraws `heat_layouts.png` and `hotspot_reversal.png` in `docs/img/`, and writes `docs/js/maps.js`, the maps behind the 3D view (`docs/js/plate3d.js`).
+- `docs/index.html` is the one public page, served from `docs/`. `plate_choice.png` and `plate_changes.png` in `docs/img/` are copies of `choice.png` and
+  `changes.png` from `examples/output/plate_1kw/`; copy them again after a new run.
+  `docs/hotspots/` only redirects old links to it. Use US spelling in public text. A figure has to make sense to someone who has never seen the project: say in words on the figure what each mark is.
 - Figures share one style, `tools/plotstyle.py` (8 in wide, 200 dpi, text ≥ 10 pt so it stays legible at 700 px). Titles are one
   short line; conditions and caveats go in the markdown caption next to the figure.
 - `uv run python -m level2.sweep` — slot-jet mesh study, the 18-case sweep at rated flow and the comparison plot with fins, 10–20 minutes.
@@ -87,7 +88,7 @@ runs on this machine and repeats the committed 3D numbers.
 - External review (for example Codex, read-only) is optional input, not a merge gate. Use it when Riccardo asks for it, or for a
   change to physics, validation or selection logic where a second opinion is worth the time. Triage the findings, fix what is
   real, and stop after one round unless something major turns up.
-- Text that quotes results (README.md, docs/first-study.md, docs/index.html) must pass `tests/test_docs_consistency.py`; add a check there when
+- Text that quotes results (README.md, docs/notes/first-study.md, docs/index.html) must pass `tests/test_docs_consistency.py`; add a check there when
   a new number is quoted.
 
 ## Review guidelines

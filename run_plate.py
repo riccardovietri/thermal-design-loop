@@ -15,6 +15,7 @@ from concurrent.futures import ProcessPoolExecutor
 from dataclasses import asdict, dataclass, replace
 from pathlib import Path
 
+import numpy as np
 import yaml
 
 from tools import plate_report
@@ -342,6 +343,16 @@ def run_study(config: Path, runs_dir: Path | None = None, jobs: int = 4) -> dict
             "checks": checks(cfg, fluid, chosen, solved, runs)}
 
 
+def screened(cfg: Config, fluid: Fluid) -> tuple[np.ndarray, np.ndarray]:
+    """Fin pressure drop (Pa) and hottest point under even heat (K/W) of every screened design, from the 1D values. The plate only sees a
+    design through its h_eff, so it is solved at 30 values and read in between."""
+    rows = fins(cfg.problem, cfg.limits, fluid)
+    h = np.array([r["h_eff_1d"] for r in rows])
+    at = np.geomspace(h.min(), h.max(), 30)
+    hottest = [case(cfg, fluid, cfg.sources["even"], "side", x)["hottest"] for x in at]
+    return np.array([r["dp_side_1d"] for r in rows]), np.interp(np.log(h), np.log(at), hottest)
+
+
 def temperature_maps(cfg: Config, fluid: Fluid, h_eff_w_m2k: float) -> dict:
     """Heated-side copper temperature above the inlet (K, interface not included) for each source and flow path."""
     p, out = cfg.problem, {}
@@ -368,7 +379,7 @@ def main(argv=None) -> int:
     fluid = fluid_props(cfg.problem.coolant, cfg.problem.inlet_temp_c)
     if changed := changed_inputs(study, inputs(cfg, fluid)):
         raise SystemExit(f"{results} was solved with other inputs ({', '.join(changed)}). Run without --plot-only.")
-    plate_report.write(study, temperature_maps(cfg, fluid, study["plates"]["side"]["fins"]["h_eff_w_m2k"]), a.out)
+    plate_report.write(study, temperature_maps(cfg, fluid, study["plates"]["side"]["fins"]["h_eff_w_m2k"]), screened(cfg, fluid), a.out)
     failed = [c["check"] for c in study["checks"] if not c["pass"]]
     print("\n".join(["Failed checks:", *failed]) if failed else f"All {len(study['checks'])} checks pass. Report: {a.out / 'summary.md'}")
     return 1 if failed else 0

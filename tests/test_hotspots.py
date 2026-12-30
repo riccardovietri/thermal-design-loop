@@ -32,10 +32,27 @@ def test_two_heaters_without_spreading(direction):
 
 
 @RUNS
-def test_even_heat_gives_the_plate_study_answer(direction):
-    # tools/plate.py solves half the plate on its own grid. For even heat the hottest point has to be the one on the pressure curve.
-    even = hs.PICK["cases"]["even"]
-    assert hs.run("even", direction)["hottest_c"] - hs.P["inlet_temp_c"] == pytest.approx(hs.P["heat_load_w"] * even["hottest"], abs=0.05)
+@pytest.mark.parametrize("source", ["even", "chip"])
+def test_square_heaters_give_the_plate_study_answer(source, direction):
+    # tools/plate.py solves half the plate on its own grid. For its two heaters the hottest point has to be the one it found.
+    expected = hs.P["heat_load_w"] * hs.PICK["cases"][source]["hottest"]
+    assert hs.run(source, direction)["hottest_c"] - hs.P["inlet_temp_c"] == pytest.approx(expected, abs=0.05)
+
+
+def test_heat_flux_by_hand():
+    # 1000 W over 25 cm2, and 800 W over 2.5 x 3 cm.
+    assert hs.flux("even") == pytest.approx(40) and hs.flux("memory") == pytest.approx(800 / 7.5)
+    assert all(sum(r[4] for r in load) == 1000 for load in hs.LOADS.values())
+
+
+def test_the_3d_view_shows_the_saved_numbers():
+    saved = json.loads(hs.OUT.read_text())
+    maps = json.loads(hs.MAPS.read_text().split("const MAPS = ")[1].rstrip().rstrip(";"))
+    assert set(maps) == {*saved, "pair_reversed"}
+    for name, m in maps.items():
+        load, direction = (name.removesuffix("_reversed"), hs.REVERSE if name.endswith("_reversed") else hs.FORWARD)
+        assert m["hottest"] == pytest.approx(saved[load][direction]["hottest_c"], abs=0.006)
+        assert max(t for row in m["t"] for t in row if t is not None) == pytest.approx(m["hottest"], abs=0.06)
 
 
 def test_saved_numbers_are_current_and_settled():

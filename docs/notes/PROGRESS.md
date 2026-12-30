@@ -1,14 +1,14 @@
 # PROGRESS
 
 ## Resume here
-**2026-12-29.** The public page is one case study, `docs/index.html`, built around one loop and three questions: which fins, where does it get hot, can I trust it. It leads with the nine
-measured plates. The separate hotspot pages now redirect into it, and the hotspot study is cut to two sources with the coolant from either side (`validation/hotspots.py`). The README is a short
-front door, and the working notes are in `docs/notes/`. No study result changed. The next thing worth solving is one wide-pin layout in 3D at a low and a high flow, to learn why those plates miss
-by up to 40%. It would not change the pick.
+**2026-12-29.** The public page is one case study, `docs/index.html`, built on pictures: a 3D view of the plate under four heat layouts, all 5,606 fin shapes with the pick, the heat layouts side
+by side, and the model against measured plates. The engineering detail is folded at the bottom. The separate hotspot pages redirect into it, and the README shows the same pictures. The first study is
+in `docs/notes/first-study.md` and is not linked from the front. No study result changed. The next thing worth solving is one wide-pin layout in 3D at a low and a high flow, to learn why those
+plates miss by up to 40%. It would not change the pick.
 
 **State on 2026-12-25: the design problem has been replaced.** Riccardo judged the 60 × 60 mm problem unrealistic and accepted a new set of assumptions
 (SPEC Amendment 5, ASSUMPTIONS N1 to N16). `run_plate.py` solves it and `examples/output/plate_1kw/summary.md` has the results. The older README
-text is in `docs/first-study.md`.
+text is in `docs/notes/first-study.md`.
 
 - **Measured plates** (`validation/measured_plates.py`, ASSUMPTIONS C1 to C8): nine published plates, nothing fitted, every point within 10% or the plate fails. **Two pass, both with the same
   0.5 mm straight fins, in copper (-7.4 to -0.3%) and copper-tungsten (-5.1 to +3.1%).** All six pin plates and the split-flow plate fail. The readings were corrected on 2026-12-25 after a review found

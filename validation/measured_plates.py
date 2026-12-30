@@ -213,23 +213,54 @@ def solved_in_3d() -> list[dict]:
              "inside": sum(abs(x) <= DATA["limit"] for x in e), "verdict": v["verdict"]}]
 
 
-def plot(rows: list[dict], path: Path = FIGURE) -> None:
-    """One line per plate: the error at every measured flow against the 10% band."""
-    fig, ax = ps.figure(4.9)
-    ax.axvspan(-100 * DATA["limit"], 100 * DATA["limit"], color="#dcfce7", zorder=0)
-    ax.axvline(0, color=ps.MUTED, lw=1)
-    for y, row in enumerate(reversed(rows)):
-        e, ok = [100 * x for x in row["errors"]], row["verdict"] == "pass"
-        ax.plot([min(e), max(e)], [y, y], color=ps.FAINT, lw=5, solid_capstyle="round", zorder=2)
-        ax.plot(e, [y] * len(e), "o" if ok else "s", ms=5.5, color=ps.BLUE if ok else ps.ACCENT, mec="white", mew=0.7, zorder=3)
-        ax.annotate(f"{row['inside']} of {row['points']}", (1.01, y), xycoords=("axes fraction", "data"), va="center", fontsize=ps.SMALL, color=ps.INK)
-    ax.annotate("within 10%", (1.01, len(rows) - 0.35), xycoords=("axes fraction", "data"), va="center", fontsize=ps.SMALL, color=ps.MUTED)
-    ax.set_yticks(range(len(rows)), [r["id"] for r in reversed(rows)])
-    ax.set_ylim(-0.6, len(rows) - 0.4)
-    ax.set_xlabel("Predicted resistance against measured (%)")
-    ax.xaxis.set_major_formatter(lambda v, _: f"{v:+g}" if v else "0")
-    ax.grid(axis="y", visible=False)
-    ps.save(fig, path)
+def _top_view(ax, g: dict) -> None:
+    """The fins of one plate from above, to scale, water from left to right."""
+    from matplotlib.patches import Polygon, Rectangle
+    ax.set(xlim=(0, 12), ylim=(0, 7), aspect="equal")
+    if "fin" in g:
+        for k in range(8):
+            ax.add_patch(Rectangle((0, k * (g["fin"] + g["gap"])), 12, g["fin"], color=ps.COPPER, lw=0))
+    else:
+        side = math.hypot(g["x"], g["y"]) / 2
+        scale = 1 + g["gap"] / (g["x"] * g["y"] / 2 / side)
+        across, along = g["x"] * scale, g["y"] * scale
+        for i in range(-1, 10):
+            for j in range(-1, 14):
+                cx, cy = i * along / 2, j * across + (across / 2 if i % 2 else 0)
+                ax.add_patch(Polygon([(cx - g["y"] / 2, cy), (cx, cy + g["x"] / 2), (cx + g["y"] / 2, cy), (cx, cy - g["x"] / 2)], color=ps.COPPER, lw=0))
+    ax.set_facecolor("#dbeafe")
+    ax.set_xticks([]), ax.set_yticks([])
+    ps.no_grid(ax)
+    for spine in ax.spines.values():
+        spine.set_visible(False)
+
+
+def plot(saved: dict, rows: list[dict], path: Path = FIGURE) -> None:
+    """Model against measurement for the four copper layouts tested in one rig, with each layout drawn above its panel."""
+    shapes = {"straight, copper": "Straight fins", "slim pins, copper": "Slim pins", "wide pins, copper": "Wide pins", "wide pins, wide slots, copper": "Wide pins, wide slots"}
+    fig, axes = ps.figure(4.7, 2, 4, sharex="row", gridspec_kw={"height_ratios": [1, 2.6]})
+    for k, (name, title) in enumerate(shapes.items()):
+        plate, row = next(p for p in DATA["plates"] if p["id"] == name), next(r for r in rows if r["id"] == name)
+        _top_view(axes[0, k], plate["geometry_mm"])
+        axes[0, k].set_title(title, fontsize=11.5, color=ps.INK)
+        ax = axes[1, k]
+        q, measured = zip(*plate["measured_lpm_mk_per_w"])
+        model = [saved["predicted_k_per_kw"][name][f"{x:g}"] for x in q]
+        ax.fill_between(q, measured, model, color="#fdba74", alpha=0.55, lw=0)
+        ax.plot(q, model, color=ps.BLUE, lw=2.2)
+        ax.plot(q, measured, "o", color=ps.INK, ms=4.5, mec="white", mew=0.6)
+        off = 100 * max(abs(row["low"]), abs(row["high"]))
+        ok = row["verdict"] == "pass"
+        ax.set_title(f"{'Match' if ok else 'Miss'}: {'within' if ok else 'up to'} {math.ceil(off - 1e-9)}%", fontsize=11.5, fontweight="bold", color=ps.THRESHOLD if ok else ps.ACCENT)
+        ax.set(xlim=(0.6, 4.2), ylim=(0, 26), xticks=(1, 2, 3, 4))
+        if k:
+            ax.tick_params(labelleft=False)
+    first = axes[1, 0]
+    first.set_ylabel("Heater above water inlet\n(°C at 1 kW)")
+    first.annotate("model", (1.9, 11.6), (2.4, 15.6), color=ps.BLUE, fontsize=11, arrowprops={"arrowstyle": "-", "color": ps.BLUE, "lw": 1})
+    first.annotate("measured", (1.55, 13.6), (1.5, 20), color=ps.INK, fontsize=11, arrowprops={"arrowstyle": "-", "color": ps.INK, "lw": 1})
+    fig.supxlabel("Water flow (L/min)", fontsize=11.5, color=ps.INK)
+    ps.save(fig, path, trim=True)
 
 
 def main() -> int:
@@ -260,7 +291,7 @@ def main() -> int:
         print(f"{name}, without the developing-flow correction: {100 * min(e):+.1f} to {100 * max(e):+.1f}%")
         for (q, reading), own in zip((first, last), fins):
             print(f"  at {q:g} L/min {100 * given(plate, q) / reading:.0f}% of the reading is interface, base and water; on the rest the model is {100 * own:+.0f}% off")
-    plot(rows)
+    plot(saved, rows)
     return 0
 
 
