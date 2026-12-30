@@ -3,14 +3,14 @@
 Instructions for any coding agent (or person) picking this project up cold.
 
 ## Read in this order
-0. `docs/work-plan.md` — order and scope of open work for this repository and thermal-mcp-server.
-1. `docs/PROGRESS.md` — "Resume here" says what to do next. Update it at the end of every working session.
-2. `docs/SPEC.md` — frozen scope. Do not change it without Riccardo's OK; propose scope changes in one line with the reason.
-3. `docs/PLAN.md` — milestones and acceptance checks.
+0. `docs/notes/work-plan.md` — order and scope of open work for this repository and thermal-mcp-server.
+1. `docs/notes/PROGRESS.md` — "Resume here" says what to do next. Update it at the end of every working session.
+2. `docs/notes/SPEC.md` — frozen scope. Do not change it without Riccardo's OK; propose scope changes in one line with the reason.
+3. `docs/notes/PLAN.md` — milestones and acceptance checks.
 4. `docs/ASSUMPTIONS.md` — every external number and modelling choice, with its basis. Add a row before relying on a new one.
-5. `docs/DECISIONS.md` — one line per decision: date, decision, why, alternatives rejected.
+5. `docs/notes/DECISIONS.md` — one line per decision: date, decision, why, alternatives rejected.
 6. `docs/literature.md` — literature survey with confidence flags; snippet-level numbers are unverified.
-7. `docs/build-log.md` — what was tried and what the numbers were; raw material for the write-up.
+7. `docs/notes/build-log.md` — what was tried and what the numbers were; raw material for the write-up.
 
 ## Commands
 - `uv sync` then `uv run pytest` (must pass before any commit).
@@ -54,6 +54,15 @@ Instructions for any coding agent (or person) picking this project up cold.
 - `uv run python validation/level3_plate.py --run` solves the representative plate's fins in 3D (Docker, about 10 min); without `--run` it checks the saved result.
 - Straight fins at each pin design's ΔP in 3D: `uv run python -m level3.equal_dp --select` (choose the designs, about 1 min), `--run` (three
   mesh levels in Docker, about 15 min), no option (rewrite `examples/output/level3_straight_equal_dp/` from `runs/level3/`, seconds).
+- `uv run python validation/measured_plates.py` compares nine published measured plates with the models and redraws the figure at the top of the README and the case study (seconds); `--run` predicts them again
+  first (about 6 min). A plate that fails is a result. Do not tune a model to it.
+- `uv run python validation/level3_diamond_pins.py` judges the slim diamond pins in 3D against their measurement (seconds); `--run` solves both meshes in Docker (about 45 min).
+  `uv run python -m level3.pins_on_plate` sets the same pins beside straight fins on the 1 kW plate; `--run` solves again (Docker, a few minutes).
+- `uv run python -m validation.hotspots` solves the picked fins under four heat layouts, coolant from either side (seconds), and compares with the saved numbers; `--write` saves them,
+  redraws `heat_layouts.png` and `hotspot_reversal.png` in `docs/img/`, and writes `docs/js/maps.js`, the maps behind the 3D view (`docs/js/plate3d.js`).
+- `docs/index.html` is the one public page, served from `docs/`. `plate_choice.png` and `plate_changes.png` in `docs/img/` are copies of `choice.png` and
+  `changes.png` from `examples/output/plate_1kw/`; copy them again after a new run.
+  `docs/hotspots/` only redirects old links to it. Use US spelling in public text. A figure has to make sense to someone who has never seen the project: say in words on the figure what each mark is.
 - Figures share one style, `tools/plotstyle.py` (8 in wide, 200 dpi, text ≥ 10 pt so it stays legible at 700 px). Titles are one
   short line; conditions and caveats go in the markdown caption next to the figure.
 - `uv run python -m level2.sweep` — slot-jet mesh study, the 18-case sweep at rated flow and the comparison plot with fins, 10–20 minutes.
@@ -68,7 +77,7 @@ runs on this machine and repeats the committed 3D numbers.
 - Before any run or study that takes hours: list its assumptions in `docs/ASSUMPTIONS.md` with their basis, compare them with published
   hardware data, and say what an experienced cold-plate engineer would object to. If a main assumption has no empirical basis, stop and ask
   Riccardo first (Riccardo, 2026-12-24).
-- A physics change needs: a row in `docs/ASSUMPTIONS.md` or `docs/DECISIONS.md`, and a test against a hand calculation or a published value.
+- A physics change needs: a row in `docs/ASSUMPTIONS.md` or `docs/notes/DECISIONS.md`, and a test against a hand calculation or a published value.
 - Do not weaken a test or a confidence-check limit to make a run pass.
 - Every CFD number must trace to `runs/<study>/<design_id>/`.
 - Work on a branch; merge to `main` by pull request once tests pass. Conventional commit prefixes (`feat:`, `fix:`, `docs:`, `test:`, `examples:`).
@@ -79,7 +88,7 @@ runs on this machine and repeats the committed 3D numbers.
 - External review (for example Codex, read-only) is optional input, not a merge gate. Use it when Riccardo asks for it, or for a
   change to physics, validation or selection logic where a second opinion is worth the time. Triage the findings, fix what is
   real, and stop after one round unless something major turns up.
-- Text that quotes results (README.md, docs/first-study.md, docs/index.html) must pass `tests/test_docs_consistency.py`; add a check there when
+- Text that quotes results (README.md, docs/notes/first-study.md, docs/index.html) must pass `tests/test_docs_consistency.py`; add a check there when
   a new number is quoted.
 
 ## Review guidelines

@@ -15,7 +15,7 @@ Format: date — decision — why — alternatives rejected.
 - 2026-11-10 — **License MIT** — matches thermal-mcp-server.
 - 2026-11-10 — **Model use: Fable as main model, no separate advisor** — Riccardo's call.
 - 2026-11-10 — **PG25 properties from CoolProp `INCOMP::MPG[0.26]` (Melinder data) at 40 °C** — reproducible in code and citable; cross-checked against DOWFROST LC 25 typical data (μ = 1.15 mPa·s and k = 0.485 W/m·K at 50 °C vs CoolProp 1.18 and 0.487 at 47 °C) — rejected: hand-typed datasheet values; note inhibited commercial fluids run about 1–2% denser and Dow lists a higher cp (4.13 vs 3.98 kJ/kg·K), not resolved.
-- 2026-11-10 — **docs/SPEC.md frozen** — Riccardo approved.
+- 2026-11-10 — **docs/notes/SPEC.md frozen** — Riccardo approved.
 - 2026-11-10 — **Base thickness stays 2 mm, as a labelled assumption** — published designs span 0.1 mm (manifold microcooler) to 4.5 mm (commercial 55 mm plate) with no typical value; 2 mm sits mid-range, adds a fixed 1.4 mK/W and does not change design ranking — rejected: 1 mm (no stronger evidence for it).
 - 2026-11-10 — **thermal-mcp-server is not a dependency of V1** — its physics (circular-tube constants, no fin efficiency, no PG25) does not apply and importing it unused would be decoration; the straight-fin model here is the upstream candidate — rejected: adding it for its resistance-network structure alone.
 - 2026-11-10 — **Recommendation rule: knee of the CFD-verified front (farthest from the end-to-end chord in log-log space); lowest-R_th design within budget reported alongside** — deterministic and explainable; open to Riccardo overriding with a temperature target.
@@ -69,7 +69,7 @@ Format: date — decision — why — alternatives rejected.
 - 2026-12-04 — **Issue #24 stays open, narrowed to the in-suite tests** — an independent code (OpenFOAM) solving the same conjugate problem agrees with the production solver's committed results to 0.3% on R_th and 0.6% on ΔP on two designs, which answers the accuracy concern; the benchmark through `run_cfd()` in the test suite and the heat-load scaling and conductivity-limit tests the issue asks for are still not written — rejected: closing it on the OpenFOAM comparison alone (Riccardo's call).
 - 2026-12-10 — **Planning files (`SPEC.md`, `PLAN.md`, `DECISIONS.md`, `ASSUMPTIONS.md`, `PROGRESS.md`) and `prototypes/` live under `docs/`; `AGENTS.md` stays at the root** — the repository root shows code and the README to a reader landing on GitHub; agents look for `AGENTS.md` at the root. The README opens with a one-line claim, the Pareto figure and a four-column headline table, checked by `tests/test_docs_consistency.py`. Rejected: leaving `prototypes/` at the root (one more folder beside the pipeline code for two scripts that are not part of it).
 - 2026-12-23 — **On a root host, Level 3 runs the solver container as uid 1000 and hands it the case directory** — OpenFOAM refuses to compile coded sources as root, and cloud containers run as root; a non-root host behaves as before — rejected: allowing system operations as root in OpenFOAM's controlDict (turns off a safety check), replacing the coded sink (changes the solver setup behind the committed results).
-- 2026-12-24 — **One work plan for both repositories, in `docs/work-plan.md` here, ordered by what a measured comparison needs** (Riccardo).
+- 2026-12-24 — **One work plan for both repositories, in `docs/notes/work-plan.md` here, ordered by what a measured comparison needs** (Riccardo).
   Why: two plans listed the same measured-plate comparison (issue #11 and MCP P5), and neither gave an order across both. Rejected: merging
   the repositories (thermal-mcp-server is a published package with a light install and neither imports the other).
 - 2026-12-24 — **Each pin design is compared with one straight design solved in 3D: the lowest Level 1 CFD R_th with ΔP no higher than the
@@ -93,4 +93,20 @@ Format: date — decision — why — alternatives rejected.
 - 2026-12-24 — **The new fins are solved once in 3D (`validation/level3_plate.py`), as a check and not as a design tool.** Why: the review pointed out that the 1D
   screen reads 17% high on them, so the earlier agreement on coarser fins could not be carried over. The periodic cell still has no ports, uneven
   flow or small heat source. Rejected: resting on the five earlier designs; solving the whole study in 3D.
+- 2026-12-24 — **The comparison with nine published plates is public, misses included** (Riccardo). Why: it is the only measured evidence the project has, and the misses say where the models
+  must not be used. Rejected: publishing the two straight-fin plates alone.
+- 2026-12-24 — **The case study is rewritten around the 1 kW plate** (Riccardo). Why: the old page argued a pick that has been replaced. The old text stays at commit 05caa20.
+- 2026-12-24 — **Only readings that sit on a visible marker count.** Why: a first automatic reading took white gaps between overlapping markers for points. Rejected: filling hidden stretches
+  by interpolation.
+- 2026-12-24 — **3D solves with sharp pin tips run in two stages:** limited diffusion correction in the copper to settle, then the full correction with 0.99 damping. Why: with the
+  limited one the copper residual stalls at 2e-3, and the full one without damping blows up on cells 66 degrees off square. Rejected: loosening the residual gate.
+- 2026-12-25 — **Predictions are solved at each measured flow, not filled in between.** Why: the straight line between seven flows hid up to 2 points of error. Rejected: more flows and the same line.
+- 2026-12-25 — **Slim diamond pins stay out of the pick.** Why: in 3D they pass against the measured plate, and on the 1 kW plate they tie with the best straight fins at the same pressure drop. They lead by 14% only
+  against fins of 0.5 mm or more. Rejected: a pin sweep, because the layout with the most evidence behind it changes nothing.
+- 2026-12-25 — **The text says that agents did the work** (Riccardo). Why: the page spoke as if one person had run the studies. The direction, the requirements and the acceptance of the assumptions are Riccardo's.
 - 2026-12-29 — **Reproduce hotspot maps separately from the design search.** The single centred heater solver uses symmetry that the unequal loads break. Solve the full plate in `validation/hotspots.py`, check the two flow directions against an independent negligible-spreading limit, and preserve the original design choice. See H1 and H2.
+- 2026-12-29 — **One public page, told in pictures.** Riccardo asked for the measured plates to be prominent, pointed out that the curve and the hotspot map come from the same loop, and rejected a first
+  draft whose figures a newcomer could not read. Why: the measured result is in the first screen in words, and its figure comes after the reader has seen what a plate is. Rejected: opening with the
+  error chart, and a separate hotspot page.
+- 2026-12-29 — **The hotspot study keeps the four heat layouts, and reverses the flow only for the uneven one.** Why: the other three are symmetric along the flow, so reversing changes nothing. Split flow is
+  out because it missed its measured plate. Rejected: four layouts in five routings, and a first cut to the two-chip layout alone, which lost the point that concentrating heat matters most.

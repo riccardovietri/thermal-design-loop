@@ -64,8 +64,9 @@ def figure(height: float, nrows: int = 1, ncols: int = 1, width: float = WIDTH_I
     return plt.subplots(nrows, ncols, figsize=(width, height), constrained_layout=True, **kw)
 
 
-def save(fig, out) -> None:
-    fig.savefig(out, dpi=DPI, facecolor="white")
+def save(fig, out, trim: bool = False) -> None:
+    """trim: cut the picture to its content, for figures with text outside the axes."""
+    fig.savefig(out, dpi=DPI, facecolor="white", **({"bbox_inches": "tight", "pad_inches": 0.08} if trim else {}))
     plt.close(fig)
 
 

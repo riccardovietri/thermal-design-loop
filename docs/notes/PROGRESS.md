@@ -1,21 +1,29 @@
 # PROGRESS
 
 ## Resume here
-**2026-12-29.** [Same power. Different hotspots.](hotspots/index.html) explores source footprint and coolant routing on the 50 mm plate. Its [comparison](hotspots/comparison.html) uses published measurements on other plates. The glycol plate remains untested. The original case study and design recommendation are unchanged. Run `uv run python -m validation.hotspots` to reproduce the embedded maps and refinement differences.
+**2026-12-29.** The public page is one case study, `docs/index.html`, built on pictures: a 3D view of the plate under four heat layouts, all 5,606 fin shapes with the pick, the heat layouts side
+by side, and the model against measured plates. The engineering detail is folded at the bottom. The separate hotspot pages redirect into it, and the README shows the same pictures. The first study is
+in `docs/notes/first-study.md` and is not linked from the front. No study result changed. The next thing worth solving is one wide-pin layout in 3D at a low and a high flow, to learn why those
+plates miss by up to 40%. It would not change the pick.
 
-**State on 2026-12-24: the design problem has been replaced.** Riccardo judged the 60 × 60 mm problem unrealistic and accepted a new set of assumptions
-(SPEC Amendment 5, ASSUMPTIONS N1 to N16). `run_plate.py` solves it and `examples/output/plate_1kw/summary.md` has the results. The README leads with them.
-The older README text is in `docs/first-study.md`, and `docs/index.html` carries a note that its pick is superseded.
+**State on 2026-12-25: the design problem has been replaced.** Riccardo judged the 60 × 60 mm problem unrealistic and accepted a new set of assumptions
+(SPEC Amendment 5, ASSUMPTIONS N1 to N16). `run_plate.py` solves it and `examples/output/plate_1kw/summary.md` has the results. The older README
+text is in `docs/notes/first-study.md`.
 
+- **Measured plates** (`validation/measured_plates.py`, ASSUMPTIONS C1 to C8): nine published plates, nothing fitted, every point within 10% or the plate fails. **Two pass, both with the same
+  0.5 mm straight fins, in copper (-7.4 to -0.3%) and copper-tungsten (-5.1 to +3.1%).** All six pin plates and the split-flow plate fail. The readings were corrected on 2026-12-25 after a review found
+  missing markers: ignore every earlier number, "within 3.5%" and "three of nine" included.
+- **Slim diamond pins in 3D** (`validation/level3_diamond_pins.py`): -7.0, +3.2 and +8.8% against the measured copper plate. A narrow pass. On the 1 kW plate (`level3/pins_on_plate.py`) they read 22.4 mK/W
+  against 21.8 for the best straight fins at the same pressure drop: too close to rank, so the pick stays.
 - Pick: 0.21 / 0.20 / 4.00 mm (gap / fin / height), 15.4 mK/W at the centre and 19.7 at the hottest point of a 50 × 50 mm heater, interface included,
   4.8 kPa in the fins. On a 35.3 × 35.3 mm heater: 27.6 and 30.8. The best fins from 3 to 10 kPa are within 10% of it, and
   a 0.30 mm fin costs 0.5 mK/W.
 - The heater size (+12.2) and the interface (−1.6 to +4.8) move the centre reading more than any modelling detail in the first study (0.7 or less, 1.4 on the
   smaller heater).
-- Reviewed on 2026-12-24 by an independent agent and by Codex; findings and fixes are in `docs/build-log.md`. The new fins agree with a 3D solve within 0.2% on
+- Reviewed on 2026-12-24 by an independent agent and by Codex; findings and fixes are in `docs/notes/build-log.md`. The new fins agree with a 3D solve within 0.2% on
   resistance and 0.7% on pressure drop (`validation/level3_plate.py`). The 1D screen reads 17% high on them, so do not quote it for tall, thin fins.
-- Still open: no published comparison with a measurement, no ports, manifolds or uneven flow, spreading from a small source not confirmed, pins not covered.
-- **Next: the steps under "Finish line" in `docs/work-plan.md`.**
+- Still open: no ports, manifolds or uneven flow, no measured plate with fins as fine as the pick, spreading from a small source not confirmed.
+- **Next: the steps under "Finish line" in `docs/notes/work-plan.md`.**
 
 ### The first study (60 × 60 mm), as it stood
 State on 2026-12-04: Levels 1 to 3 are merged to `main` and the README and case study (`docs/index.html`) quote the 3D result.
@@ -33,7 +41,7 @@ On 2026-12-10 the planning files and `prototypes/` moved under `docs/` and the R
   stratified, 8.0 K above its mean next to the floor, so the floor carries 3.7–5.4% of the heat instead of the 15–21% the plan-view
   network gives it (ASSUMPTIONS V4); the flux along the pin is nearly uniform and the thin pin falls 8.0 K root to tip (straight fin 2.8 K).
 
-**The order of work for both repositories is now in `docs/work-plan.md`** (2026-12-24), with validation first. Issue #11 has an owner.
+**The order of work for both repositories is now in `docs/notes/work-plan.md`** (2026-12-24), with validation first. Issue #11 has an owner.
 **Pieces 2 to 5 of that plan (issues #24, #25, #23, #20) are done**, merged 2026-12-24 as pull requests #36 to #39. Pieces 6 and 7 are
 in thermal-mcp-server.
 
@@ -79,7 +87,7 @@ results there. The fine mesh runs there too (about 10 min, three at once). Not t
   `tools/report.py`). `uv run pytest` → 16 passed.
 - 2026-11-10: Level 2 solver (`level2/planar.py`), validation (`validation/level2_thermal_entrance.py`), slot-jet case and sweep
   (`level2/slot_jet.py`, `level2/sweep.py`). `uv run pytest` → 18 passed.
-- 2026-11-10: Level 2 prototype (`docs/prototypes/level2_wavy_channel.py`), findings in `docs/build-log.md`.
+- 2026-11-10: Level 2 prototype (`docs/prototypes/level2_wavy_channel.py`), findings in `docs/notes/build-log.md`.
 - 2026-11-10: SPEC Amendment 1: rated flow, 6 kPa budget, 15 mK/W target, `tools.pareto.recommend`, flow sensitivity,
   region-of-interest plots, 18-case slot-jet sweep at rated flow with a mesh study. `uv run pytest` → 21 passed.
 
@@ -106,7 +114,7 @@ results there. The fine mesh runs there too (about 10 min, three at once). Not t
 
 - 2026-11-15: SPEC Amendment 4 (issue #13): `tools.pareto.recommend_marginal_return_objective` (objective clause, ΔP-ratio guard
   1.10), denser Level 1 study (4,485 designs, all 18 front designs solved, about 5 s), cut-off sensitivity and local-return figures;
-  plan view re-selected from saved results (offset strips now 14.58 mK/W at 1.57 kPa via the clause). Details in `docs/build-log.md`.
+  plan view re-selected from saved results (offset strips now 14.58 mK/W at 1.57 kPa via the clause). Details in `docs/notes/build-log.md`.
 - 2026-11-15: README and case study brought in line with Amendment 4 (`docs/case-study-update`): fin-shape comparison as the first
   README figure, every case-study number and figure from the committed results, cut-off and local-return paragraph, entrance-effect
   paragraph (numbers from #18), indicative measured-plate comparison (issue #11), work-plan gate for issue #10 reads results.json.

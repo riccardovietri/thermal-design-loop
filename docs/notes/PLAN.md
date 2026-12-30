@@ -14,4 +14,4 @@ Gate: if M1 is not working Wednesday night, stop and propose a simpler path.
 After M4 (approved by Riccardo 11/10): Level 2 = 2D planar developing-flow Navier-Stokes, showcase case slot-jet impingement,
 gated on the thermal solve validating against a known case (done 11/10 to 11/11, with the plan-view model for fin planforms).
 Level 3 = 3D conjugate OpenFOAM model (done 11/23): straight fins as a check on Level 1, circular pins against straight fins.
-Open work is tracked as GitHub issues; the order is in `docs/work-plan.md`.
+Open work is tracked as GitHub issues; the order is in `docs/notes/work-plan.md`.
