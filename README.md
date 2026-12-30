@@ -21,6 +21,8 @@ Same 1 kW and same fins. Only the place where the heat enters changes, and the h
 
 Straight fins came out within 8%. Pins missed by up to 40%, so the model is used to size straight fins and not to rank other shapes. Two of the nine pass, both with straight fins.
 
+The pin model is 2D. Solved in 3D, the slim copper pins come within 9% at three flows. The wide pins have not been solved in 3D yet.
+
 ![Model against measurement for four measured plates](docs/img/measured_plates.png)
 
 *Measurements: [Pinkus et al. 2026](https://doi.org/10.1016/j.ijheatmasstransfer.2025.128080). The other four are the same shapes in copper-tungsten, plus one split-flow plate from
