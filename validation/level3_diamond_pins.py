@@ -47,6 +47,19 @@ def write(flow_lpm: float, mesh: float) -> Path:
     return prepare(PINS, "conjugate", mesh, N_ITER[mesh][0], case=case, cell=cell(flow_lpm), finish=N_ITER[mesh][1])
 
 
+def solved_with(flow_lpm: float, mesh: float) -> dict:
+    """What one saved solve depends on. Water is rounded so that a new version of its property tables does not count as a change."""
+    f = water(flow_lpm)
+    return {"pins_mm": PINS, "side_m": SIDE_M, "base_m": BASE_M, "copper_w_mk": COPPER, "heat_w": HEAT_W, "inlet_c": INLET_C, "flow_lpm": flow_lpm,
+            "water": {k: float(f"{getattr(f, k):.4g}") for k in ("rho", "cp", "mu", "k")}, "mesh": mesh, "iterations": list(N_ITER[mesh])}
+
+
+def changed(saved: dict) -> list[str]:
+    """The saved meshes that were solved with other inputs than the ones above, or without a record of them."""
+    return [f"{m:g}" for m in MESHES if f"{m:g}" in saved
+            and any(saved[f"{m:g}"].get(f"{f:g}", {}).get("solved_with") != solved_with(f, m) for f in MEASURED)]
+
+
 def gates(rows: list[dict]) -> dict:
     """How far from settled the worst of these solves is. A number that is not finite counts as infinitely far, because max() would drop it."""
     def worst(values):
@@ -62,12 +75,13 @@ def settled(g: dict) -> bool:
 
 def judge(saved: dict) -> dict:
     """The declared tests on the saved numbers. The interface is added here; the solver knows only the plate.
-    The rule judges the lowest and the highest flow. Flows outside the limit anywhere, and the fall in resistance with flow, are reported beside it."""
+    The rule judges the lowest and the highest flow. Flows outside the limit anywhere, and the fall in resistance with flow, are reported beside it.
+    Results solved with other inputs get no verdict."""
     q = [f"{f:g}" for f in MEASURED]
     r, coarse = ({f: saved[mesh][f]["r_th_k_per_w"] + INTERFACE for f in q} for mesh in ("1", "0.5"))
     err = {f: r[f] / (1e-3 * m) - 1 for f, m in zip(q, MEASURED.values())}
     g = {**gates([saved[mesh][f] for mesh in ("1", "0.5") for f in q]), "mesh": abs(coarse[q[-1]] / r[q[-1]] - 1)}
-    ok = settled(g) and all(math.isfinite(x) for x in (*r.values(), *coarse.values()))
+    ok = not changed(saved) and settled(g) and all(math.isfinite(x) for x in (*r.values(), *coarse.values()))
     ends = all(abs(err[f]) <= LIMITS["error"] for f in (q[0], q[-1]))
     m = list(MEASURED.values())
     return {"r_k_per_w": r, "error": err, "gates": g, "outside": [f for f in q if not abs(err[f]) <= LIMITS["error"]],
@@ -81,15 +95,20 @@ def main() -> int:
     a = ap.parse_args()
     if a.run:
         saved = json.loads(OUT.read_text()) if OUT.exists() else {}
+        for mesh in changed(saved):
+            del saved[mesh]
         for mesh in sorted(a.mesh):
             cases = [write(f, mesh) for f in MEASURED]  # gmsh works in the main thread only
             with ThreadPoolExecutor(len(MEASURED)) as pool:
                 rows = list(pool.map(run, cases))
-            saved[f"{mesh:g}"] = {f"{f:g}": {k: r[k] for k in KEEP} for f, r in zip(MEASURED, rows)}
+            saved[f"{mesh:g}"] = {f"{f:g}": {**{k: r[k] for k in KEEP}, "solved_with": solved_with(f, mesh)} for f, r in zip(MEASURED, rows)}
             OUT.write_text(json.dumps(saved, indent=1) + "\n")
     saved = json.loads(OUT.read_text())
     if set(saved) != {f"{m:g}" for m in MESHES}:
         print(f"meshes solved so far: {', '.join(sorted(saved))}")
+        return 1
+    if stale := changed(saved):
+        print(f"The plate, water or solver settings changed after mesh {', '.join(stale)} was solved. Use --run.")
         return 1
     v = judge(saved)
     for (f, m), r, e in zip(MEASURED.items(), v["r_k_per_w"].values(), v["error"].values()):

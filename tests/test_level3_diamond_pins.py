@@ -18,6 +18,9 @@ def saved(errors=(0.0, 0.0, 0.0), coarse_shift=0.0, **bad):
     coarse = copy.deepcopy(rows)
     for row in coarse.values():
         row["r_th_k_per_w"] += coarse_shift * (row["r_th_k_per_w"] + v.INTERFACE)
+    for mesh, solved in ((1, rows), (0.5, coarse)):
+        for flow, row in zip(v.MEASURED, solved.values()):
+            row["solved_with"] = v.solved_with(flow, mesh)
     return {"1": rows, "0.5": coarse}
 
 
@@ -82,6 +85,24 @@ def test_the_measurement_and_the_interface_are_those_of_the_nine_plate_compariso
     assert v.MEASURED == {q: points[q] for q in v.MEASURED}
     assert v.INTERFACE == pytest.approx(1e-3 * mp.PINKUS["interface_k_per_kw"]) == 1.2e-3
     assert v.PINS == {"x": 1.0, "y": 4.0, "gap": 0.5, "h_fin": 4.0} and (v.COPPER, v.BASE_M) == (plate["k_w_mk"], 1e-3 * plate["geometry_mm"]["base"])
+
+
+@pytest.mark.parametrize("name, value", [("COPPER", 174.1), ("HEAT_W", 500.0), ("INLET_C", 40.0), ("PINS", {**v.PINS, "h_fin": 2.0}),
+                                         ("N_ITER", {0.5: (200, 100), 1: (2500, 1000)})])
+def test_a_result_solved_with_other_inputs_is_no_verdict(monkeypatch, name, value):
+    data = json.loads(v.OUT.read_text())
+    assert v.changed(data) == [] and v.judge(data)["verdict"] == "pass"
+    monkeypatch.setattr(v, name, value)
+    assert "0.5" in v.changed(data) and v.judge(data)["verdict"] == "no verdict"
+
+
+def test_one_mesh_from_an_older_setup_or_without_a_record_is_no_verdict():
+    data = saved()
+    data["0.5"]["2.446"]["solved_with"]["copper_w_mk"] = 174.1
+    assert v.changed(data) == ["0.5"] and v.judge(data)["verdict"] == "no verdict"
+    data = saved()
+    del data["1"]["0.962"]["solved_with"]
+    assert v.changed(data) == ["1"] and v.judge(data)["verdict"] == "no verdict"
 
 
 def test_the_committed_result():
