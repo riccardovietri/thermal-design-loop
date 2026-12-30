@@ -1,7 +1,7 @@
 # Work plan: thermal-design-loop and thermal-mcp-server
 
 One plan for both repositories, for whoever picks up the work, human or agent. Combined on 2026-12-24 from this file and
-`docs/work-plan.md` in [thermal-mcp-server](https://github.com/riccardovietri/thermal-mcp-server). It says what to do, in what order and
+`docs/notes/work-plan.md` in [thermal-mcp-server](https://github.com/riccardovietri/thermal-mcp-server). It says what to do, in what order and
 when to stop. Read `AGENTS.md` first, or `CLAUDE.md` in the other repository; the rules of the repository you are editing apply.
 
 **Goal: a comparison with measured hardware that a reader can check.** The first one, nine published plates, is in `validation/measured_plates.py`. Work that
@@ -61,7 +61,7 @@ manifolds. Without both, a measured comparison is limited to thermal resistance 
 
 ## Where things live
 
-- **Order and scope:** this file. **State:** `docs/PROGRESS.md` here, `docs/dev/PROGRESS.md` in thermal-mcp-server.
+- **Order and scope:** this file. **State:** `docs/notes/PROGRESS.md` here, `docs/dev/PROGRESS.md` in thermal-mcp-server.
 - **Shared physics:** the MCP `straight_fin` path repeats `tools/screen_1d.py` as of commit `189f017`, and a test there pins its numbers. A
   change to those equations here needs a matching pull request there. The entrance option added since then has not been carried over.
 - **Checks before a pull request:** `.claude/skills/verify/SKILL.md` in each repository.
@@ -76,13 +76,13 @@ manifolds. Without both, a measured comparison is limited to thermal resistance 
 ## Ground rules
 - **One owner per issue.** Comment "taking this" on the issue before starting and say when you stop. Do not work on an issue someone else has claimed.
 - **One issue, one branch, one pull request.** Branch from an up-to-date `main`. Merge only when CI passes. Do not bundle issues.
-- **The first study does not change.** `docs/SPEC.md` (with Amendments 1–4), its requirement numbers, the selection rule and the committed
+- **The first study does not change.** `docs/notes/SPEC.md` (with Amendments 1–4), its requirement numbers, the selection rule and the committed
   results under `examples/output/` stay as they are unless the issue says otherwise. New work adds results beside them.
 - **No number without a source or a derivation.** A correlation or property value goes into `docs/ASSUMPTIONS.md` with a source that was
   actually read. Do not use constants from memory.
 - **Never loosen a gate, a test or a confidence limit to pass.** If a gate fails, stop and report the numbers.
 - **Physics-judgment calls go to Riccardo.** That means: thermal boundary conditions, what counts as the reference result, any change to
-  requirements, and anything that would change the recommended design. Plumbing is yours to decide; log it in `docs/DECISIONS.md`.
+  requirements, and anything that would change the recommended design. Plumbing is yours to decide; log it in `docs/notes/DECISIONS.md`.
 - **Report honestly.** Each pull request states what was verified, what was not, and anything that looked physically wrong.
 - **Machine limits.** Apple M3 Pro, 11 cores, 18 GB RAM, or a cloud session with 4 cores and 15 GB. Level 3 needs Docker on either; the cloud
   has run the coarse and production straight cases only. A cloud machine is deleted when idle, so push results as they finish.
@@ -145,7 +145,7 @@ Thin `argparse` wrappers for `run_cfd`, `check_confidence`, `pareto` and `report
 
 ## How to hand back
 In the pull request: what was done, the evidence for each acceptance point, what was not done, deviations from this plan with the reason,
-and anything that looked physically suspicious. Update `docs/PROGRESS.md` ("Resume here") in the same pull request.
+and anything that looked physically suspicious. Update `docs/notes/PROGRESS.md` ("Resume here") in the same pull request.
 
 ## Finished pieces
 
@@ -173,7 +173,7 @@ on ΔP for straight fins because it has no floor or cover. Does the pin lead sur
 
 #### Stage 1: toolchain and validation gate
 1. Choose a 3D conjugate solver that runs on the machine above. Candidates: OpenFOAM in Docker, FEniCSx. The existing scikit-fem direct
-   solves will not scale to 3D here. Log the options and the choice in `docs/DECISIONS.md`.
+   solves will not scale to 3D here. Log the options and the choice in `docs/notes/DECISIONS.md`.
 2. Build a 3D model of the **straight-fin** unit cell: one fin pitch wide with symmetry planes, full fin height with the floor, the
    adiabatic cover, the 2 mm base with uniform flux underneath, conjugate conduction in fin and base. Use a streamwise-periodic
    (fully developed) formulation so it is comparable with Level 1; a short developing run is optional.
@@ -198,7 +198,7 @@ residuals ≤ 4e-11, monitors flat to 4e-8%. Widest channel (1.00 / 0.44 / 4.0 m
    stable. If it sheds, report time-averaged values and say so.
 4. Mesh independence and energy balance for at least one pin case.
 
-**Status: stage two done. Steady results in; the mesh gate and steadiness check have since finished and pass (`docs/PROGRESS.md`).** `level3/pins.py`,
+**Status: stage two done. Steady results in; the mesh gate and steadiness check have since finished and pass (`docs/notes/PROGRESS.md`).** `level3/pins.py`,
 `level3/pins_study.py`, results in `examples/output/level3_pins_vs_straight/`. P0 (pick as a slip slab, the plan-view problem):
 dp/dx +0.20%, h +0.92% against the plan view, refinement −0.06% / +0.52% (gate passed). Conjugate production (about 0.3 M cells,
 5000 iterations, residuals ≤ 7e-10, flat to 2e-7, energy 8e-10): 0.9 × 0.7 mm 14.68 mK/W at 1.480 kPa, pick 0.8 × 0.9 mm
@@ -208,6 +208,6 @@ survive; at about 2 kPa it is a tie within the straight reference's uncertainty.
 
 **Deliver.** `level3/` code with a validation script; results under `examples/output/level3_pins_vs_straight/`; one figure (R_th against
 ΔP for both, 3D and plan view) in the shared plot style; a table at two or three equal-ΔP levels; a paragraph answering the question;
-`docs/ASSUMPTIONS.md`, `docs/DECISIONS.md`, `README.md` and `docs/PROGRESS.md` updated. CI should run the validation only if it is fast; otherwise
+`docs/ASSUMPTIONS.md`, `docs/notes/DECISIONS.md`, `README.md` and `docs/notes/PROGRESS.md` updated. CI should run the validation only if it is fast; otherwise
 commit its output and document the command.
 **Do not.** Add fin shapes, add manifolds, or change the plan-view results. If 3D contradicts the plan view, report it; do not tune either model.

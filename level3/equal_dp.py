@@ -1,4 +1,4 @@
-"""Straight fins in 3D at each pin design's pressure drop (docs/work-plan.md piece 9).
+"""Straight fins in 3D at each pin design's pressure drop (docs/notes/work-plan.md piece 9).
 
     uv run python -m level3.equal_dp --select       # choose the straight design for each pin design (Level 1 CFD, about 1 min)
     uv run python -m level3.equal_dp --run          # solve the chosen designs in 3D at three mesh levels (Docker)
@@ -237,7 +237,7 @@ def write_summary(data: dict, out: Path) -> Path:
             res = max(v for n, v in r["final_residuals"].items() if n != "p_rgh")
             a.append(f"| | {names[k]} | {r['grid']['n_cells_fluid'] + r['grid']['n_cells_solid']:,} | {1e3 * r['r_th_k_per_w']:.3f} | "
                      f"{r['dp_pa']:.1f} | {res:.1e} | {100 * r['energy_balance_error']:+.1e}% |")
-    a += ["\n| Straight design | Gate (docs/work-plan.md, issue #10) | Value | Limit | Result |", "|---|---|---|---|---|"]
+    a += ["\n| Straight design | Gate (docs/notes/work-plan.md, issue #10) | Value | Limit | Result |", "|---|---|---|---|---|"]
     for sid, e in data["straight"].items():
         a += [f"| `{sid}` | {k} | {g['value']} | {g['limit']} | {'pass' if g['pass'] else 'FAIL'} |" for k, g in e.get("gates", {}).items()]
     a += ["\n## What this does and does not show\n",

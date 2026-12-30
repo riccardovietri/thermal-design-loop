@@ -63,7 +63,7 @@ def solve_pins(cfg, fluid) -> dict:
 
 
 def solve() -> dict:
-    """Pins may enter only after they passed against the measured plate (piece 10 in docs/work-plan.md)."""
+    """Pins may enter only after they passed against the measured plate (piece 10 in docs/notes/work-plan.md)."""
     verdict = judge(json.loads(MEASURED_PLATE.read_text()))["verdict"]
     if verdict != "pass":
         raise SystemExit(f"The pins against the measured plate: {verdict}. They are not put on the 1 kW plate.")

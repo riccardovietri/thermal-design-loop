@@ -1,4 +1,4 @@
-"""Straight fins in 3D at each pin design's ΔP (docs/work-plan.md piece 9): search, selection rule, comparison, saved results."""
+"""Straight fins in 3D at each pin design's ΔP (docs/notes/work-plan.md piece 9): search, selection rule, comparison, saved results."""
 import json
 import shutil
 from pathlib import Path

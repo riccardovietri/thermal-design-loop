@@ -1,4 +1,4 @@
-"""The rules of piece 10 in docs/work-plan.md: slim diamond pins in 3D against a published measurement. No solver runs here."""
+"""The rules of piece 10 in docs/notes/work-plan.md: slim diamond pins in 3D against a published measurement. No solver runs here."""
 import copy
 import json
 import math
