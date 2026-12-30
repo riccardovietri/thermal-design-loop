@@ -93,3 +93,4 @@ Format: date — decision — why — alternatives rejected.
 - 2026-12-24 — **The new fins are solved once in 3D (`validation/level3_plate.py`), as a check and not as a design tool.** Why: the review pointed out that the 1D
   screen reads 17% high on them, so the earlier agreement on coarser fins could not be carried over. The periodic cell still has no ports, uneven
   flow or small heat source. Rejected: resting on the five earlier designs; solving the whole study in 3D.
+- 2026-12-29 — **Reproduce hotspot maps separately from the design search.** The single centred heater solver uses symmetry that the unequal loads break. Solve the full plate in `validation/hotspots.py`, check the two flow directions against an independent negligible-spreading limit, and preserve the original design choice. See H1 and H2.

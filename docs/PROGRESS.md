@@ -1,7 +1,7 @@
 # PROGRESS
 
 ## Resume here
-**2026-12-29.** [Same power. Different hotspots.](hotspots/index.html) explores source footprint and coolant routing on the 50 mm plate. Its [comparison](hotspots/comparison.html) uses published measurements on other plates. The glycol plate remains untested. The original case study and design recommendation are unchanged.
+**2026-12-29.** [Same power. Different hotspots.](hotspots/index.html) explores source footprint and coolant routing on the 50 mm plate. Its [comparison](hotspots/comparison.html) uses published measurements on other plates. The glycol plate remains untested. The original case study and design recommendation are unchanged. Run `uv run python -m validation.hotspots` to reproduce the embedded maps and refinement differences.
 
 **State on 2026-12-24: the design problem has been replaced.** Riccardo judged the 60 × 60 mm problem unrealistic and accepted a new set of assumptions
 (SPEC Amendment 5, ASSUMPTIONS N1 to N16). `run_plate.py` solves it and `examples/output/plate_1kw/summary.md` has the results. The README leads with them.

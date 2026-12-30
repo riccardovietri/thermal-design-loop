@@ -142,3 +142,10 @@ production cross-section solver (issue #24). Results in `examples/output/level3_
 | ID | Assumption | Value | Status | Basis | Effect if wrong |
 |---|---|---|---|---|---|
 | M5 | Modelled heated width | The channel count is floored, n = floor(60 mm / (w + t)), and the heat load is spread over n pitches, so the heated width is n × (w + t), slightly under the 60 mm footprint: 59.64 mm (77 × 0.775 mm) for the recommended design, 59.04 to 59.99 mm over the 18 CFD designs; the strip left over is not modelled | assumed | `Design.n_channels` in `tools/types.py`; no model change (review of 2026-11-18) | Area-dependent terms (base conduction, convection) are evaluated on up to 1.6% less area than the full footprint; R_th reads slightly high, and spreading into the unmodelled strip is ignored |
+
+## Hotspot study on the 50 mm plate
+
+| ID | Assumption | Value | Status | Basis | Effect if wrong |
+|---|---|---|---|---|---|
+| H1 | Prescribed heat maps | In addition to the square heaters, two 20 × 30 mm sources dissipate 625 and 375 W, or a central 800 W source sits between four 50 W banks. | chosen | Illustrative rectangles in `validation/hotspots.py`. Solve the full 2 mm copper base with eight layers. Add local heat flux times 0.08 K·cm²/W at the interface. | Package spreading or contact variation can move the peak. It is a source-side temperature, excluding the junction. |
+| H2 | Routing at fixed 1.5 L/min | Keep fin conductance and channel flow sharing fixed. Warm each strip independently. Split flow enters at the centre and divides equally. | assumed | Reuse the four fin cases in `examples/output/plate_1kw/results.json`. Rotate or reflect coordinates while keeping physical loads fixed. | Unequal flow, mixing or manifold losses can change the preferred inlet. Lateral refinement from 1.25 to 0.625 mm checks discretisation only. |
