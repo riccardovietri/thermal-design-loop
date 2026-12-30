@@ -20,7 +20,7 @@ from pathlib import Path
 
 import pytest
 
-from validation import level3_diamond_pins, measured_plates
+from validation import hotspots, level3_diamond_pins, measured_plates
 from validation.level1_conjugate import GATE_PCT
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -29,6 +29,7 @@ TEXT = {"README.md": ROOT / "README.md", "docs/first-study.md": ROOT / "docs" / 
         "docs/ASSUMPTIONS.md": ROOT / "docs" / "ASSUMPTIONS.md"}
 PUBLISHED = ("README.md", "docs/first-study.md", "docs/index.html")
 FIRST_STUDY = ("docs/first-study.md",)  # the page about the 60 x 60 mm study; the other two are about the representative plate
+OTHER_BASE_MM = 0.07  # Radmard et al. give the split-flow base as 0.7 mm in a table (used) and 0.07 mm in the text (docs/ASSUMPTIONS.md)
 SUPERSEDED = ("14.93", "672", "258")  # values of earlier studies that must not reappear in the published text
 
 # A complete numeric token (4,485 or 0.39 or 18 or -1.0 / \u22121.0 with its sign), never part of a longer number or a
@@ -52,7 +53,7 @@ def ctx() -> dict:
     sweep = screen_1d(req, fluid_props(req.coolant, req.inlet_temp_c), space)
     return {"plate": _json(OUT / "plate_1kw" / "results.json"), "plate_3d": _json(ROOT / "validation" / "level3_plate.json"),
             "measured": {r["id"]: r for r in measured_plates.compare(_json(measured_plates.OUT))}, "measured_order": measured_plates.order(_json(measured_plates.OUT)),
-            "measured_saved": _json(measured_plates.OUT), "pins_3d": level3_diamond_pins.judge(_json(level3_diamond_pins.OUT)),
+            "measured_saved": _json(measured_plates.OUT), "hot": _json(hotspots.OUT), "pins_3d": level3_diamond_pins.judge(_json(level3_diamond_pins.OUT)),
             "pins_on_plate": _json(OUT / "level3_pins_on_plate" / "results.json")["plates"],
             "l1": l1, "pv": pv, "en": _json(OUT / "entrance_effects" / "results.json"),
             "jets": _json(OUT / "level2_slot_jet" / "results.json"),
@@ -362,7 +363,7 @@ def capacity_direction(c) -> str:
     return "mixed"
 
 
-# ---------------------------------------------------------------- the representative plate (README.md)
+# ---------------------------------------------------------------- the representative plate (README.md, docs/index.html)
 def plate(c, name, source, key):
     return c["plate"]["plates"][name]["cases"][source][key] * 1e3
 
@@ -373,7 +374,7 @@ def plate_fins(c, name):
 
 
 def plate_row(name):
-    """Fins, fin pressure drop, then centre and hottest point under each heater, as one row of the README table."""
+    """Fins, fin pressure drop, then centre and hottest point under each heater, as one row of the page's table."""
     return lambda c, g: (plate_fins(c, name) + [c["plate"]["plates"][name]["fin_dp_pa"] / 1e3]
                          + [plate(c, name, s, k) for s in ("even", "chip") for k in ("centre", "hottest")])
 
@@ -433,6 +434,14 @@ def without_correction(c):
     return out
 
 
+@lru_cache(maxsize=None)
+def split_other_base():
+    """Errors of the split-flow plate, solved again with the base thickness its paper gives in the text."""
+    p = next(p for p in measured_plates.DATA["plates"] if p["id"] == "split flow, copper")
+    q = dict(p, geometry_mm=dict(p["geometry_mm"], base=OTHER_BASE_MM))
+    return [measured_plates.split(q, flow) / r - 1 for flow, r in p["measured_lpm_mk_per_w"]]
+
+
 def pins_plate(c, name, case="even"):
     return c["pins_on_plate"][name]["cases"][case]["centre"] * 1e3
 
@@ -441,80 +450,75 @@ RANGE = r" \| [+]?{N} to [+]?{N}%"
 ROW = r" \| {N} / {N} / {N} \| {N} \| \**{N} / {N}\** \| \**{N} / {N}\**$"
 I = "docs/index.html"
 PLATE_CLAIMS = [
-    ("plate table, first study's fins", {"README.md": 1, I: 1}, r"^First study's fins, side to side" + ROW, plate_row("earlier")),
-    ("plate table, the pick", {"README.md": 1, I: 1}, r"^\**The pick, side to side\**" + ROW, plate_row("side")),
-    ("plate table, split flow", {"README.md": 1, I: 1}, r"^The same fins, split flow \(model not trusted yet\)" + ROW, plate_row("side_fins_split")),
-    ("plate, limits shown", {"README.md": 1, I: 1}, r"at every pressure limit from {N} to {N} kPa",
+    ("plate table, first study's fins", {I: 1}, r"^First study's fins, side to side" + ROW, plate_row("earlier")),
+    ("plate table, the pick", {I: 1}, r"^\**The pick, side to side\**" + ROW, plate_row("side")),
+    ("plate, limits shown", {I: 1}, r"at every pressure limit from {N} to {N} kPa",
      lambda c, g: [c["plate"]["front"][0]["limit_kpa"], c["plate"]["front"][-1]["limit_kpa"]]),
-    ("plate, flat range", {"README.md": 1, I: 1}, r"From {N} to {N} kPa the best fins read within {N}% of the pick under both heaters",
+    ("plate, flat range", {I: 1}, r"From {N} to {N} kPa the best fins read within {N}% of the pick under both heaters",
      lambda c, g: plate_flat(c)[0] + [10]),
-    ("plate, fins in the flat range", {"README.md": 1, I: 1}, r"Those gaps run from {N} to {N} mm", lambda c, g: plate_flat(c)[1]),
-    ("plate, thicker fins", {"README.md": 1, I: 1}, r"at {N} mm, which is easier to make, the best fins inside {N} kPa read {N} mK/W instead of {N}\.", lambda c, g: [
+    ("plate, fins in the flat range", {I: 1}, r"Those gaps run from {N} to {N} mm", lambda c, g: plate_flat(c)[1]),
+    ("plate, thicker fins", {I: 1}, r"at {N} mm, which is easier to make, the best fins inside {N} kPa read {N} mK/W instead of {N}\.", lambda c, g: [
         g[0], c["plate"]["problem"]["fin_dp_pa"] / 1e3, thicker(c, g[0]), plate(c, "side", "even", "centre")]),
-    ("plate, judged on the design case", {"README.md": 1, I: 1}, r"With the allowance the pick reads {N} mK/W against {N} and {N}\.",
+    ("plate, judged on the design case", {I: 1}, r"With the allowance the pick reads {N} mK/W against {N} and {N}\.",
      lambda c, g: [plate(c, "side", "even", "judged")] + [c["plate"]["targets"][k] * 1e3 for k in ("must", "want")]),
-    ("plate, chip-size heater", {"README.md": 1, I: 1}, r"it reads {N} as calculated and {N} with the allowance\. The yardstick there is {N},",
+    ("plate, chip-size heater", {I: 1}, r"it reads {N} as calculated and {N} with the allowance\. The yardstick there is {N},",
      lambda c, g: [plate(c, "side", "chip", "centre"), plate(c, "side", "chip", "judged"), c["plate"]["targets"]["yardstick"] * 1e3]),
-    ("plate, targets", {"README.md": 1}, r"heater is {N} mK/W at most and {N} mK/W if possible",
+    ("plate, targets", {I: 1}, r"heater is {N} mK/W at most and {N} mK/W if possible",
      lambda c, g: [c["plate"]["targets"][k] * 1e3 for k in ("must", "want")]),
-    ("plate, allowance", {"README.md": 1, I: 1}, r"is divided by {N} to allow for model error", lambda c, g: [c["plate"]["targets"]["allowance"]]),
-    ("plate, heater and interface", {"README.md": 1, I: 1}, r"to chip size adds {N} mK/W\. A poorer interface adds {N}\.",
+    ("plate, allowance", {I: 1}, r"is divided by {N} to allow for model error", lambda c, g: [c["plate"]["targets"]["allowance"]]),
+    ("plate, heater and interface", {I: 1}, r"to chip size adds {N} mK/W\. A poorer interface adds {N}\.",
      lambda c, g: [plate_change(c, "source", "chip"), plate_change(c, "interface_k_cm2_w", 0.2)]),
-    ("plate, modelling detail", {"README.md": 1, I: 1}, r"in place of CFD changes the answer by {N}, and allowing for developing flow by {N}\.",
+    ("plate, modelling detail", {I: 1}, r"in place of CFD changes the answer by {N}, and allowing for developing flow by {N}\.",
      lambda c, g: [abs(c["plate"]["model"][k]) * 1e3 for k in ("screen_instead_of_cfd", "developing_flow")]),
-    ("plate, split flow", {"README.md": 1}, r"The centre reads {N} mK/W lower, .{{0,90}} The hottest point is only {N} lower\.",
-     lambda c, g: [-plate_change(c, "flow_path", "split"), -plate_change(c, "flow_path", "split", "hottest_change")]),
-    ("first study, plate size", {"README.md": 2, I: 1}, r"a {N} × {N} mm plate", lambda c, g: [c["req"].footprint_width_m * 1e3, c["req"].flow_length_m * 1e3]),
-    ("earlier findings, fins", {"README.md": 1}, r"^Best fins {N} / {N} / {N} mm \| Changes\. The new pick is {N}% lower at the centre, for {N} times the fin "
-     r"pressure drop$", lambda c, g: geom(rec(c)) + [100 * (1 - plate(c, "side", "even", "centre") / plate(c, "earlier", "even", "centre")),
-                                                     c["plate"]["plates"]["side"]["fin_dp_pa"] / c["plate"]["plates"]["earlier"]["fin_dp_pa"]]),
-    ("earlier findings, 1D", {"README.md": 1}, r"where the 1D fin conductance reads {N}% high", lambda c, g: [
-        100 * (c["plate"]["plates"]["side"]["fins"]["h_eff_1d"] / c["plate"]["plates"]["side"]["fins"]["h_eff_w_m2k"] - 1)]),
-    ("earlier findings, objective", {"README.md": 1}, r"^{N} mK/W meets a {N} mK/W objective \| Dropped\. The same fins read {N} on the new problem$",
-     lambda c, g: [rp(rec(c))[0], objective_mk(c), plate(c, "earlier", "even", "centre")]),
-    ("plate, designs screened and solved", {"README.md": 1}, r"rates {N} fin shapes .{{0,160}} could win \({N} solved\)",
+    ("first study, plate size", {I: 1}, r"a {N} × {N} mm plate", lambda c, g: [c["req"].footprint_width_m * 1e3, c["req"].flow_length_m * 1e3]),
+    ("plate, designs screened and solved", {"README.md": 1, I: 1}, r"rates {N} fin shapes .{{0,160}} could win \({N} solved\)",
      lambda c, g: [c["plate"]["n_screened"], c["plate"]["n_solved"]]),
-    ("solver agreement", {"README.md": 1}, r"finite-volume code to within {N}%, and with a 3D OpenFOAM model, on the new fins and on two of the first study's "
+    ("solver agreement", {I: 1}, r"finite-volume code to within {N}%, and a 3D OpenFOAM model, on the new fins and on two of the first study's "
      r"designs, to within {N}% on resistance and {N}% on pressure drop", lambda c, g: [GATE_PCT] + [max(b) for b in zip(l3_straight_bounds(c), l3_plate_bounds(c))]),
-    ("the pick, in the case study", {I: 1}, r"straight fins: {N} mm gaps, {N} mm fins, {N} mm tall", lambda c, g: plate_fins(c, "side")),
-    ("plate, targets in the case study", {I: 1}, r"^Target, design case \| {N} mK/W, better {N} \|",
-     lambda c, g: [c["plate"]["targets"][k] * 1e3 for k in ("must", "want")]),
+    ("the pick", {"README.md": 1, I: 1}, r"straight fins: {N} mm gaps, {N} mm fins, {N} mm tall", lambda c, g: plate_fins(c, "side")),
     ("first study's pick, in the case study", {I: 1}, r"It picked {N} mm gaps", lambda c, g: geom(rec(c))[:1]),
     ("first study's fins on the new problem", {I: 1}, r"those fins read {N} mK/W\. The new pick is {N}% lower, for {N} times the fin pressure drop", lambda c, g: [
         plate(c, "earlier", "even", "centre"), 100 * (1 - plate(c, "side", "even", "centre") / plate(c, "earlier", "even", "centre")),
         c["plate"]["plates"]["side"]["fin_dp_pa"] / c["plate"]["plates"]["earlier"]["fin_dp_pa"]]),
-    ("the new fins in 3D", {I: 1}, r"a 3D model agree within {N}% on resistance", lambda c, g: [l3_plate_bounds(c)[0]]),
     ("the new fins in 1D", {I: 1}, r"its fin conductance reads {N}% high", lambda c, g: [
         100 * (c["plate"]["plates"]["side"]["fins"]["h_eff_1d"] / c["plate"]["plates"]["side"]["fins"]["h_eff_w_m2k"] - 1)]),
     # the nine measured plates (validation/measured_plates.py)
-    ("measured, straight fins", {"README.md": 1, I: 1}, r"(?:Straight fins pass\*\*, within|the prediction landed within) {N}%(?: in copper and in copper-tungsten| of the measurement at every flow)",
-     lambda c, g: [worst(c, "straight")]),
-    ("measured, the largest miss", {"README.md": 1, I: 1}, r"miss(?:es|ed) by up to {N}%", lambda c, g: [worst(c, "")]),
-    ("measured, the limit", {"README.md": 1, I: 1}, r"every measured point within {N}%", lambda c, g: [100 * measured_plates.DATA["limit"]]),
+    ("measured, straight fins", {"README.md": 1, I: 1}, r"(?:Straight fins came out within {N}%|the prediction landed within {N}% of the measurement at every flow)",
+     lambda c, g: [worst(c, "straight") if x else None for x in g]),
+    ("measured, the largest miss", {"README.md": 1, I: 2}, r"(?:missed by up to|where the misses reach) {N}%", lambda c, g: [worst(c, "")]),
+    ("measured, the limit", {I: 1}, r"every measured point within {N}%", lambda c, g: [100 * measured_plates.DATA["limit"]]),
     ("measured, the limit in the figure", {I: 2}, r"(?:Green is within|fall inside the) {N}%", lambda c, g: [100 * measured_plates.DATA["limit"]]),
-    ("measured, split flow", {"README.md": 1}, r"Split flow does not\*\*: {N} of {N} points are inside, and the worst reads {N}% high", lambda c, g: [
-        c["measured"]["split flow, copper"][k] for k in ("inside", "points")] + [100 * c["measured"]["split flow, copper"]["high"]]),
-    ("measured, how they differ from the pick", {"README.md": 1, I: 1}, r"(?:the straight-fin plates have|gaps of) {N} mm (?:gaps and use water, while the pick has|instead of) {N}\b",
+    ("measured, how they differ from the pick", {"README.md": 1, I: 1}, r"(?:straight fins that passed have|gaps of) {N} mm (?:gaps and ran on water\. The pick has|instead of) {N}\b",
      lambda c, g: [shape_of("straight, copper")["gap"], plate_fins(c, "side")[0]]),
-    ("measured, lowest flow", {"README.md": 1, I: 1}, r"Points below about {N} L/min were left out", lambda c, g: [measured_plates.DATA["lowest_flow_lpm"]]),
-    ("measured, wrong order", {"README.md": 1, I: 1}, r"the wide pins measured better than straight fins at {N}, {N} and {N} L/min, and the model says the opposite each time",
+    ("measured, lowest flow", {I: 1}, r"Points below about {N} L/min were left out", lambda c, g: [measured_plates.DATA["lowest_flow_lpm"]]),
+    ("measured, wrong order", {I: 1}, r"the wide pins measured better than straight fins at {N}, {N} and {N} L/min, and the model says the opposite each time",
      lambda c, g: [r["flow_lpm"] for r in c["measured_order"] if r["metal"] == "copper" and ("straight", "wide pins") in r["wrong_pairs"]]),
     ("measured, lead of the slim pins", {I: 1}, r"At {N} L/min the slim pins measured {N}% better than straight fins, and the model gives {N}%", lambda c, g: next(
         [r["flow_lpm"], -100 * r["lead_measured"], -100 * r["lead_predicted"]] for r in c["measured_order"] if r["metal"] == "copper" and r["flow_lpm"] == 3.5)),
     ("measured, slim copper pins", {I: 1}, r"misses the slim copper pins by more than {N}% at {N} of {N} flows", lambda c, g: [100 * measured_plates.DATA["limit"]] + [
         c["measured"]["slim pins, copper"]["points"] - c["measured"]["slim pins, copper"]["inside"], c["measured"]["slim pins, copper"]["points"]]),
+    ("measured, split flow and the base thickness", {I: 1}, r"gives the base as {N} mm in a table and {N} mm in the text\. The table value is used here, because {N} mm could not carry these fins\. With {N} mm every point would land inside {N}%",
+     lambda c, g: [shape_of("split flow, copper")["base"], OTHER_BASE_MM, OTHER_BASE_MM, OTHER_BASE_MM, 100 * measured_plates.DATA["limit"]]),
+    # one plate, two sources (validation/hotspots.py)
+    ("reversal, the change", {"README.md": 1, I: 1}, r"makes the hottest point about {N} °C hotter and the center sensor about {N} °C cooler", lambda c, g: [
+        c["hot"]["pair"]["reverse"]["hottest_c"] - c["hot"]["pair"]["forward"]["hottest_c"], c["hot"]["pair"]["forward"]["sensor_c"] - c["hot"]["pair"]["reverse"]["sensor_c"]]),
+    ("reversal, the four readings", {I: 1}, r"meets the {N} W source first the hottest point is {N} °C and the center sensor reads {N} °C\. Reversed, the hottest point is {N} °C and the "
+     r"sensor reads {N} °C", lambda c, g: [hotspots.LOADS["pair"][0][4]] + [c["hot"]["pair"][d][k] for d in ("forward", "reverse") for k in ("hottest_c", "sensor_c")]),
+    ("reversal, the sources", {I: 1}, r"one at {N} W and one at {N} W", lambda c, g: [r[4] for r in hotspots.LOADS["pair"]]),
+    ("reversal, why", {I: 1}, r"heat from the {N} W source instead of the {N} W one", lambda c, g: [r[4] for r in hotspots.LOADS["pair"]][::-1]),
+    ("reversal, even heat", {I: 1}, r"reversing changes nothing: the hottest point is {N} °C both ways", lambda c, g: [c["hot"]["even"][d]["hottest_c"] for d in ("reverse",)]),
     ("measured, split flow in the introduction", {I: 1}, r"split flow read {N} to {N}% high", lambda c, g: ranges(c, "split flow", ("copper",))),
-    ("measured, the fins' own part", {"README.md": 1, I: 1}, r"the model reads {N}% low on the copper plate at the lowest flow and within {N}% at the highest",
+    ("measured, the fins' own part", {I: 1}, r"the model reads {N}% low on the copper plate at the lowest flow and within {N}% at the highest",
      lambda c, g: [-fins_own(c, "straight, copper", 0), ("ceil", abs(fins_own(c, "straight, copper", -1)))]),
-    ("measured, without the correction", {"README.md": 1, I: 1}, r"Without it they read {N} to [+]{N}% and still pass", lambda c, g: [
+    ("measured, without the correction", {I: 1}, r"Without it they read {N} to [+]{N}% and still pass", lambda c, g: [
         min(without_correction(c)), max(without_correction(c))]),
-    ("slim pins in 3D", {"README.md": 1, I: 1}, r"land within {N}% of the (?:measurement|measured copper plate) at three flows", lambda c, g: [
+    ("slim pins in 3D", {I: 1}, r"land within {N}% of the (?:measurement|measured copper plate) at three flows", lambda c, g: [
         ("ceil", 100 * max(map(abs, c["pins_3d"]["error"].values())))]),
     ("slim pins in 3D, trend", {I: 1}, r"the 3D model falls {N}% from the lowest flow to the highest where the measurement falls {N}%", lambda c, g: [
         100 * c["pins_3d"]["fall"][k] for k in ("solved", "measured")]),
-    ("slim pins on the 1 kW plate", {"README.md": 1, I: 1}, r"read {N} mK/W at {N} kPa\. The best straight fins at that pressure drop read {N}\b", lambda c, g: [
+    ("slim pins on the 1 kW plate", {I: 1}, r"read {N} mK/W at {N} kPa\. The best straight fins at that pressure drop read {N}\b", lambda c, g: [
         pins_plate(c, "pins"), c["pins_on_plate"]["pins"]["fin_dp_pa"] / 1e3, pins_plate(c, "any")]),
-    ("slim pins against equal gaps", {"README.md": 1, I: 1}, r"finer than {N} mm, the pins read {N}% lower", lambda c, g: [
+    ("slim pins against equal gaps", {I: 1}, r"finer than {N} mm, the pins read {N}% lower", lambda c, g: [
         1e3 * c["pins_on_plate"]["same_slot"]["fins"]["gap_m"], 100 * (1 - pins_plate(c, "pins") / pins_plate(c, "same_slot"))]),
     ("measured, uncertainty", {I: 1}, r"The measurements carry about {N}% of their own", lambda c, g: [100 * measured_plates.PINKUS["uncertainty"]]),
     ("measured table, straight", {I: 1}, r"^Straight fins, {N} mm gaps" + RANGE + RANGE + "$", lambda c, g: [shape_of("straight, copper")["gap"]] + ranges(c, "straight")),
@@ -523,7 +527,7 @@ PLATE_CLAIMS = [
      for name, words, gap in (("slim pins", "Slim pins", "0.5"), ("wide pins", "Wide pins", "0.5"), ("wide pins, wide slots", "Wide pins", "1.0"))] + [
     ("measured table, split flow", {I: 1}, r"^Split flow, {N} mm gaps, {N} mm fins" + RANGE + r" \| $",
      lambda c, g: [shape_of("split flow, copper")[k] for k in ("gap", "fin")] + ranges(c, "split flow", ("copper",))),
-    ("plate, meshes", {"README.md": 1}, r"change the fins by {N}% and the plate by {N}%\.",
+    ("plate, meshes", {I: 1}, r"change the fins by {N}% and the plate by {N}%\.",
      lambda c, g: [plate_check(c, "Fin mesh, " + c["plate"]["plates"]["side"]["fins"]["design_id"]), plate_check(c, "Plate mesh")]),
 ]
 
@@ -742,6 +746,8 @@ def _claim_failures(docs: dict, c, covered: dict) -> list[str]:
                 if len(expected) != len(m.groups()):
                     out.append(f"{name}: {label}: checker built {len(expected)} values for {len(m.groups())} numbers")
                 for k, (s, v) in enumerate(zip(m.groups(), expected), 1):
+                    if s is None and v is None:  # the branch of the pattern that this file does not use
+                        continue
                     if not agrees(s, v):
                         modes = {"ceil": "rounded up to the printed precision", "tens": "rounded to the nearest ten"}
                         how, shown = ((modes[v[0]], v[1]) if isinstance(v, tuple) else ("as text", v) if isinstance(v, str)
@@ -799,8 +805,8 @@ def _geometry_row_failures(docs: dict, c) -> list[str]:
 # context; every numeric token inside a match is accepted.
 NOT_RESULTS = [
     (r"1D|2D|3D", "model names"),
-    (r"a 75 °C lid with 45 °C coolant", "the yardstick's two temperatures (ASSUMPTIONS N9)"),
-    (r"about 4 minutes on 4 cores", "timing, machine dependent"),
+    (r"1 mK/W is 1 °C at 1 kW", "meaning of the unit, arithmetic"),
+    (r"found 22 visible markers", "count of a past correction (docs/notes/build-log.md, 2026-12-25)"),
     (r"\[\d+(?:, \d+)*\]", "citation numbers"),
     (r"issues? #?\d+|#\d+", "issue numbers"),
     (r"\b(?:19|20)\d\d\b", "years"),
@@ -841,7 +847,7 @@ def _requirement_tokens(c) -> set:
 
 
 def _plate_tokens(c) -> set:
-    """The same for README.md, from the requirements of the representative plate."""
+    """The same for README.md and docs/index.html, from the requirements of the representative plate."""
     p, s, t = c["plate"]["problem"], c["plate"]["sources_m"], c["plate"]["limits"]
     vals = {("kW", p["heat_load_w"] / 1e3), ("°C", p["inlet_temp_c"]), ("L/min", p["flow_lpm"]), ("mm", p["base_m"] * 1e3), ("kPa", p["fin_dp_pa"] / 1e3),
             ("kPa", (p["fin_dp_pa"] + p["other_dp_pa"]) / 1e3), ("mm", t["min_feature_m"] * 1e3), ("mm", t["max_height_m"] * 1e3), ("times", t["max_aspect"])}
@@ -884,20 +890,18 @@ def _wrong(c, metal) -> bool:
 # Verdicts given in words: the sentence has to be there, and the results have to say the same.
 VERDICTS = [
     (I, "It was not a blind test.", lambda c: True),
-    ("README.md", "It was not a blind test:", lambda c: True),
     (I, "Two passed, the two with straight fins.", lambda c: _passed(c) == {"straight, copper", "straight, copper-tungsten"}),
     (I, "The other seven did not pass.", lambda c: len(c["measured"]) - len(_passed(c)) == 7),
     (I, "and it is one that failed.", lambda c: c["measured"]["split flow, copper"]["verdict"] == "fail"),
     (I, "to put the fin shapes in the measured order. That failed.", lambda c: _wrong(c, "copper") and _wrong(c, "copper-tungsten")),
+    (I, "every point would land inside 10%, and three of the nine plates would pass", lambda c: len(_passed(c)) == 2 and measured_plates.verdict(split_other_base()) == "pass"),
+    (I, "With even heat over the whole plate, reversing changes nothing", lambda c: c["hot"]["even"]["forward"] == c["hot"]["even"]["reverse"]),
+    (I, "Anyone choosing the direction from that sensor would choose the wrong one.", lambda c: (c["hot"]["pair"]["reverse"]["sensor_c"] < c["hot"]["pair"]["forward"]["sensor_c"]) and (
+        c["hot"]["pair"]["reverse"]["hottest_c"] > c["hot"]["pair"]["forward"]["hottest_c"])),
     (I, "About half of each reading is not the fins at all.", lambda c: all(0.40 < x < 0.60 for m in ("copper", "copper-tungsten") for x in share_not_fins(f"straight, {m}"))),
     (I, "That is a narrow pass.", lambda c: c["pins_3d"]["verdict"] == "pass" and max(map(abs, c["pins_3d"]["error"].values())) > 0.08),
     (I, "which is too close to call.", lambda c: abs(pins_plate(c, "pins") / pins_plate(c, "any") - 1) < 0.10),
-    ("README.md", "**Two of the nine pass.**", lambda c: len(_passed(c)) == 2 and len(c["measured"]) == 9),
-    ("README.md", "**Straight fins pass**", lambda c: _passed(c) == {"straight, copper", "straight, copper-tungsten"}),
-    ("README.md", "**Pins do not.**", lambda c: not any("pins" in name for name in _passed(c))),
-    ("README.md", "and it fails.", lambda c: c["measured"]["split flow, copper"]["verdict"] == "fail"),
-    ("README.md", "a narrow pass.", lambda c: c["pins_3d"]["verdict"] == "pass"),
-    ("README.md", "too close to call.", lambda c: abs(pins_plate(c, "pins") / pins_plate(c, "any") - 1) < 0.10),
+    ("README.md", "Two of the nine pass, both with straight fins", lambda c: len(c["measured"]) == 9 and _passed(c) == {"straight, copper", "straight, copper-tungsten"}),
 ]
 
 
@@ -970,9 +974,9 @@ MUTATIONS = [
     ("case study, without the correction", "docs/index.html", "-7.2 to +5.9%", "-7.2 to +3.2%"),
     ("case study, the 3D trend", "docs/index.html", "where the measurement falls 53%", "where the measurement falls 45%"),
     ("case study, pins on the plate", "docs/index.html", "pressure drop read 21.8", "pressure drop read 26.1"),
-    ("README, pins against equal gaps", "README.md", "the pins read 14% lower", "the pins read 24% lower"),
+    ("case study, pins against equal gaps", "docs/index.html", "the pins read 14% lower", "the pins read 24% lower"),
     ("README, how many pass", "README.md", "Two of the nine pass", "Three of the nine pass"),
-    ("README, split flow verdict", "README.md", "and it fails.", "and it passes."),
+    ("README, straight-fin error", "README.md", "came out within 8%", "came out within 4%"),
     ("case study, slots of the wide pins", "docs/index.html", "Wide pins, 2 × 4 mm, 1.0 mm slots", "Wide pins, 2 × 4 mm, 1.5 mm slots"),
     ("case study, the pick's gap", "docs/index.html", "fins: 0.21 mm gaps", "fins: 0.31 mm gaps"),
     ("case study, the pick's row", "docs/index.html", "27.6 / 30.8", "26.6 / 30.8"),
@@ -980,7 +984,11 @@ MUTATIONS = [
     ("case study, the limit moved", "docs/index.html", "every measured point within 10%", "every measured point within 15%"),
     ("case study, the failed order", "docs/index.html", "better than straight fins at 1.5, 2.5 and 3.5", "better than straight fins at 1.5, 2.0 and 3.5"),
     ("case study, lead of the slim pins", "docs/index.html", "the model gives 8%", "the model gives 18%"),
-    ("README, split flow points inside", "README.md", "2 of 5 points are inside", "3 of 5 points are inside"),
+    ("README, reversal", "README.md", "about 6 °C hotter", "about 3 °C hotter"),
+    ("case study, reversal", "docs/index.html", "about 3 °C cooler", "about 3 °C hotter"),
+    ("case study, sensor reading", "docs/index.html", "the sensor reads 52.6 °C", "the sensor reads 56.2 °C"),
+    ("case study, the other base thickness", "docs/index.html", "With 0.07 mm every", "With 0.7 mm every"),
+    ("case study, solved designs", "docs/index.html", "(474 solved)", "(447 solved)"),
     ("first study hero R_th gains a leading digit", "docs/first-study.md", "**14.0 mK/W at 1.60 kPa**", "**114.0 mK/W at 1.60 kPa**"),
     ("first study entrance margin 88.9%", "docs/first-study.md", "objective margin 8.9%", "objective margin 88.9%"),
     ("first study second parity claim disagrees", "docs/first-study.md", "to 1.0% on average and 2.9% at worst", "to 1.0% on average and 3.9% at worst"),
@@ -1016,16 +1024,14 @@ MUTATIONS = [
     ("first study reference table row deleted", "docs/first-study.md", "| Lowest resistance within 5 kPa | 0.27 / 0.26 / 2.5 mm | 11.9 mK/W | 4.66 kPa |\n", ""),
     ("first study new unchecked number", "docs/first-study.md", "Straight fins remain the recommendation.", "Straight fins remain the recommendation at 17.3 mK/W."),
     # the representative plate
-    ("README pick, hottest under the chip-size heater", "README.md", "**27.6 / 30.8**", "**27.6 / 30.2**"),
-    ("README pick, centre and hottest swapped", "README.md", "**15.4 / 19.7**", "**19.7 / 15.4**"),
-    ("README split flow pressure", "README.md", "| 1.21 | 11.9 / 19.1", "| 4.82 | 11.9 / 19.1"),
-    ("README flat range", "README.md", "From 3 to 10 kPa the best fins", "From 3 to 20 kPa the best fins"),
-    ("README thicker fins", "README.md", "read 15.9 mK/W instead of 15.4", "read 15.6 mK/W instead of 15.4"),
-    ("README judged value", "README.md", "the pick reads 18.5 mK/W", "the pick reads 15.4 mK/W"),
-    ("README target", "README.md", "heater is 22 mK/W at most", "heater is 25 mK/W at most"),
-    ("README heater change", "README.md", "adds 12.2 mK/W", "adds 11.2 mK/W"),
-    ("README split flow at the hottest point", "README.md", "only 0.6 lower", "only 3.5 lower"),
-    ("README new unchecked number", "README.md", "Slot jets do not compete |", "Slot jets do not compete, at 23.8 mK/W |"),
+    ("case study, centre and hottest swapped", "docs/index.html", "15.4 / 19.7", "19.7 / 15.4"),
+    ("case study, flat range", "docs/index.html", "From 3 to 10 kPa the best fins", "From 3 to 20 kPa the best fins"),
+    ("case study, thicker fins", "docs/index.html", "read 15.9 mK/W instead of 15.4", "read 15.6 mK/W instead of 15.4"),
+    ("case study, judged value", "docs/index.html", "the pick reads 18.5 mK/W", "the pick reads 15.4 mK/W"),
+    ("case study, target", "docs/index.html", "heater is 22 mK/W at most", "heater is 25 mK/W at most"),
+    ("case study, heater change", "docs/index.html", "adds 12.2 mK/W", "adds 11.2 mK/W"),
+    ("README, the pick", "README.md", "0.20 mm fins, 4.00 mm tall", "0.25 mm fins, 4.00 mm tall"),
+    ("README new unchecked number", "README.md", "has not been built or measured.", "has not been built or measured at 23.8 mK/W."),
 ]
 
 
@@ -1051,7 +1057,7 @@ def test_presentation_changes_do_not_fail(name, old, new):
     assert not found, "\n".join(found)
 
 
-SOURCES = {"plate_front.png": "examples/output/plate_1kw/front.png", "plate_changes.png": "examples/output/plate_1kw/changes.png"}
+SOURCES = {"plate_loop.png": "examples/output/plate_1kw/loop.png", "plate_changes.png": "examples/output/plate_1kw/changes.png"}
 
 
 def test_index_images_are_current():

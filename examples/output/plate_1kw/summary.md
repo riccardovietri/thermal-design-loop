@@ -1,14 +1,14 @@
 # The representative 1 kW plate
 
-Problem: SPEC Amendment 5. Every input has a source and an objection in [ASSUMPTIONS](../../../docs/ASSUMPTIONS.md), rows N1 to N16. 5,606 fin shapes screened in 1D, 474 solved with the Level 1 CFD. **Model results. Nothing here is a measurement, and ports, manifolds and uneven flow are not modelled.**
+Problem: SPEC Amendment 5. Every input has a source and an objection in [ASSUMPTIONS](../../../docs/ASSUMPTIONS.md), rows N1 to N16. 5,606 fin shapes screened in 1D, 474 solved with the Level 1 CFD. **Model results. Nothing here is a measurement, and ports, manifolds and uneven flow are not modeled.**
 
-**Pick: 0.21 / 0.20 / 4.00 mm (gap / fin / height), straight skived copper fins.** Side to side at 1.5 L/min it reads 15.4 mK/W at the centre of a 50 × 50 mm heater, interface included, for 4.8 kPa in the fins. The earlier pick reads 21.2 for 1.6 kPa.
+**Pick: 0.21 / 0.20 / 4.00 mm (gap / fin / height), straight skived copper fins.** Side to side at 1.5 L/min it reads 15.4 mK/W at the center of a 50 × 50 mm heater, interface included, for 4.8 kPa in the fins. The earlier pick reads 21.2 for 1.6 kPa.
 
 ## Plates
 
 **Design case: 1 kW over 50 × 50 mm** (mK/W, heated face to inlet, interface included)
 
-| Plate | Gap / fin / height (mm) | Fins only (kPa) | Centre | Mean | Hottest | Plate + interface at the centre | Judged |
+| Plate | Gap / fin / height (mm) | Fins only (kPa) | Center | Mean | Hottest | Plate + interface at the center | Judged |
 |---|---|---:|---:|---:|---:|---|---|
 | Earlier fins, side to side | 0.39 / 0.39 / 3.75 | 1.60 | 21.2 | 21.2 | 25.2 | 18.0 + 3.2 | 25.7, misses must |
 | **New fins, side to side** | 0.21 / 0.20 / 4.00 | 4.82 | 15.4 | 15.4 | 19.7 | 12.2 + 3.2 | 18.5, meets must |
@@ -17,7 +17,7 @@ Problem: SPEC Amendment 5. Every input has a source and an objection in [ASSUMPT
 
 **Chip-size source, indicative: 1 kW over 35.3 × 35.3 mm** (mK/W, heated face to inlet, interface included)
 
-| Plate | Gap / fin / height (mm) | Fins only (kPa) | Centre | Mean | Hottest | Plate + interface at the centre |
+| Plate | Gap / fin / height (mm) | Fins only (kPa) | Center | Mean | Hottest | Plate + interface at the center |
 |---|---|---:|---:|---:|---:|---|
 | Earlier fins, side to side | 0.39 / 0.39 / 3.75 | 1.60 | 38.0 | 32.4 | 39.6 | 31.5 + 6.4 |
 | **New fins, side to side** | 0.21 / 0.20 / 4.00 | 4.82 | 27.6 | 24.5 | 30.8 | 21.2 + 6.4 |
@@ -25,8 +25,8 @@ Problem: SPEC Amendment 5. Every input has a source and an objection in [ASSUMPT
 | Fins chosen for split flow | 0.15 / 0.15 / 2.50 | 3.88 | 20.4 | 22.6 | 27.0 | 14.0 + 6.4 |
 
 - Judged: the plate part divided by 0.8 for model error, plus the interface, against must 22 and want 17 mK/W.
-- Yardstick for the chip-size source: 30 mK/W at the centre is 75 °C with 45 °C coolant. The 75 °C is OCP's advice for the lid of its test heater, and this source has no lid. Side to side, the new fins read 27.6 as calculated and 32.9 with the same allowance for model error, so this case is **not settled** by the model.
-- The centre flatters split flow: the coldest coolant enters right under the sensor, and conduction along the fins, left out here, would add up to 0.9 mK/W (N5). At the hottest point the two flow paths are within 3% and 6%, closer than the models can separate.
+- Yardstick for the chip-size source: 30 mK/W at the center is 75 °C with 45 °C coolant. The 75 °C is OCP's advice for the lid of its test heater, and this source has no lid. Side to side, the new fins read 27.6 as calculated and 32.9 with the same allowance for model error, so this case is **not settled** by the model.
+- The center flatters split flow: the coldest coolant enters right under the sensor, and conduction along the fins, left out here, would add up to 0.9 mK/W (N5). At the hottest point the two flow paths are within 3% and 6%, closer than the models can separate.
 
 ![Best fins at each pressure limit](front.png)
 
@@ -34,7 +34,7 @@ The best fins at every pressure limit from 1 to 20 kPa side to side, and the sam
 
 **From 3 to 10 kPa the best fins read within 10% of the pick under both heaters, which is less than the models can separate (N15).** The gaps there run from 0.17 to 0.26 mm.
 
-| Limit, side to side (kPa) | Gap / fin / height (mm) | Centre, design case | Hottest, chip-size source |
+| Limit, side to side (kPa) | Gap / fin / height (mm) | Center, design case | Hottest, chip-size source |
 |---:|---|---:|---:|
 | 1 | 0.42 / 0.20 / 4.00 | 21.5 | 40.0 |
 | 2 | 0.31 / 0.20 / 4.00 | 18.0 | 34.7 |
@@ -47,7 +47,7 @@ The best fins at every pressure limit from 1 to 20 kPa side to side, and the sam
 
 **Thicker fins cost little.** The best fins inside 5 kPa at each thickness. A fabricator calls 0.25 to 0.40 mm comfortable in copper and 0.15 to 0.20 mm the practical minimum (N12).
 
-| Fin (mm) | Gap / fin / height (mm) | Fins only (kPa) | Centre, design case | Hottest, chip-size source |
+| Fin (mm) | Gap / fin / height (mm) | Fins only (kPa) | Center, design case | Hottest, chip-size source |
 |---:|---|---:|---:|---:|
 | 0.15 | 0.23 / 0.15 / 3.00 | 4.59 | 16.0 (+4%) | 31.7 |
 | 0.20 | 0.21 / 0.20 / 4.00 | 4.82 | 15.4 (+0%) | 30.8 |
@@ -62,7 +62,7 @@ The best fins at every pressure limit from 1 to 20 kPa side to side, and the sam
 
 One assumption changed at a time from the design case, same fins unless a limit changed. Orange: what much of the 60 × 60 mm work went into.
 
-| Changed | To | Design case, centre / hottest | Chip-size source, centre / hottest |
+| Changed | To | Design case, center / hottest | Chip-size source, center / hottest |
 |---|---|---:|---:|
 | Flow path | split flow | -3.5 / -0.6 | -4.1 / -1.9 |
 | Flow (L/min) | 1.25 | +1.0 / +1.9 | +1.4 / +2.3 |
@@ -86,13 +86,13 @@ Copper on the heated side above the coolant inlet, new fins, interface not inclu
 
 | Earlier finding | Now | Why |
 |---|---|---|
-| Best fins 0.39 / 0.39 / 3.75 mm | **Changes** to 0.21 / 0.20 / 4.00 mm, 27% lower at the centre for 3 times the fin pressure drop | The marginal-return rule stopped early, and the height limit of 10:1 kept the fins coarse. At the earlier fins' own pressure drop the new limits give 18.9, 11% lower |
+| Best fins 0.39 / 0.39 / 3.75 mm | **Changes** to 0.21 / 0.20 / 4.00 mm, 27% lower at the center for 3 times the fin pressure drop | The marginal-return rule stopped early, and the height limit of 10:1 kept the fins coarse. At the earlier fins' own pressure drop the new limits give 18.9, 11% lower |
 | 14.05 mK/W meets the 15 mK/W objective | **Dropped** | Heat over the whole 60 × 60 mm plate, no interface. The same fins read 21.2 here and 38.0 under a chip-size source |
-| 1D, 2D and 3D models agree for straight fins | **Narrowed**: 2D and 3D, not 1D | The 1D fin conductance reads 17% high on the new fins against 2% on the earlier ones. In place of CFD it moves the centre by -0.7 mK/W, or -1.4 under the chip-size source. 3D gives +0.2% in resistance and -0.6% in pressure drop on the new fins |
-| Developing flow is a small correction | **Stands** | -0.1 mK/W side to side, averaged along the channel. Not worked out for the centre with split flow, where it would lower the reading more |
+| 1D, 2D and 3D models agree for straight fins | **Narrowed**: 2D and 3D, not 1D | The 1D fin conductance reads 17% high on the new fins against 2% on the earlier ones. In place of CFD it moves the center by -0.7 mK/W, or -1.4 under the chip-size source. 3D gives +0.2% in resistance and -0.6% in pressure drop on the new fins |
+| Developing flow is a small correction | **Stands** | -0.1 mK/W side to side, averaged along the channel. Not worked out for the center with split flow, where it would lower the reading more |
 | Round pins lose to straight fins at equal pressure drop | **Not resolved** | The three pin layouts solved in 3D read +0 to +8% in resistance against straight fins with the same 10:1 limit, less than the models can separate. Pins were not chosen again for the new limits, and slim diamond pins, which beat straight fins in published tests, were never tried |
 | Slot jets do not compete | **Stands** for jets onto a flat face, as tried | At the best jet's own 0.5 kPa, 16 against 24 kW/m²K for straight fins |
-| Flow path was never tested | **New** | Same fins, split flow: a quarter of the fin pressure drop, centre -3.5, hottest point -0.6 mK/W |
+| Flow path was never tested | **New** | Same fins, split flow: a quarter of the fin pressure drop, center -3.5, hottest point -0.6 mK/W |
 
 ## Checks
 

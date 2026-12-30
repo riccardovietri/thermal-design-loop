@@ -1,5 +1,12 @@
-"""Derived from tools/plate.py at 05caa20 (MIT). Full domain with arbitrary rectangular fluxes."""
+"""One cold plate, two heat sources, coolant from either side: which way is cooler, and would a sensor at the center know?
 
+    uv run python -m validation.hotspots          # solve again and compare with the saved numbers (seconds)
+    uv run python -m validation.hotspots --write  # solve again, save the numbers and redraw the figure
+
+Uses the fins picked in examples/output/plate_1kw/results.json. The plate model is the one in tools/plate.py, solved over the full plate because
+uneven loads break the symmetry that one relies on. For even heat it has to give the same center and hottest point. Inputs: docs/ASSUMPTIONS.md H1, H2.
+"""
+import argparse
 import json
 from pathlib import Path
 
@@ -8,32 +15,21 @@ import scipy.sparse as sp
 import scipy.sparse.linalg as sla
 from scipy.interpolate import RegularGridInterpolator
 
+from tools import plotstyle as ps
 from tools.plate import _edges
 
 ROOT = Path(__file__).resolve().parents[1]
-PAGE = ROOT / "docs/hotspots/index.html"
+OUT, FIGURE = Path(__file__).with_suffix(".json"), ROOT / "docs/img/hotspot_reversal.png"
 REFERENCE = json.loads((ROOT / "examples/output/plate_1kw/results.json").read_text())
-P = REFERENCE["problem"]
+P, PICK = REFERENCE["problem"], REFERENCE["plates"]["side"]
 C = REFERENCE["fluid"]["rho"] * REFERENCE["fluid"]["cp"] * P["flow_lpm"] / 60000
 assert P["length_m"] == P["width_m"] == 0.05 and P["heat_load_w"] == 1000
-# Fixed source coordinates (x0, x1, y0, y1 in mm, power in W).
-LOADS = [
-    [(0, 50, 0, 50, 1000)],
-    [(7.35, 42.65, 7.35, 42.65, 1000)],
-    [(2.5, 22.5, 10, 40, 625), (27.5, 47.5, 10, 40, 375)],
-    [(12.5, 37.5, 10, 40, 800)]
-    + [(x, x + 7.5, y, y + 12.5, 50) for x in (2.5, 40) for y in (10, 27.5)],
-]
-PLATES = [
-    REFERENCE["plates"]["side"],
-    REFERENCE["front"][2]["side"],
-    REFERENCE["plates"]["side_fins_split"],
-    REFERENCE["plates"]["split"],
-]
-assert [p["fins"]["gap_m"] for p in PLATES] == [0.00021, 0.00026, 0.00021, 0.00015]
+# Source rectangles, fixed on the plate: x0, x1, y0, y1 in mm and power in W. Coolant runs along x.
+LOADS = {"even": [(0, 50, 0, 50, 1000)], "pair": [(2.5, 22.5, 10, 40, 625), (27.5, 47.5, 10, 40, 375)]}
+FORWARD, REVERSE = "forward", "reverse"  # inlet at x = 0, inlet at x = 50 mm
 
 
-def solve(h_eff, capacity, regions, split, cell, base=0.002, k=390.0, layers=8):
+def solve(h_eff, capacity, regions, cell, base=0.002, k=390.0, layers=8):
     # All rectangles (x0,x1,y0,y1,W) are in mm and watts.
     width = 0.05
 
@@ -87,22 +83,17 @@ def solve(h_eff, capacity, regions, split, cell, base=0.002, k=390.0, layers=8):
 
     # Top cells to coolant: q = g (T - (Tin + Tout) / 2); each coolant cell carries its outlet temperature, C dT = q.
     g = area / (1 / h_eff + dz / (2 * k))
-    stream = (
-        capacity * dy[None, :] / width / (2 if split else 1) * np.ones((nx, 1))
-    )  # W/K in each strip
+    stream = capacity * dy[None, :] / width * np.ones((nx, 1))  # W/K in each strip
     top = cell_id[:, :, -1]
 
     add(top, top, g)
     add(top, cool_id, -g / 2)
     add(cool_id, cool_id, stream + g / 2)
     add(cool_id, top, -g)
-    # Each branch begins with zero rise at its inlet.
-    m = np.searchsorted(x, 0.025)
-    paths = [np.arange(m)[::-1], np.arange(m, nx)] if split else [np.arange(nx)]
-    for path in paths:
-        cur, prev = path[1:], path[:-1]
-        add(top[cur], cool_id[prev], -g[cur] / 2)
-        add(cool_id[cur], cool_id[prev], g[cur] / 2 - stream[cur])
+    # Coolant enters with zero rise at x = 0 and carries its heat along x.
+    cur, prev = np.arange(1, nx), np.arange(nx - 1)
+    add(top[cur], cool_id[prev], -g[cur] / 2)
+    add(cool_id[cur], cool_id[prev], g[cur] / 2 - stream[cur])
     rhs = np.zeros(cell_id.size + cool_id.size)
     rhs[cell_id[:, :, 0]] = flux * area
     matrix = sp.csc_matrix(
@@ -112,106 +103,76 @@ def solve(h_eff, capacity, regions, split, cell, base=0.002, k=390.0, layers=8):
     t = sla.spsolve(matrix, rhs)
     under = t[cell_id[:, :, 0]] + flux * dz / (2 * k)
 
-    leaving = sum((stream * t[cool_id])[path[-1]].sum() for path in paths)
+    leaving = (stream * t[cool_id])[-1].sum()
     assert abs((flux * area).sum() - 1000) < 1e-6 and abs(leaving - 1000) < 0.1
     return xf * 1000, yf * 1000, under, flux, leaving
 
 
-def field(sources, direction, split, h, capacity, step_mm, base, k, layers):
-    """Orient the grid along flow, then return both fields in fixed plate coordinates."""
-    if direction == 1:
+def field(sources, reverse, h, capacity, step_mm, base, k, layers):
+    """Mirror the sources for reversed flow, solve, and mirror the answer back so the sources stay where they are."""
+    if reverse:
         sources = [(50 - b, 50 - a, c, d, w) for a, b, c, d, w in sources]
-    elif direction == 2:
-        sources = [(c, d, a, b, w) for a, b, c, d, w in sources]
-    x, y, rise, q, out = solve(
-        h, capacity, sources, split, step_mm * 0.001, base, k, layers
-    )
-    if direction == 1:
-        x, rise, q = 50 - x[::-1], rise[::-1], q[::-1]
-    elif direction == 2:
-        x, y, rise, q = y, x, rise.T, q.T
-    return x, y, rise, q, out
+    x, y, rise, q, out = solve(h, capacity, sources, step_mm * 0.001, base, k, layers)
+    return (50 - x[::-1], y, rise[::-1], q[::-1], out) if reverse else (x, y, rise, q, out)
 
 
-def run(i, j, d, step_mm):
-    plate = PLATES[j]
-    assert plate["fin_dp_pa"] <= P["fin_dp_pa"]
-    x, y, rise, q, out = field(
-        LOADS[i],
-        d,
-        j >= 2,
-        plate["fins"]["h_eff_w_m2k"],
-        C,
-        step_mm,
-        P["base_m"],
-        P["solid_k"],
-        8,
-    )
-    inlet = P["inlet_temp_c"]
-    temperature = rise + q * P["interface_k_cm2_w"] * 1e-4 + inlet
-    peak = temperature[q > 0].max()
-    centres = ((x[1:] + x[:-1]) / 2, (y[1:] + y[:-1]) / 2)
-    copper = RegularGridInterpolator(centres, rise)([[25, 25]])[0] + inlet
-    if i < 2 and step_mm == 1.25:
-        ref = plate["cases"][("even", "chip")[i]]
-        assert abs(peak - inlet - 1000 * ref["hottest"]) < 0.1
-        assert abs(copper - inlet - 1000 * ref["plate_centre"]) < 0.1
-    return {
-        "case": i,
-        "plate": j,
-        "direction": d,
-        "peak": round(float(peak), 4),
-        "copper": round(float(copper), 4),
-        "watts": float(out),
-        "x": x.round(4).tolist(),
-        "y": y.round(4).tolist(),
-        "map": temperature.round(2).tolist(),
-        "q": (q / 1e4).round(2).tolist(),
-    }
+def run(load, direction, step_mm=1.25):
+    """Hottest point on the heated side of the interface and copper temperature at the center of the plate, in deg C."""
+    x, y, rise, q, _ = field(LOADS[load], direction == REVERSE, PICK["fins"]["h_eff_w_m2k"], C, step_mm, P["base_m"], P["solid_k"], 8)
+    t = rise + q * P["interface_k_cm2_w"] * 1e-4 + P["inlet_temp_c"]
+    middle = ((x[1:] + x[:-1]) / 2, (y[1:] + y[:-1]) / 2)
+    sensor = RegularGridInterpolator(middle, rise)([[25, 25]])[0] + P["inlet_temp_c"]
+    return {"hottest_c": float(t[q > 0].max()), "sensor_c": float(sensor), "x": x, "y": y, "t": t, "heated": q > 0}
 
 
-def embedded():
-    rows, _ = json.JSONDecoder().raw_decode(PAGE.read_text().split("const data=", 1)[1])
-    result = {(r["case"], r["plate"], r["direction"]): r for r in rows}
-    assert len(result) == len(rows) == 40
-    return result
+def solve_all() -> dict:
+    """Both loads, both directions, and how far the hottest point moves on a grid twice as fine."""
+    out = {}
+    for load in LOADS:
+        out[load] = {}
+        for direction in (FORWARD, REVERSE):
+            r = run(load, direction)
+            fine = run(load, direction, 0.625)["hottest_c"] - r["hottest_c"]
+            out[load][direction] = {"hottest_c": round(r["hottest_c"], 4), "sensor_c": round(r["sensor_c"], 4), "finer_grid_k": round(fine, 4)}
+    return out
 
 
-def compare(fresh, saved):
-    for key in ("case", "plate", "direction", "peak", "copper", "x", "y", "q", "map"):
-        assert fresh[key] == saved[key], (
-            fresh["case"],
-            fresh["plate"],
-            fresh["direction"],
-            key,
-        )
-    assert abs(fresh["watts"] - saved["watts"]) < 1e-6
-    # Symmetry can move the selected cell between tied maxima.
-    x, y = saved["point"]
-    assert fresh["q"][x][y] > 0 and abs(fresh["map"][x][y] - fresh["peak"]) < 0.0051
+def plot(path: Path = FIGURE) -> None:
+    fig, axes = ps.figure(4.9, 1, 2, sharey=True)
+    maps = [run("pair", d) for d in (FORWARD, REVERSE)]
+    lo, hi = P["inlet_temp_c"], max(m["hottest_c"] for m in maps)
+    for ax, m, title, tail, head in zip(axes, maps, ("Coolant meets 625 W first", "Coolant meets 375 W first"), (1, 49), (49, 1)):
+        im = ax.pcolormesh(m["x"], m["y"], np.ma.masked_where(~m["heated"], m["t"]).T, cmap="inferno", vmin=lo, vmax=hi)
+        ax.set_facecolor("#e5e7eb")
+        i, j = np.unravel_index(np.where(m["heated"], m["t"], -1).argmax(), m["t"].shape)
+        ax.plot((m["x"][i] + m["x"][i + 1]) / 2, 25, "x", color="black", ms=10, mew=2.5)
+        ax.plot(25, 25, "o", color="white", mec=ps.INK, mew=1.5, ms=9)
+        for (a, b, c, d, w) in LOADS["pair"]:
+            ax.text((a + b) / 2, 41.5, f"{w} W", ha="center", fontsize=ps.SMALL, color=ps.INK)
+        ax.annotate("", (head, 4.5), (tail, 4.5), arrowprops={"arrowstyle": "-|>", "color": ps.BLUE, "lw": 2})
+        ax.text(25, 5.6, "coolant", ha="center", fontsize=ps.SMALL, color=ps.BLUE)
+        ax.set(aspect="equal", xlim=(0, 50), ylim=(0, 50), title=title)
+        ax.set_xlabel(f"Hottest point {m['hottest_c']:.1f} °C\nCenter sensor {m['sensor_c']:.1f} °C", fontsize=12.5)
+        ax.set_xticks([]), ax.set_yticks([])
+    ps.no_grid(*axes)
+    fig.colorbar(im, ax=axes, shrink=0.75, label="Heated side (°C)")
+    ps.save(fig, path)
 
 
-def main():
-    rows = embedded()
-    refined = 0
-    for i in range(4):
-        for j in range(4):
-            for d in (0, 1, 2) if j < 2 else (0, 2):
-                saved = rows[i, j, d]
-                coarse = run(i, j, d, 1.25)
-                compare(coarse, saved)
-                assert coarse["q"] == rows[i, j, 0]["q"]
-                if d == 0 or i >= 2:
-                    delta = round(run(i, j, d, 0.625)["peak"] - coarse["peak"], 4)
-                    assert delta == saved["refinement"] and abs(delta) < 0.01 * (
-                        coarse["peak"] - P["inlet_temp_c"]
-                    )
-                    refined += 1
-                else:
-                    assert "refinement" not in saved
-                print(i, j, d, coarse["peak"], flush=True)
-    print(f"Matched {len(rows)} maps and {refined} refinements.")
+def main() -> int:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--write", action="store_true", help="save the numbers and redraw the figure")
+    now = solve_all()
+    if ap.parse_args().write:
+        OUT.write_text(json.dumps(now, indent=1) + "\n")
+        plot()
+    for load, rows in now.items():
+        for direction, r in rows.items():
+            print(f"{load:5s} {direction:8s} hottest {r['hottest_c']:.2f}  center sensor {r['sensor_c']:.2f}  finer grid {r['finer_grid_k']:+.3f} K")
+    same = now == json.loads(OUT.read_text())
+    print("Matches the saved numbers." if same else "Differs from the saved numbers.")
+    return 0 if same else 1
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())

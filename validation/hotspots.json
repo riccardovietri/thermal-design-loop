@@ -1,0 +1,26 @@
+{
+ "even": {
+  "forward": {
+   "hottest_c": 59.6627,
+   "sensor_c": 52.213,
+   "finer_grid_k": 0.0073
+  },
+  "reverse": {
+   "hottest_c": 59.6627,
+   "sensor_c": 52.213,
+   "finer_grid_k": 0.0073
+  }
+ },
+ "pair": {
+  "forward": {
+   "hottest_c": 72.2762,
+   "sensor_c": 55.9634,
+   "finer_grid_k": -0.0003
+  },
+  "reverse": {
+   "hottest_c": 78.1026,
+   "sensor_c": 52.6467,
+   "finer_grid_k": 0.0087
+  }
+ }
+}

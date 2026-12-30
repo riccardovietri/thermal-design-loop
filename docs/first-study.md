@@ -17,7 +17,7 @@ with the 20 mK/W threshold (light) and the 15 mK/W objective (darker).*
 | **4,485** | **14.0 mK/W at 1.60 kPa** | **1.0%** average, **2.9%** worst | **4.1% worse, 8.2% worse, 1.6% better** |
 | 1D model; the 18 on the Pareto front checked with CFD | straight copper fins: 0.39 mm channels, 0.39 mm fins, 3.75 mm tall | difference in thermal resistance over the 18 CFD designs | three pin designs against straight fins at equal pressure drop; a 2D plan-view model had pins 3–6% ahead |
 
-Limits: everything on this page is model against model. The comparison with measured plates came later and is in the [README](../README.md#against-measured-plates).
+Limits: everything on this page is model against model. The comparison with measured plates came later and is in the [case study](https://riccardovietri.github.io/thermal-design-loop/#measured).
 
 The case study written for this problem was replaced in December 2026. Its last version is [here](https://github.com/riccardovietri/thermal-design-loop/blob/05caa20/docs/index.html).
 
@@ -40,7 +40,7 @@ uv run python run_study.py examples/gpu_coldplate.yaml
 On Linux, gmsh also needs a few system libraries (the ones CI installs):
 `sudo apt-get install -y libglu1-mesa libxcursor1 libxinerama1 libxft2`.
 
-How it was built: I set the requirements, made the modelling decisions and reviewed the results; AI coding agents assisted
+How it was built: I set the requirements, made the modeling decisions and reviewed the results; AI coding agents assisted
 development. The pipeline itself is deterministic and calls no LLM.
 
 ## The problem
@@ -101,7 +101,7 @@ All at the 1.5 LPM rated flow. The recommended design averages 54.0 °C at the c
 The 1D screen and the CFD agree on thermal resistance to 1.0% on average and 2.9% at worst.
 For the straight-fin designs studied here (laminar, fully developed, uniform heat flux, 2D cross-section), the 1D model gives the
 same answer as the CFD; the CFD is the evidence for that statement, not a replacement for it. Agreement between two models is not
-agreement with hardware, which is tested in the [README](../README.md#against-measured-plates).
+agreement with hardware, which is tested in the [case study](https://riccardovietri.github.io/thermal-design-loop/#measured).
 
 ![1D vs CFD](../examples/output/gpu_coldplate/parity.png)
 
@@ -114,7 +114,7 @@ Full output: [`examples/output/gpu_coldplate/report.md`](../examples/output/gpu_
 
 Level 2 (`level2/`, 2D planar Navier-Stokes) tests confined slot-jet arrays on a flat base at the same flow, with jet gaps and slots
 of at least 0.1 mm: the best reaches 23.8 mK/W at 0.49 kPa, so none meets the 20 mK/W threshold
-([comparison](../examples/output/level2_slot_jet/pareto_compare.png): 18 slot-jet arrays coloured by jet gap, marker by slot width,
+([comparison](../examples/output/level2_slot_jet/pareto_compare.png): 18 slot-jet arrays colored by jet gap, marker by slot width,
 against the straight-fin CFD designs, all at 1.5 LPM PG25, 1 kW over 60 × 60 mm).
 
 ## More topologies
@@ -135,7 +135,7 @@ the cross-section CFD.
 
 ![Each fin planform against straight fins](../examples/output/level2_planview/pareto_topologies_panels.png)
 
-*One panel per planform: its designs and front in colour against the straight-fin front in grey, with the planform's own pick ringed.*
+*One panel per planform: its designs and front in color against the straight-fin front in grey, with the planform's own pick ringed.*
 
 ![Flow and temperature around staggered circular pins](../examples/output/level2_planview/fields_pin_circle.png)
 
