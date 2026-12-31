@@ -427,10 +427,12 @@ def plan_mesh_stats(params: dict, wall_mm: float, core_mm: float, full_pitch: bo
         gmsh.finalize()
 
 
-def write_mesh(path: Path, params: dict, factor: float, mode: str, full_pitch: bool = False, z_factor: float | None = None) -> dict:
+def write_mesh(path: Path, params: dict, factor: float, mode: str, full_pitch: bool = False, z_factor: float | None = None,
+               layers: dict | None = None) -> dict:
     """Plan mesh + extrusion, written as gmsh 2.2 (mm). mode 'conjugate': base + pins + fluid, cellZones fluid / solid;
     mode 'p0': the fluid layer only, one cell over a P0_SLAB_MM slab. Physical surface names end in 'Raw'; createPatch
-    turns them into the final patches. z_factor: refine the layers along the height by this instead of by `factor`."""
+    turns them into the final patches. z_factor: refine the layers along the height by this instead of by `factor`.
+    layers: {'n_fluid_z', 'fluid_z', 'n_base'}, the layers in the slots, their largest over smallest, and the layers in the base, instead of Z_CELLS and GRADING."""
     z_factor = z_factor or factor
     import gmsh
     wall, core, ramp = plan_sizes(params, factor)
@@ -444,8 +446,10 @@ def write_mesh(path: Path, params: dict, factor: float, mode: str, full_pitch: b
         plan = [g["fluid"]] + g["pins"]
         if mode == "conjugate":
             nb, nz = round(Z_CELLS["n_base"] * z_factor), round(Z_CELLS["n_fluid_z"] * z_factor)
+            if layers:
+                nb, nz = layers["n_base"], layers["n_fluid_z"]
             hb = layer_heights(nb, GRADING["base_z"], symmetric=False)
-            hz = layer_heights(nz, GRADING["fluid_z"], symmetric=True)
+            hz = layer_heights(nz, (layers or GRADING)["fluid_z"], symmetric=True)
             ext_b = geo.extrude([(2, s) for s in plan], 0, 0, tb_mm, [1] * nb, hb, recombine=True)
             # extrude returns, per input surface: top surface, volume, lateral surfaces
             idx = [i for i, e in enumerate(ext_b) if e[0] == 3]
@@ -588,14 +592,20 @@ YPLUS = """    yPlus
     {
         type yPlus; libs (fieldFunctionObjects); region fluid; writeControl writeTime; writeFields false;
     }
-"""
+"""  # and the eddy viscosity, to see whether the turbulence model does anything
+YPLUS += "".join(f"""    nut{op}
+    {{
+        type volFieldValue; libs (fieldFunctionObjects); region fluid; regionType all; operation {how}; fields (nut); writeFields false; writeControl writeTime; log false;
+    }}
+""" for op, how in (("Mean", "volAverage"), ("Max", "max")))
 
 
-def turbulence_fields(cell: PinCell, ubar: float) -> dict[str, tuple]:
+def turbulence_fields(cell: PinCell, ubar: float, start: tuple[float, float] | None = None) -> dict[str, tuple]:
     """Start and wall values of k-omega SST without wall functions: k = 0 and no eddy viscosity at the wall, omega from the distance of the first cell.
-    The start (5% intensity, eddies of 7% of the hydraulic diameter of a slot) only has to be sensible: in a repeating cell the flow makes its own turbulence."""
-    k = 1.5 * (0.05 * ubar) ** 2
-    omega = math.sqrt(k) / (0.09**0.25 * 0.07 * 2 * (cell.gap_m or cell.s_t_m - cell.d_m))
+    The start (5% intensity, eddies of 7% of the hydraulic diameter of a slot) only has to be sensible: in a repeating cell the flow makes its own turbulence.
+    start: (intensity, eddy viscosity over the water's own) instead, to see whether the answer depends on it."""
+    k = 1.5 * ((start[0] if start else 0.05) * ubar) ** 2
+    omega = k * cell.rho / (cell.mu * start[1]) if start else math.sqrt(k) / (0.09**0.25 * 0.07 * 2 * (cell.gap_m or cell.s_t_m - cell.d_m))
     fixed = "        type {};\n        value uniform {!r};\n"
     return {"k": ("[0 2 -2 0 0 0 0]", repr(k), fixed.format("fixedValue", 1e-15)), "omega": ("[0 0 -1 0 0 0 0]", repr(omega), fixed.format("omegaWallFunction", omega)),
             "nut": ("[0 2 -1 0 0 0 0]", repr(k / omega), fixed.format("fixedValue", 0.0)),
@@ -603,7 +613,7 @@ def turbulence_fields(cell: PinCell, ubar: float) -> dict[str, tuple]:
 
 
 def write_pin_case(case: Path, cell: PinCell, mesh: dict, mode: str, n_iter: int, transient: dict | None = None,
-                   n_procs: int = 1, turbulence: str | None = None) -> dict:
+                   n_procs: int = 1, turbulence: str | None = None, start: tuple[float, float] | None = None) -> dict:
     """Case files beside an existing mesh.msh. turbulence: None (laminar) or 'kOmegaSST', resolved down to the wall. mode 'conjugate' (two regions) or 'p0' (fluid only, flux on pin walls).
     transient: {'end_time': s, 'max_co': c, 'write_interval': s} runs chtMultiRegionFoam from the steady result."""
     case = Path(case)
@@ -681,7 +691,7 @@ meanFlow
     _w(case / z0 / "fluid/p_rgh", _field("p_rgh", "volScalarField", "[1 -1 -2 0 0 0 0]", "1e5", fluid_bc("p_rgh")))
     _w(case / z0 / "fluid/p", _field("p", "volScalarField", "[1 -1 -2 0 0 0 0]", "1e5", fluid_bc("p")))
     if turbulence:
-        for name, (dims, start, wall) in turbulence_fields(cell, ubar).items():
+        for name, (dims, start, wall) in turbulence_fields(cell, ubar, start).items():
             _w(case / z0 / "fluid" / name, _field(name, "volScalarField", dims, start, {n: kind(i) or wall for n, i, _ in layout["fluid"]} | (
                 {"fluid_to_solid": wall} if "solid" in layout else {})))
     if "solid" in layout:
