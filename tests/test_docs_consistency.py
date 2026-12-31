@@ -53,7 +53,7 @@ def ctx() -> dict:
     sweep = screen_1d(req, fluid_props(req.coolant, req.inlet_temp_c), space)
     return {"plate": _json(OUT / "plate_1kw" / "results.json"), "plate_3d": _json(ROOT / "validation" / "level3_plate.json"),
             "measured": {r["id"]: r for r in measured_plates.compare(_json(measured_plates.OUT))}, "measured_order": measured_plates.order(_json(measured_plates.OUT)),
-            "measured_saved": _json(measured_plates.OUT), "hot": _json(hotspots.OUT), "pins_3d": level3_diamond_pins.judge(_json(level3_diamond_pins.OUT)),
+            "measured_saved": _json(measured_plates.OUT), "hot": _json(hotspots.OUT), "pins_3d": level3_diamond_pins.latest(_json(level3_diamond_pins.OUT)),
             "pins_on_plate": _json(OUT / "level3_pins_on_plate" / "results.json")["plates"],
             "l1": l1, "pv": pv, "en": _json(OUT / "entrance_effects" / "results.json"),
             "jets": _json(OUT / "level2_slot_jet" / "results.json"),
@@ -532,10 +532,11 @@ PLATE_CLAIMS = [
      lambda c, g: [-fins_own(c, "straight, copper", 0), ("ceil", abs(fins_own(c, "straight, copper", -1)))]),
     ("measured, without the correction", {I: 1}, r"Without it they read {N} to [+]{N}% and still pass", lambda c, g: [
         min(without_correction(c)), max(without_correction(c))]),
-    ("slim pins in 3D", {I: 1}, r"land within {N}% of the (?:measurement|measured copper plate) at three flows", lambda c, g: [
-        ("ceil", 100 * max(map(abs, c["pins_3d"]["error"].values())))]),
-    ("slim pins in 3D, beside the 2D model", {"README.md": 1, I: 1}, r"the slim copper pins come within {N}% at three flows", lambda c, g: [
-        ("ceil", 100 * max(map(abs, c["pins_3d"]["error"].values())))]),
+    ("slim pins in 3D", {I: 1}, r"land within {N}% at the two lower flows and read {N}% high at the highest", lambda c, g: [
+        ("ceil", 100 * max(map(abs, list(c["pins_3d"]["error"].values())[:2]))), 100 * list(c["pins_3d"]["error"].values())[-1]]),
+    ("pins in 3D, the mesh limit", {I: 1}, r"changes with the mesh by more than the {N}% allowed", lambda c, g: [100 * level3_diamond_pins.LIMITS["mesh"]]),
+    ("slim pins in 3D, beside the 2D model", {"README.md": 1, I: 1}, r"The slim copper pins read {N}% low at the lowest flow and {N}% high at the highest", lambda c, g: [
+        -100 * list(c["pins_3d"]["error"].values())[0], 100 * list(c["pins_3d"]["error"].values())[-1]]),
     ("slim pins in 3D, trend", {I: 1}, r"the 3D model falls {N}% from the lowest flow to the highest where the measurement falls {N}%", lambda c, g: [
         100 * c["pins_3d"]["fall"][k] for k in ("solved", "measured")]),
     ("slim pins on the 1 kW plate", {I: 1}, r"read {N} mK/W at {N} kPa\. The best straight fins at that pressure drop read {N}\b", lambda c, g: [
@@ -927,7 +928,10 @@ VERDICTS = [
     (I, "Anyone choosing the direction from that sensor would choose the wrong one.", lambda c: (c["hot"]["pair"]["reverse"]["sensor_c"] < c["hot"]["pair"]["forward"]["sensor_c"]) and (
         c["hot"]["pair"]["reverse"]["hottest_c"] > c["hot"]["pair"]["forward"]["hottest_c"])),
     (I, "About half of each reading is not the fins at all.", lambda c: all(0.40 < x < 0.60 for m in ("copper", "copper-tungsten") for x in share_not_fins(f"straight, {m}"))),
-    (I, "That is a narrow pass.", lambda c: c["pins_3d"]["verdict"] == "pass" and max(map(abs, c["pins_3d"]["error"].values())) > 0.08),
+    (I, "That is a fail. On the first two meshes it was a narrow pass, and a mesh twice as fine moved it past the limit.", lambda c: c["pins_3d"]["verdict"] == "fail" and (
+        (first := level3_diamond_pins.judge(_json(level3_diamond_pins.OUT)))["verdict"] == "pass" and max(map(abs, first["error"].values())) > 0.08)),
+    ("README.md", "3D does not rescue it", lambda c: c["pins_3d"]["verdict"] == "fail"),
+    (I, "3D does not rescue it", lambda c: c["pins_3d"]["verdict"] == "fail"),
     (I, "which is too close to call.", lambda c: abs(pins_plate(c, "pins") / pins_plate(c, "any") - 1) < 0.10),
     ("README.md", "Two of the nine pass, both with straight fins", lambda c: len(c["measured"]) == 9 and _passed(c) == {"straight, copper", "straight, copper-tungsten"}),
 ]
@@ -992,7 +996,7 @@ def test_document_model_reads_cells_not_markup():
 MUTATIONS = [
     ("case study, straight-fin error", "docs/index.html", "landed within 8% of", "landed within 4% of"),
     ("case study, largest miss", "docs/index.html", "missed by up to 40%", "missed by up to 30%"),
-    ("case study, slim pins in 3D", "docs/index.html", "slim copper pins come within 9%", "slim copper pins come within 5%"),
+    ("case study, slim pins in 3D", "docs/index.html", "at the lowest flow and 11% high at the highest", "at the lowest flow and 8% high at the highest"),
     ("case study, slim pins row", "docs/index.html", "-9.3 to +14.7%", "-9.3 to +9.7%"),
     ("case study, a sign lost", "docs/index.html", "-4.1 to +30.0%", "+4.1 to +30.0%"),
     ("case study, two rows swapped", "docs/index.html", "+20.7 to +39.4%", "-1.4 to +38.9%"),

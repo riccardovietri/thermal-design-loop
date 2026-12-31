@@ -5,6 +5,7 @@
 
 Plate: Pinkus et al. (2026), Int. J. Heat Mass Transfer 256, 128080, sample 9. The rules were fixed before the run: within 10% of the measured resistance at the
 lowest and the highest flow, solver gates as below, no verdict if the steady solver does not settle. Nothing is fitted.
+It passed on the first two meshes and fails on the finer one (investigation 003).
 """
 import argparse
 import json
@@ -90,10 +91,25 @@ def judge(saved: dict) -> dict:
             "fall": {"measured": 1 - m[-1] / m[0], "solved": 1 - r[q[-1]] / r[q[0]]}, "verdict": ("pass" if ends else "fail") if ok else "no verdict"}
 
 
+def finer_inputs() -> dict:
+    return {**solved_with(max(MEASURED), 1), "mesh": FINER, "iterations": list(FINER_ITER)}
+
+
+def latest(saved: dict) -> dict:
+    """The verdict that counts: the one of `judge`, with the highest flow taken from the finer mesh once that is solved (investigation 003)."""
+    v, flow = judge(saved), f"{max(MEASURED):g}"
+    row = json.loads(FINER_OUT.read_text()) if FINER_OUT.exists() else {}
+    if v["verdict"] == "no verdict" or row.get("solved_with") != finer_inputs():
+        return v
+    f = judge_finer(row, v["r_k_per_w"][flow], max(MEASURED.items())[1])
+    r, err = {**v["r_k_per_w"], flow: f["r_k_per_w"]}, {**v["error"], flow: f["error"]}
+    return {**v, "r_k_per_w": r, "error": err, "outside": [q for q in err if not abs(err[q]) <= LIMITS["error"]],
+            "fall": {**v["fall"], "solved": 1 - r[flow] / r[f"{min(MEASURED):g}"]}, "verdict": f["verdict"] if v["verdict"] == "pass" else v["verdict"]}
+
+
 def finer(solve: bool) -> int:
     """Within 3% of the full mesh, interface left out, and within 10% of the measurement, with the usual gates, and the first verdict stands."""
-    flow = max(MEASURED)
-    inputs = {**solved_with(flow, 1), "mesh": FINER, "iterations": list(FINER_ITER)}
+    flow, inputs = max(MEASURED), finer_inputs()
     base = json.loads(OUT.read_text())
     if "1" not in base or "1" in changed(base):
         print("The full mesh was solved with other inputs than the ones above. Solve it first with --run.")
@@ -148,7 +164,9 @@ def main() -> int:
     if stale := changed(saved):
         print(f"The plate, water or solver settings changed after mesh {', '.join(stale)} was solved. Use --run.")
         return 1
-    v = judge(saved)
+    first, v = judge(saved), latest(saved)
+    if v != first:
+        print(f"On the first two meshes: {first['verdict']}. Below, the highest flow is on the mesh twice as fine (--finer shows its checks).")
     for (f, m), r, e in zip(MEASURED.items(), v["r_k_per_w"].values(), v["error"].values()):
         print(f"{f:g} L/min: measured {m:.2f}, 3D {1e3 * r:.2f} K/kW ({100 * e:+.1f}%)")
     print("; ".join(f"{k} {x:.2g} (limit {LIMITS[k]:g})" for k, x in v["gates"].items()))

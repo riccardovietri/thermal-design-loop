@@ -21,7 +21,8 @@ Same 1 kW and same fins. Only the place where the heat enters changes, and the h
 
 Straight fins came out within 8%. Pins missed by up to 40%, so the model is used to size straight fins and not to rank other shapes. Two of the nine pass, both with straight fins.
 
-The pin model is 2D. Solved in 3D, the slim copper pins come within 9% at three flows. The wide pins have not been solved in 3D yet.
+The pin model is 2D, but 3D does not rescue it. The slim copper pins read 7% low at the lowest flow and 11% high at the highest. The wide pins have no verdict in 3D yet, because their
+answer still moves with the mesh.
 
 ![Model against measurement for four measured plates](docs/img/measured_plates.png)
 

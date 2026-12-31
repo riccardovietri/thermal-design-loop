@@ -110,7 +110,20 @@ def test_the_committed_result():
     assert set(data) == {"0.5", "1"}
     assert all(list(rows) == [f"{f:g}" for f in v.MEASURED] for rows in data.values())
     out = v.judge(data)
-    assert out["verdict"] == "pass" and out["outside"] == []
+    assert out["verdict"] == "pass" and out["outside"] == []  # the first verdict, on the two meshes it was declared for
+    last = v.latest(data)
+    assert last["verdict"] == "fail" and last["outside"] == ["3.847"] and last["error"]["3.847"] == pytest.approx(0.112, abs=5e-4)
+    assert {f: e for f, e in last["error"].items() if f != "3.847"} == {f: e for f, e in out["error"].items() if f != "3.847"}
+
+
+def test_the_finer_mesh_counts_only_with_the_same_inputs_and_settled(monkeypatch, tmp_path):
+    data, row = json.loads(v.OUT.read_text()), json.loads(v.FINER_OUT.read_text())
+    monkeypatch.setattr(v, "FINER_OUT", tmp_path / "finer.json")
+    assert v.latest(data) == v.judge(data)  # not solved
+    v.FINER_OUT.write_text(json.dumps({**row, "solved_with": {**row["solved_with"], "copper_w_mk": 174.1}}))
+    assert v.latest(data) == v.judge(data)
+    v.FINER_OUT.write_text(json.dumps({**row, "max_final_residual_used": 1e-6}))
+    assert v.latest(data)["verdict"] == "no verdict"
 
 
 def test_the_finer_mesh_is_judged_by_the_same_limits():

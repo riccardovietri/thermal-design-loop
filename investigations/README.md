@@ -22,9 +22,6 @@ Worked on at night, one at a time.
 
 | Question | What it could change | Status | Solving left |
 |---|---|---|---|
-| [001. Do the wide copper pins with 0.5 mm slots agree with their measurement in 3D?](001-wide-copper-pins-in-3d.md) | What the page says about pins, and whether the 3D model can be trusted on them. Not the straight-fin pick | active | 10 h |
-| [003. Do the slim copper pins still pass on a finer mesh?](003-slim-pins-on-a-finer-mesh.md) | The only pin plate that passes. Past 10% it no longer does, and the page has to say so | active | 5 h |
-| [002. Do the wide copper-tungsten pins with 0.5 mm slots agree in 3D as well?](002-wide-copper-tungsten-pins-in-3d.md) | Whether 3D works for a second metal, or only for copper | queued | 12.5 h |
 | [013. Do the wide copper pins with 1.0 mm slots agree in 3D?](013-wide-copper-pins-with-wide-slots.md) | Whether 3D holds for the worst plate of the nine | queued | 45 h |
 
 ## Not started
@@ -49,7 +46,10 @@ The decision is what the project did about the answer.
 
 | Question | Answer | Decision | Date |
 |---|---|---|---|
-| [004. How much do the verdicts lean on the interface value?](004-interface-value.md) | Four flip. Straight copper fins and the slim pins in 3D fail at 0.6, and the 3D pins fail from 1.29 up. Slim copper-tungsten pins pass near 1.65. Split flow passes with 10% less interface | The verdicts stay at the stated value. ASSUMPTIONS C3 lists the ranges, and the slim pins stay a narrow pass | 2026-12-30 |
+| [001. Do the wide copper pins with 0.5 mm slots agree with their measurement in 3D?](001-wide-copper-pins-in-3d.md) | No verdict. The full mesh reads 7.05 against 6.92 K/kW at the highest flow, but it is 7.6% away from the half-size one, with a limit of 3% | Stop at the full mesh. The rule asks for one twice as fine, about 100 hours for this plate. 013 tries that on a cheaper plate first, and this one is taken up again if 013 settles | 2026-12-31 |
+| [002. Do the wide copper-tungsten pins with 0.5 mm slots agree in 3D as well?](002-wide-copper-tungsten-pins-in-3d.md) | No verdict. The full mesh reads 9.41 against 9.00 K/kW at the highest flow, but it is 6.9% away from the half-size one, with a limit of 3% | Stop at the full mesh. The rule asks for one twice as fine, about 100 hours for this plate. 013 tries that on a cheaper plate first, and this one is taken up again if 013 settles | 2026-12-31 |
+| [003. Do the slim copper pins still pass on a finer mesh?](003-slim-pins-on-a-finer-mesh.md) | No. 8.45 against 7.60 K/kW (+11.2%), with every solver check met. The slim pins fail | The page, the README and 011 now say that 3D does not rescue the pins. No finer mesh after this one, because each refinement moved the answer further from the measurement | 2026-12-31 |
+| [004. How much do the verdicts lean on the interface value?](004-interface-value.md) | Four flip. Straight copper fins fail at 0.6. The slim pins in 3D fail at 1.2 and would pass up to 1.11. Slim copper-tungsten pins pass near 1.65. Split flow passes with 10% less interface | The verdicts stay at the stated value. ASSUMPTIONS C3 lists the ranges, and the page does not lean on them | 2026-12-30 |
 | [010. How far is the model from plates that other people measured?](010-nine-measured-plates.md) | Both straight-fin plates pass, within 8%. In 2D all six pin plates and the split-flow plate fail | The pick stays with straight fins | 2026-12-25 |
-| [011. Do the slim copper pins agree in 3D?](011-slim-copper-pins-in-3d.md) | Yes, narrowly. -7.0, +3.2 and +8.8% at three flows | Pins stay out of the pick. On the 1 kW plate they tie with the best straight fins at the same pressure drop | 2026-12-25 |
+| [011. Do the slim copper pins agree in 3D?](011-slim-copper-pins-in-3d.md) | No. -7.0, +3.2 and +11.2% at three flows. It passed narrowly with +8.8% until the finer mesh of 003 | Pins stay out of the pick. On the 1 kW plate they tie with the best straight fins at the same pressure drop | 2026-12-31 |
 | [012. Do round pins beat straight fins at the same pressure drop?](012-round-pins-against-straight-fins.md) | No. In 3D the three pin designs are 4.3, 8.8 and 1.0% worse than straight fins chosen for the same pressure drop | Straight fins | 2026-12-24 |

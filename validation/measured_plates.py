@@ -222,12 +222,12 @@ def shape(row: dict) -> str:
 
 
 def solved_in_3d() -> list[dict]:
-    """The slim copper pins again, with the 3D model (validation/level3_diamond_pins.py), once both of its meshes are saved."""
-    from validation.level3_diamond_pins import MEASURED, MESHES, OUT as saved, judge
+    """The slim copper pins again, with the 3D model (validation/level3_diamond_pins.py), once both of its meshes are saved. The highest flow is on the finer one."""
+    from validation.level3_diamond_pins import MEASURED, MESHES, OUT as saved, latest
     d = json.loads(saved.read_text()) if saved.exists() else {}
     if set(d) != {f"{m:g}" for m in MESHES}:
         return []
-    v = judge(d)
+    v = latest(d)
     e = list(v["error"].values())
     return [{"id": "slim pins, copper, in 3D", "points": len(MEASURED), "errors": e, "low": min(e), "high": max(e),
              "inside": sum(abs(x) <= DATA["limit"] for x in e), "verdict": v["verdict"]}]

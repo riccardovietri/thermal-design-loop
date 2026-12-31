@@ -357,3 +357,8 @@ what was tried, what the numbers were, what surprised us. Keep figures and comma
 - The check on the 3D pins could pass on a number that was not finite, ignored the half-size mesh's own gates and said nothing about the middle flow. Fixed; the rule and the verdict did not change.
 - Slim pins on the 1 kW plate (`level3/pins_on_plate.py --run`, 27,258 cells, 4 min): 0.92 kPa, 22.4 mK/W at the centre and 26.3 at the hottest point under the 50 mm heater, 39.9 and 41.4 under the 35.3 mm one.
   Best straight fins inside that pressure drop, 0.43 / 0.20 / 4.00 mm: 21.8 and 25.8, 38.9 and 40.5. Straight fins of 0.5 mm or more, 0.50 / 0.50 / 4.00 mm: 26.1 and 29.9, 45.9 and 46.9.
+
+## 2026-12-31 (Thu) — the slim pins fail in 3D
+- Highest flow on a mesh twice as fine (1,584,856 cells, 1.7 h in a cloud session): 8.45 against 7.60 K/kW, +11.2% with a limit of 10%. All solver checks met. The narrow pass of 2026-12-25 is gone, so no pin
+  plate passes in 2D or 3D. `validation/level3_diamond_pins.py` now takes the highest flow from that mesh, and the page, README and C3 follow. Details in investigations 003 and 011.
+- Wide pins with 0.5 mm slots, copper and copper-tungsten: no verdict. Half and full mesh differ by 7.6 and 6.9% with a limit of 3% (001, 002).
