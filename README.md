@@ -21,8 +21,8 @@ Same 1 kW and same fins. Only the place where the heat enters changes, and the h
 
 Straight fins came out within 8%. Pins missed by up to 40%, so the model is used to size straight fins and not to rank other shapes. Two of the nine pass, both with straight fins.
 
-My pin models assume laminar flow. In 3D the slim copper pins read 7% low at the lowest flow and 11% high at the highest, where the flow is probably turbulent. A turbulence model is
-the next step.
+My pin models repeat one pin and assume laminar flow. In 3D the slim copper pins read 7% low at the lowest flow and 11% high at the highest. The plate is too short for the first
+shortcut and the flow probably too fast for the second, so I am solving a whole row of pins with a turbulence model next.
 
 ![Model against measurement for four measured plates](docs/img/measured_plates.png)
 

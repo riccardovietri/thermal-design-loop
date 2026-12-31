@@ -29,7 +29,7 @@ runs:
     done: 2026-12-31
 answered: 2026-12-31
 answer: No verdict. The full mesh reads 7.05 against 6.92 K/kW at the highest flow, but it is 7.6% away from the half-size one, with a limit of 3%
-decision: Stop here. The Reynolds number is about 2,300, where the authors use a turbulence model and we have none. 019 adds one. A finer laminar mesh would cost about 100 hours for this plate
+decision: Stop here. The Reynolds number is about 2,300, where the authors use a turbulence model and we have none, and the model repeats one pin on a plate too short for it. 019 looks at both. A finer laminar mesh would cost about 100 hours for this plate
 ---
 
 The rule was written in issue #46 before the first solve. Scripts: `validation/level3_wide_pins.py` (steady) and

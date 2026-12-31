@@ -452,6 +452,12 @@ def hot(c, load, direction="forward"):
     return c["hot"][load][direction]["hottest_c"]
 
 
+def entry_length_m(cell):
+    """Laminar thermal entry length, 0.05 Re Pr D, with D = 4 V / A of the water between the pins."""
+    d = 4 * cell.porosity * cell.plan_area_m2 * cell.height_m / (2 * math.hypot(cell.d_m, cell.y_m) * cell.height_m + 2 * cell.porosity * cell.plan_area_m2)
+    return 0.05 * cell.rho * cell.u_superficial / cell.porosity * d / cell.mu * cell.cp * cell.mu / cell.k_fluid * d
+
+
 def pins_plate(c, name, case="even"):
     return c["pins_on_plate"][name]["cases"][case]["centre"] * 1e3
 
@@ -933,7 +939,8 @@ VERDICTS = [
     (I, "About half of each reading is not the fins at all.", lambda c: all(0.40 < x < 0.60 for m in ("copper", "copper-tungsten") for x in share_not_fins(f"straight, {m}"))),
     (I, "That is a fail. On the first two meshes it was a narrow pass, and a mesh twice as fine moved it past the limit.", lambda c: c["pins_3d"]["verdict"] == "fail" and (
         (first := level3_diamond_pins.judge(_json(level3_diamond_pins.OUT)))["verdict"] == "pass" and max(map(abs, first["error"].values())) > 0.08)),
-    *((f, "where the flow is probably turbulent", lambda c: c["pins_3d"]["verdict"] == "fail" and _json(level3_diamond_pins.FINER_OUT)["re_d_max"] > PINKUS_TURBULENT) for f in ("README.md", I)),
+    *((f, "The plate is too short for", lambda c: c["pins_3d"]["verdict"] == "fail" and _json(level3_diamond_pins.FINER_OUT)["re_d_max"] > PINKUS_TURBULENT and (
+        entry_length_m(level3_diamond_pins.cell(max(level3_diamond_pins.MEASURED))) > level3_diamond_pins.SIDE_M)) for f in ("README.md", I)),
     (I, "which is too close to call.", lambda c: abs(pins_plate(c, "pins") / pins_plate(c, "any") - 1) < 0.10),
     ("README.md", "Two of the nine pass, both with straight fins", lambda c: len(c["measured"]) == 9 and _passed(c) == {"straight, copper", "straight, copper-tungsten"}),
 ]
