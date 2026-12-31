@@ -80,7 +80,7 @@ def case_dir(design_id: str, kind: str, factor: int, n_procs: int = 1, root: Pat
 
 
 def prepare(params: dict, kind: str, factor: int, n_iter: int, n_procs: int = 1, full_pitch: bool = False,
-            case: Path | None = None, cell: lp.PinCell | None = None, finish: int = 0) -> Path:
+            case: Path | None = None, cell: lp.PinCell | None = None, finish: int = 0, turbulence: str | None = None) -> Path:
     if cell is None:
         _, req, fluid = setup()
         cell = lp.pin_cell(params, req, fluid, full_pitch=full_pitch)
@@ -88,7 +88,7 @@ def prepare(params: dict, kind: str, factor: int, n_iter: int, n_procs: int = 1,
     shutil.rmtree(case, ignore_errors=True)
     mode = "p0" if kind == "p0" else "conjugate"
     mesh = lp.write_mesh(case / "mesh.msh", params, factor, mode, full_pitch)
-    info = lp.write_pin_case(case, cell, mesh, mode, n_iter, n_procs=n_procs)
+    info = lp.write_pin_case(case, cell, mesh, mode, n_iter, n_procs=n_procs, turbulence=turbulence)
     (case / "Allrun").write_text(lp.allrun(info["regions"], n_procs, finish=(n_iter, finish) if finish else None))
     (case / "setup.json").write_text(json.dumps({"params_mm": params, "kind": kind, "factor": factor, "n_iter": n_iter,
                                                  "n_procs": n_procs, "full_pitch": full_pitch, "mesh": mesh, "case": info, "cell": asdict(cell)},

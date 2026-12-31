@@ -16,6 +16,14 @@ Nobody else can settle these.
 | [015. Should thermal-mcp-server keep its invented package resistance?](015-package-resistance-defaults.md) | A choice. Recommended is to use the estimate from the chip area as a band and drop the invented value. Not urgent, because the docs call it a placeholder |
 | [017. Does the model get the pressure drop of the measured plates right?](017-pressure-drop-of-the-measured-plates.md) | The measured data from the authors of Pinkus et al. (2026), who offer it on request. |
 
+## Running or queued
+
+Worked on at night, one at a time.
+
+| Question | What it could change | Status | Solving left |
+|---|---|---|---|
+| [019. Do the slim copper pins agree in 3D with a turbulence model?](019-turbulence-and-wake-length-in-pins.md) | Whether pins can be sized with this model at all, and what is worth solving for the wide pins of 001, 002 and 013 | active | 3 h |
+
 ## Not started
 
 An idea has no pass rule or script yet. A blocked one needs something we do not have.
@@ -28,7 +36,6 @@ An idea has no pass rule or script yet. A blocked one needs something we do not 
 | [014. How far off are the results in thermal-mcp-server because coolant properties stay at 25 °C?](014-coolant-properties-with-temperature.md) | Every number the package prints for a warm loop | idea | A published property source that was read, and a go-ahead. This piece (P3 in its docs/work-plan.md) was put off until after the demo |
 | [016. Can thermal-mcp-server size a rack, and not only add up its plates?](016-rack-pressure-and-pumping.md) | Whether a rack result may be called feasible | idea | The answer to 006 for the plate end, component data that was read, and approval for Milestone 2 |
 | [018. Do cutting tolerances or a few blocked channels change the pick?](018-tolerances-and-blocked-channels.md) | The tolerance to ask a shop for, and whether wider gaps are the safer pick | idea | Typical tolerances for skived or cut fins from a source that was read, and a rule. Minutes of computing with the models in the repo |
-| [019. Is one pin and no turbulence model enough at high flow?](019-turbulence-and-wake-length-in-pins.md) | Whether the results of 001, 002 and 013 can be trusted at the highest flow | idea | The result of 001 first. Then a rule, a mesh with two pins in a row and a timing run |
 | [020. Does the pin model hold on a test that needs no interface value?](020-short-square-pins.md) | Whether the pin misses come from the model or from the inputs of one test | idea | A rule, the points read off figures 3.1 and 3.2 of the thesis, and a timing run in 3D |
 | [008. Is the heat spreading under a small chip right?](008-heat-spreading-from-a-small-chip.md) | The hot-spot numbers, which are marked as indicative | blocked | A measured plate with a heater smaller than its fins and every dimension given |
 | [013. Do the wide copper pins with 1.0 mm slots agree in 3D?](013-wide-copper-pins-with-wide-slots.md) | Whether 3D holds for the worst plate of the nine | blocked | The answer to 019. The Reynolds number is about 1,400 and these runs have no turbulence model, so 45 more hours would likely repeat the problem of 001 |

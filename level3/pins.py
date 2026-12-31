@@ -564,9 +564,27 @@ periodicSink
 """
 
 
+YPLUS = """    yPlus
+    {
+        type yPlus; libs (fieldFunctionObjects); region fluid; writeControl writeTime; writeFields false;
+    }
+"""
+
+
+def turbulence_fields(cell: PinCell, ubar: float) -> dict[str, tuple]:
+    """Start and wall values of k-omega SST without wall functions: k = 0 and no eddy viscosity at the wall, omega from the distance of the first cell.
+    The start (5% intensity, eddies of 7% of the hydraulic diameter of a slot) only has to be sensible: in a repeating cell the flow makes its own turbulence."""
+    k = 1.5 * (0.05 * ubar) ** 2
+    omega = math.sqrt(k) / (0.09**0.25 * 0.07 * 2 * (cell.gap_m or cell.s_t_m - cell.d_m))
+    fixed = "        type {};\n        value uniform {!r};\n"
+    return {"k": ("[0 2 -2 0 0 0 0]", repr(k), fixed.format("fixedValue", 1e-15)), "omega": ("[0 0 -1 0 0 0 0]", repr(omega), fixed.format("omegaWallFunction", omega)),
+            "nut": ("[0 2 -1 0 0 0 0]", repr(k / omega), fixed.format("fixedValue", 0.0)),
+            "alphat": ("[1 -1 -1 0 0 0 0]", "0", fixed.format("fixedValue", 0.0))}
+
+
 def write_pin_case(case: Path, cell: PinCell, mesh: dict, mode: str, n_iter: int, transient: dict | None = None,
-                   n_procs: int = 1) -> dict:
-    """Case files beside an existing mesh.msh. mode 'conjugate' (two regions) or 'p0' (fluid only, flux on pin walls).
+                   n_procs: int = 1, turbulence: str | None = None) -> dict:
+    """Case files beside an existing mesh.msh. turbulence: None (laminar) or 'kOmegaSST', resolved down to the wall. mode 'conjugate' (two regions) or 'p0' (fluid only, flux on pin walls).
     transient: {'end_time': s, 'max_co': c, 'write_interval': s} runs chtMultiRegionFoam from the steady result."""
     case = Path(case)
     lx = cell.period_m
@@ -597,7 +615,8 @@ mixture
     transport {{ mu {cell.mu!r}; Pr {pr!r}; }}
 }}
 """)
-    _w(case / "constant/fluid/turbulenceProperties", _header("turbulenceProperties") + "simulationType laminar;\n")
+    _w(case / "constant/fluid/turbulenceProperties", _header("turbulenceProperties") + (
+        f"simulationType RAS;\nRAS {{ RASModel {turbulence}; turbulence on; printCoeffs on; }}\n" if turbulence else "simulationType laminar;\n"))
     _w(case / "constant/fluid/radiationProperties", _header("radiationProperties") + "radiation off;\nradiationModel none;\n")
     _w(case / "constant/g", _header("g", "uniformDimensionedVectorField") + "dimensions [0 1 -2 0 0 0 0];\nvalue (0 0 0);\n")
     _w(case / "constant/fluid/fvOptions", _header("fvOptions") + f"""
@@ -641,6 +660,10 @@ meanFlow
     _w(case / z0 / "fluid/T", _field("T", "volScalarField", "[0 0 0 1 0 0 0]", f"{T_REF_K}", fluid_bc("T")))
     _w(case / z0 / "fluid/p_rgh", _field("p_rgh", "volScalarField", "[1 -1 -2 0 0 0 0]", "1e5", fluid_bc("p_rgh")))
     _w(case / z0 / "fluid/p", _field("p", "volScalarField", "[1 -1 -2 0 0 0 0]", "1e5", fluid_bc("p")))
+    if turbulence:
+        for name, (dims, start, wall) in turbulence_fields(cell, ubar).items():
+            _w(case / z0 / "fluid" / name, _field(name, "volScalarField", dims, start, {n: kind(i) or wall for n, i, _ in layout["fluid"]} | (
+                {"fluid_to_solid": wall} if "solid" in layout else {})))
     if "solid" in layout:
         _w(case / "constant/solid/thermophysicalProperties", _header("thermophysicalProperties") + f"""
 thermoType {{ type heSolidThermo; mixture pureMixture; transport constIso; thermo hConst; equationOfState rhoConst;
@@ -677,11 +700,11 @@ divSchemes
     div(phi,h) bounded Gauss linearUpwind grad(h);
     div(phi,K) bounded Gauss linear;
     div(((rho*nuEff)*dev2(T(grad(U))))) Gauss linear;
-}}
+{"    div(phi,k) bounded Gauss limitedLinear 1;" + chr(10) + "    div(phi,omega) bounded Gauss limitedLinear 1;" + chr(10) if turbulence else ""}}}
 laplacianSchemes {{ default Gauss linear limited corrected 0.5; }}
 interpolationSchemes {{ default linear; }}
 snGradSchemes {{ default limited corrected 0.5; }}
-""")
+{"wallDist { method meshWave; }" + chr(10) if turbulence else ""}""")
     if steady:
         algo = """SIMPLE
 {
@@ -707,6 +730,8 @@ relaxationFactors
     pRefValue 1e5;
 }
 """
+    if turbulence:
+        algo = algo.replace("U 0.7; h 0.9;", "U 0.7; h 0.9; k 0.7; omega 0.7;")
     final = "" if steady else '    "(U|h)Final" { solver PBiCGStab; preconditioner DILU; tolerance 1e-12; relTol 0; }\n' \
         '    p_rghFinal { solver GAMG; smoother GaussSeidel; tolerance 1e-10; relTol 0; }\n' \
         '    rhoFinal { solver PCG; preconditioner DIC; tolerance 1e-12; relTol 0; }\n'
@@ -715,7 +740,7 @@ solvers
 {{
     rho {{ solver PCG; preconditioner DIC; tolerance 1e-12; relTol 0; }}
     p_rgh {{ solver GAMG; smoother GaussSeidel; tolerance 1e-12; relTol 0.01; maxIter 50; }}
-    "(U|h)" {{ solver PBiCGStab; preconditioner DILU; tolerance 1e-14; relTol 0.01; }}
+    "(U|h{"|k|omega" if turbulence else ""})" {{ solver PBiCGStab; preconditioner DILU; tolerance 1e-14; relTol 0.01; }}
 {final}}}
 {algo}""")
     if "solid" in layout:
@@ -829,9 +854,9 @@ functions
 {{
     residualsFluid
     {{
-        type solverInfo; libs (utilityFunctionObjects); region fluid; fields (U p_rgh h); writeResidualFields no;
+        type solverInfo; libs (utilityFunctionObjects); region fluid; fields (U p_rgh h{" k omega" if turbulence else ""}); writeResidualFields no;
     }}
-{''.join(mon)}}}
+{YPLUS if turbulence else ""}{''.join(mon)}}}
 """)
     return {"ubar_m_s": ubar, "q_cell_w": q_cell, "q_wall_w_m2": q_wall, "fluid_area_m2": fluid_area, "regions": regions}
 
