@@ -64,3 +64,5 @@ Density and heat capacity stay fixed, so mass flow and heat are the same in both
   rule asks for. The other is the run in time on the full mesh (022), so turbulence is not out yet. The eddy viscosity was not saved, so these solves do not show whether the model was at work between the pins.
 - 2026-12-31: Both ran on the old half-size mesh, which 024 has replaced, with a largest y+ of 7 to 8. At the highest flow the pressure residual is 2e-6 and the one for the water temperature 1e-6, where 021 asks for less than
   1e-6. The resistance itself is flat to 0.001%. The comparisons hold, because both sides share the mesh. The values themselves are not to be quoted. The water run is repeated once on the new mesh.
+- 2026-12-31: Two causes are now small and SST switches itself off on the new mesh as well, so the inputs of the test get a closer look while the solves run. Antigravity reads the paper and the literature for what the model
+  leaves out, with a hand estimate for each candidate. Nothing is solved for this.
