@@ -165,6 +165,7 @@ def test_resume_and_skip(tmp_path, monkeypatch):
             stale.mkdir(parents=True)
             for rank in range(4):
                 (case / f"processor{rank}/0.01").mkdir(parents=True)
+            (case / "log.solver").write_text("Time = 0.01\nExecutionTime = 3 s  ClockTime = 4 s\n")
             raise RuntimeError("interrupted")
 
     monkeypatch.setattr(t, "launch", fake_launch)
@@ -205,3 +206,65 @@ def test_saved_inputs_distinguish_solver_changes(monkeypatch):
     rows = saved()
     monkeypatch.setattr(t.lp, "write_pin_case", lambda *args: None)
     assert t.judge(rows, 0.5)["verdict"] == "not solved"
+
+
+def interrupted(tmp_path, log, *ranks):
+    for r, times in enumerate(ranks):
+        for name in times:
+            (tmp_path / f"processor{r}" / name).mkdir(parents=True)
+    (tmp_path / "log.solver").write_text(log)
+    (tmp_path / "system").mkdir()
+    (tmp_path / "system.transient").mkdir()
+    (tmp_path / "system.transient/controlDict").write_text("endTime 1;")
+    (tmp_path / "system/controlDict").write_text("endT")
+    return {"cores": len(ranks), "end_time": 0.4}
+
+
+def done(*times):
+    return "".join(f"Time = {x}\nExecutionTime = 3 s  ClockTime = 4 s\n" for x in times)
+
+
+def left(tmp_path):
+    return [sorted(p.name for p in (tmp_path / f"processor{r}").iterdir()) for r in range(2)]
+
+
+def test_restart_goes_back_to_a_checkpoint_every_rank_finished(tmp_path):
+    # 0.3 exists on both ranks but the step never ended, 0.2 is whole.
+    cfg = interrupted(tmp_path, done(0.1, 0.2) + "Time = 0.3\n", ["0", "0.1", "0.2", "0.3"], ["0", "0.1", "0.2", "0.3"])
+    assert t.clean(tmp_path, cfg) == "0.2"
+    assert left(tmp_path) == [["0", "0.1", "0.2"]] * 2
+    assert len(list(tmp_path.glob("aside.*/processor*/0.3"))) == 2
+    assert (tmp_path / "system/controlDict").read_text() == "endTime 1;"
+
+
+def test_restart_when_one_rank_has_no_directory(tmp_path):
+    cfg = interrupted(tmp_path, done(0.1, 0.2), ["0", "0.1", "0.2"], ["0", "0.1"])
+    assert t.clean(tmp_path, cfg) == "0.1" and left(tmp_path) == [["0", "0.1"]] * 2
+
+
+def test_the_last_time_counts_only_if_the_solver_ended(tmp_path):
+    cfg = interrupted(tmp_path, done(0.3, 0.4), ["0.3", "0.4"], ["0.3", "0.4"])
+    assert t.clean(tmp_path, cfg) == "0.3"
+
+
+def test_a_finished_solve_is_kept(tmp_path):
+    cfg = interrupted(tmp_path, done(0.3, 0.4) + "End\n", ["0.3", "0.4"], ["0.3", "0.4"])
+    assert t.clean(tmp_path, cfg) == "0.4" and left(tmp_path) == [["0.3", "0.4"]] * 2
+
+
+def test_going_further_back_sets_the_newer_restart_log_aside(tmp_path):
+    cfg = interrupted(tmp_path, done(0.1, 0.2, 0.3), ["0.2", "0.3"], ["0.2"])
+    (tmp_path / "log.restart.0.3").write_text("")
+    assert t.clean(tmp_path, cfg) == "0.2" and not (tmp_path / "log.restart.0.3").exists()
+
+
+def test_an_end_before_an_extension_does_not_count(tmp_path):
+    cfg = interrupted(tmp_path, done(0.2) + "End\n", ["0.2", "0.3", "0.4"], ["0.2", "0.3", "0.4"])
+    (tmp_path / "log.restart.0.2").write_text(done(0.3, 0.4))
+    assert t.clean(tmp_path, cfg) == "0.3"
+
+
+def test_no_whole_checkpoint_is_an_error(tmp_path):
+    cfg = interrupted(tmp_path, "", ["0.3"], ["0.3"])
+    with pytest.raises(ValueError, match="no complete checkpoint"):
+        t.clean(tmp_path, cfg)

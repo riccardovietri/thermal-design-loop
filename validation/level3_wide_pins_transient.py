@@ -281,6 +281,40 @@ def resume(case, cfg):
     launch(case)
 
 
+def clean(case, cfg):
+    """Before a restart, go back to the last checkpoint that every rank wrote completely, and set aside what came after it.
+    The solver prints ExecutionTime only after it has written a step, so a step with that line is whole. The last one also needs the End line.
+    Not part of `builders`: it picks where to go on, not what is solved.
+    """
+    logs = {"0": case / "log.solver", **{p.name.removeprefix("log.restart."): p for p in case.glob("log.restart.*")}}
+    whole, ended = {"0"}, False
+    for path in (logs[s] for s in sorted(logs, key=float)):
+        text = path.read_text() if path.exists() else ""
+        for block in re.split(r"^Time = ", text, flags=re.M)[1:]:
+            if re.search(r"^ExecutionTime = .*ClockTime", block, re.M):
+                whole.add(block.split(maxsplit=1)[0])
+        ended = bool(re.search(r"^End\s*$", text, re.M))  # of the last log: an End before an extension says nothing
+    if not ended:
+        whole = {t for t in whole if not math.isclose(float(t), cfg["end_time"])}
+    ranks = [case / f"processor{r}" for r in range(cfg["cores"])]
+    times = [{d.name for d in rank.iterdir() if d.is_dir() and d.name[0].isdigit()} for rank in ranks]
+    good = set.intersection(whole, *times)
+    if not good:
+        raise ValueError(f"no complete checkpoint in {case}")
+    start = max(good, key=float)
+    aside = case / f"aside.{time.time_ns()}"
+    old = [rank / t for rank, found in zip(ranks, times) for t in found if float(t) > float(start)]
+    old += [path for s, path in logs.items() if float(s) > float(start) and path.exists()]
+    old += [d for d in (case / "postProcessing/solid/baseT").glob("*") if float(d.name) > float(start)]
+    for path in old:
+        to = aside / path.relative_to(case)
+        to.parent.mkdir(parents=True, exist_ok=True)
+        path.rename(to)
+    if (case / "system.transient/controlDict").exists():  # an interrupted edit may have left half a file
+        (case / "system/controlDict").write_text((case / "system.transient/controlDict").read_text())
+    return start
+
+
 def solve(cfg):
     name = key(cfg)
     saved = json.loads(OUT.read_text()) if OUT.exists() else {}
@@ -293,10 +327,14 @@ def solve(cfg):
     case = ROOT / ("smoke" if cfg["smoke"] else "") / name.replace(", ", "_").replace(" ", "-")
     print(f"{case}, {cfg['end_time']:.6g} s", flush=True)
     setup = case / "setup.json"
-    old = json.loads(setup.read_text())["solved_with"] if setup.exists() else {}
+    try:
+        old = json.loads(setup.read_text())["solved_with"]
+    except (FileNotFoundError, ValueError):
+        old = {}
     if (case / "transient.started").exists() and {**old, "end_time": cfg["end_time"]} == cfg:
         cfg = {**cfg, "end_time": max(old["end_time"], cfg["end_time"])}
         save(setup, {**json.loads(setup.read_text()), "solved_with": cfg})
+        clean(case, cfg)
         resume(case, cfg)
     else:
         if case.exists():
