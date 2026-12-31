@@ -28,20 +28,21 @@ LIMITS = {"error": 0.10, "residual": 1e-6, "flat": 1e-3, "energy": 0.01, "mesh":
 CORES = 4
 
 
-def key(model: str, mesh: float, flow: float, intensity: float = row.INTENSITY) -> str:
-    return f"{model}_mesh{mesh:g}_q{flow:g}" + ("" if intensity == row.INTENSITY else f"_tu{intensity:g}")
+def key(model: str, mesh: float, flow: float, intensity: float = row.INTENSITY, water: str = "constant") -> str:
+    return f"{model}_mesh{mesh:g}_q{flow:g}" + ("" if intensity == row.INTENSITY else f"_tu{intensity:g}") + ("" if water == "constant" else "_water")
 
 
-def solved_with(model: str, mesh: float, flow: float, intensity: float) -> dict:
+def solved_with(model: str, mesh: float, flow: float, intensity: float, water: str = "constant") -> dict:
     return {**plate.solved_with(flow, 1), "mesh": mesh, "iterations": list(N_ITER[mesh]), "turbulence": MODELS[model], "intensity": intensity if MODELS[model] else None,
-            "upstream_mm": row.UPSTREAM_MM, "downstream_mm": row.DOWNSTREAM_MM}
+            "upstream_mm": row.UPSTREAM_MM, "downstream_mm": row.DOWNSTREAM_MM, **({} if water == "constant" else {"water_varies": "viscosity and conductivity"})}
 
 
-def solve(model: str, mesh: float, flow: float, intensity: float) -> dict:
-    case = row.prepare(RUNS / key(model, mesh, flow, intensity), plate.PINS, plate.cell(flow), mesh, N_ITER[mesh], CORES, MODELS[model], intensity)
+def solve(model: str, mesh: float, flow: float, intensity: float, water: str = "constant") -> dict:
+    case = row.prepare(RUNS / key(model, mesh, flow, intensity, water), plate.PINS, plate.cell(flow), mesh, N_ITER[mesh], CORES, MODELS[model], intensity,
+                       None if water == "constant" else plate.INLET_C)
     start = time.perf_counter()
     lp.run_docker(case, CORES)
-    return {**row.analyse(case), "seconds": round(time.perf_counter() - start), "solved_with": solved_with(model, mesh, flow, intensity)}
+    return {**row.analyse(case), "seconds": round(time.perf_counter() - start), "solved_with": solved_with(model, mesh, flow, intensity, water)}
 
 
 def gates(rows: list[dict]) -> dict:
@@ -71,14 +72,17 @@ def main() -> int:
     ap.add_argument("--mesh", type=float, nargs="+", default=MESHES)
     ap.add_argument("--flow", type=float, nargs="+", default=list(plate.MEASURED))
     ap.add_argument("--intensity", type=float, default=row.INTENSITY, help="turbulence at the inlet, share of the velocity")
+    ap.add_argument("--water", choices=("constant", "varies"), default="constant", help="varies: viscosity and conductivity follow the local temperature (investigation 023)")
     a = ap.parse_args()
     saved = json.loads(OUT.read_text()) if OUT.exists() else {}
     for mesh in sorted(a.mesh) if a.run else ():
         mesh = int(mesh) if mesh == int(mesh) else mesh
         for flow in a.flow:
-            k = key(a.model, mesh, flow, a.intensity)
-            if saved.get(k, {}).get("solved_with") != solved_with(a.model, mesh, flow, a.intensity):
-                saved[k] = solve(a.model, mesh, flow, a.intensity)
+            k = key(a.model, mesh, flow, a.intensity, a.water)
+            if saved.get(k, {}).get("solved_with") != solved_with(a.model, mesh, flow, a.intensity, a.water):
+                row_solved = solve(a.model, mesh, flow, a.intensity, a.water)
+                saved = json.loads(OUT.read_text()) if OUT.exists() else {}  # another case may have finished meanwhile
+                saved[k] = row_solved
                 OUT.write_text(json.dumps(saved, indent=1) + "\n")
     for k, x in saved.items():
         flow = x["solved_with"]["flow_lpm"]

@@ -10,6 +10,11 @@ import shutil
 from dataclasses import asdict
 from pathlib import Path
 
+import numpy as np
+from numpy.polynomial import Polynomial
+
+from tools.fluids import fluid_props
+
 from . import pins as lp
 from .foam import CU_CP, CU_RHO, MOLAR_MASS, T_REF_K, _field, _header, _w
 from .pins_study import _wall_integral, flatness, parse_check_mesh, parse_dat, residual_histories
@@ -106,11 +111,38 @@ LAYOUT = {"fluid": [("inlet", "type patch;", "inletRaw"), ("outlet", "type patch
                     ("ends", "type wall;", "endsRaw"), ("pinTop", "type wall;", "pinTopRaw")]}
 
 
-def write_case(case: Path, cell: lp.PinCell, mesh: dict, n_iter: int, n_procs: int, turbulence: str | None, intensity: float = INTENSITY) -> None:
+def water_fits(inlet_c: float, name: str = "water", low_c: float = 15.0, high_c: float = 90.0) -> dict[str, list[float]]:
+    """Viscosity and conductivity as polynomials in the temperature of the solver, where the inlet sits at T_REF_K."""
+    t = np.linspace(low_c, high_c, 60)
+    props = [fluid_props(name, float(x)) for x in t]
+    return {k: [float(c) for c in Polynomial.fit(t - inlet_c + T_REF_K, [getattr(p, a) for p in props], 5).convert().coef] for k, a in (("mu", "mu"), ("kappa", "k"))}
+
+
+def varying_water(cell: lp.PinCell, inlet_c: float) -> str:
+    """Viscosity and conductivity follow the local temperature. Density and heat capacity stay at the mean value, so that mass flow and heat are those of the constant case."""
+    fits = water_fits(inlet_c)
+    coeffs = lambda v: "( " + " ".join(repr(x) for x in v + [0.0] * (8 - len(v))) + " )"
+    return _header("thermophysicalProperties") + f"""
+thermoType {{ type heRhoThermo; mixture pureMixture; transport polynomial; thermo hPolynomial; equationOfState icoPolynomial;
+             specie specie; energy sensibleEnthalpy; }}
+mixture
+{{
+    specie {{ molWeight {MOLAR_MASS}; }}
+    equationOfState {{ rhoCoeffs<8> {coeffs([cell.rho])}; }}
+    thermodynamics {{ Hf 0; Sf 0; CpCoeffs<8> {coeffs([cell.cp])}; }}
+    transport {{ muCoeffs<8> {coeffs(fits["mu"])}; kappaCoeffs<8> {coeffs(fits["kappa"])}; }}
+}}
+"""
+
+
+def write_case(case: Path, cell: lp.PinCell, mesh: dict, n_iter: int, n_procs: int, turbulence: str | None, intensity: float = INTENSITY,
+               water_inlet_c: float | None = None) -> None:
     """The solver settings are those of `level3.pins`. Only the ends of the strip differ: velocity and temperature are given at the inlet, pressure at the outlet."""
     case, u = Path(case), cell.u_superficial
     lp.write_pin_case(case, cell, {"fluid_area_mm2": 1e6 * cell.plan_area_m2 * cell.porosity}, "conjugate", n_iter, n_procs=n_procs, turbulence=turbulence)
     (case / "constant/fluid/fvOptions").unlink()
+    if water_inlet_c is not None:
+        _w(case / "constant/fluid/thermophysicalProperties", varying_water(cell, water_inlet_c))
     shutil.rmtree(case / "0.orig")
     for region, entries in LAYOUT.items():
         _w(case / "system" / region / "createPatchDict", lp._create_patch_dict(entries))
@@ -164,13 +196,13 @@ def write_case(case: Path, cell: lp.PinCell, mesh: dict, n_iter: int, n_procs: i
 
 
 def prepare(case: Path, params: dict, cell: lp.PinCell, factor: float, n_iter: tuple[int, int], n_procs: int = 1, turbulence: str | None = "kOmegaSST",
-            intensity: float = INTENSITY) -> Path:
+            intensity: float = INTENSITY, water_inlet_c: float | None = None) -> Path:
     case = Path(case)
     shutil.rmtree(case, ignore_errors=True)
     mesh = write_mesh(case / "mesh.msh", params, 1e3 * cell.flow_length_m, 1e3 * cell.base_m, factor)
-    write_case(case, cell, mesh, n_iter[0], n_procs, turbulence, intensity)
+    write_case(case, cell, mesh, n_iter[0], n_procs, turbulence, intensity, water_inlet_c)
     (case / "Allrun").write_text(lp.allrun(["fluid", "solid"], n_procs, finish=n_iter))
-    (case / "setup.json").write_text(json.dumps({"params_mm": params, "mesh": mesh, "n_procs": n_procs, "cell": asdict(cell), "turbulence": turbulence, "intensity": intensity}, indent=2))
+    (case / "setup.json").write_text(json.dumps({"params_mm": params, "mesh": mesh, "n_procs": n_procs, "cell": asdict(cell), "turbulence": turbulence, "intensity": intensity, "water_inlet_c": water_inlet_c}, indent=2))
     return case
 
 
