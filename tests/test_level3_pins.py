@@ -197,9 +197,16 @@ def test_long_diamond_plan_mesh_is_periodic_and_has_the_drawn_area_and_perimeter
     assert s["pin_perimeter_mm"] == pytest.approx(4 * 2.061553, rel=1e-6)
 
 
+@pytest.mark.parametrize("width,gap", [(1, 0.5), (2, 0.5), (2, 1.0)])
+def test_full_pitch_diamonds(width, gap):
+    params = {**SLIM, "x": width, "gap": gap}
+    s = plan_mesh_stats(params, 0.04, 0.08, full_pitch=True)
+    assert s["periodic_nodes_match"] and s["lateral_nodes_match"]
+    assert s["pin_area_mm2"] == pytest.approx(4 * width)
+    assert s["pin_perimeter_mm"] == pytest.approx(8 * math.hypot(2, width / 2))
+
+
 def test_long_diamond_refuses_cells_it_cannot_draw():
-    with pytest.raises(ValueError, match="full pitch"):
-        plan_mesh_stats(SLIM, 0.04, 0.08, full_pitch=True)
     with pytest.raises(ValueError, match="slots"):  # so wide that the cell boundary would miss the pins
         plan_mesh_stats({**SLIM, "gap": 2.0}, 0.04, 0.08)
 

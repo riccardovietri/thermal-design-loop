@@ -7,7 +7,7 @@ row B shifted S_T / 2 laterally and S_L streamwise; period 2 S_L). Coordinates i
       lateral planes symmetry), or full pitch [-S_T / 2, S_T / 2] (whole pin A, half pins B on lateral periodic planes);
     z up from the chip interface (z = 0, uniform flux) through the base (0 .. t_b) to the cover (t_b + H).
 Long diamonds (`level2.planforms.pin_long_diamond`, params x, y, gap) overlap along the flow, so the boundaries in x cut both pins; fluid and
-copper are both periodic there. Symmetric cell only.
+copper are both periodic there. The full pitch joins the two halves across the wake.
 The 2D plan is meshed with quads (gmsh, Frontal-Delaunay for quads, recombined) and extruded in z into hexahedra (and a
 few prisms), so the fluid-solid interface is conformal: pin walls and the floor between the pins.
 
@@ -280,8 +280,8 @@ def _diamond_plan(params: dict, full_pitch: bool, with_pins: bool) -> dict:
     at the bottom and B (or its image) at the top."""
     import gmsh
     geo = gmsh.model.geo
-    if full_pitch or not with_pins:
-        raise ValueError("long diamonds: no full pitch or fluid-only cell")
+    if not with_pins:
+        raise ValueError("long diamonds: no fluid-only cell")
     a, b = params["y"] / 2, params["x"] / 2
     s_t, s_l = diamond_pitches(params)
     top, x0, x1 = s_t / 2, -s_l / 2, 1.5 * s_l
@@ -305,15 +305,32 @@ def _diamond_plan(params: dict, full_pitch: bool, with_pins: bool) -> dict:
 
     lower = [(x0, cut), (0.0, b), (a, 0.0), (2 * s_l - a, 0.0), (x1, cut)]
     upper = [(x0, top - cut), (a - s_l, top), (s_l - a, top), (s_l, top - b), (x1, top - cut)]
-    fluid = surface(lower + upper[::-1])
-    pins = [surface([(x0, 0.0), (a, 0.0), (0.0, b), (x0, cut)]), surface([(2 * s_l - a, 0.0), (x1, 0.0), (x1, cut)]),
-            surface([(x0, top), (x0, top - cut), (a - s_l, top)]), surface([(s_l - a, top), (s_l, top - b), (x1, top - cut), (x1, top)])]
-    walls = [abs(line(p, q)) for p, q in ((lower[0], lower[1]), (lower[1], lower[2]), (lower[3], lower[4]),
-                                          (upper[0], upper[1]), (upper[2], upper[3]), (upper[3], upper[4]))]
-    side = lambda x: [abs(line((x, p), (x, q))) for p, q in ((0.0, cut), (cut, top - cut), (top - cut, top))]
+    ends = [[(x0, top), upper[0], upper[1]], [upper[2], upper[3], upper[4], (x1, top)]]
+    edges = [(lower[0], lower[1]), (lower[1], lower[2]), (lower[3], lower[4]),
+             (upper[0], upper[1]), (upper[2], upper[3]), (upper[3], upper[4])]
+    bottom = 0.0
+    cuts = [bottom, cut, top - cut, top]
+    if full_pitch:
+        # Trace from one tip to the next and back on the other side. No internal wall on y = 0.
+        def mirror(points):
+            return [(x, -y) for x, y in reversed(points)]
+
+        arc = lower[3:] + upper[::-1] + lower[:3]
+        fluid = surface(arc + mirror(arc[1:-1]))
+        middle = [[(x0, -cut), (0.0, -b), lower[2], lower[1], lower[0]], [lower[3], (x1, -cut), lower[4]]]
+        ends += [mirror(e) for e in ends]
+        edges += [mirror(e) for e in edges]
+        bottom = -top
+        cuts = [-top, cut - top, -cut, cut, top - cut, top]
+    else:
+        fluid = surface(lower + upper[::-1])
+        middle = [[(x0, 0.0), lower[2], lower[1], lower[0]], [lower[3], (x1, 0.0), lower[4]]]
+    pins = [surface(corners) for corners in middle + ends]
+    walls = [abs(line(p, q)) for p, q in edges]
+    side = lambda x: [abs(line((x, p), (x, q))) for p, q in zip(cuts, cuts[1:])]
     left, right = side(x0), side(x1)
     along = lambda y: [t for (p, q), t in ln.items() if p[1] == q[1] == y]
-    return {"fluid": fluid, "pins": pins, "arcs": walls, "left": left, "right": right, "bot": along(0.0), "top": along(top), "box": (x0, x1, 0.0, top)}
+    return {"fluid": fluid, "pins": pins, "arcs": walls, "left": left, "right": right, "bot": along(bottom), "top": along(top), "box": (x0, x1, bottom, top)}
 
 
 def _size_field(arcs, wall_mm, core_mm, ramp_mm):
@@ -363,14 +380,16 @@ def _plan_stats(g: dict) -> dict:
                     tot += math.dist(pa[:2], pb[:2])
         return tot
 
-    def ys(curves):
-        return sorted(round(v, 9) for c in curves for v in gmsh.model.mesh.getNodes(1, c, includeBoundary=True)[1].reshape(-1, 3)[:, 1])
+    def coordinates(curves, axis):
+        return sorted(round(v, 9) for c in curves for v in gmsh.model.mesh.getNodes(1, c, includeBoundary=True)[1].reshape(-1, 3)[:, axis])
 
     fa, nf = area(g["fluid"])
     x0, x1, y0, y1 = g["box"]
     fa = float(fa)
     stats = {"fluid_area_mm2": fa, "pin_area_mm2": (x1 - x0) * (y1 - y0) - fa, "pin_perimeter_mm": float(length(g["arcs"])),
-             "n_plan_cells": nf, "periodic_nodes_match": ys(g["left"]) == ys(g["right"])}
+             "n_plan_cells": nf, "periodic_nodes_match": coordinates(g["left"], 1) == coordinates(g["right"], 1)}
+    if y0 < 0:
+        stats["lateral_nodes_match"] = coordinates(g["bot"], 0) == coordinates(g["top"], 0)
     types, _, _ = gmsh.model.mesh.getElements(2, g["fluid"])
     stats["plan_element_types"] = [gmsh.model.mesh.getElementProperties(t)[0] for t in types]
     return stats
@@ -708,7 +727,8 @@ relaxationFactors
 }
 """
     final = "" if steady else '    "(U|h)Final" { solver PBiCGStab; preconditioner DILU; tolerance 1e-12; relTol 0; }\n' \
-        '    p_rghFinal { solver GAMG; smoother GaussSeidel; tolerance 1e-10; relTol 0; }\n' \
+        '    p_rghFinal { solver PCG; tolerance 1e-10; relTol 0; maxIter 1000;\n' \
+        '        preconditioner { preconditioner GAMG; smoother GaussSeidel; tolerance 1e-10; relTol 0; nVcycles 1; } }\n' \
         '    rhoFinal { solver PCG; preconditioner DIC; tolerance 1e-12; relTol 0; }\n'
     _w(case / "system/fluid/fvSolution", _header("fvSolution") + f"""
 solvers
@@ -822,7 +842,7 @@ purgeWrite      3;
 """
     _w(case / "system/controlDict", _header("controlDict") + time_ctl + f"""writeFormat     ascii;
 writePrecision  12;
-timePrecision   10;
+timePrecision   12;
 runTimeModifiable false;
 
 functions
