@@ -1,9 +1,25 @@
 ---
 title: How much do the verdicts lean on the interface value?
-question: The papers state 1.2 mK/W for the interface and did not measure it in place. Which of the nine verdicts flip if it is 0.6 higher or lower?
+question: The papers state 1.2 mK/W for the interface and did not measure it in place. Which of the verdicts flip if it is 0.6 higher or lower?
 could_change: How firmly the page may say pass or fail
-status: idea
-needs: A few lines in `validation/measured_plates.py`. No solving
+status: answered
+rule_set: 2026-12-30
+rule: For every plate, the range of interface values that puts all its points within 10%. Nothing is fitted and no verdict changes.
+answered: 2026-12-30
+answer: The straight fins are safe upward and nearly so downward (they pass from 0.76 to 2.03). The slim pins in 3D are not, they pass only from 0.72 to 1.29
+decision: The verdicts stay at the stated value. ASSUMPTIONS C3 lists the ranges, and the slim pins stay a narrow pass
 ---
 
-ASSUMPTIONS C3 already says that 0.6 mK/W either way moves a straight-fin error by 3 to 6 points. Nobody has listed which plates that flips.
+The interface adds the same amount at every flow, so the ranges follow from the saved results without solving: `uv run python validation/measured_plates.py`.
+
+| Plate | Passes if the interface is (mK/W) | Stated |
+|---|---|---|
+| Straight fins, copper | 0.76 to 2.18 | 1.2 |
+| Straight fins, copper-tungsten | 0.28 to 2.03 | 1.2 |
+| Slim pins, copper, in 3D | 0.72 to 1.29 | 1.2 |
+| Slim pins, copper-tungsten, in 2D | 1.52 to 1.79 | 1.2 |
+| Split flow, copper | 4.27 to 8.47 | 9.46 |
+| The other five, in 2D | no value | 1.2 |
+
+At 0.6 the copper straight fins miss by 11.0% at one end, and the slim pins in 3D by 10.8%. At 1.8 the slim pins in 3D miss by 16.7%.
+For the five plates that no value can save, the fault is in the model of the fins and not in the interface.

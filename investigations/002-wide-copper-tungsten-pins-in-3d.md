@@ -1,11 +1,33 @@
 ---
-title: Do the wide copper-tungsten pins agree in 3D as well?
+title: Do the wide copper-tungsten pins with 0.5 mm slots agree in 3D as well?
 question: Same pins as 001 in a metal that conducts half as well. Does the 3D model get the conduction inside the pin right?
 could_change: Whether 3D works for a second metal, or only for copper
-status: idea
-needs: The result of 001. The time-varying script only knows the copper plates so far
+status: queued
 issue: 46
+rule_set: 2026-12-30
+rule: >-
+  Within 10% of the measured resistance at the lowest and the highest flow, plate by plate. Residual below 1e-8, resistance and pressure drop
+  flat to 0.1%, heat balance within 1%, half-size mesh within 3% at the highest flow. No verdict from a solve that does not settle.
+runs:
+  - cmd: uv run python validation/level3_wide_pins_transient.py --run --metal copper-tungsten --mesh 0.5 --co 1 --gap 0.5 --passes 80
+    branch: feat/wide-pins-3d
+    cores: 4
+    hours: 1
+    restarts: true
+  - cmd: uv run python validation/level3_wide_pins_transient.py --run --metal copper-tungsten --mesh 0.5 --co 0.5 --gap 0.5 --passes 80
+    branch: feat/wide-pins-3d
+    cores: 4
+    hours: 1.5
+    restarts: true
+  - cmd: uv run python validation/level3_wide_pins_transient.py --run --metal copper-tungsten --mesh 1 --co 1 --gap 0.5 --passes 40
+    branch: feat/wide-pins-3d
+    cores: 4
+    hours: 10
+    restarts: true
 ---
+
+Same rule and script as 001, and the hours are those of the copper plate. Only the conductivity changes, 174 instead of 380 W/m·K. The heat capacity stays that of
+copper: it sets how fast the metal warms up, not the average it settles to. The plate with 1.0 mm slots needs the finer mesh of 013 and waits for its result.
 
 ## Notes
 - 2026-12-30: Lowest flow, full mesh, steady and settled: 16.53 against 17.56 K/kW measured with 0.5 mm slots (-5.9%), 22.79 against 21.68 with 1.0 mm slots (+5.1%). Both
