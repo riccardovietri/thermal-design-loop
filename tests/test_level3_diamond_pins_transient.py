@@ -1,0 +1,34 @@
+"""The slim pins with a wake that is free to move: what is written to the case, and how the saved numbers are judged."""
+import json
+from dataclasses import asdict
+
+import pytest
+
+from validation import level3_diamond_pins as steady, level3_diamond_pins_sst as sst, level3_diamond_pins_transient as t
+
+
+@pytest.mark.parametrize("model", t.MODELS)
+def test_the_case_is_one_whole_pin_solved_in_time(tmp_path, model):
+    cfg = json.loads(json.dumps(t.settings(3.847, model, 0.5)))
+    t.wt.prepare(tmp_path / "case", cfg)
+    case = tmp_path / "case"
+    assert "backward" in (case / "system.transient/fluid/fvSchemes").read_text()
+    assert ("kOmegaSST" in (case / "constant/fluid/turbulenceProperties").read_text()) == (model == "sst")
+    assert ('"(U|h|k|omega)Final"' in (case / "system.transient/fluid/fvSolution").read_text()) == (model == "sst")
+    assert "cyclic" in (case / "system/fluid/createPatchDict").read_text() and "symmetryPlane" not in (case / "0.orig/fluid/U").read_text()
+
+
+def test_same_flow_and_heat_per_area_as_the_steady_cell():
+    whole, half = t.lp.PinCell(**t.settings(3.847, "sst", 0.5)["cell"]), steady.cell(3.847)
+    assert whole.u_superficial == half.u_superficial and whole.re_d_max == half.re_d_max
+    assert whole.cell_heat_w == pytest.approx(2 * half.cell_heat_w) and whole.cell_flow_m3_s == pytest.approx(2 * half.cell_flow_m3_s)
+    assert asdict(whole)["full_pitch"]
+
+
+def test_each_model_is_compared_with_its_own_steady_solve(monkeypatch):
+    monkeypatch.setattr(t.wt, "settled", lambda row: True)
+    for model, base in (("sst", sst.OUT), ("laminar", steady.OUT)):
+        r = json.loads(base.read_text())["0.5"]["3.847"]["r_th_k_per_w"]
+        for change, word in ((1.005, "does not matter"), (0.93, "matters")):
+            out = t.judge({t.name(3.847, model, 0.5, 1): {"r_th_k_per_w": r * change, "dpdx_pa_per_m": 1.0}}, model)
+            assert out["wake"] == word and out["0.5"]["against_steady"] == pytest.approx(change - 1)

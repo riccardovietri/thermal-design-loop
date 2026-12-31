@@ -751,7 +751,7 @@ relaxationFactors
 """
     if turbulence:
         algo = algo.replace("U 0.7; h 0.9;", "U 0.7; h 0.9; k 0.7; omega 0.7;")
-    final = "" if steady else '    "(U|h)Final" { solver PBiCGStab; preconditioner DILU; tolerance 1e-12; relTol 0; }\n' \
+    final = "" if steady else f'    "(U|h{"|k|omega" if turbulence else ""})Final" {{ solver PBiCGStab; preconditioner DILU; tolerance 1e-12; relTol 0; }}\n' \
         '    p_rghFinal { solver PCG; tolerance 1e-10; relTol 0; maxIter 1000;\n' \
         '        preconditioner { preconditioner GAMG; smoother GaussSeidel; tolerance 1e-10; relTol 0; nVcycles 1; } }\n' \
         '    rhoFinal { solver PCG; preconditioner DIC; tolerance 1e-12; relTol 0; }\n'

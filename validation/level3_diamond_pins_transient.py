@@ -1,0 +1,96 @@
+"""The slim copper diamond pins of level3_diamond_pins.py with a wake that is free to move (investigation 022).
+
+    uv run python validation/level3_diamond_pins_transient.py                          # judge the saved results (seconds, no solver)
+    uv run python validation/level3_diamond_pins_transient.py --run --mesh 0.5         # the highest flow, k-omega SST (Docker, 4 cores)
+    uv run python validation/level3_diamond_pins_transient.py --run --mesh 0.5 --model laminar
+
+The steady cell mirrors the flow in the middle of each pin, so the wake cannot swing. Here one whole pin is solved in time with periodic sides, started from the steady flow with a push to
+one side. Same solver, averaging and checks as the wide pins (validation/level3_wide_pins_transient.py). The rule is in investigations/022 and was set before the first solve.
+"""
+import argparse
+import json
+import sys
+from dataclasses import asdict, replace
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from level3 import foam, pins as lp, pins_study as study  # noqa: E402
+from validation import level3_diamond_pins as steady, level3_diamond_pins_sst as sst, level3_wide_pins_transient as wt  # noqa: E402
+
+OUT = Path(__file__).with_suffix(".json")
+ROOT = study.RUNS / "slim_transient"
+MODELS = {"sst": "kOmegaSST", "laminar": None}
+MOVED = 0.01  # the wake matters if the mean plate resistance changes by more than this against the steady cell on the same mesh
+WARM = {0.5: 2000, 1: 2500, 2: 5000}
+
+
+def settings(flow_lpm: float, model: str, mesh: float, co: float = 1.0, passes: int = 20) -> dict:
+    cell = replace(steady.cell(flow_lpm), full_pitch=True)
+    transit = cell.period_m * cell.porosity / cell.u_superficial
+    return {**steady.solved_with(flow_lpm, 1), "plate": f"slim_{model}", "cell": asdict(cell), "pass_s": transit, "mesh": mesh, "iterations": None, "turbulence": MODELS[model],
+            "layers": lp.Z_CELLS, "grading": lp.GRADING, "image": foam.IMAGE, "cores": 4, "steady_iter": WARM[mesh], "kick": 0.2, "smoke": False,
+            "max_co": co, "dt0": 1e-6, "write_interval": transit, "end_time": passes * transit}
+
+
+def name(flow_lpm: float, model: str, mesh: float, co: float) -> str:
+    return f"{model}_q{flow_lpm:g}_mesh{mesh:g}_co{co:g}"
+
+
+def solve(flow_lpm: float, model: str, mesh: float, co: float, passes: int) -> dict:
+    cfg = json.loads(json.dumps(settings(flow_lpm, model, mesh, co, passes)))
+    case = ROOT / name(flow_lpm, model, mesh, co)
+    if (case / "transient.started").exists():  # go on from the last complete checkpoint, or to a longer time
+        wt.save(case / "setup.json", {**json.loads((case / "setup.json").read_text()), "solved_with": cfg})
+        wt.clean(case, cfg)
+        wt.resume(case, cfg)
+    else:
+        wt.prepare(case, cfg)
+        wt.launch(case)
+    return wt.analyse(case, cfg)
+
+
+def judge(saved: dict, model: str = "sst") -> dict:
+    """The rule of investigation 022 at the highest flow."""
+    flow = max(steady.MEASURED)
+    if model == "sst":  # each model against its own steady solve
+        base = json.loads(sst.OUT.read_text())
+    else:
+        base = {**json.loads(steady.OUT.read_text()), "2": {f"{flow:g}": json.loads(steady.FINER_OUT.read_text())}}
+    out = {}
+    for mesh in WARM:
+        row = saved.get(name(flow, model, mesh, 1))
+        if not row:
+            continue
+        ref = base.get(f"{mesh:g}", {}).get(f"{flow:g}", {}).get("r_th_k_per_w")
+        r = row["r_th_k_per_w"] + steady.INTERFACE
+        out[f"{mesh:g}"] = {"r_k_per_w": r, "error": r / (1e-3 * steady.MEASURED[flow]) - 1, "against_steady": row["r_th_k_per_w"] / ref - 1 if ref else None,
+                            "dp_pa": row["dpdx_pa_per_m"] * steady.SIDE_M, "settled": wt.settled(row)}
+    if out:
+        first = out[min(out, key=float)]
+        out["wake"] = "not settled" if not first["settled"] else "no steady solve to compare" if first["against_steady"] is None else "matters" if abs(first["against_steady"]) > MOVED else "does not matter"
+    return out
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--run", action="store_true")
+    ap.add_argument("--model", choices=MODELS, default="sst")
+    ap.add_argument("--mesh", type=float, choices=WARM, default=0.5)
+    ap.add_argument("--co", type=float, choices=(0.5, 1), default=1)
+    ap.add_argument("--flow", type=float, choices=list(steady.MEASURED), default=max(steady.MEASURED))
+    ap.add_argument("--passes", type=int, choices=wt.PASSES, default=20)
+    a = ap.parse_args()
+    saved = json.loads(OUT.read_text()) if OUT.exists() else {}
+    if a.run:
+        row = solve(a.flow, a.model, a.mesh, a.co, a.passes)
+        saved = json.loads(OUT.read_text()) if OUT.exists() else {}
+        saved[name(a.flow, a.model, a.mesh, a.co)] = row
+        wt.save(OUT, saved)
+    for model in MODELS:
+        print(model, json.dumps(judge(saved, model), indent=2))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

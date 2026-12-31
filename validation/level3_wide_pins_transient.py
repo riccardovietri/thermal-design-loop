@@ -80,9 +80,10 @@ def prepare(case, cfg):
     mesh = lp.write_mesh(case / "mesh.msh", cell.params_mm, cfg["mesh"], "conjugate", True)
     if not (mesh["periodic_nodes_match"] and mesh["lateral_nodes_match"]):
         raise ValueError("non-matching periodic nodes")
-    info = lp.write_pin_case(case, cell, mesh, "conjugate", n, n_procs=cores)
+    sst = cfg.get("turbulence")
+    info = lp.write_pin_case(case, cell, mesh, "conjugate", n, n_procs=cores, turbulence=sst)
     tmp = case / "transient"
-    lp.write_pin_case(tmp, cell, mesh, "conjugate", 0, transient=cfg, n_procs=cores)
+    lp.write_pin_case(tmp, cell, mesh, "conjugate", 0, transient=cfg, n_procs=cores, turbulence=sst)
     system = case / "system.transient"
     (tmp / "system").rename(system)
     schemes = system / "solid/fvSchemes"
