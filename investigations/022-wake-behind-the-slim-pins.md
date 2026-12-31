@@ -6,17 +6,22 @@ status: active
 rule_set: 2026-12-31
 rule: >-
   One whole pin, periodic along the flow and to the side, solved in time at 3.85 L/min from the steady flow with a push to one side. k-omega SST decides and a run without a turbulence model is
-  the control. Averaging and checks are those of the wide pins (issue 46). Half-size mesh first. If the mean plate resistance is within 1% of the steady cell on the same mesh, the wake is not
-  the reason and no finer mesh is solved. If it moves by more, the full mesh is solved, and the half-size one again with half the time step. Then the plate has to land within 10% of the measured
+  the control. Averaging and checks are those of the wide pins (issue 46). Half-size mesh first. The full mesh is solved without a model in any case, because a
+  coarse mesh can hold a wake still that would move. If the mean plate resistance is within 1% of the steady cell on the same mesh in all of them, the wake is not the reason. If it moves by more,
+  the full mesh is solved with SST as well, and the half-size one again with half the time step. Then the plate has to land within 10% of the measured
   7.60 K/kW, interface included, with both meshes and both time steps within 3% without the interface. A missed check means no verdict.
 runs:
   - cmd: uv run python validation/level3_diamond_pins_transient.py --run --mesh 0.5
     cores: 4
-    hours: 2
+    hours: 0.7
     restarts: true
   - cmd: uv run python validation/level3_diamond_pins_transient.py --run --mesh 0.5 --model laminar
     cores: 4
-    hours: 1.5
+    hours: 0.6
+    restarts: true
+  - cmd: uv run python validation/level3_diamond_pins_transient.py --run --mesh 1 --model laminar
+    cores: 4
+    hours: 8
     restarts: true
 ---
 

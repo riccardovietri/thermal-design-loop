@@ -7,25 +7,28 @@ rule_set: 2026-12-31
 rule: >-
   One change at a time, same plate, half-size mesh, 3.85 L/min, interface left out. A cause that moves the plate resistance by less than 1% is out. Those that move it by more are switched on together
   and solved on the full mesh, and that model is judged by the limits of 021. To land on the measured value the plate resistance of the finest laminar solve has to fall by 12%, and by 1.3% to come within
-  the 10% limit. If all four together do not bring it down, the model is not the reason, and the inputs come next. Those are the slot width, the interface value and the pressure drop (004, 017, 018).
+  the 10% limit. Turbulence is only out if two more tests also stay below 1%, the turbulence at the inlet raised to 10 and 20%, and the full-mesh run in time without a model (022). If all four together do not bring it down, the model is not the reason, and the inputs come next. Those are the slot width, the interface value and the pressure drop (004, 017, 018).
 runs:
   - cmd: uv run python validation/level3_diamond_row.py --run --mesh 0.5 --water varies
     cores: 4
     hours: 1
+  - cmd: uv run python validation/level3_diamond_row.py --run --mesh 0.5 --flow 3.847 --intensity 0.01
+    cores: 4
+    hours: 0.3
+  - cmd: uv run python validation/level3_diamond_row.py --run --mesh 0.5 --flow 3.847 --intensity 0.1
+    cores: 4
+    hours: 0.3
+  - cmd: uv run python validation/level3_diamond_row.py --run --mesh 0.5 --flow 3.847 --intensity 0.2
+    cores: 4
+    hours: 0.3
   - cmd: uv run python validation/level3_diamond_row.py --run --mesh 1 --flow 3.847
-    cores: 4
-    hours: 3.5
-  - cmd: uv run python validation/level3_diamond_row.py --run --mesh 1 --flow 3.847 --model laminar
-    cores: 4
-    hours: 3.5
-  - cmd: uv run python validation/level3_diamond_row.py --run --mesh 1 --flow 3.847 --water varies
     cores: 4
     hours: 3.5
 ---
 
 | Cause | Compare | With |
 |---|---|---|
-| Turbulence model | repeating pin or whole row with k-omega SST | the same without it (019, 021) |
+| Turbulence | whole row with k-omega SST and 1, 5, 10 and 20% turbulence at the inlet | the same without a model (019, 021) |
 | Entrance | whole row from inlet to outlet | one repeating pin, same model and mesh (021) |
 | Water | whole row, viscosity and conductivity follow the local temperature | whole row, water at the mean temperature |
 | Moving wake | one whole pin solved in time | one pin, steady and mirrored (022) |
@@ -35,3 +38,7 @@ Density and heat capacity stay fixed, so mass flow and heat are the same in both
 ## Notes
 - 2026-12-31, before this rule: two of the four had a first answer on the half-size mesh. SST lowers the resistance of the repeating pin by 0.5%. The whole row reads 1.6% higher than the repeating pin.
 - 2026-12-31, before this rule: on a mesh four times coarser than the full one, only to test the code, water that changes with temperature lowers the resistance by 0.5% and the pressure drop by 2.9%.
+- 2026-12-31, before the runs of this rule: the SST answer so far says little about turbulence. In the half-size whole row at the highest flow the model starts with 5% turbulence, and between the pins
+  its eddy viscosity is 4% of the water's own on average. The model switched itself off, so SST and laminar had to agree. It is a model known to do that at low Reynolds numbers. It does not show that
+  the real flow is laminar. The water also reaches the real pins from a plenum that is not modeled. That is why the inlet sweep and the run in time decide, and the full-mesh runs without a model and with
+  varying water were dropped from this list.
