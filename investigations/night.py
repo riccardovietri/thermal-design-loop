@@ -19,6 +19,7 @@ import os
 import plistlib
 import shutil
 import signal
+import socket
 import subprocess
 import sys
 import threading
@@ -34,7 +35,7 @@ START, STOP = 23, 7  # hours of the day
 SLOTS = {4: 1, 1: 2}  # cores: how many such solves at once
 TRIES, MIN_DISK_GB = 2, 15
 SHUTDOWN_S = 90  # for everything together. launchd kills the runner after 120
-OWNER = "thermal-night"  # the label on every container started from here
+OWNER = f"thermal-night-{hashlib.sha256(str(HOME.resolve()).encode()).hexdigest()[:12]}"  # the label on every container started from this folder
 stop = threading.Event()  # set by SIGTERM: logout, --uninstall, Ctrl-C
 LABEL = "com.riccardovietri.thermal-night"
 PLIST = Path("~/Library/LaunchAgents").expanduser() / f"{LABEL}.plist"
@@ -59,10 +60,11 @@ def runs(items: list[dict]) -> list[dict]:
         for run in item["runs"]:
             if not run.get("done"):
                 branch = run.get("branch", "main")
-                key = f"{item['id']}-{hashlib.sha256((branch + run['cmd']).encode()).hexdigest()[:10]}"
-                if key in seen:
+                same = hashlib.sha256((branch + run["cmd"]).encode()).hexdigest()[:10]
+                if same in seen:
                     continue
-                seen.add(key)
+                seen.add(same)
+                key = f"{item['id']}-{same}"
                 out.append({**run, "branch": branch, "id": item["id"], "title": item["title"], "key": key})
     return out
 
@@ -125,6 +127,10 @@ def save_state(path: Path, state: dict) -> None:
 
 # From here on: the Mac, git and Docker. Every helper has a time limit, and a Docker answer that does not come is an error, not "nothing runs".
 
+class Orphan(Exception):
+    """A container of ours that has no driver and does not stop."""
+
+
 class Unsure(Exception):
     """Docker or git did not answer, so nothing may be started on the strength of it."""
 
@@ -176,8 +182,10 @@ exec "{real}" "$@"
     return path.parent
 
 
-def ours() -> list[str]:
-    return _out("docker", "ps", "-q", "--no-trunc", "--filter", f"label={OWNER}").split()
+def ours(timeout: float = 20) -> dict[str, str]:
+    """Our containers and the run each belongs to."""
+    lines = _out("docker", "ps", "--no-trunc", "--filter", f"label={OWNER}", "--format", f'{{{{.ID}}}} {{{{.Label "{OWNER}"}}}}', timeout=timeout)
+    return dict(line.split(maxsplit=1) for line in lines.splitlines() if line.strip())
 
 
 def others() -> list[dict]:
@@ -189,6 +197,14 @@ def others() -> list[dict]:
         return []
     cpus = _out("docker", "inspect", "--format", "{{.HostConfig.NanoCpus}}", *found).split()
     return [{"key": c, "cores": 1 if 0 < int(n) <= 1e9 else 4} for c, n in zip(found, cpus)]  # no limit counts as a large one
+
+
+def online() -> bool:
+    try:
+        socket.create_connection(("github.com", 443), 10).close()
+        return True
+    except OSError:
+        return False
 
 
 def checkout(branch: str) -> tuple[Path, str]:
@@ -205,7 +221,9 @@ def checkout(branch: str) -> tuple[Path, str]:
         return path, _git(path, "rev-parse", "HEAD")
     try:
         _git(path, "fetch", "-q", "--prune", "origin")
-    except Unsure:
+    except Unsure as e:
+        if online():
+            raise Unsure(f"{branch} could not be fetched in {path}: {e}") from None
         return path, _git(path, "rev-parse", "HEAD")
     try:
         _git(path, "merge", "-q", "--ff-only", f"origin/{branch}")
@@ -224,7 +242,9 @@ def update_queue() -> bool:
     try:
         _git(root, "fetch", "-q", "--prune", "origin")
     except Unsure:
-        return False  # offline
+        if online():
+            raise
+        return False
     ref = "origin/main" if _git(root, "ls-tree", "origin/main", "investigations/night.py") else "origin/feat/investigations"
     _git(root, "checkout", "-q", "--detach", ref)
     return _git(root, "rev-parse", "HEAD") != before
@@ -240,31 +260,38 @@ def _alive(group: int) -> bool:
         return True
 
 
-def stop_all(running: list[dict]) -> str | None:
-    """Drivers and everything they started first, so that they start nothing new, then our containers. One deadline for all of it. Returns what is left."""
-    end = time.monotonic() + SHUTDOWN_S
-    groups = [r["proc"].pid for r in running]
+def end_groups(procs: list[subprocess.Popen], end: float) -> bool:
+    """Stop drivers and everything they started. True if all of it is gone."""
     for sig, wait in ((signal.SIGTERM, 25), (signal.SIGKILL, 5)):
-        for g in filter(_alive, groups):
-            try:
-                os.killpg(g, sig)
-            except ProcessLookupError:
-                pass
+        for p in procs:
+            if _alive(p.pid):
+                try:
+                    os.killpg(p.pid, sig)
+                except ProcessLookupError:
+                    pass
         until = min(end, time.monotonic() + wait)
-        while time.monotonic() < until:
-            for r in running:
-                r["proc"].poll()  # collect the ended ones, or their group never empties
-            if not any(map(_alive, groups)):
+        while True:
+            for p in procs:
+                p.poll()  # collect the ended ones, or their group never empties
+            if not any(_alive(p.pid) for p in procs):
+                return True
+            if time.monotonic() >= until:
                 break
-            time.sleep(0.5)
+            time.sleep(0.2)
+    return False
+
+
+def end_containers(keep: set[str], end: float) -> str | None:
+    """Stop our containers, except those of the runs in `keep`. None once Docker confirms that they are gone, else what is left."""
     left = "no answer from Docker"
-    while time.monotonic() < end:
+    while (rest := end - time.monotonic()) > 1:
         try:
-            mine = ours()
+            mine = [c for c, key in ours(min(20, rest)).items() if key not in keep]
             if not mine:
                 return None
             left = f"containers {' '.join(c[:12] for c in mine)}"
-            _out("docker", "stop", "-t", "10", *mine, timeout=25)
+            if (rest := end - time.monotonic()) > 1:
+                _out("docker", "stop", "-t", "10", *mine, timeout=min(25, rest))
         except Unsure as e:
             left = str(e)
             time.sleep(1)
@@ -286,7 +313,7 @@ def work(end: datetime) -> None:
     state_file = HOME / "state.json"
     state = load_state(state_file)
     items = board.load()
-    queue, running, events, problems, ended = runs(items), [], [], [], "queue empty"
+    queue, running, events, problems, ended, started = runs(items), [], [], [], "queue empty", False
     night = (end - timedelta(hours=12)).strftime("%Y-%m-%d")
     if not queue:
         return
@@ -309,7 +336,8 @@ def work(end: datetime) -> None:
         write()
 
     def over():
-        return "7 AM" if datetime.now() >= end else why_not()
+        reason = why_not()  # may take a while, so the clock comes last
+        return "7 AM" if datetime.now() >= end else reason
 
     try:
         # Everything slow comes before the first solve: from here on the loop only watches the clock.
@@ -327,18 +355,23 @@ def work(end: datetime) -> None:
             return
         env = {**os.environ, "PATH": f"{shim()}:{os.environ['PATH']}", "OMP_NUM_THREADS": "1", "OPENBLAS_NUM_THREADS": "1"}
         env.pop("VIRTUAL_ENV", None)  # each checkout has its own
-        if ours() and (left := stop_all([])):  # an earlier night did not end well: two solves must never share a case
-            problems.append(f"left over from an earlier night and still there: {left}")
-            return
         while True:
             for r in [r for r in running if r["proc"].poll() is not None]:
                 running.remove(r)
+                if not end_groups([r["proc"]], time.monotonic() + SHUTDOWN_S / 3):
+                    raise Unsure(f"{r['cmd']} ended but left processes that do not stop")
                 record(r, "ok" if r["proc"].returncode == 0 else "failed")
             if reason := over():
                 ended = reason
                 break
             try:
+                # A driver can die, or an earlier night end badly, while its container solves on. Two must never share a case, so it goes first.
+                if left := end_containers({r["key"] for r in running}, time.monotonic() + SHUTDOWN_S / 2):
+                    raise Orphan(left)
                 by_hand = others()
+            except Orphan as e:
+                problems.append(f"a container without its driver could not be stopped, so nothing new was started: {e}")
+                break
             except Unsure as e:  # one may have ended in between: look again in half a minute
                 by_hand = None
                 print(e, flush=True)
@@ -351,6 +384,7 @@ def work(end: datetime) -> None:
                         r["proc"] = subprocess.Popen(["bash", "-c", r["cmd"]], cwd=r["cwd"], env={**env, "THERMAL_NIGHT_RUN": r["key"]},
                                                      stdout=log, stderr=log, start_new_session=True)
                     running.append(r)
+                    started = True
                     print(f"{datetime.now():%H:%M} started {r['id']}: {r['cmd']}", flush=True)
                 if not running and not by_hand:
                     break
@@ -359,7 +393,10 @@ def work(end: datetime) -> None:
         problems.append(str(e))
     finally:
         left_over, running[:] = list(running), []
-        if left_over and (left := stop_all(left_over)):
+        until = time.monotonic() + SHUTDOWN_S
+        if not end_groups([r["proc"] for r in left_over], until):
+            problems.append("some processes could not be stopped")
+        if started and (left := end_containers(set(), until)):
             problems.append(f"could not be stopped: {left}")
         for r in left_over:
             record(r, "stopped")

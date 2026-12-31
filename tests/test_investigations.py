@@ -94,6 +94,53 @@ def test_report_says_what_ran_and_what_waits(tmp_path):
     assert "plate: pass" in text and "Choose A or B" in text and "1.2 h" in text and text.count("noise") < 10
 
 
+def test_the_same_command_in_two_investigations_runs_once():
+    run = {"cmd": "a", "cores": 1, "hours": 1}
+    assert len(night.runs([item(runs=[run]), item(id="002", runs=[run])])) == 1
+
+
+def test_a_container_that_outlives_its_driver_goes_before_the_retry(mac, monkeypatch):
+    """The driver dies at once, twice, and leaves a container each time. It has to be gone before the next start."""
+    order = []
+
+    def out(*cmd, **k):
+        if cmd[:2] == ("docker", "stop"):
+            order.append("stop")
+            mac["ours"].clear()
+        return ""
+
+    def popen(cmd, real=night.subprocess.Popen, **kw):
+        if "exit 7" in cmd[-1]:
+            assert not mac["ours"], "started beside a live container"
+            order.append("start")
+            mac["ours"]["c" * 64] = kw["env"]["THERMAL_NIGHT_RUN"]
+        return real(cmd, **kw)
+    monkeypatch.setattr(night, "_out", out)
+    monkeypatch.setattr(night.subprocess, "Popen", popen)
+    monkeypatch.setattr(night.stop, "wait", lambda s: night.time.sleep(0.5))
+    mac["runs"] = [{"cmd": "exit 7", "cores": 4, "hours": 1}]
+    night.work(datetime.now() + timedelta(hours=2))
+    assert order == ["start", "stop", "start", "stop"] and states() == {"exit 7": "failed"} and not mac["ours"]
+
+
+def test_the_clock_is_read_after_the_slow_power_check(mac, monkeypatch):
+    mac["runs"] = [{"cmd": "echo hi", "cores": 1, "hours": 0.0002}]
+    monkeypatch.setattr(night, "plugged_in", lambda: night.time.sleep(1.5) or True)
+    night.work(datetime.now() + timedelta(seconds=1.2))
+    assert states() == {}
+
+
+def test_two_folders_own_different_containers(monkeypatch, tmp_path):
+    import importlib
+    monkeypatch.setenv("THERMAL_NIGHT", str(tmp_path))
+    first = night.OWNER
+    try:
+        assert importlib.reload(night).OWNER != first
+    finally:
+        monkeypatch.undo()
+        importlib.reload(night)
+
+
 def test_a_fix_gives_a_finished_or_failed_run_another_try():
     q = [{**r, "commit": "new"} for r in queue({"cmd": "a", "cores": 1, "hours": 1}, {"cmd": "b", "cores": 1, "hours": 1})]
     state = {q[0]["key"]: {"status": "ok", "commit": "old"}, q[1]["key"]: {"status": "failed", "fails": 2, "commit": "old"}}
@@ -121,7 +168,7 @@ def test_a_broken_state_file_falls_back_to_the_one_before(tmp_path):
 @pytest.fixture
 def mac(tmp_path, monkeypatch):
     """The runner in an empty folder, with Docker and git played by hand. `world` holds our containers and what the clock says."""
-    world = {"ours": [], "others": [], "plugged": True, "runs": [], "branches": {}}
+    world = {"ours": {}, "others": [], "plugged": True, "runs": [], "branches": {}}
     (tmp_path / "logs").mkdir()
     monkeypatch.setattr(night, "HOME", tmp_path)
     monkeypatch.setattr(night, "SHUTDOWN_S", 6)
@@ -129,8 +176,9 @@ def mac(tmp_path, monkeypatch):
     monkeypatch.setattr(night, "plugged_in", lambda: world["plugged"])
     monkeypatch.setattr(night, "docker_ready", lambda: True)
     monkeypatch.setattr(night, "shim", lambda: tmp_path)
-    monkeypatch.setattr(night, "ours", lambda: world["ours"])
+    monkeypatch.setattr(night, "ours", lambda timeout=20: dict(world["ours"]))
     monkeypatch.setattr(night, "others", lambda: world["others"])
+    monkeypatch.setattr(night, "_out", lambda *cmd, **k: world["ours"].clear() if cmd[:2] == ("docker", "stop") else "")
     monkeypatch.setattr(night, "checkout", lambda b: (tmp_path, "abc"))
     monkeypatch.setattr(night.board, "load", lambda: [item(runs=world["runs"])])
     monkeypatch.setattr(night.shutil, "disk_usage", lambda p: type("D", (), {"free": 1e12}))
@@ -179,10 +227,10 @@ def test_told_to_stop_ends_at_once(mac):
 
 
 def test_a_container_that_will_not_stop_blocks_the_next_start(mac, monkeypatch):
-    mac["runs"], mac["ours"] = [{"cmd": "echo hi", "cores": 1, "hours": 0.1}], ["f" * 64]
+    mac["runs"], mac["ours"] = [{"cmd": "echo hi", "cores": 1, "hours": 0.1}], {"f" * 64: "001-old"}
     monkeypatch.setattr(night, "_out", lambda *a, **k: "")  # docker stop answers, the container stays
     night.work(datetime.now() + timedelta(hours=1))
-    assert states() == {} and "still there" in (night.HOME / "latest.md").read_text()
+    assert states() == {} and "without its driver" in (night.HOME / "latest.md").read_text()
 
 
 def test_a_silent_docker_is_not_an_empty_one(monkeypatch):
@@ -232,4 +280,8 @@ def test_clones_follow_their_branch_and_keep_results(tmp_path, monkeypatch):
     with pytest.raises(night.Unsure, match="gone"):
         night.checkout("feat/a")
     origin.rename(tmp_path / "offline")
+    monkeypatch.setattr(night, "online", lambda: True)
+    with pytest.raises(night.Unsure, match="could not be fetched"):
+        night.checkout("feat/a")
+    monkeypatch.setattr(night, "online", lambda: False)
     assert night.checkout("feat/a") == (path, second)
