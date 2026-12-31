@@ -130,6 +130,28 @@ def test_the_clock_is_read_after_the_slow_power_check(mac, monkeypatch):
     assert states() == {}
 
 
+def test_one_report_for_a_night_with_two_starts(mac):
+    mac["runs"] = [{"cmd": "echo first", "cores": 1, "hours": 0.0002}]
+    night.work(datetime.now() + timedelta(seconds=4))
+    mac["runs"] = [{"cmd": "echo second", "cores": 1, "hours": 0.0002}]
+    night.work(datetime.now() + timedelta(seconds=4))
+    text = (night.HOME / "latest.md").read_text()
+    assert "echo first" in text and "echo second" in text
+
+
+def test_drivers_of_a_killed_runner_are_stopped_first(tmp_path):
+    stray = night.subprocess.Popen(["bash", "-c", "sleep 62.5 & wait"], start_new_session=True)
+    other = night.subprocess.Popen(["sleep", "62.75"], start_new_session=True)
+    path = tmp_path / "drivers.json"
+    night.save_state(path, {"drivers": [{"pid": stray.pid, "born": night._born(stray.pid)}, {"pid": other.pid, "born": "another day"}]})
+    night.threading.Thread(target=stray.wait).start()
+    assert night.end_strays(path) and stray.poll() is not None
+    assert other.poll() is None, "a number used again by someone else must be left alone"
+    other.kill()
+    other.wait()
+    assert night.end_strays(tmp_path / "none.json")
+
+
 def test_two_folders_own_different_containers(monkeypatch, tmp_path):
     import importlib
     monkeypatch.setenv("THERMAL_NIGHT", str(tmp_path))

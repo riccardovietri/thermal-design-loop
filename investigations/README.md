@@ -20,7 +20,7 @@ Worked on at night, one at a time.
 
 | Question | What it could change | Status | Solving left |
 |---|---|---|---|
-| [001. Do the wide copper pins agree with their measurement once they are solved in 3D?](001-wide-copper-pins-in-3d.md) | What the page says about pins, and whether the 3D model can be trusted on them. Not the straight-fin pick | active | 16.5 h |
+| [001. Do the wide copper pins agree with their measurement once they are solved in 3D?](001-wide-copper-pins-in-3d.md) | What the page says about pins, and whether the 3D model can be trusted on them. Not the straight-fin pick | active | 11.5 h |
 
 ## Not started
 

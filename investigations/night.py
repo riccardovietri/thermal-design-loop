@@ -298,6 +298,27 @@ def end_containers(keep: set[str], end: float) -> str | None:
     return left
 
 
+def _born(pid: int) -> str:
+    """When a process started, so that a number used again is not taken for ours."""
+    return subprocess.run(["ps", "-o", "lstart=", "-p", str(pid)], capture_output=True, text=True, timeout=20).stdout.strip()
+
+
+def end_strays(path: Path) -> bool:
+    """Drivers of a runner that was killed. They would go on starting solves that nobody counts."""
+    pids = [d["pid"] for d in load_state(path).get("drivers", []) if d["born"] and _born(d["pid"]) == d["born"]]
+    for sig in (signal.SIGTERM, signal.SIGKILL):
+        for pid in filter(_alive, pids):
+            try:
+                os.killpg(pid, sig)
+            except ProcessLookupError:
+                pass
+        for _ in range(50):
+            if not any(map(_alive, pids)):
+                return True
+            time.sleep(0.2)
+    return False
+
+
 def why_not() -> str | None:
     try:
         if not plugged_in():
@@ -317,10 +338,15 @@ def work(end: datetime) -> None:
     night = (end - timedelta(hours=12)).strftime("%Y-%m-%d")
     if not queue:
         return
+    earlier = HOME / "reports" / f"{night}.json"  # a night can have several starts, and one report
+    events += load_state(earlier).get("events", [])
+    seen = len(events)
     awake = subprocess.Popen(["caffeinate", "-ims", "-w", str(os.getpid())])
 
     def write():
         text = report(night, events, items, "still running" if running else ended, problems)
+        earlier.parent.mkdir(exist_ok=True)
+        save_state(earlier, {"events": events})
         for path in (HOME / "reports" / f"{night}.md", HOME / "latest.md"):
             path.parent.mkdir(exist_ok=True)
             path.write_text(text)
@@ -355,6 +381,9 @@ def work(end: datetime) -> None:
             return
         env = {**os.environ, "PATH": f"{shim()}:{os.environ['PATH']}", "OMP_NUM_THREADS": "1", "OPENBLAS_NUM_THREADS": "1"}
         env.pop("VIRTUAL_ENV", None)  # each checkout has its own
+        drivers = HOME / "drivers.json"
+        if not end_strays(drivers):
+            raise Unsure("programs of an earlier start do not stop")
         while True:
             for r in [r for r in running if r["proc"].poll() is not None]:
                 running.remove(r)
@@ -385,6 +414,7 @@ def work(end: datetime) -> None:
                                                      stdout=log, stderr=log, start_new_session=True)
                     running.append(r)
                     started = True
+                    save_state(drivers, {"drivers": [{"pid": x["proc"].pid, "born": _born(x["proc"].pid)} for x in running]})
                     print(f"{datetime.now():%H:%M} started {r['id']}: {r['cmd']}", flush=True)
                 if not running and not by_hand:
                     break
@@ -400,7 +430,7 @@ def work(end: datetime) -> None:
             problems.append(f"could not be stopped: {left}")
         for r in left_over:
             record(r, "stopped")
-        if events or problems:
+        if len(events) > seen or problems:
             write()
         awake.terminate()
 
