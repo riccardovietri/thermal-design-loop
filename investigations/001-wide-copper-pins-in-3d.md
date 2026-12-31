@@ -2,7 +2,7 @@
 title: Do the wide copper pins with 0.5 mm slots agree with their measurement in 3D?
 question: The 2D pin model misses the wide copper pins by up to 39%. How much of that is the 2D model?
 could_change: What the page says about pins, and whether the 3D model can be trusted on them. Not the straight-fin pick
-status: active
+status: answered
 issue: 46
 rule_set: 2026-12-30
 rule: >-
@@ -26,6 +26,10 @@ runs:
     cores: 4
     hours: 10
     restarts: true
+    done: 2026-12-31
+answered: 2026-12-31
+answer: No verdict. The full mesh reads 7.05 against 6.92 K/kW at the highest flow, but it is 7.6% away from the half-size one, with a limit of 3%
+decision: Stop here. The Reynolds number is about 2,300, where the authors use a turbulence model and we have none. 019 looks at that. A finer laminar mesh would cost about 100 hours for this plate
 ---
 
 The rule was written in issue #46 before the first solve. Scripts: `validation/level3_wide_pins.py` (steady) and
@@ -42,3 +46,4 @@ The rule was written in issue #46 before the first solve. Scripts: `validation/l
 - 2026-12-30: A review asked whether the copper has time to settle, because it takes 0.4 to 0.6 s to warm up and the run lasts 0.4 to 0.8 s. The runs start from a steady solution, so little is
   left. In the two settled runs the drift that remains is worth at most about 0.1%, and heat in and out agree within 0.1%.
 - 2026-12-30: The solver has no turbulence model at a pin Reynolds number of 1,400. Only the mesh check says whether the wake is resolved, so a miss there means no verdict.
+- 2026-12-31: Highest flow, full mesh, 40 passes: 7.05 against 6.92 (+1.9%). It looks good and does not count. The pressure drop still drifts by 0.23% (limit 0.1%), and the half-size mesh is 7.6% away.

@@ -2,7 +2,8 @@
 title: Do the wide copper pins with 1.0 mm slots agree in 3D?
 question: This is the plate the 2D model misses by up to 39%. The full mesh is still too coarse for it. What does a mesh twice as fine say?
 could_change: Whether 3D holds for the worst plate of the nine
-status: queued
+status: blocked
+needs: The answer to 019. The Reynolds number is about 1,400 and these runs have no turbulence model, so 45 more hours would likely repeat the problem of 001
 issue: 46
 rule_set: 2026-12-30
 rule: >-

@@ -30,7 +30,9 @@ from tools.screen_1d import nu_combined_sqrt_a, nu_h1  # noqa: E402
 from tools.types import Design, Fluid, Requirements  # noqa: E402
 
 HERE = Path(__file__).parent
-OUT, FIGURE = HERE / "measured_plates.json", HERE.parent / "docs/img/measured_plates.png"
+OUT, IMG = HERE / "measured_plates.json", HERE.parent / "docs/img"
+FIGURES = {IMG / "straight_fins.png": {"straight, copper": "Copper", "straight, copper-tungsten": "Copper-tungsten"},
+           IMG / "measured_plates.png": {"straight, copper": "Straight fins", "slim pins, copper": "Slim pins", "wide pins, copper": "Wide pins", "wide pins, wide slots, copper": "Wide pins, wide slots"}}
 DATA = json.loads((HERE / "measured_plates_data.json").read_text())
 CELLS = 6.0  # plan-view cells across half a slot
 PINKUS, RADMARD = DATA["sources"]["pinkus"], DATA["sources"]["radmard"]
@@ -222,12 +224,12 @@ def shape(row: dict) -> str:
 
 
 def solved_in_3d() -> list[dict]:
-    """The slim copper pins again, with the 3D model (validation/level3_diamond_pins.py), once both of its meshes are saved."""
-    from validation.level3_diamond_pins import MEASURED, MESHES, OUT as saved, judge
+    """The slim copper pins again, with the 3D model (validation/level3_diamond_pins.py), once both of its meshes are saved. The highest flow is on the finer one."""
+    from validation.level3_diamond_pins import MEASURED, MESHES, OUT as saved, latest
     d = json.loads(saved.read_text()) if saved.exists() else {}
     if set(d) != {f"{m:g}" for m in MESHES}:
         return []
-    v = judge(d)
+    v = latest(d)
     e = list(v["error"].values())
     return [{"id": "slim pins, copper, in 3D", "points": len(MEASURED), "errors": e, "low": min(e), "high": max(e),
              "inside": sum(abs(x) <= DATA["limit"] for x in e), "verdict": v["verdict"]}]
@@ -255,10 +257,9 @@ def _top_view(ax, g: dict) -> None:
         spine.set_visible(False)
 
 
-def plot(saved: dict, rows: list[dict], path: Path = FIGURE) -> None:
-    """Model against measurement for the four copper layouts tested in one rig, with each layout drawn above its panel."""
-    shapes = {"straight, copper": "Straight fins", "slim pins, copper": "Slim pins", "wide pins, copper": "Wide pins", "wide pins, wide slots, copper": "Wide pins, wide slots"}
-    fig, axes = ps.figure(4.7, 2, 4, sharex="row", gridspec_kw={"height_ratios": [1, 2.6]})
+def plot(saved: dict, rows: list[dict], path: Path, shapes: dict[str, str]) -> None:
+    """Model against measurement for some of the plates tested in one rig, with each layout drawn above its panel."""
+    fig, axes = ps.figure(4.7, 2, len(shapes), sharex="row", gridspec_kw={"height_ratios": [1, 2.6]})
     for k, (name, title) in enumerate(shapes.items()):
         plate, row = next(p for p in DATA["plates"] if p["id"] == name), next(r for r in rows if r["id"] == name)
         _top_view(axes[0, k], plate["geometry_mm"])
@@ -313,7 +314,8 @@ def main() -> int:
         print(f"{name}, without the developing-flow correction: {100 * min(e):+.1f} to {100 * max(e):+.1f}%")
         for (q, reading), own in zip((first, last), fins):
             print(f"  at {q:g} L/min {100 * given(plate, q) / reading:.0f}% of the reading is interface, base and water; on the rest the model is {100 * own:+.0f}% off")
-    plot(saved, rows)
+    for path, shapes in FIGURES.items():
+        plot(saved, rows, path, shapes)
     return 0
 
 

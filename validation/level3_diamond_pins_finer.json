@@ -1,0 +1,39 @@
+{
+ "r_th_k_per_w": 0.007250868781946297,
+ "dpdx_pa_per_m": 27729.208638300002,
+ "n_cells": 1584856,
+ "iterations": 6500,
+ "seconds": 6188.765572193,
+ "max_final_residual_used": 7.45166566227e-09,
+ "flat_last_10pct": {
+  "r_th": 4.628410935625382e-07,
+  "dp": 2.4933996867204655e-08
+ },
+ "energy_balance_error": -5.605369829408957e-07,
+ "re_d_max": 750.0795689248515,
+ "solved_with": {
+  "pins_mm": {
+   "x": 1.0,
+   "y": 4.0,
+   "gap": 0.5,
+   "h_fin": 4.0
+  },
+  "side_m": 0.075,
+  "base_m": 0.002,
+  "copper_w_mk": 380.0,
+  "heat_w": 1000.0,
+  "inlet_c": 26.0,
+  "flow_lpm": 3.847,
+  "water": {
+   "rho": 996.3,
+   "cp": 4180.0,
+   "mu": 0.0008347,
+   "k": 0.6112
+  },
+  "mesh": 2,
+  "iterations": [
+   5000,
+   1500
+  ]
+ }
+}

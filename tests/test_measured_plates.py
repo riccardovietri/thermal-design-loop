@@ -125,10 +125,10 @@ def test_the_interface_values_that_pass_by_hand():
     assert mp.passing_interface({1.0: 12.0, 2.0: 5.0}, [[1.0, 10.0], [2.0, 8.0]], 1.2) is None  # too high at one flow, too low at the other
 
 
-def test_every_pass_holds_at_the_stated_interface_and_the_3d_one_only_just():
+def test_every_pass_holds_at_the_stated_interface_and_the_3d_one_just_misses():
     saved = json.loads(mp.OUT.read_text())
     got = mp.interfaces(saved)
     for r in mp.compare(saved) + mp.solved_in_3d():
         own, span = got[r["id"]]
         assert (r["verdict"] == "pass") == bool(span and span[0] <= own <= span[1])
-    assert got["slim pins, copper, in 3D"][1] == pytest.approx((0.72, 1.29), abs=0.01)
+    assert got["slim pins, copper, in 3D"][1] == pytest.approx((0.72, 1.11), abs=0.01)

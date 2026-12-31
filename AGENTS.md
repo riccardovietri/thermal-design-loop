@@ -68,7 +68,7 @@ once was measured to gain nothing. Before solving by hand, check that it is not 
 - `uv run python validation/level3_plate.py --run` solves the representative plate's fins in 3D (Docker, about 10 min); without `--run` it checks the saved result.
 - Straight fins at each pin design's ΔP in 3D: `uv run python -m level3.equal_dp --select` (choose the designs, about 1 min), `--run` (three
   mesh levels in Docker, about 15 min), no option (rewrite `examples/output/level3_straight_equal_dp/` from `runs/level3/`, seconds).
-- `uv run python validation/measured_plates.py` compares nine published measured plates with the models and redraws the figure at the top of the README and the case study (seconds); `--run` predicts them again
+- `uv run python validation/measured_plates.py` compares nine published measured plates with the models and redraws the two figures of them in the README and the case study (seconds); `--run` predicts them again
   first (about 6 min). A plate that fails is a result. Do not tune a model to it.
 - `uv run python validation/level3_diamond_pins.py` judges the slim diamond pins in 3D against their measurement (seconds); `--run` solves both meshes in Docker (about 45 min).
   `uv run python -m level3.pins_on_plate` sets the same pins beside straight fins on the 1 kW plate; `--run` solves again (Docker, a few minutes).

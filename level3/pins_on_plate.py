@@ -5,6 +5,8 @@
 
 Side to side, 1.5 L/min of PG25 at 40 C. The pins are solved in 3D on the half-size mesh, which the validation script compares with the full one. Straight
 fins are the best ones at or below the pins' pressure drop: any fins the study allows, and only fins with gaps and thicknesses of at least the pins' slot.
+
+The saved comparison is from when the pins had passed against their measurement. They fail on the finer mesh of investigation 003, so --run now refuses.
 """
 import argparse
 import json
@@ -20,7 +22,7 @@ from level3 import pins as lp
 from level3.pins_study import RUNS, prepare, run
 from tools.fluids import fluid_props
 from tools.plate import effective_h, one_stream
-from validation.level3_diamond_pins import KEEP, N_ITER, PINS, gates, judge, settled
+from validation.level3_diamond_pins import KEEP, N_ITER, PINS, gates, latest, settled
 from validation.level3_diamond_pins import OUT as MEASURED_PLATE
 
 OUT = Path("examples/output/level3_pins_on_plate/results.json")
@@ -64,7 +66,7 @@ def solve_pins(cfg, fluid) -> dict:
 
 def solve() -> dict:
     """Pins may enter only after they passed against the measured plate (piece 10 in docs/notes/history/work-plan.md)."""
-    verdict = judge(json.loads(MEASURED_PLATE.read_text()))["verdict"]
+    verdict = latest(json.loads(MEASURED_PLATE.read_text()))["verdict"]
     if verdict != "pass":
         raise SystemExit(f"The pins against the measured plate: {verdict}. They are not put on the 1 kW plate.")
     cfg, fluid = problem()
