@@ -306,6 +306,7 @@ def solve(cfg):
     row = analyse(case, cfg)
     save(case / "results.json", row)
     if not cfg["smoke"]:
+        saved = json.loads(OUT.read_text()) if OUT.exists() else {}  # another slot width may have finished meanwhile
         saved[name] = row
         save(OUT, saved)
     report(row)
