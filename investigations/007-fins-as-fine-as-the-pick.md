@@ -9,8 +9,8 @@ rule: >-
   flow, water at the mean temperature, nothing fitted, saved before the measured points are opened. Pass if the mean absolute error is at most 10% and no point is off by more than 17%, the largest
   uncertainty the paper states. The two readings of the figure have to agree within 5%. The other four channel widths are reported and do not decide.
 answered: 2026-12-31
-answer: Not within 10%. Our prediction of the heat transfer is 16% too low on average, so the real channels cooled better than we said
-decision: The pick stays. Its fin resistance is likely on the safe side, and the quick formula for developing flow is checked against a 3D solve before it is used for another choice
+answer: Not within 10%. Our prediction of the heat transfer is 16% too low on average, so the real channels cooled better than we said. A full 3D solve of the same channel is still 13% low
+decision: The pick stays. The miss is to the safe side, and most of it is not our quick formula
 issue: 11
 ---
 
@@ -29,5 +29,9 @@ The authors' own laminar models came within 5.2% on average over five channel si
 - 2026-12-31: Rule written before any point was read off the figure. This checks how well heat gets from the channel wall into the water. It does not check the fins or the base.
 - 2026-12-31: **It fails.** Two readers with different methods, who saw neither each other's points nor the prediction, agree within 0.06% on all 51 points. Up to a Reynolds number of 1,500 the prediction is 16% low on
   average and 22% at worst with the water at 35 °C. The paper does not give the water temperature. At 25 °C it is 12% low, at 45 °C 20%, and the rule fails at all three. The other four widths are 10 to 19% low.
-  The miss is to the safe side: the test cooled better than we predicted. The authors' own 3D model is also below most of these points. Whether the quick formula or the test is behind the gap is being checked with a
-  3D solve of the same channel. That solve comes after the points were seen, so it explains and does not judge.
+  The miss is to the safe side: the test cooled better than we predicted. The verdict stays, whatever explains it.
+- 2026-12-31: Where the miss comes from, asked after the points were seen, so this explains and does not judge. Codex solved the same channel in 3D with its own solver. Developed friction is within 0.3% and developed heat
+  transfer within 0.2% of the known series, the last mesh step below 0.3%. With the test's own definition, water at 35 °C and a developed inlet, the 3D answer is 8.02 to 8.20 at a Reynolds number of 1,100. Our quick formula
+  gives 7.90, and the two nearest points are 9.51 and 9.75. Over all 23 points the 3D answer is 13% low where the formula is 16% low. **So the formula is a small part of the miss.** Most of it is shared by a full
+  solution of the flow. What is left is about the size of the uncertainty the paper states, 6 to 17%, and the paper leaves out the water temperature, the fin width and how its own model takes the average along the
+  channel. Two curves in the paper for the same model differ by 7%. The solver and its report are not in this repository yet.

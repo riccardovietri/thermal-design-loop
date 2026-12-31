@@ -338,8 +338,8 @@ def _diamond_plan(params: dict, full_pitch: bool, with_pins: bool) -> dict:
 
 
 # Rows of cells that follow the walls of the slots, sizes in mm at factor 1. wall: first cell at the pins (slots), tip: cell along the wall at the corners of
-# the pins, growth: from one cell to the next, solid_wall / solid_core: cells in the pins at their walls and inside.
-ALIGNED = {"wall": 0.010, "wall_growth": 1.12, "tip": 0.015, "tip_growth": 1.2, "solid_wall": 0.04, "solid_core": 0.12}
+# the pins, growth: from one cell to the next, copper_rows: rows from the middle of a pin to its side.
+ALIGNED = {"wall": 0.010, "wall_growth": 1.12, "tip": 0.015, "tip_growth": 1.2, "copper_rows": 4}
 
 
 def graded(length: float, first: float, growth: float, factor: float) -> tuple[int, float]:
@@ -355,8 +355,8 @@ def graded(length: float, first: float, growth: float, factor: float) -> tuple[i
 
 
 def _aligned_diamond_plan(params: dict, full_pitch: bool, with_pins: bool, factor: float, sizes: dict) -> dict:
-    """The cell of _diamond_plan with the water cut into blocks between the corners of the pins. Every block has straight rows of cells along the walls,
-    and the lines across stand upright, at most 14 degrees off square for the slim pins."""
+    """The cell of _diamond_plan with water and copper cut into blocks between the corners of the pins. Every block has straight rows of cells along the walls,
+    and the lines across stand upright, at most 14 degrees off square for the slim pins. In the copper the rows meet in the sharp tips."""
     import gmsh
     geo = gmsh.model.geo
     a, b = params["y"] / 2, params["x"] / 2
@@ -421,21 +421,32 @@ def _aligned_diamond_plan(params: dict, full_pitch: bool, with_pins: bool, facto
     if full_pitch:
         for chain in parts + caps:
             walls += [abs(line(p, q)) for p, q in zip(mirror(chain), mirror(chain)[1:])]
+    tips = {}  # surfaces that end in a sharp tip: their three corners, the tip first
     if with_pins:
-        first, last = parts
-        if full_pitch:
-            pins += [surface(first + mirror(first)[::-1][1:]), surface(last + mirror(last)[::-1][:-1])]
-        else:
-            pins += [surface([(x0, 0.0)] + [first[-1]] + first[::-1][1:]), surface(last + [(x1, 0.0)])]
-        pins += [surface([(x0, top)] + caps[0]), surface(caps[1] + [(x1, top)])]
-        if full_pitch:
-            pins += [surface([(x0, -top)] + mirror(caps[0])), surface(mirror(caps[1]) + [(x1, -top)])]
+        n_c = round(factor * sizes["copper_rows"])
+        for chain, middle in [(c, 0.0) for c in parts] + [(c, top) for c in caps]:
+            for sign in (1, -1) if full_pitch else (1,):
+                wall = [(x, sign * y) for x, y in chain]
+                core = [(x, sign * middle) for x, _ in chain]
+                for k in range(len(chain) - 1):
+                    corners3 = list(dict.fromkeys([core[k], core[k + 1], wall[k + 1], wall[k]]))
+                    pins.append(surface(corners3))
+                    if len(corners3) == 3:
+                        tip = core[k] if core[k] == wall[k] else core[k + 1]
+                        tips[pins[-1]] = [pt[q] for q in [tip] + [q for q in corners3 if q != tip]]
+                    side_tag = line(wall[k], wall[k + 1])
+                    along = line(core[k], core[k + 1])
+                    n, g = transfinite[abs(side_tag)]
+                    transfinite[abs(along)] = (n, g if side_tag * along > 0 else 1 / g)
+                for q, w in zip(core, wall):
+                    if q != w:
+                        transfinite[abs(line(q, w))] = (n_c + 1, 1.0)
     elif full_pitch:
         raise ValueError("long diamonds: no fluid-only cell with a whole pin")
     side = lambda x: [abs(t) for (p, q), t in ln.items() if p[0] == q[0] == x]
     flat = lambda y: [abs(t) for (p, q), t in ln.items() if p[1] == q[1] == y]
     return {"fluid": fluid, "pins": pins, "arcs": walls, "left": side(x0), "right": side(x1), "bot": flat(y_low), "top": flat(y_top),
-            "box": (x0, x1, y_low, y_top), "transfinite": transfinite}
+            "box": (x0, x1, y_low, y_top), "transfinite": transfinite, "tips": tips}
 
 
 def _size_field(arcs, wall_mm, core_mm, ramp_mm):
@@ -552,7 +563,6 @@ def write_mesh(path: Path, params: dict, factor: float, mode: str, full_pitch: b
         aligned = None if (layers or {}).get("plan") is None else {**ALIGNED, **layers["plan"]}
         if aligned:
             g = _aligned_diamond_plan(params, full_pitch, mode == "conjugate", factor, aligned)
-            wall, core = aligned["solid_wall"] / factor, aligned["solid_core"] / factor
         else:
             g = _plan_geometry(params, full_pitch, with_pins=(mode == "conjugate"))
         water = g["fluid"] if aligned else [g["fluid"]]
@@ -578,12 +588,14 @@ def write_mesh(path: Path, params: dict, factor: float, mode: str, full_pitch: b
             z_top = P0_SLAB_MM
         geo.synchronize()
         _set_periodic(g, full_pitch)
-        _size_field(g["arcs"], wall, core, ramp)
-        for tag, (n, growth) in g.get("transfinite", {}).items():
-            gmsh.model.mesh.setTransfiniteCurve(tag, n, "Progression", growth)
         if aligned:
-            for s in water:
-                gmsh.model.mesh.setTransfiniteSurface(s)
+            for tag, (n, growth) in g["transfinite"].items():
+                gmsh.model.mesh.setTransfiniteCurve(tag, n, "Progression", growth)
+            for s in plan:
+                gmsh.model.mesh.setTransfiniteSurface(s, "Left", g["tips"].get(s, []))
+            gmsh.option.setNumber("Mesh.RecombineAll", 1)
+        else:
+            _size_field(g["arcs"], wall, core, ramp)
         gmsh.model.mesh.generate(2)
         stats = _plan_stats(g)
         gmsh.model.mesh.generate(3)
