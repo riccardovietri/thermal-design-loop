@@ -44,13 +44,15 @@ from validation import level3_wide_pins as wide  # noqa: E402
 
 OUT = Path(__file__).with_suffix(".json")
 ROOT = study.RUNS / "wide_transient"
-PLATES = {wide.pins(p)["gap"]: p for p in wide.FLOWS if p.endswith(", copper")}
+# The metal changes the conductivity only. Its heat capacity stays that of copper: conduction is linear, so a settled mean does not depend on it.
+METALS = {m: {wide.pins(p)["gap"]: p for p in wide.FLOWS if p.endswith(f", {m}")} for m in ("copper", "copper-tungsten")}
+PLATES = METALS["copper"]
 PASSES = (20, 40, 80, 160)
 WARM = {0.5: 2000, 1: 2500, 2: 1500}  # SIMPLE iterations before the switch
 
 
-def settings(gap, mesh, co=1.0, passes=20, smoke=False):
-    plate = PLATES[gap]
+def settings(gap, mesh, co=1.0, passes=20, smoke=False, metal="copper"):
+    plate = METALS[metal][gap]
     flow = wide.FLOWS[plate][-1]
     cell = replace(wide.cell(plate, flow), full_pitch=True)
     transit = cell.period_m * cell.porosity / cell.u_superficial
@@ -60,7 +62,7 @@ def settings(gap, mesh, co=1.0, passes=20, smoke=False):
                 case_sha256=hashlib.sha256(source.encode()).hexdigest(),
                 cu_cp=foam.CU_CP, cu_rho=foam.CU_RHO, mesh=mesh, gmsh=gmsh.__version__,
                 plan=lp.PLAN, layers=lp.Z_CELLS, grading=lp.GRADING, image=foam.IMAGE,
-                solver="chtMultiRegionFoam", version=2, cores=8 if mesh == 2 else 4, smoke=smoke,
+                solver="chtMultiRegionFoam", version=2, cores=4, smoke=smoke,
                 steady_iter=200 if smoke else WARM[mesh], kick=0.2,
                 max_co=co, dt0=1e-6, write_interval=0.001 if smoke else transit,
                 end_time=0.002 if smoke else passes * transit)
@@ -161,14 +163,14 @@ def settled(row):
             and wide.settled(wide.gates([row])))
 
 
-def longest(saved, gap, mesh, co):
-    rows = (current(saved, settings(gap, mesh, co, passes)) for passes in reversed(PASSES))
+def longest(saved, gap, mesh, co, metal="copper"):
+    rows = (current(saved, settings(gap, mesh, co, passes, metal=metal)) for passes in reversed(PASSES))
     return next(filter(None, rows), None)
 
 
-def judge(saved, gap):
+def judge(saved, gap, metal="copper"):
     for cases in (FINER, CASES):
-        rows = [longest(saved, gap, mesh, co) for mesh, co in cases]
+        rows = [longest(saved, gap, mesh, co, metal) for mesh, co in cases]
         if all(rows):
             break
     else:
@@ -176,7 +178,7 @@ def judge(saved, gap):
     coarse, half_dt, production = [r["r_th_k_per_w"] + wide.INTERFACE for r in rows]
     if not all(math.isfinite(v) and v > 0 for v in (coarse, half_dt, production)):
         return {"verdict": "no verdict"}
-    plate = PLATES[gap]
+    plate = METALS[metal][gap]
     measured = wide.measured(plate)[wide.FLOWS[plate][-1]] * 1e-3
     error = production / measured - 1
     gates = {**wide.gates(rows), "mesh": abs(coarse / production - 1)}
@@ -363,9 +365,10 @@ def report(row):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     action = ap.add_mutually_exclusive_group()
-    action.add_argument("--run", action="store_true", help="run serially, four MPI ranks per case, eight for mesh 2")
+    action.add_argument("--run", action="store_true", help="run serially, four MPI ranks per case")
     action.add_argument("--smoke", action="store_true", help="2 ms only, excluded from the comparison")
     ap.add_argument("--gap", type=float, choices=PLATES, help="slot width in mm, default both")
+    ap.add_argument("--metal", choices=METALS, default="copper")
     ap.add_argument("--mesh", type=float, choices=WARM, help="default 0.5 and 1, half-size only for smoke")
     ap.add_argument("--co", type=float, choices=(0.5, 1), help="default every target the mesh needs")
     ap.add_argument("--passes", type=int, choices=PASSES, default=20)
@@ -379,15 +382,15 @@ def main():
             ap.error("unsupported mesh and Courant target")
         for m, co in cases:
             for gap in gaps:
-                solve(settings(gap, m, co, args.passes, args.smoke))
+                solve(settings(gap, m, co, args.passes, args.smoke, args.metal))
     if not args.smoke:
         saved = json.loads(OUT.read_text()) if OUT.exists() else {}
         for gap in gaps:
             if not args.run:
                 for mesh, co in sorted({*CASES, *FINER}):
-                    if row := longest(saved, gap, mesh, co):
+                    if row := longest(saved, gap, mesh, co, args.metal):
                         report(row)
-            print(f"{PLATES[gap]}, high flow only: {judge(saved, gap)}")
+            print(f"{METALS[args.metal][gap]}, high flow only: {judge(saved, gap, args.metal)}")
 
 
 if __name__ == "__main__":

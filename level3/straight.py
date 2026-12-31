@@ -6,7 +6,7 @@
 
 Inputs, logs, residual histories and results per run: runs/level3/<design_id>/level<k>/ (gitignored). Committed summary:
 examples/output/level3_straight_validation/ (results.json, summary.md, mesh_convergence.png).
-Needs Docker and the pinned OpenFOAM image (`level3.foam.IMAGE`). Gates G1-G4 are defined in docs/notes/work-plan.md (issue #10).
+Needs Docker and the pinned OpenFOAM image (`level3.foam.IMAGE`). Gates G1-G4 are defined in docs/notes/history/work-plan.md (issue #10).
 """
 import argparse
 import json

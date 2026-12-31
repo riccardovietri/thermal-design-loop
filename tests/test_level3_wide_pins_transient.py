@@ -275,3 +275,10 @@ def test_no_whole_checkpoint_is_an_error(tmp_path):
     cfg = interrupted(tmp_path, "", ["0.3"], ["0.3"])
     with pytest.raises(ValueError, match="no complete checkpoint"):
         t.clean(tmp_path, cfg)
+
+
+def test_copper_tungsten_changes_the_conductivity_and_keeps_its_own_results():
+    cu, cuw = t.settings(0.5, 0.5), t.settings(0.5, 0.5, metal="copper-tungsten")
+    assert (cu["cell"]["k_solid"], cuw["cell"]["k_solid"]) == (380, 174.1)
+    assert cuw["flow_lpm"] == 3.674 and t.key(cu) != t.key(cuw)
+    assert t.judge(saved(), 0.5)["verdict"] == "pass" and t.judge(saved(), 0.5, "copper-tungsten")["verdict"] == "not solved"
