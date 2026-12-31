@@ -1,0 +1,25 @@
+{
+ "name": "antigravity-cloud",
+ "when": "2026-12-31",
+ "solver": "docker",
+ "machine": {
+  "system": "Linux x86_64",
+  "cores": 4,
+  "cores_allowed": 4,
+  "model": "Intel(R) Xeon(R) CPU @ 2.30GHz",
+  "memory": "16394876 kB"
+ },
+ "answer": {
+  "r_th_k_per_w": 0.006883702736246294,
+  "saved_k_per_w": 0.006883702741646305,
+  "off": -7.844631610964825e-10,
+  "same": true,
+  "seconds": 153.3
+ },
+ "speed": {
+  "cells": 1584856,
+  "iterations": 60,
+  "seconds": 395.8,
+  "complete": true
+ }
+}
