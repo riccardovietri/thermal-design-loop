@@ -6,7 +6,7 @@ status: answered
 rule_set: 2026-12-30
 rule: For every plate, the range of interface values that puts all its points within 10%. Nothing is fitted and no verdict changes.
 answered: 2026-12-30
-answer: The straight fins are safe upward and nearly so downward (they pass from 0.76 to 2.03). The slim pins in 3D are not, they pass only from 0.72 to 1.29
+answer: Four flip. Straight copper fins and the slim pins in 3D fail at 0.6, and the 3D pins fail from 1.29 up. Slim copper-tungsten pins pass near 1.65. Split flow passes with 10% less interface
 decision: The verdicts stay at the stated value. ASSUMPTIONS C3 lists the ranges, and the slim pins stay a narrow pass
 ---
 
@@ -22,4 +22,4 @@ The interface adds the same amount at every flow, so the ranges follow from the 
 | The other five, in 2D | no value | 1.2 |
 
 At 0.6 the copper straight fins miss by 11.0% at one end, and the slim pins in 3D by 10.8%. At 1.8 the slim pins in 3D miss by 16.7%.
-For the five plates that no value can save, the fault is in the model of the fins and not in the interface.
+No single interface value saves the other five. That does not say what is wrong with them: the model of the fins, the geometry, flow past the tips and uneven flow all remain possible.

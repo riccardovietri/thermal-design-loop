@@ -118,7 +118,9 @@ def test_the_finer_mesh_is_judged_by_the_same_limits():
     full = row["r_th_k_per_w"] + v.INTERFACE
     assert v.judge_finer(row, full, 7.60)["verdict"] == "pass"
     assert v.judge_finer(row, full, 6.80)["verdict"] == "fail"  # 11.8% high
-    assert v.judge_finer(row, 1.04 * full, 7.60)["verdict"] == "no verdict"  # the two meshes are 4% apart
+    plate = row["r_th_k_per_w"]
+    assert v.judge_finer(row, 1.029 * plate + v.INTERFACE, 7.60)["verdict"] == "pass"
+    assert v.judge_finer(row, 1.031 * plate + v.INTERFACE, 7.60)["verdict"] == "no verdict"  # 2.6% with the interface, 3.1% on the plate itself
     assert v.judge_finer({**row, "max_final_residual_used": 1e-6}, full, 7.60)["verdict"] == "no verdict"
 
 

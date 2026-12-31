@@ -38,3 +38,7 @@ The rule was written in issue #46 before the first solve. Scripts: `validation/l
 - 2026-12-30: Lowest flow, full mesh, steady and settled: 14.05 against 15.06 with 0.5 mm slots (-6.7%), 19.87 against 20.03 with 1.0 mm slots (-0.8%).
 - 2026-12-30: 0.5 mm slots, highest flow, half-size mesh, 80 passes, settled: 7.50 against 6.92 (+8.4%). Next: smaller time steps, then the full mesh.
 - 2026-12-30: The same with time steps half as long, settled: 7.50 again. The time step does not matter here. Only the full mesh is left.
+- 2026-12-30, before the full mesh finished: the mesh and time-step checks now leave the interface out, which makes them stricter. Both limits stay at 3%.
+- 2026-12-30: A review asked whether the copper has time to settle, because it takes 0.4 to 0.6 s to warm up and the run lasts 0.4 to 0.8 s. The runs start from a steady solution, so little is
+  left. In the two settled runs the drift that remains is worth at most about 0.1%, and heat in and out agree within 0.1%.
+- 2026-12-30: The solver has no turbulence model at a pin Reynolds number of 1,400. Only the mesh check says whether the wake is resolved, so a miss there means no verdict.
