@@ -81,7 +81,7 @@ def case_dir(design_id: str, kind: str, factor: int, n_procs: int = 1, root: Pat
 
 def prepare(params: dict, kind: str, factor: int, n_iter: int, n_procs: int = 1, full_pitch: bool = False,
             case: Path | None = None, cell: lp.PinCell | None = None, finish: int = 0, turbulence: str | None = None,
-            z_factor: float | None = None, layers: dict | None = None, start: tuple[float, float] | None = None) -> Path:
+            z_factor: float | None = None, layers: dict | None = None, start: tuple[float, float] | None = None, wall_term: bool = False) -> Path:
     if cell is None:
         _, req, fluid = setup()
         cell = lp.pin_cell(params, req, fluid, full_pitch=full_pitch)
@@ -89,7 +89,7 @@ def prepare(params: dict, kind: str, factor: int, n_iter: int, n_procs: int = 1,
     shutil.rmtree(case, ignore_errors=True)
     mode = "p0" if kind == "p0" else "conjugate"
     mesh = lp.write_mesh(case / "mesh.msh", params, factor, mode, full_pitch, z_factor, layers)
-    info = lp.write_pin_case(case, cell, mesh, mode, n_iter, n_procs=n_procs, turbulence=turbulence, start=start)
+    info = lp.write_pin_case(case, cell, mesh, mode, n_iter, n_procs=n_procs, turbulence=turbulence, start=start, wall_term=wall_term)
     (case / "Allrun").write_text(lp.allrun(info["regions"], n_procs, finish=(n_iter, finish) if finish else None))
     (case / "setup.json").write_text(json.dumps({"params_mm": params, "kind": kind, "factor": factor, "n_iter": n_iter,
                                                  "n_procs": n_procs, "full_pitch": full_pitch, "mesh": mesh, "case": info, "cell": asdict(cell)},
@@ -205,7 +205,7 @@ def analyse(case: Path) -> dict:
                     "flat_last_10pct": {"r_th": flatness(h["r_th_k_per_w"]), "dp": flatness(h["dp_pa"])},
                     "heat_applied_w": q_cell, "heat_into_fluid_w": q_fluid, "heat_recovered_at_base_w": q_bottom,
                     # heat entering the coolant across the fluid-solid interface (fluid-side gradient) vs applied
-                    "energy_balance_error": -q_fluid / q_cell - 1 if q_fluid < 0 else q_fluid / q_cell - 1})
+                    "energy_balance_error": q_fluid / q_cell - 1})
     return out
 
 

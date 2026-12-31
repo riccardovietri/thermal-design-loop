@@ -2,8 +2,7 @@
 title: Which mesh gives the pins an answer that stops moving?
 question: Each time the slim-pin mesh is refined, the resistance rises by the same 2.5%. Where does that come from, and which mesh ends it?
 could_change: Every 3D pin number in this project, and whether 021, 022 and 023 can tell their causes apart
-status: waiting
-needs: Riccardo's go-ahead for step 1, about 1 hour on 4 cores
+status: active
 rule_set: 2026-12-31
 rule: >-
   The measurement is not looked at in this one. Step 1, slim pins at 3.85 L/min, laminar and steady, starting from the full mesh. Refine only the layers along the pin height by 2, then only the plan by 2. The mesh with
@@ -36,3 +35,12 @@ Other candidates are the sharp tips of the diamonds and a wake that grows longer
   they are noise where the turbulence dies out. The residual limit for velocity, pressure and temperature is 1e-6 there. Reported beside it: the largest y+, and the eddy viscosity over the water's own.
 - 2026-12-31: The SST setup alone, in a plain channel (`validation/level3_channel_sst.py`): friction within 0.5% of direct simulation at Re 10000 and 1.8% at 2857, and it dies out at 170, where the flow is laminar. It
   still failed its rule, because the last refinement moved it by 1.4% and the limit is 1%. Two finer meshes follow. The limit stays.
+- 2026-12-31: **The cause.** The old mesh fills the slots with cells in no order. On a thin slice of water between the pins, with an even heat flux, it reads the heat transfer 38% too high at size 0.5 and 13% too high
+  at size 1, against finite elements that have stopped moving (6,355 W/m²K). So the cooling looked too good, and less so on each finer mesh. That is the step of 2.5%. With rows that follow the walls of the slots and
+  fewer cells, the same solver and schemes are within 1% at size 1. The solve with only the plan refined was stopped after a fifth, because it could only confirm this.
+- 2026-12-31: Written before the first 3D solve on the new mesh. Estimate: the plate comes out worse than on the old meshes, 7.4 to 7.6 K/kW without the interface at 3.85 L/min, or 13 to 16% above the measurement
+  with it. The old fine mesh gave 7.25. If so, a better mesh moves laminar flow away from the measurement, and something in the flow or the test is missing from the model.
+  SST: the slots run at a Reynolds number near 170 on half their gap, far below where a channel is turbulent, so it should switch itself off again. One solve starts from strong turbulence to see whether it stays on.
+- 2026-12-31: A review by Codex found an error in the equations, the same on every mesh. The solver works with the temperature minus its steady rise along the flow. On walls that lean into the flow, the copper
+  carries 4.6 kW/m² along that rise at 3.85 L/min, a fifth of the mean heat flux at the wall. The copper and water sides did not account for it. It cancels over a pin, so the heat balance could not show it. Straight fins are not
+  affected. It is now a switch (`wall_term`), on for the new solves and off for everything saved before. The new mesh is solved with and without it to see what it changes. Expected: below 1%.

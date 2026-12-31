@@ -280,8 +280,6 @@ def _diamond_plan(params: dict, full_pitch: bool, with_pins: bool) -> dict:
     at the bottom and B (or its image) at the top."""
     import gmsh
     geo = gmsh.model.geo
-    if not with_pins:
-        raise ValueError("long diamonds: no fluid-only cell")
     a, b = params["y"] / 2, params["x"] / 2
     s_t, s_l = diamond_pitches(params)
     top, x0, x1 = s_t / 2, -s_l / 2, 1.5 * s_l
@@ -325,12 +323,119 @@ def _diamond_plan(params: dict, full_pitch: bool, with_pins: bool) -> dict:
     else:
         fluid = surface(lower + upper[::-1])
         middle = [[(x0, 0.0), lower[2], lower[1], lower[0]], [lower[3], (x1, 0.0), lower[4]]]
-    pins = [surface(corners) for corners in middle + ends]
     walls = [abs(line(p, q)) for p, q in edges]
+    if not with_pins:  # the water alone: only the parts of the cell boundary that it touches
+        if full_pitch:
+            raise ValueError("long diamonds: no fluid-only cell with a whole pin")
+        flat = lambda y: [abs(t) for (p, q), t in ln.items() if p[1] == q[1] == y]
+        return {"fluid": fluid, "pins": [], "arcs": walls, "left": [abs(line(lower[0], upper[0]))], "right": [abs(line(lower[-1], upper[-1]))],
+                "bot": flat(0.0), "top": flat(top), "box": (x0, x1, 0.0, top)}
+    pins = [surface(corners) for corners in middle + ends]
     side = lambda x: [abs(line((x, p), (x, q))) for p, q in zip(cuts, cuts[1:])]
     left, right = side(x0), side(x1)
     along = lambda y: [t for (p, q), t in ln.items() if p[1] == q[1] == y]
     return {"fluid": fluid, "pins": pins, "arcs": walls, "left": left, "right": right, "bot": along(bottom), "top": along(top), "box": (x0, x1, bottom, top)}
+
+
+# Rows of cells that follow the walls of the slots, sizes in mm at factor 1. wall: first cell at the pins (slots), tip: cell along the wall at the corners of
+# the pins, growth: from one cell to the next, solid_wall / solid_core: cells in the pins at their walls and inside.
+ALIGNED = {"wall": 0.010, "wall_growth": 1.12, "tip": 0.015, "tip_growth": 1.2, "solid_wall": 0.04, "solid_core": 0.12}
+
+
+def graded(length: float, first: float, growth: float, factor: float) -> tuple[int, float]:
+    """(cells, growth) along a line whose first cell is first / factor. `factor` times as many cells everywhere, so the meshes of a set are similar."""
+    n = max(2, round(factor * max(2, round(math.log(1 + (growth - 1) * length / first) / math.log(growth)))))
+    lo, hi, d = 1.0 + 1e-9, 3.0, first / factor
+    if n * d >= length:
+        return n, 1.0
+    for _ in range(200):
+        g = (lo + hi) / 2
+        lo, hi = (g, hi) if d * (g**n - 1) / (g - 1) < length else (lo, g)
+    return n, (lo + hi) / 2
+
+
+def _aligned_diamond_plan(params: dict, full_pitch: bool, with_pins: bool, factor: float, sizes: dict) -> dict:
+    """The cell of _diamond_plan with the water cut into blocks between the corners of the pins. Every block has straight rows of cells along the walls,
+    and the lines across stand upright, at most 14 degrees off square for the slim pins."""
+    import gmsh
+    geo = gmsh.model.geo
+    a, b = params["y"] / 2, params["x"] / 2
+    s_t, s_l = diamond_pitches(params)
+    top, x0, x1 = s_t / 2, -s_l / 2, 1.5 * s_l
+    if a <= s_l / 2:
+        raise ValueError("long diamonds: the slots are too wide for the cell boundary to cut the pins")
+    corners = [x0, a - s_l, 0.0, s_l - a, a, s_l, 2 * s_l - a, x1]
+    if corners != sorted(corners):
+        raise ValueError("aligned plan: the corners of the pins are not in the order it needs")
+    half = lambda x: max(0.0, b * (1 - abs(x) / a))  # half width of a pin, x from its centre
+    lower = lambda x: half(x) + half(x - 2 * s_l)
+    upper = lambda x: top - half(x - s_l) - half(x + s_l)
+    xs = [x0]  # corners and the middle between them; from every corner the cells grow towards the middle
+    for i, (p, q) in enumerate(zip(corners, corners[1:])):
+        xs += [(p + q) / 2, q] if 0 < i < len(corners) - 2 else [q]
+    pt, ln = {}, {}
+
+    def line(p, q):
+        p, q = [tuple(0.0 if abs(c) < 1e-12 else c for c in v) for v in (p, q)]
+        for v in (p, q):
+            if v not in pt:
+                pt[v] = geo.addPoint(*v, 0)
+        if (q, p) in ln:
+            return -ln[q, p]
+        if (p, q) not in ln:
+            ln[p, q] = geo.addLine(pt[p], pt[q])
+        return ln[p, q]
+
+    def surface(points):
+        return geo.addPlaneSurface([geo.addCurveLoop([line(p, q) for p, q in zip(points, points[1:] + points[:1])])])
+
+    rows = [[(x, lower(x)) for x in xs], [(x, (lower(x) + upper(x)) / 2) for x in xs], [(x, upper(x)) for x in xs]]
+    if full_pitch:
+        rows = [[(x, -y) for x, y in row] for row in rows[::-1]] + rows
+    n_y, g_y = graded((upper(x0) - lower(x0)) / 2, sizes["wall"], sizes["wall_growth"], factor)
+    fluid, curves = [], []
+    for low, high in zip(rows, rows[1:]):
+        if full_pitch and low is rows[2]:  # between the two halves: the pin itself, open only between the pins, where both rows are the same line
+            continue
+        wall_below = low in (rows[0], rows[-3])
+        for i in range(len(xs) - 1):
+            fluid.append(surface([low[i], low[i + 1], high[i + 1], high[i]]))
+            ends_right = i % 2 == 0  # the corner is at the right end of the first, third, ... part
+            n_x, g_x = graded(xs[i + 1] - xs[i], sizes["tip"], sizes["tip_growth"], factor)
+            curves += [((row[i + 1], row[i]) if ends_right else (row[i], row[i + 1]), n_x, g_x) for row in (low, high)]
+        curves += [((p, q) if wall_below else (q, p), n_y, g_y) for p, q in zip(low, high)]
+    transfinite = {}
+    for (p, q), n, g in curves:
+        tag = line(p, q)
+        transfinite[abs(tag)] = (n + 1, g if tag > 0 else 1 / g)
+
+    walls, pins = [], []
+    y_low, y_top = (-top if full_pitch else 0.0), top
+    on = lambda row, keep: [p for p in row if keep(p[0])]
+    below, above = rows[-3], rows[-1]
+    parts = [on(below, lambda x: x <= a + 1e-12), on(below, lambda x: x >= 2 * s_l - a - 1e-12)]
+    caps = [on(above, lambda x: x <= a - s_l + 1e-12), on(above, lambda x: s_l - a - 1e-12 <= x <= s_l + a + 1e-12)]
+    for chain in parts + caps:
+        walls += [abs(line(p, q)) for p, q in zip(chain, chain[1:])]
+    mirror = lambda chain: [(x, -y) for x, y in chain]
+    if full_pitch:
+        for chain in parts + caps:
+            walls += [abs(line(p, q)) for p, q in zip(mirror(chain), mirror(chain)[1:])]
+    if with_pins:
+        first, last = parts
+        if full_pitch:
+            pins += [surface(first + mirror(first)[::-1][1:]), surface(last + mirror(last)[::-1][:-1])]
+        else:
+            pins += [surface([(x0, 0.0)] + [first[-1]] + first[::-1][1:]), surface(last + [(x1, 0.0)])]
+        pins += [surface([(x0, top)] + caps[0]), surface(caps[1] + [(x1, top)])]
+        if full_pitch:
+            pins += [surface([(x0, -top)] + mirror(caps[0])), surface(mirror(caps[1]) + [(x1, -top)])]
+    elif full_pitch:
+        raise ValueError("long diamonds: no fluid-only cell with a whole pin")
+    side = lambda x: [abs(t) for (p, q), t in ln.items() if p[0] == q[0] == x]
+    flat = lambda y: [abs(t) for (p, q), t in ln.items() if p[1] == q[1] == y]
+    return {"fluid": fluid, "pins": pins, "arcs": walls, "left": side(x0), "right": side(x1), "bot": flat(y_low), "top": flat(y_top),
+            "box": (x0, x1, y_low, y_top), "transfinite": transfinite}
 
 
 def _size_field(arcs, wall_mm, core_mm, ramp_mm):
@@ -383,14 +488,15 @@ def _plan_stats(g: dict) -> dict:
     def coordinates(curves, axis):
         return sorted(round(v, 9) for c in curves for v in gmsh.model.mesh.getNodes(1, c, includeBoundary=True)[1].reshape(-1, 3)[:, axis])
 
-    fa, nf = area(g["fluid"])
+    fluid = g["fluid"] if isinstance(g["fluid"], list) else [g["fluid"]]
+    fa, nf = map(sum, zip(*(area(s) for s in fluid)))
     x0, x1, y0, y1 = g["box"]
     fa = float(fa)
     stats = {"fluid_area_mm2": fa, "pin_area_mm2": (x1 - x0) * (y1 - y0) - fa, "pin_perimeter_mm": float(length(g["arcs"])),
              "n_plan_cells": nf, "periodic_nodes_match": coordinates(g["left"], 1) == coordinates(g["right"], 1)}
     if y0 < 0:
         stats["lateral_nodes_match"] = coordinates(g["bot"], 0) == coordinates(g["top"], 0)
-    types, _, _ = gmsh.model.mesh.getElements(2, g["fluid"])
+    types = sorted({int(t) for s in fluid for t in gmsh.model.mesh.getElements(2, s)[0]})
     stats["plan_element_types"] = [gmsh.model.mesh.getElementProperties(t)[0] for t in types]
     return stats
 
@@ -432,7 +538,8 @@ def write_mesh(path: Path, params: dict, factor: float, mode: str, full_pitch: b
     """Plan mesh + extrusion, written as gmsh 2.2 (mm). mode 'conjugate': base + pins + fluid, cellZones fluid / solid;
     mode 'p0': the fluid layer only, one cell over a P0_SLAB_MM slab. Physical surface names end in 'Raw'; createPatch
     turns them into the final patches. z_factor: refine the layers along the height by this instead of by `factor`.
-    layers: {'n_fluid_z', 'fluid_z', 'n_base'}, the layers in the slots, their largest over smallest, and the layers in the base, instead of Z_CELLS and GRADING."""
+    layers: {'n_fluid_z', 'fluid_z', 'n_base'}, the layers in the slots, their largest over smallest, and the layers in the base, instead of Z_CELLS and GRADING.
+    layers['plan']: rows of cells that follow the walls of the slots (ALIGNED, long diamonds only) with these sizes in place of the defaults, {} for none."""
     z_factor = z_factor or factor
     import gmsh
     wall, core, ramp = plan_sizes(params, factor)
@@ -442,14 +549,20 @@ def write_mesh(path: Path, params: dict, factor: float, mode: str, full_pitch: b
         gmsh.option.setNumber("General.Terminal", 0)
         gmsh.model.add("cell")
         geo = gmsh.model.geo
-        g = _plan_geometry(params, full_pitch, with_pins=(mode == "conjugate"))
-        plan = [g["fluid"]] + g["pins"]
+        aligned = None if (layers or {}).get("plan") is None else {**ALIGNED, **layers["plan"]}
+        if aligned:
+            g = _aligned_diamond_plan(params, full_pitch, mode == "conjugate", factor, aligned)
+            wall, core = aligned["solid_wall"] / factor, aligned["solid_core"] / factor
+        else:
+            g = _plan_geometry(params, full_pitch, with_pins=(mode == "conjugate"))
+        water = g["fluid"] if aligned else [g["fluid"]]
+        plan = water + g["pins"]
         if mode == "conjugate":
             nb, nz = round(Z_CELLS["n_base"] * z_factor), round(Z_CELLS["n_fluid_z"] * z_factor)
-            if layers:
+            if "n_fluid_z" in (layers or {}):
                 nb, nz = layers["n_base"], layers["n_fluid_z"]
             hb = layer_heights(nb, GRADING["base_z"], symmetric=False)
-            hz = layer_heights(nz, (layers or GRADING)["fluid_z"], symmetric=True)
+            hz = layer_heights(nz, {**GRADING, **(layers or {})}["fluid_z"], symmetric=True)
             ext_b = geo.extrude([(2, s) for s in plan], 0, 0, tb_mm, [1] * nb, hb, recombine=True)
             # extrude returns, per input surface: top surface, volume, lateral surfaces
             idx = [i for i, e in enumerate(ext_b) if e[0] == 3]
@@ -457,15 +570,20 @@ def write_mesh(path: Path, params: dict, factor: float, mode: str, full_pitch: b
             tops = [ext_b[i - 1][1] for i in idx]
             ext_f = geo.extrude([(2, s) for s in tops], 0, 0, h_mm, [1] * nz, hz, recombine=True)
             vols_f = [e[1] for e in ext_f if e[0] == 3]
-            fluid_vols, solid_vols = [vols_f[0]], vols_b + vols_f[1:]
+            fluid_vols, solid_vols = vols_f[:len(water)], vols_b + vols_f[len(water):]
             z_top = tb_mm + h_mm
         else:
-            ext = geo.extrude([(2, g["fluid"])], 0, 0, P0_SLAB_MM, [1], [1.0], recombine=True)
+            ext = geo.extrude([(2, s) for s in water], 0, 0, P0_SLAB_MM, [1], [1.0], recombine=True)
             fluid_vols, solid_vols = [e[1] for e in ext if e[0] == 3], []
             z_top = P0_SLAB_MM
         geo.synchronize()
         _set_periodic(g, full_pitch)
         _size_field(g["arcs"], wall, core, ramp)
+        for tag, (n, growth) in g.get("transfinite", {}).items():
+            gmsh.model.mesh.setTransfiniteCurve(tag, n, "Progression", growth)
+        if aligned:
+            for s in water:
+                gmsh.model.mesh.setTransfiniteSurface(s)
         gmsh.model.mesh.generate(2)
         stats = _plan_stats(g)
         gmsh.model.mesh.generate(3)
@@ -491,7 +609,7 @@ def write_mesh(path: Path, params: dict, factor: float, mode: str, full_pitch: b
                 name = "loRaw"
             elif abs(bb[4] - bb[1]) < eps and abs(bb[1] - y1) < eps:
                 name = "hiRaw"
-            elif mode == "p0":
+            elif mode == "p0" and len(up) == 1:
                 name = "pinsRaw"
             else:
                 continue  # pin wall: interface, created by splitMeshRegions
@@ -513,6 +631,8 @@ def write_mesh(path: Path, params: dict, factor: float, mode: str, full_pitch: b
         stats.update({"factor": factor, "z_factor": z_factor, "wall_mm": wall, "core_mm": core, "mode": mode, "full_pitch": full_pitch,
                       "patches": sorted(groups), "element_counts": types,
                       "n_cells": sum(types.values())})
+        if aligned:
+            stats.update({"plan": aligned, "wall_mm": aligned["wall"] / factor, "core_mm": None})
         if mode == "conjugate":
             stats.update({"n_base_layers": nb, "n_fluid_layers": nz})
         return stats
@@ -588,6 +708,18 @@ periodicSink
 """
 
 
+def _wall_term(jump_w_m2: float) -> str:
+    """The solver works with the temperature minus the steady rise along the flow, G x. On a wall that leans into the flow the copper also carries heat along G, and more of it
+    than the water does. Across such a wall the reduced heat flux jumps by (k_copper - k_water) G n_x, with n out of the copper (Lopez Penha et al., eq. 12, found by a review on
+    2026-12-31). It is put in as heat in the copper cells at the wall, where it adds up to zero over a pin. Faces along the flow, the floor and the lid have none."""
+    return _sink(0.0, 1.0).replace("periodicSink", "wallTerm").split("        const volVectorField& U")[0] + f"""        const fvPatch& wall = mesh_.boundary()["solid_to_fluid"];
+        const labelUList& at = wall.faceCells();
+        forAll(at, i) {{ eqn.source()[at[i]] += {jump_w_m2!r}*wall.Sf()[i].x(); }}
+    #}};
+}}
+"""
+
+
 YPLUS = """    yPlus
     {
         type yPlus; libs (fieldFunctionObjects); region fluid; writeControl writeTime; writeFields false;
@@ -613,9 +745,10 @@ def turbulence_fields(cell: PinCell, ubar: float, start: tuple[float, float] | N
 
 
 def write_pin_case(case: Path, cell: PinCell, mesh: dict, mode: str, n_iter: int, transient: dict | None = None,
-                   n_procs: int = 1, turbulence: str | None = None, start: tuple[float, float] | None = None) -> dict:
+                   n_procs: int = 1, turbulence: str | None = None, start: tuple[float, float] | None = None, wall_term: bool = False) -> dict:
     """Case files beside an existing mesh.msh. turbulence: None (laminar) or 'kOmegaSST', resolved down to the wall. mode 'conjugate' (two regions) or 'p0' (fluid only, flux on pin walls).
-    transient: {'end_time': s, 'max_co': c, 'write_interval': s} runs chtMultiRegionFoam from the steady result."""
+    transient: {'end_time': s, 'max_co': c, 'write_interval': s} runs chtMultiRegionFoam from the steady result.
+    wall_term: with the heat flux of _wall_term on the sloping pin walls. Off by default, because every result saved before 2026-12-31 was solved without it."""
     case = Path(case)
     lx = cell.period_m
     fluid_area = float(mesh["fluid_area_mm2"]) * 1e-6
@@ -658,6 +791,8 @@ meanFlow
     Ubar            ({ubar!r} 0 0);
 }}
 """ + _sink(q_cell, lx))
+    if wall_term and mode == "conjugate":
+        _w(case / "constant/solid/fvOptions", _header("fvOptions") + _wall_term((cell.k_solid - cell.k_fluid) * cell.coolant_rise_k / cell.flow_length_m))
     noslip = "        type noSlip;\n"
     cyc, sym = "        type cyclic;\n", "        type symmetryPlane;\n"
     coupled = ("        type compressible::turbulentTemperatureCoupledBaffleMixed;\n"

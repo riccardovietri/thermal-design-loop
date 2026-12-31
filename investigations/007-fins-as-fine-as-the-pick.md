@@ -2,8 +2,7 @@
 title: Does the model hold for fins as fine as the ones we picked?
 question: The pick has 0.21 mm gaps. The measured plates have 0.5 mm or more. Does the model match a test of channels that fine?
 could_change: How much to trust the pick itself
-status: idea
-needs: The points read off figure 7 of Lee et al. (2005) by two people or agents apart from each other, who do not see our prediction
+status: active
 rule_set: 2026-12-31
 rule: >-
   Average Nusselt number of the 0.194 mm channels, laminar points up to a Reynolds number of 1,500 (hydraulic diameter). Our prediction is the laminar one used for the pick with the correction for developing
@@ -25,3 +24,7 @@ The authors' own laminar models came within 5.2% on average over five channel si
 ## Notes
 - 2026-12-31: Lee et al. was read in full and the two others were moved to the list above. Nothing has been compared yet.
 - 2026-12-31: Rule written before any point was read off the figure. This checks how well heat gets from the channel wall into the water. It does not check the fins or the base.
+- 2026-12-31: **It fails.** Two readers with different methods, who saw neither each other's points nor the prediction, agree within 0.06% on all 51 points. Up to a Reynolds number of 1,500 the prediction is 16% low on
+  average and 22% at worst with the water at 35 °C. The paper does not give the water temperature. At 25 °C it is 12% low, at 45 °C 20%, and the rule fails at all three. The other four widths are 10 to 19% low.
+  The miss is to the safe side: the test cooled better than we predicted. The authors' own 3D model is also below most of these points. Whether the quick formula or the test is behind the gap is being checked with a
+  3D solve of the same channel. That solve comes after the points were seen, so it explains and does not judge.
