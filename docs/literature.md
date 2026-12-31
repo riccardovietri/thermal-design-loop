@@ -215,3 +215,14 @@ Opened and read for the numbers quoted. Values marked "read off a plot" carry ±
   (https://imapsource.org/article/129758.pdf).
 - A real plate at 1.5 L/min: 8.2 kPa for a GB300 GPU plate, coolant not stated, sponsored article
   (https://www.storagereview.com/review/msi-xpertstation-ws300-thermals-why-a-1300w-gb300-does-not-throttle-on-a-desk).
+
+## Sixth pass (2026-12-31, tests for fine channels and pins)
+Searched with Semantic Scholar, OpenAlex and web search. No downloadable data set of a copper cold plate in single-phase flow was found. Read for geometry, conditions and errors:
+- **Lee, Garimella and Liu (2005)**, Int. J. Heat Mass Transfer 48, 1688-1704, https://docs.lib.purdue.edu/coolingpubs/7: copper channels 0.194 to 0.534 mm wide, water. The best candidate for
+  investigations/007. The wall thickness between channels is not given.
+- **Siu-Ho (2007)**, thesis, University of Hawaii, https://scholarspace.manoa.hawaii.edu/items/545b8e62-40f1-47dc-a9fb-8640f85f570e: 0.2 mm square copper pins, water. The candidate for investigations/020.
+- **Martinez, Caceres and Ortega (2024)**, J. Electron. Packag. 146, 041118, https://par.nsf.gov/servlets/purl/10537555: the plate of Ortega et al. (2022) again, on a 50 x 50 mm heater. Gives 120 channels, no base
+  thickness, and an interface that is a large part of the result.
+- **Sahar et al. (2016)**, Appl. Therm. Eng. 93, 1324-1336: 25 copper channels, 0.297 x 0.697 mm. Not used. The authors' own model with conduction in the copper missed their data, which they put down to the even heat flux assumed when the data were worked up.
+- **Al-Neama et al. (2017)**, Appl. Therm. Eng. 116, 709-723, https://eprints.whiterose.ac.uk/id/eprint/111922/: 1 mm channels, too wide to say anything about the pick.
+

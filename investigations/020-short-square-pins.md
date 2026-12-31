@@ -1,0 +1,18 @@
+---
+title: Does the pin model hold on a test that needs no interface value?
+question: Every pin comparison so far leans on one paper and its stated interface. Does the model match a second lab's pins, with sensors in the copper?
+could_change: Whether the pin misses come from the model or from the inputs of one test
+status: idea
+needs: A rule, the points read off figures 3.1 and 3.2 of the thesis, and a timing run in 3D
+---
+
+Siu-Ho (2007), master's thesis, University of Hawaii, [record](https://scholarspace.manoa.hawaii.edu/items/545b8e62-40f1-47dc-a9fb-8640f85f570e). Published in part as Qu and Siu-Ho (2008), J. Heat Transfer 130.
+
+- **The plate:** 1,950 staggered square copper pins, 0.2 x 0.2 mm and 0.67 mm tall, 0.4 mm apart both ways, over 10 x 33.8 mm.
+- **The test:** water at 30 and 60 °C, Reynolds numbers of 46 to 180. Three sensors sit 2.505 mm below the pins. The pressure drop was measured with and without heat, but between the plenums.
+- **Stated errors:** 0.3 °C on temperature and 4% on flow. The heat lost to the room was 3 to 34% and was subtracted.
+
+**What it cannot settle:** these pins are short and square. Ours in 001 to 003 and 013 are 4 mm tall diamonds, and the wide ones shed vortices at high flow.
+
+## Notes
+- 2026-12-31: The thesis was read for its geometry, conditions and errors. The data are plotted, not tabulated.

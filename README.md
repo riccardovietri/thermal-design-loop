@@ -32,6 +32,9 @@ The pin model is 2D. Solved in 3D, the slim copper pins come within 9% at three 
 
 - The picked plate has not been built or measured.
 - The straight fins that passed have 0.5 mm gaps and ran on water. The pick has 0.21 mm gaps and uses glycol.
+- The quick 1D model reads low on the measured plate closest to the pick, which has nearly the same fins and also ran on glycol. Its base thickness is not published, so this is a
+  [rough check](https://github.com/riccardovietri/thermal-design-loop/issues/11) and not one of the nine.
+- Eight of the nine measured plates come from one paper. The points are read off its charts, and the interface value is the one its authors state. The pressure drop has not been checked.
 - Ports, manifolds and uneven flow between channels are not modeled, and the temperatures stop at the interface, not inside the chip.
 
 ## Run it

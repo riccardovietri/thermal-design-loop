@@ -1,10 +1,21 @@
 ---
 title: Does the model hold for fins as fine as the ones we picked?
-question: The pick has 0.21 mm gaps. The measured plates have 0.5 mm or more. Is there a test of finer ones with every dimension given?
+question: The pick has 0.21 mm gaps. The measured plates have 0.5 mm or more. Does the model match a test of channels that fine?
 could_change: How much to trust the pick itself
-status: blocked
-needs: A published test with complete geometry, or a bench test. None found so far
+status: idea
+needs: A rule written here first. Then the points read off figure 7 of Lee et al. (2005), and a range for the wall thickness, which the paper does not give
 issue: 11
 ---
 
-Ortega et al. (2022) comes closest, with 0.2 mm fins, but gives neither base thickness nor heater size. It stays a rough comparison.
+**Best candidate:** Lee, Garimella and Liu (2005), Int. J. Heat Mass Transfer 48, 1688-1704, [open copy](https://docs.lib.purdue.edu/coolingpubs/7).
+Ten copper channels, 0.194 mm wide, 0.884 mm deep and 25.4 mm long, with water. There is no interface to guess, because the sensors sit in the copper 3.18 mm below the channels.
+The authors' own laminar models came within 5.2% on average over five channel sizes, and 6.5% for this one.
+
+**What it cannot settle:** the channels are 0.9 mm deep and ours are 4 mm. The flow is faster than in the pick. The heat transfer has a stated uncertainty of 6 to 17% and is only plotted.
+
+## Looked at and set aside
+- Ortega et al. (2022) is the closest plate to the pick: 0.2 mm gaps and fins, 4 mm tall, 25% glycol, 1 kW. It does not give the base thickness. With 2 to 3 mm assumed, the 1D model reads 6 to 16% low from 1 L/min up (issue 11). It stays a rough check until the authors give the dimension.
+- Qu and Mudawar (2002) has 0.231 mm channels and gives the dimensions of its copper, but simulations of it run too hot and nobody has shown why. The paper's own curve is up to 8 °C from the measurement, [as read by Shankar](https://github.com/rakesh12shankar/microchannel-heat-sink-benchmark/blob/d74a547afe46f0133d70d68cb721530a21fab1a2/docs/followup_results.md). [Chanduri](https://github.com/KrishnaChanduri06/microchannel-cold-plate-cht/blob/faec5751a37b79f922b5cf0a81f9c87f3596efc6/report/report.tex) finds a warm bias too, growing with flow. Riccardo's own separate 3D simulation, which is not in this repository, also ran 5 to 7 °C too hot at 200 W/cm². The cause is not known.
+
+## Notes
+- 2026-12-31: Lee et al. was read in full and the two others were moved to the list above. Nothing has been compared yet.
