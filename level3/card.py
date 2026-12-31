@@ -112,9 +112,15 @@ def before_lines(cell: lp.PinCell, m: dict) -> list[dict]:
             line("one repeating pin is enough", m["entry_m"] < cell.flow_length_m / 2, f"by hand the water needs {1e3 * m['entry_m']:.0f} mm to settle, the sensor is at {500 * cell.flow_length_m:.0f} mm")]
 
 
+STALE = "solved with other inputs than the ones in use now, so nothing was checked. Solve again"
+
+
 def straight_card() -> list[dict]:
     from validation import level3_plate as p
-    levels, cell = json.loads(p.OUT.read_text())["levels"], p.cell_and_reference()[0]
+    data, (cell, ref) = json.loads(p.OUT.read_text()), p.cell_and_reference()
+    if p.stale(data, cell, ref):
+        return [line("saved result", False, STALE)]
+    levels = data["levels"]
     rows = [levels[k] for k in sorted(levels)]
     return [line("flow model", cell.reynolds < RE_DUCT_LAMINAR, f"Reynolds number {cell.reynolds:.0f}, laminar"), *solve_lines(rows, GATES),
             order_line("resistance", [r["r_th_k_per_w"] for r in rows]), order_line("pressure drop", [r["dp_pa"] for r in rows])]
@@ -124,7 +130,10 @@ def pin_card() -> list[dict]:
     from validation import level3_diamond_pins as p
     flow = max(p.MEASURED)
     saved, q = json.loads(p.OUT.read_text()), f"{flow:g}"
-    rows = [saved["0.5"][q], saved["1"][q], json.loads(p.FINER_OUT.read_text())]
+    finer = json.loads(p.FINER_OUT.read_text())
+    if p.changed(saved) or finer.get("solved_with") != p.finer_inputs():
+        return [line("saved result", False, STALE)]
+    rows = [saved["0.5"][q], saved["1"][q], finer]
     r = [x["r_th_k_per_w"] for x in rows]
     c = convergence(r)
     v = against_measurement(1e3 * (r[-1] + p.INTERFACE), p.MEASURED[flow], U_SLIM_PINS, None if c["band"] is None else 1e3 * r[-1] * c["band"] / 2, None)

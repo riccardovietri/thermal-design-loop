@@ -36,6 +36,11 @@ def cell_and_reference():
     return unit_cell(design, req, fluid), {"r_th_k_per_w": r_th, "dp_pa": pick["dp_pa"]}
 
 
+def stale(data: dict, cell, ref: dict) -> bool:
+    """The saved 3D result is for other fins than the study now picks, or its Level 1 values changed."""
+    return data["design_id"] != cell.design_id or any(abs(data["level1"][k] / ref[k] - 1) > 1e-6 for k in ref)
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--run", action="store_true", help="solve again (Docker)")
@@ -47,7 +52,7 @@ def main() -> int:
         OUT.write_text(json.dumps({"design_id": cell.design_id, "level1": ref, "levels": {
             str(r["level"]): {k: r[k] for k in KEEP} for r in levels}}, indent=2) + "\n")
     data = json.loads(OUT.read_text())
-    if data["design_id"] != cell.design_id or any(abs(data["level1"][k] / ref[k] - 1) > 1e-6 for k in ref):
+    if stale(data, cell, ref):
         print(f"STALE: the saved 3D result is for {data['design_id']}, the study picks {cell.design_id} (or its Level 1 values changed)")
         return 1
     result = gates({int(k): v for k, v in data["levels"].items()}, ref)

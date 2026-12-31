@@ -53,6 +53,12 @@ def _next_stop(now: datetime) -> datetime:
     return stop if stop > now else stop + timedelta(days=1)
 
 
+def admitted(items: list[dict]) -> tuple[list[dict], list[str]]:
+    """The register without the queued entries that the board refuses, for example for a missing plan, and what is wrong with those."""
+    refused = {i["id"]: board.errors(i) for i in items if i.get("status") in board.RUNS_AT_NIGHT}
+    return [i for i in items if not refused.get(i["id"])], [f"not started, {e}" for errors in refused.values() for e in errors]
+
+
 def runs(items: list[dict]) -> list[dict]:
     """Every run still to do, active investigations first, in the order of the files. The key changes with the command. Doubles are dropped."""
     out, seen = [], set()
@@ -333,10 +339,10 @@ def why_not() -> str | None:
 def work(end: datetime) -> None:
     state_file = HOME / "state.json"
     state = load_state(state_file)
-    items = board.load()
-    queue, running, events, problems, ended, started = runs(items), [], [], [], "queue empty", False
+    items, problems = admitted(board.load())
+    queue, running, events, ended, started = runs(items), [], [], "queue empty", False
     night = (end - timedelta(hours=12)).strftime("%Y-%m-%d")
-    if not queue:
+    if not queue and not problems:
         return
     earlier = HOME / "reports" / f"{night}.json"  # a night can have several starts, and one report
     events += load_state(earlier).get("events", [])
@@ -472,7 +478,9 @@ def main() -> int:
         return 0
     if a.status:
         state = load_state(HOME / "state.json")
-        for r in runs(board.load()):
+        items, problems = admitted(board.load())
+        print("\n".join(problems), end="\n" if problems else "")
+        for r in runs(items):
             print(f"{r['id']}  {state.get(r['key'], {}).get('status', 'to do'):8} {r['cores']} cores  {r['hours']:g} h  {r['cmd']}  ({r['branch']})")
         return 0
     now = datetime.now()

@@ -51,6 +51,13 @@ def queue(*runs):
     return night.runs([item(runs=list(runs))])
 
 
+def test_the_night_leaves_out_what_the_board_refuses():
+    good, bad, idea = item(id="001"), item(id="002", file="002-t.md", plan=None), item(id="003", status="idea", plan=None, runs=[])
+    kept, problems = night.admitted([good, bad, idea])
+    assert [i["id"] for i in kept] == ["001", "003"]
+    assert len(problems) == 5 and all("002-t.md" in p and "plan" in p for p in problems)
+
+
 def names(picked):
     return [r["cmd"] for r in picked]
 

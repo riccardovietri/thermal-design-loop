@@ -58,3 +58,16 @@ def test_the_saved_studies_read_as_they_should():
     straight, pins = status(card.straight_card()), status(card.pin_card())
     assert straight["mesh, resistance"] == straight["mesh, pressure drop"] == "pass"
     assert pins["mesh, resistance"] == pins["flow model"] == "fail" and pins["settled, residuals"] == "pass"
+
+
+def test_results_solved_with_other_inputs_get_no_checks(monkeypatch):
+    from validation import level3_diamond_pins as p
+    from validation import level3_plate
+    cell, ref = level3_plate.cell_and_reference()
+    monkeypatch.setattr(level3_plate, "cell_and_reference", lambda: (cell, {**ref, "dp_pa": 1.01 * ref["dp_pa"]}))
+    assert [x["status"] for x in card.straight_card()] == ["fail"]
+    with monkeypatch.context() as m:
+        m.setattr(p, "COPPER", 390.0)
+        assert [x["status"] for x in card.pin_card()] == ["fail"]
+    monkeypatch.setattr(p, "FINER_ITER", (6000, 1500))  # only the finest mesh is out of date
+    assert [x["status"] for x in card.pin_card()] == ["fail"]
