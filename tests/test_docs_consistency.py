@@ -452,12 +452,6 @@ def hot(c, load, direction="forward"):
     return c["hot"][load][direction]["hottest_c"]
 
 
-def entry_length_m(cell):
-    """Laminar thermal entry length, 0.05 Re Pr D, with D = 4 V / A of the water between the pins."""
-    d = 4 * cell.porosity * cell.plan_area_m2 * cell.height_m / (2 * math.hypot(cell.d_m, cell.y_m) * cell.height_m + 2 * cell.porosity * cell.plan_area_m2)
-    return 0.05 * cell.rho * cell.u_superficial / cell.porosity * d / cell.mu * cell.cp * cell.mu / cell.k_fluid * d
-
-
 def pins_plate(c, name, case="even"):
     return c["pins_on_plate"][name]["cases"][case]["centre"] * 1e3
 
@@ -500,7 +494,7 @@ PLATE_CLAIMS = [
     # the nine measured plates (validation/measured_plates.py)
     ("measured, straight fins", {"README.md": 1, I: 1}, r"(?:Straight fins came out within {N}%|the prediction landed within {N}% of the measurement at every flow)",
      lambda c, g: [worst(c, "straight") if x else None for x in g]),
-    ("measured, the largest miss", {"README.md": 1, I: 2}, r"(?:missed by up to|where the misses reach) {N}%", lambda c, g: [worst(c, "")]),
+    ("measured, the largest miss", {"README.md": 1, I: 1}, r"missed by up to {N}%", lambda c, g: [worst(c, "")]),
     ("measured, the limit", {I: 1}, r"every measured point within {N}%", lambda c, g: [100 * measured_plates.DATA["limit"]]),
     ("measured, how they differ from the pick", {"README.md": 1, I: 1}, r"(?:straight fins that passed have|gaps of) {N} mm (?:gaps and ran on water\. The pick has|instead of) {N}\b",
      lambda c, g: [shape_of("straight, copper")["gap"], plate_fins(c, "side")[0]]),
@@ -514,7 +508,7 @@ PLATE_CLAIMS = [
     ("measured, split flow and the base thickness", {I: 1}, r"gives the base as {N} mm in a table and {N} mm in the text\. The table value is used here, because {N} mm could not carry these fins\. With {N} mm every point would land inside {N}%",
      lambda c, g: [shape_of("split flow, copper")["base"], OTHER_BASE_MM, OTHER_BASE_MM, OTHER_BASE_MM, 100 * measured_plates.DATA["limit"]]),
     ("measured, the limit in the main text", {I: 1}, r"a plate had to be within {N}% at every flow", lambda c, g: [100 * measured_plates.DATA["limit"]]),
-    ("results strip, errors", {I: 1}, r"Within {N}%, or off by {N}%", lambda c, g: [worst(c, "straight"), worst(c, "")]),
+    ("results strip, errors", {I: 1}, r"Within {N}% of measured", lambda c, g: [worst(c, "straight")]),
     # every fin shape and the curve, in deg C (examples/output/plate_1kw)
     ("fins screened", {"README.md": 1, I: 3}, r"(?:screened )?{N} fin(?:s, one pick| shapes)", lambda c, g: [c["plate"]["n_screened"]]),
     ("the pick in the figure", {"README.md": 1, I: 1}, r"[Tt]he pick (?:sits )?at {N} °C", lambda c, g: [best_at(c, 5)]),
@@ -544,8 +538,6 @@ PLATE_CLAIMS = [
     ("slim pins in 3D, Reynolds number", {I: 1}, r"The highest flow has a Reynolds number of {N} by pin width, and the authors of the measurement use a turbulence model because pins like these can turn turbulent above about {N}", lambda c, g: [
         _json(level3_diamond_pins.FINER_OUT)["re_d_max"], PINKUS_TURBULENT]),
     ("pins in 3D, the mesh limit", {I: 1}, r"changes with the mesh by more than the {N}% allowed", lambda c, g: [100 * level3_diamond_pins.LIMITS["mesh"]]),
-    ("slim pins in 3D, beside the 2D model", {"README.md": 1, I: 1}, r"the slim copper pins read {N}% low at the lowest flow and {N}% high at the highest", lambda c, g: [
-        -100 * list(c["pins_3d"]["error"].values())[0], 100 * list(c["pins_3d"]["error"].values())[-1]]),
     ("slim pins in 3D, trend", {I: 1}, r"the 3D model falls {N}% from the lowest flow to the highest where the measurement falls {N}%", lambda c, g: [
         100 * c["pins_3d"]["fall"][k] for k in ("solved", "measured")]),
     ("slim pins on the 1 kW plate", {I: 1}, r"read {N} mK/W at {N} kPa\. The best straight fins at that pressure drop read {N}\b", lambda c, g: [
@@ -939,8 +931,8 @@ VERDICTS = [
     (I, "About half of each reading is not the fins at all.", lambda c: all(0.40 < x < 0.60 for m in ("copper", "copper-tungsten") for x in share_not_fins(f"straight, {m}"))),
     (I, "That is a fail. On the first two meshes it was a narrow pass, and a mesh twice as fine moved it past the limit.", lambda c: c["pins_3d"]["verdict"] == "fail" and (
         (first := level3_diamond_pins.judge(_json(level3_diamond_pins.OUT)))["verdict"] == "pass" and max(map(abs, first["error"].values())) > 0.08)),
-    *((f, "The plate is too short for", lambda c: c["pins_3d"]["verdict"] == "fail" and _json(level3_diamond_pins.FINER_OUT)["re_d_max"] > PINKUS_TURBULENT and (
-        entry_length_m(level3_diamond_pins.cell(max(level3_diamond_pins.MEASURED))) > level3_diamond_pins.SIDE_M)) for f in ("README.md", I)),
+    (I, "It holds the flow steady and has no turbulence model.", lambda c: c["pins_3d"]["verdict"] == "fail" and "turbulence" not in _json(level3_diamond_pins.FINER_OUT)["solved_with"]),
+    (I, "so it misses something that helps the cooling at high flow", lambda c: c["pins_3d"]["fall"]["solved"] < c["pins_3d"]["fall"]["measured"]),
     (I, "which is too close to call.", lambda c: abs(pins_plate(c, "pins") / pins_plate(c, "any") - 1) < 0.10),
     ("README.md", "Two of the nine pass, both with straight fins", lambda c: len(c["measured"]) == 9 and _passed(c) == {"straight, copper", "straight, copper-tungsten"}),
 ]
@@ -1005,7 +997,7 @@ def test_document_model_reads_cells_not_markup():
 MUTATIONS = [
     ("case study, straight-fin error", "docs/index.html", "landed within 8% of", "landed within 4% of"),
     ("case study, largest miss", "docs/index.html", "missed by up to 40%", "missed by up to 30%"),
-    ("case study, slim pins in 3D", "docs/index.html", "at the lowest flow and 11% high at the highest", "at the lowest flow and 8% high at the highest"),
+    ("case study, slim pins in 3D", "docs/index.html", "flows and read 11% high at the highest", "flows and read 8% high at the highest"),
     ("case study, slim pins row", "docs/index.html", "-9.3 to +14.7%", "-9.3 to +9.7%"),
     ("case study, a sign lost", "docs/index.html", "-4.1 to +30.0%", "+4.1 to +30.0%"),
     ("case study, two rows swapped", "docs/index.html", "+20.7 to +39.4%", "-1.4 to +38.9%"),
@@ -1030,7 +1022,7 @@ MUTATIONS = [
     ("case study, layouts", "docs/index.html", "two chips 72.3 °C", "two chips 77.3 °C"),
     ("case study, cost of concentrating", "docs/index.html", "costs up to 17 °C", "costs up to 27 °C"),
     ("case study, more pressure", "docs/index.html", "buys only about 1 °C more", "buys only about 3 °C more"),
-    ("case study, results strip", "docs/index.html", "or off by 40%", "or off by 14%"),
+    ("case study, results strip", "docs/index.html", "Within 8% of measured", "Within 4% of measured"),
     ("case study, reversal", "docs/index.html", "about 3 °C cooler", "about 3 °C hotter"),
     ("case study, sensor reading", "docs/index.html", "the sensor reads 52.6 °C", "the sensor reads 56.2 °C"),
     ("case study, the other base thickness", "docs/index.html", "With 0.07 mm every", "With 0.7 mm every"),

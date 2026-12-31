@@ -19,14 +19,14 @@ Same 1 kW and same fins. Only the place where the heat enters changes, and the h
 
 ### 3. It checks itself against real plates
 
-Straight fins came out within 8%. Pins missed by up to 40%, so the model is used to size straight fins and not to rank other shapes. Two of the nine pass, both with straight fins.
+Straight fins came out within 8% of the measurement at every flow, on both plates tested. Nothing was fitted. That is the shape I use the model for.
 
-My pin models repeat one pin and assume laminar flow. In 3D the slim copper pins read 7% low at the lowest flow and 11% high at the highest. The plate is too short for the first
-shortcut and the flow probably too fast for the second, so I am solving a whole row of pins with a turbulence model next.
+![Model against measurement for two plates with straight fins](docs/img/straight_fins.png)
 
-![Model against measurement for four measured plates](docs/img/measured_plates.png)
+Pins are still open. They missed by up to 40%, so I don't use the model to rank them, and I am solving them again in 3D with a turbulence model. Two of the nine pass, both with
+straight fins. [All nine](https://riccardovietri.github.io/thermal-design-loop/#nine) are in the case study.
 
-*Measurements: [Pinkus et al. 2026](https://doi.org/10.1016/j.ijheatmasstransfer.2025.128080). The other four are the same shapes in copper-tungsten, plus one split-flow plate from
+*Measurements: [Pinkus et al. 2026](https://doi.org/10.1016/j.ijheatmasstransfer.2025.128080). The ninth plate, with split flow, is from
 [Radmard et al. 2023](https://par.nsf.gov/servlets/purl/10435668).*
 
 ## Limits
