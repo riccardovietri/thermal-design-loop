@@ -8,10 +8,12 @@ Flow between two endless plates, half a channel, one cell along it. Known answer
   Re 170, about that of the slots between the slim pins at the highest flow: laminar, sqrt(3 Re) = 22.6. The model has to die out and leave the laminar answer.
 Rule, set before the first solve: friction within 10% at 10000 and within 1% at 170, y+ below 1, and the two finest meshes within 1%. 2857 is reported and does not decide: it is
 close to where a channel stops being turbulent, and SST is not made for that.
+On the first three meshes (1, 1.4 and 2) it failed: the last step at 10000 was 1.4%. The limit stayed and two finer meshes were added.
 """
 import argparse
 import json
 import math
+import shutil
 import sys
 from pathlib import Path
 
@@ -25,7 +27,7 @@ OUT = Path(__file__).with_suffix(".json")
 KNOWN = {10000: 544.0, 2857: 182.0, 170: math.sqrt(3 * 170)}  # Re: friction Reynolds number
 LIMIT = {10000: 0.10, 170: 0.01}
 HALF_M, RHO, MU, CP, K = 0.25e-3, 996.3, 0.8347e-3, 4180.0, 0.6112  # half a slot, water as in the pins
-FIRST_WALL_UNITS, GROWTH, MESHES, N_ITER = 1.0, 1.15, (1, 1.4, 2), 8000
+FIRST_WALL_UNITS, GROWTH, MESHES, N_ITER = 1.0, 1.15, (1, 1.4, 2, 2.8, 4), 8000
 
 
 def cells(re: float, mesh: float) -> tuple[int, float]:
@@ -71,6 +73,7 @@ def write_mesh(path: Path, re: float, mesh: float) -> dict:
 
 def solve(re: float, mesh: float) -> dict:
     case = RUNS / "channel" / f"re{re}_mesh{mesh:g}"
+    shutil.rmtree(case, ignore_errors=True)
     c, m = cell(re), write_mesh(case / "mesh.msh", re, mesh)
     lp.write_pin_case(case, c, m, "p0", N_ITER, turbulence="kOmegaSST")
     d = case / "system/fluid/createPatchDict"  # the wall takes the place of one symmetry plane of a pin cell
@@ -106,7 +109,7 @@ def main() -> int:
         OUT.write_text(json.dumps({f"{re}": {f"{m:g}": solve(re, m) for m in MESHES} for re in KNOWN}, indent=1) + "\n")
     v = judge(json.loads(OUT.read_text()))
     for re, c in v["cases"].items():
-        print(f"Re {re}: friction off by {', '.join(f'{100 * e:+.1f}' for e in c['friction_error'])}% on three meshes, y+ {c['y_plus']:.2f}, eddy viscosity {c['eddy_ratio'][0]:.2g} times "
+        print(f"Re {re}: friction off by {', '.join(f'{100 * e:+.1f}' for e in c['friction_error'])}% from the coarsest mesh to the finest, y+ {c['y_plus']:.2f}, eddy viscosity {c['eddy_ratio'][0]:.2g} times "
               f"the water's on average and {c['eddy_ratio'][1]:.2g} at most" + ("" if re in LIMIT else " (reported only)"))
     print(f"Verdict: {v['verdict']}")
     return 0

@@ -29,3 +29,10 @@ Times are scaled from the finer solve of 003, 1.58 million cells and 6,500 itera
 
 First suspect: the layers along the height. The floor between the pins is where the heat enters the water, and its first cell is 5 times thicker than the one at the pins on every mesh.
 Other candidates are the sharp tips of the diamonds and a wake that grows longer as the mesh gets finer.
+
+## Notes
+- 2026-12-31: Step 1, height refined alone: 7.072 against 7.068 K/kW before. That is 2% of the step of 0.183. The first suspect was wrong.
+- 2026-12-31: Riccardo gave the go-ahead for step 2 with k-omega SST beside the laminar solves, on the same meshes. The limits of the rule stay. For SST, k and omega are left out of the residual check, because
+  they are noise where the turbulence dies out. The residual limit for velocity, pressure and temperature is 1e-6 there. Reported beside it: the largest y+, and the eddy viscosity over the water's own.
+- 2026-12-31: The SST setup alone, in a plain channel (`validation/level3_channel_sst.py`): friction within 0.5% of direct simulation at Re 10000 and 1.8% at 2857, and it dies out at 170, where the flow is laminar. It
+  still failed its rule, because the last refinement moved it by 1.4% and the limit is 1%. Two finer meshes follow. The limit stays.
