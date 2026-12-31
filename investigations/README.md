@@ -23,6 +23,7 @@ Worked on at night, one at a time.
 | Question | What it could change | Status | Solving left |
 |---|---|---|---|
 | [019. Do the slim copper pins agree in 3D with a turbulence model?](019-turbulence-and-wake-length-in-pins.md) | Whether pins can be sized with this model at all, and what is worth solving for the wide pins of 001, 002 and 013 | active | 3 h |
+| [021. Do the slim copper pins agree when a whole row is solved from inlet to outlet?](021-slim-pins-as-a-whole-row.md) | Whether pins can be sized with this model, and how 001, 002 and 013 should be solved | active | 11 h |
 
 ## Not started
 
