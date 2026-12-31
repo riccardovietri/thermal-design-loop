@@ -1,0 +1,22 @@
+{
+ "name": "mac",
+ "when": "2026-12-30",
+ "solver": "docker",
+ "machine": {
+  "system": "Darwin arm64",
+  "cores": 11
+ },
+ "answer": {
+  "r_th_k_per_w": 0.006883615048246258,
+  "saved_k_per_w": 0.006883702741646305,
+  "off": -1.2739277586382158e-05,
+  "same": true,
+  "seconds": 90.0
+ },
+ "speed": {
+  "cells": 1584856,
+  "iterations": 60,
+  "seconds": 166.4,
+  "complete": true
+ }
+}
