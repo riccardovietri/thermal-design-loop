@@ -111,3 +111,12 @@ def test_the_committed_result():
     assert all(list(rows) == [f"{f:g}" for f in v.MEASURED] for rows in data.values())
     out = v.judge(data)
     assert out["verdict"] == "pass" and out["outside"] == []
+
+
+def test_the_finer_mesh_is_judged_by_the_same_limits():
+    row = saved()["1"]["3.847"]
+    full = row["r_th_k_per_w"] + v.INTERFACE
+    assert v.judge_finer(row, full, 7.60)["verdict"] == "pass"
+    assert v.judge_finer(row, full, 6.80)["verdict"] == "fail"  # 11.8% high
+    assert v.judge_finer(row, 1.04 * full, 7.60)["verdict"] == "no verdict"  # the two meshes are 4% apart
+    assert v.judge_finer({**row, "max_final_residual_used": 1e-6}, full, 7.60)["verdict"] == "no verdict"

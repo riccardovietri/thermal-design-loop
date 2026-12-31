@@ -26,6 +26,8 @@ MEASURED = {0.962: 16.06, 2.446: 9.51, 3.847: 7.60}  # L/min: K/kW, centre of th
 SIDE_M, BASE_M, HEAT_W, INLET_C, COPPER, INTERFACE = 0.075, 0.002, 1000.0, 26.0, 380.0, 1.2e-3
 LIMITS = {"error": 0.10, "residual": 1e-8, "flat": 1e-3, "energy": 0.01, "mesh": 0.03}
 MESHES, N_ITER = (0.5, 1), {0.5: (2000, 1000), 1: (2500, 1000)}  # iterations to settle, then with the full correction (level3.pins.allrun)
+# Investigation 003: the highest flow once more on a mesh twice as fine. Its own file, because the first verdict was declared on the two meshes above.
+FINER, FINER_ITER, FINER_CORES, FINER_OUT = 2, (5000, 1500), 4, OUT.with_name("level3_diamond_pins_finer.json")
 KEEP = ("r_th_k_per_w", "dpdx_pa_per_m", "n_cells", "iterations", "seconds", "max_final_residual_used", "flat_last_10pct", "energy_balance_error", "re_d_max")
 
 
@@ -88,11 +90,43 @@ def judge(saved: dict) -> dict:
             "fall": {"measured": 1 - m[-1] / m[0], "solved": 1 - r[q[-1]] / r[q[0]]}, "verdict": ("pass" if ends else "fail") if ok else "no verdict"}
 
 
+def finer(solve: bool) -> int:
+    """Within 3% of the full mesh and within 10% of the measurement, with the usual gates, and the first verdict stands."""
+    flow = max(MEASURED)
+    inputs = {**solved_with(flow, 1), "mesh": FINER, "iterations": list(FINER_ITER)}
+    row = json.loads(FINER_OUT.read_text()) if FINER_OUT.exists() else {}
+    if solve and row.get("solved_with") != inputs:
+        case = prepare(PINS, "conjugate", FINER, FINER_ITER[0], n_procs=FINER_CORES, case=RUNS / lp.design_id(PINS) / f"q{flow:g}_mesh{FINER}",
+                       cell=cell(flow), finish=FINER_ITER[1])
+        r = run(case, FINER_CORES)
+        row = {**{k: r[k] for k in KEEP}, "solved_with": inputs}
+        FINER_OUT.write_text(json.dumps(row, indent=1) + "\n")
+    if row.get("solved_with") != inputs:
+        print("the finer mesh is not solved")
+        return 1
+    full = json.loads(OUT.read_text())["1"][f"{flow:g}"]["r_th_k_per_w"] + INTERFACE
+    v = judge_finer(row, full, MEASURED[flow])
+    print(f"{flow:g} L/min: measured {MEASURED[flow]:.2f}, full mesh {1e3 * full:.2f}, twice as fine {1e3 * v['r_k_per_w']:.2f} K/kW ({100 * v['error']:+.1f}%)")
+    print("; ".join(f"{k} {x:.2g} (limit {LIMITS[k]:g})" for k, x in v["gates"].items()))
+    print(f"On the finer mesh: {v['verdict']}")
+    return 0
+
+
+def judge_finer(row: dict, full: float, measured: float) -> dict:
+    r = row["r_th_k_per_w"] + INTERFACE
+    g, error = {**gates([row]), "mesh": abs(full / r - 1)}, r / (1e-3 * measured) - 1
+    ok = settled(g) and math.isfinite(r)
+    return {"r_k_per_w": r, "error": error, "gates": g, "verdict": ("pass" if abs(error) <= LIMITS["error"] else "fail") if ok else "no verdict"}
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--run", action="store_true", help="solve again (Docker)")
     ap.add_argument("--mesh", type=float, nargs="+", default=MESHES, help="with --run: which meshes")
+    ap.add_argument("--finer", action="store_true", help="the highest flow on a mesh twice as fine (with --run about 5 h on 4 cores)")
     a = ap.parse_args()
+    if a.finer:
+        return finer(a.run)
     if a.run:
         saved = json.loads(OUT.read_text()) if OUT.exists() else {}
         for mesh in changed(saved):

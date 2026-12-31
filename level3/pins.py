@@ -839,7 +839,7 @@ functions
 def allrun(regions: list[str], n_procs: int = 1, application: str = "chtMultiRegionSimpleFoam", mesh: bool = True, finish: tuple[int, int] | None = None) -> str:
     """Shell script run inside the container.
 
-    finish = (n, extra), serial only: after n iterations, `extra` more with the full diffusion correction in the copper. The sharp tips of a diamond give
+    finish = (n, extra): after n iterations, `extra` more with the full diffusion correction in the copper. The sharp tips of a diamond give
     copper cells up to 66 degrees off square; the limited correction keeps switching there and its residual stalls at 2e-3. The full correction needs a
     little damping, which would slow the warm-up if it were on from the start."""
     lines = ["set -e", "cd /case"]
@@ -854,18 +854,19 @@ def allrun(regions: list[str], n_procs: int = 1, application: str = "chtMultiReg
             lines.append(f"createPatch -region {r} -overwrite > log.createPatch.{r} 2>&1")
             lines.append(f"checkMesh -region {r} > log.checkMesh.{r} 2>&1")
         lines += ["rm -rf 0 && cp -r 0.orig 0"]
+    solver = application
     if n_procs > 1:
-        lines += ["rm -rf processor*", "decomposePar -allRegions > log.decomposePar 2>&1",
-                  f"mpirun --oversubscribe -np {n_procs} {application} -parallel > log.solver 2>&1 || true",
-                  "reconstructPar -allRegions -latestTime > log.reconstructPar 2>&1 || true"]
-    else:
-        lines += [f"{application} > log.solver 2>&1 || true"]
+        lines += ["rm -rf processor*", "decomposePar -allRegions > log.decomposePar 2>&1"]
+        solver = f"mpirun --oversubscribe -np {n_procs} {application} -parallel"
+    lines += [f"{solver} > log.solver 2>&1 || true"]
     if finish:
         n, extra = finish
         lines += [f"sed -i 's/^startFrom .*/startFrom latestTime;/; s/^endTime .*/endTime {n + extra};/; s/^writeInterval .*/writeInterval {extra};/' system/controlDict",
                   "sed -i 's/limited corrected 0.5/corrected/; s/h 1;/h 0.99;/' system/solid/fvSchemes system/solid/fvSolution",
-                  f"{application} >> log.solver 2>&1 || true",
+                  f"{solver} >> log.solver 2>&1 || true",
                   f"for f in postProcessing/*/*/{n}/*.dat; do grep -v '^#' $f >> ${{f/\\/{n}\\//\\/0\\/}}; done"]
+    if n_procs > 1:
+        lines += ["reconstructPar -allRegions -latestTime > log.reconstructPar 2>&1 || true"]
     lines += [f"({PEAK_MEMORY}) > memory.peak 2>/dev/null || true"]
     return "\n".join(lines) + "\n"
 
