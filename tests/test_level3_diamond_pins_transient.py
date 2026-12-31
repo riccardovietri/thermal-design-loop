@@ -32,3 +32,9 @@ def test_each_model_is_compared_with_its_own_steady_solve(monkeypatch):
         for change, word in ((1.005, "does not matter"), (0.93, "matters")):
             out = t.judge({t.name(3.847, model, 0.5, 1): {"r_th_k_per_w": r * change, "dpdx_pa_per_m": 1.0}}, model)
             assert out["wake"] == word and out["0.5"]["against_steady"] == pytest.approx(change - 1)
+
+
+def test_the_steady_start_on_the_same_mesh_comes_first(monkeypatch):
+    monkeypatch.setattr(t.wt, "settled", lambda row: True)
+    row = {"r_th_k_per_w": 7.02e-3, "dpdx_pa_per_m": 1.0, "steady_start_k_per_w": 7.01e-3}
+    assert t.judge({t.name(3.847, "laminar", 0.5, 1): row}, "laminar")["wake"] == "does not matter"

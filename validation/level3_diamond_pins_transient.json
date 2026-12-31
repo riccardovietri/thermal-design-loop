@@ -1,0 +1,222 @@
+{
+  "laminar_q3.847_mesh0.5_co1": {
+    "dpdx_pa_per_m": 28609.27041017245,
+    "drift": {
+      "dp": 2.658067923544394e-07,
+      "r_th": 8.810941874726197e-05
+    },
+    "energy_balance_error": 0.00018549339402451626,
+    "flat_last_10pct": {
+      "dp": 3.9797788620177244e-08,
+      "r_th": 1.515526939743772e-05
+    },
+    "heat_applied_w": 1.6329965556653625,
+    "heat_w": {
+      "bottom": 1.63299655567,
+      "fluid": 1.6326936455918217,
+      "solid": 1.6326937074269259
+    },
+    "max_co": 1.00288020722,
+    "max_final_residual_used": 9.99956278564e-11,
+    "mean_dt_s": 3.085023976637765e-05,
+    "mesh_quality": {
+      "fluid": {
+        "cells": 26352.0,
+        "max_aspect_ratio": 81.6387024107,
+        "max_non_orthogonality": 28.9674021908,
+        "max_skewness": 1.05929892491,
+        "mesh_ok": true
+      },
+      "solid": {
+        "cells": 29046.0,
+        "max_aspect_ratio": 426.136826427,
+        "max_non_orthogonality": 65.9708253708,
+        "max_skewness": 1.05929892491,
+        "mesh_ok": true
+      }
+    },
+    "n_cells": 55398,
+    "n_steps": 10395,
+    "r_th_k_per_w": 0.007025337279703934,
+    "re_d_max": 750.0795689248563,
+    "seconds": 883.0,
+    "seconds_per_step": 0.08494468494468495,
+    "solved_with": {
+      "base_m": 0.002,
+      "cell": {
+        "base_m": 0.002,
+        "cp": 4180.051198883731,
+        "d_m": 0.001,
+        "design_id": "pin_long_diamond_x1000_y4000_gap0500_h_fin4000",
+        "flow_length_m": 0.075,
+        "flow_m3_s": 6.411666666666666e-05,
+        "footprint_w_m": 0.075,
+        "full_pitch": true,
+        "gap_m": 0.0005,
+        "heat_load_w": 1000.0,
+        "height_m": 0.004,
+        "k_fluid": 0.6111684342177154,
+        "k_solid": 380.0,
+        "mu": 0.0008346973181040157,
+        "rho": 996.3163207380388,
+        "s_l_m": 0.0030307764064044155,
+        "s_t_m": 0.0015153882032022078,
+        "y_m": 0.004
+      },
+      "copper_w_mk": 380.0,
+      "cores": 4,
+      "dt0": 1e-06,
+      "end_time": 0.3202254887745681,
+      "flow_lpm": 3.847,
+      "grading": {
+        "base_z": 0.25,
+        "fluid_z": 4.0
+      },
+      "heat_w": 1000.0,
+      "image": "opencfd/openfoam-default:2406@sha256:dd5aa20630a55722663bf83ba0cb74870cba130081303e32e3865007fa2aa35a",
+      "inlet_c": 26.0,
+      "iterations": null,
+      "kick": 0.2,
+      "layers": {
+        "n_base": 4,
+        "n_fluid_z": 24
+      },
+      "max_co": 1,
+      "mesh": 0.5,
+      "pass_s": 0.016011274438728403,
+      "pins_mm": {
+        "gap": 0.5,
+        "h_fin": 4.0,
+        "x": 1.0,
+        "y": 4.0
+      },
+      "plate": "slim_laminar",
+      "side_m": 0.075,
+      "smoke": false,
+      "steady_iter": 2000,
+      "turbulence": null,
+      "water": {
+        "cp": 4180.0,
+        "k": 0.6112,
+        "mu": 0.0008347,
+        "rho": 996.3
+      },
+      "write_interval": 0.016011274438728403
+    },
+    "steady_start_k_per_w": 0.007016323185246266,
+    "window_s": [
+      0.1601127443875,
+      0.320225488775
+    ]
+  },
+  "sst_q3.847_mesh0.5_co1": {
+    "dpdx_pa_per_m": 28684.61592451288,
+    "drift": {
+      "dp": 1.8192371320502332e-07,
+      "r_th": 8.797542357941168e-05
+    },
+    "energy_balance_error": 0.00018316366455184419,
+    "flat_last_10pct": {
+      "dp": 2.69607415281925e-08,
+      "r_th": 1.5089731045692112e-05
+    },
+    "heat_applied_w": 1.6329965556653625,
+    "heat_w": {
+      "bottom": 1.6329965556699997,
+      "fluid": 1.6326974500320264,
+      "solid": 1.632697508023196
+    },
+    "max_co": 1.00259136047,
+    "max_final_residual_used": 9.99844523561e-11,
+    "mean_dt_s": 3.090979621380309e-05,
+    "mesh_quality": {
+      "fluid": {
+        "cells": 26352.0,
+        "max_aspect_ratio": 81.6387024107,
+        "max_non_orthogonality": 28.9674021908,
+        "max_skewness": 1.05929892491,
+        "mesh_ok": true
+      },
+      "solid": {
+        "cells": 29046.0,
+        "max_aspect_ratio": 426.136826427,
+        "max_non_orthogonality": 65.9708253708,
+        "max_skewness": 1.05929892491,
+        "mesh_ok": true
+      }
+    },
+    "n_cells": 55398,
+    "n_steps": 10375,
+    "r_th_k_per_w": 0.006987287591666131,
+    "re_d_max": 750.0795689248563,
+    "seconds": 887.0,
+    "seconds_per_step": 0.08549397590361446,
+    "solved_with": {
+      "base_m": 0.002,
+      "cell": {
+        "base_m": 0.002,
+        "cp": 4180.051198883731,
+        "d_m": 0.001,
+        "design_id": "pin_long_diamond_x1000_y4000_gap0500_h_fin4000",
+        "flow_length_m": 0.075,
+        "flow_m3_s": 6.411666666666666e-05,
+        "footprint_w_m": 0.075,
+        "full_pitch": true,
+        "gap_m": 0.0005,
+        "heat_load_w": 1000.0,
+        "height_m": 0.004,
+        "k_fluid": 0.6111684342177154,
+        "k_solid": 380.0,
+        "mu": 0.0008346973181040157,
+        "rho": 996.3163207380388,
+        "s_l_m": 0.0030307764064044155,
+        "s_t_m": 0.0015153882032022078,
+        "y_m": 0.004
+      },
+      "copper_w_mk": 380.0,
+      "cores": 4,
+      "dt0": 1e-06,
+      "end_time": 0.3202254887745681,
+      "flow_lpm": 3.847,
+      "grading": {
+        "base_z": 0.25,
+        "fluid_z": 4.0
+      },
+      "heat_w": 1000.0,
+      "image": "opencfd/openfoam-default:2406@sha256:dd5aa20630a55722663bf83ba0cb74870cba130081303e32e3865007fa2aa35a",
+      "inlet_c": 26.0,
+      "iterations": null,
+      "kick": 0.2,
+      "layers": {
+        "n_base": 4,
+        "n_fluid_z": 24
+      },
+      "max_co": 1,
+      "mesh": 0.5,
+      "pass_s": 0.016011274438728403,
+      "pins_mm": {
+        "gap": 0.5,
+        "h_fin": 4.0,
+        "x": 1.0,
+        "y": 4.0
+      },
+      "plate": "slim_sst",
+      "side_m": 0.075,
+      "smoke": false,
+      "steady_iter": 2000,
+      "turbulence": "kOmegaSST",
+      "water": {
+        "cp": 4180.0,
+        "k": 0.6112,
+        "mu": 0.0008347,
+        "rho": 996.3
+      },
+      "write_interval": 0.016011274438728403
+    },
+    "steady_start_k_per_w": 0.006978649696946251,
+    "window_s": [
+      0.1601127443875,
+      0.320225488775
+    ]
+  }
+}

@@ -9,6 +9,7 @@ one side. Same solver, averaging and checks as the wide pins (validation/level3_
 """
 import argparse
 import json
+import re
 import sys
 from dataclasses import asdict, replace
 from pathlib import Path
@@ -47,7 +48,14 @@ def solve(flow_lpm: float, model: str, mesh: float, co: float, passes: int) -> d
     else:
         wt.prepare(case, cfg)
         wt.launch(case)
-    return wt.analyse(case, cfg)
+    return {**wt.analyse(case, cfg), "steady_start_k_per_w": steady_start(case, cfg)}
+
+
+def steady_start(case: Path, cfg: dict) -> float:
+    """Resistance of the steady flow this run started from, on this very mesh. The mirrored cell has a mesh of its own and differs by 2% on the half-size one."""
+    base = float((case / "postProcessing.steady/solid/baseT/0/surfaceFieldValue.dat").read_text().split()[-1])
+    bulk = float(re.findall(r"L3MON bulkT (\S+)", (case / "log.solver.steady").read_text())[-1])
+    return lp.r_th_pins(lp.PinCell(**cfg["cell"]), base, bulk)
 
 
 def judge(saved: dict, model: str = "sst") -> dict:
@@ -62,7 +70,7 @@ def judge(saved: dict, model: str = "sst") -> dict:
         row = saved.get(name(flow, model, mesh, 1))
         if not row:
             continue
-        ref = base.get(f"{mesh:g}", {}).get(f"{flow:g}", {}).get("r_th_k_per_w")
+        ref = row.get("steady_start_k_per_w") or base.get(f"{mesh:g}", {}).get(f"{flow:g}", {}).get("r_th_k_per_w")
         r = row["r_th_k_per_w"] + steady.INTERFACE
         out[f"{mesh:g}"] = {"r_k_per_w": r, "error": r / (1e-3 * steady.MEASURED[flow]) - 1, "against_steady": row["r_th_k_per_w"] / ref - 1 if ref else None,
                             "dp_pa": row["dpdx_pa_per_m"] * steady.SIDE_M, "settled": wt.settled(row)}
