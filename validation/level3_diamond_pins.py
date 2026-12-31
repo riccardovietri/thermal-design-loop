@@ -94,6 +94,10 @@ def finer(solve: bool) -> int:
     """Within 3% of the full mesh and within 10% of the measurement, with the usual gates, and the first verdict stands."""
     flow = max(MEASURED)
     inputs = {**solved_with(flow, 1), "mesh": FINER, "iterations": list(FINER_ITER)}
+    base = json.loads(OUT.read_text())
+    if "1" not in base or "1" in changed(base):
+        print("The full mesh was solved with other inputs than the ones above. Solve it first with --run.")
+        return 1
     row = json.loads(FINER_OUT.read_text()) if FINER_OUT.exists() else {}
     if solve and row.get("solved_with") != inputs:
         case = prepare(PINS, "conjugate", FINER, FINER_ITER[0], n_procs=FINER_CORES, case=RUNS / lp.design_id(PINS) / f"q{flow:g}_mesh{FINER}",
@@ -104,7 +108,7 @@ def finer(solve: bool) -> int:
     if row.get("solved_with") != inputs:
         print("the finer mesh is not solved")
         return 1
-    full = json.loads(OUT.read_text())["1"][f"{flow:g}"]["r_th_k_per_w"] + INTERFACE
+    full = base["1"][f"{flow:g}"]["r_th_k_per_w"] + INTERFACE
     v = judge_finer(row, full, MEASURED[flow])
     print(f"{flow:g} L/min: measured {MEASURED[flow]:.2f}, full mesh {1e3 * full:.2f}, twice as fine {1e3 * v['r_k_per_w']:.2f} K/kW ({100 * v['error']:+.1f}%)")
     print("; ".join(f"{k} {x:.2g} (limit {LIMITS[k]:g})" for k, x in v["gates"].items()))
