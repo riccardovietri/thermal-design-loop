@@ -264,6 +264,13 @@ def test_an_end_before_an_extension_does_not_count(tmp_path):
     assert t.clean(tmp_path, cfg) == "0.3"
 
 
+def test_an_older_log_does_not_vouch_for_a_step_written_again(tmp_path):
+    # The first try finished 0.2, went back to 0.1 and was interrupted while it wrote 0.2 once more.
+    cfg = interrupted(tmp_path, done(0.1, 0.2), ["0.1", "0.2"], ["0.1", "0.2"])
+    (tmp_path / "log.restart.0.1").write_text("Time = 0.2\n")
+    assert t.clean(tmp_path, cfg) == "0.1"
+
+
 def test_no_whole_checkpoint_is_an_error(tmp_path):
     cfg = interrupted(tmp_path, "", ["0.3"], ["0.3"])
     with pytest.raises(ValueError, match="no complete checkpoint"):

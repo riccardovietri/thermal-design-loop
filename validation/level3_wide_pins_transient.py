@@ -288,10 +288,12 @@ def clean(case, cfg):
     """
     logs = {"0": case / "log.solver", **{p.name.removeprefix("log.restart."): p for p in case.glob("log.restart.*")}}
     whole, ended = {"0"}, False
-    for path in (logs[s] for s in sorted(logs, key=float)):
+    starts = sorted(logs, key=float)
+    # A log speaks for its own stretch only: what it wrote after the next restart has been written again since.
+    for path, until in zip((logs[s] for s in starts), [*map(float, starts[1:]), math.inf]):
         text = path.read_text() if path.exists() else ""
         for block in re.split(r"^Time = ", text, flags=re.M)[1:]:
-            if re.search(r"^ExecutionTime = .*ClockTime", block, re.M):
+            if re.search(r"^ExecutionTime = .*ClockTime", block, re.M) and (float(block.split(maxsplit=1)[0]) <= until):
                 whole.add(block.split(maxsplit=1)[0])
         ended = bool(re.search(r"^End\s*$", text, re.M))  # of the last log: an End before an extension says nothing
     if not ended:
