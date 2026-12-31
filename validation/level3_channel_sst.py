@@ -9,6 +9,7 @@ Flow between two endless plates, half a channel, one cell along it. Known answer
 Rule, set before the first solve: friction within 10% at 10000 and within 1% at 170, y+ below 1, and the two finest meshes within 1%. 2857 is reported and does not decide: it is
 close to where a channel stops being turbulent, and SST is not made for that.
 On the first three meshes (1, 1.4 and 2) it failed: the last step at 10000 was 1.4%. The limit stayed and two finer meshes were added.
+On the finest, 8000 iterations left the answer still moving by 0.2% at 10000, so it gets 24000.
 """
 import argparse
 import json
@@ -27,7 +28,7 @@ OUT = Path(__file__).with_suffix(".json")
 KNOWN = {10000: 544.0, 2857: 182.0, 170: math.sqrt(3 * 170)}  # Re: friction Reynolds number
 LIMIT = {10000: 0.10, 170: 0.01}
 HALF_M, RHO, MU, CP, K = 0.25e-3, 996.3, 0.8347e-3, 4180.0, 0.6112  # half a slot, water as in the pins
-FIRST_WALL_UNITS, GROWTH, MESHES, N_ITER = 1.0, 1.15, (1, 1.4, 2, 2.8, 4), 8000
+FIRST_WALL_UNITS, GROWTH, MESHES, N_ITER = 1.0, 1.15, (1, 1.4, 2, 2.8, 4), {4: 24000}  # iterations, 8000 on the others
 
 
 def cells(re: float, mesh: float) -> tuple[int, float]:
@@ -74,8 +75,9 @@ def write_mesh(path: Path, re: float, mesh: float) -> dict:
 def solve(re: float, mesh: float) -> dict:
     case = RUNS / "channel" / f"re{re}_mesh{mesh:g}"
     shutil.rmtree(case, ignore_errors=True)
+    n_iter = N_ITER.get(mesh, 8000)
     c, m = cell(re), write_mesh(case / "mesh.msh", re, mesh)
-    lp.write_pin_case(case, c, m, "p0", N_ITER, turbulence="kOmegaSST")
+    lp.write_pin_case(case, c, m, "p0", n_iter, turbulence="kOmegaSST")
     d = case / "system/fluid/createPatchDict"  # the wall takes the place of one symmetry plane of a pin cell
     text = d.read_text()
     at = text.index("    {\n        name symLo;")
@@ -86,7 +88,7 @@ def solve(re: float, mesh: float) -> dict:
     g = log["dpdx_pa_per_m"]
     y = [r.split() for r in (case / "postProcessing/fluid/yPlus/0/yPlus.dat").read_text().splitlines() if not r.startswith("#")][-1]
     nut = [float((case / f"postProcessing/fluid/nut{k}/0/volFieldValue.dat").read_text().split()[-1]) for k in ("Mean", "Max")]
-    return {"re_tau": math.sqrt(g[-1] * HALF_M / RHO) * HALF_M * RHO / MU, "flat": max(abs(v / g[-1] - 1) for v in g[-N_ITER // 10:]), "n_across": m["n_cells"] // 3,
+    return {"re_tau": math.sqrt(g[-1] * HALF_M / RHO) * HALF_M * RHO / MU, "flat": max(abs(v / g[-1] - 1) for v in g[-n_iter // 10:]), "n_across": m["n_cells"] // 3,
             "y_plus": float(y[3]), "eddy_ratio": [v * RHO / MU for v in nut], "residuals": {k: v[-1] for k, v in residual_histories(case, ("fluid",)).items()}}
 
 
@@ -105,8 +107,13 @@ def judge(saved: dict) -> dict:
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--run", action="store_true", help="solve again (Docker)")
-    if ap.parse_args().run:
-        OUT.write_text(json.dumps({f"{re}": {f"{m:g}": solve(re, m) for m in MESHES} for re in KNOWN}, indent=1) + "\n")
+    ap.add_argument("--mesh", type=float, nargs="+", default=MESHES, help="with --run: which meshes")
+    a = ap.parse_args()
+    if a.run:
+        saved = json.loads(OUT.read_text()) if OUT.exists() else {}
+        for re in KNOWN:
+            saved[f"{re}"] = {**saved.get(f"{re}", {}), **{f"{m:g}": solve(re, m) for m in a.mesh}}
+        OUT.write_text(json.dumps(saved, indent=1) + "\n")
     v = judge(json.loads(OUT.read_text()))
     for re, c in v["cases"].items():
         print(f"Re {re}: friction off by {', '.join(f'{100 * e:+.1f}' for e in c['friction_error'])}% from the coarsest mesh to the finest, y+ {c['y_plus']:.2f}, eddy viscosity {c['eddy_ratio'][0]:.2g} times "

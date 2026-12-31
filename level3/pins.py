@@ -339,7 +339,7 @@ def _diamond_plan(params: dict, full_pitch: bool, with_pins: bool) -> dict:
 
 # Rows of cells that follow the walls of the slots, sizes in mm at factor 1. wall: first cell at the pins (slots), tip: cell along the wall at the corners of
 # the pins, growth: from one cell to the next, copper_rows: rows from the middle of a pin to its side.
-ALIGNED = {"wall": 0.010, "wall_growth": 1.12, "tip": 0.015, "tip_growth": 1.2, "copper_rows": 4}
+ALIGNED = {"wall": 0.008, "wall_growth": 1.12, "tip": 0.015, "tip_growth": 1.2, "copper_rows": 4}
 
 
 def graded(length: float, first: float, growth: float, factor: float) -> tuple[int, float]:

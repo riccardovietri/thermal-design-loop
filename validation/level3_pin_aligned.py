@@ -4,7 +4,7 @@
     uv run python validation/level3_pin_aligned.py --run laminar sst --size 1 1.4   # solve what is missing (Docker, 4 cores)
 
 The old mesh filled the slots with cells in no order. On a thin slice of water it read the heat transfer 13% too high at size 1, where rows that follow the walls are
-within 1% of a finite-element solve (--slice shows it). First cells: 10 µm at the pins, 12 µm at the floor and the lid, at size 1. A size of 2 has twice as many cells
+within 1% of a finite-element solve (--slice shows it). First cells: 8 µm at the pins, 12 µm at the floor and the lid, at size 1. A size of 2 has twice as many cells
 in every direction and halves them all.
 `no_wall_term` leaves out the heat that the copper carries along the flow at the sloping walls (level3.pins._wall_term), as all earlier pin solves did.
 `sst_strong` starts from strong turbulence instead of a weak one, to see whether SST has a second answer. `whole` solves a whole pin, free to swing sideways.

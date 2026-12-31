@@ -50,3 +50,6 @@ Other candidates are the sharp tips of the diamonds and a wake that grows longer
 - 2026-12-31: A review by Codex found an error in the equations, the same on every mesh. The solver works with the temperature minus its steady rise along the flow. On walls that lean into the flow, the copper
   carries 4.6 kW/m² along that rise at 3.85 L/min, a fifth of the mean heat flux at the wall. The copper and water sides did not account for it. It cancels over a pin, so the heat balance could not show it. Straight fins are not
   affected. It is now a switch (`wall_term`), on for the new solves and off for everything saved before. The new mesh is solved with and without it to see what it changes. Expected: below 1%.
+- 2026-12-31: First solves on the aligned mesh, size 1, 3.85 L/min, 186,000 cells. Laminar 7.319 K/kW, without the wall term 7.330, so that error was worth 0.15%. SST 7.318: it switches itself off, with an eddy viscosity of
+  0.00007 times the water's. The largest y+ is 1.20, at one spot on the pins, and the limit is 1. So the first cell at the pins goes from 10 to 8 µm on all three sizes before the finer ones are solved. The limit stays.
+- 2026-12-31: The plain channel now passes its rule. The finest mesh needed 24,000 iterations to settle: friction 1.2% high at 10000, last step 0.7%, laminar at 170 to 0.05%.
