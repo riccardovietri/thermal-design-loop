@@ -1,0 +1,25 @@
+{
+ "name": "claude-cloud",
+ "when": "2026-12-31",
+ "solver": "docker",
+ "machine": {
+  "system": "Linux x86_64",
+  "cores": 4,
+  "cores_allowed": 4,
+  "model": "Intel(R) Xeon(R) Processor",
+  "memory": "16473212 kB"
+ },
+ "answer": {
+  "r_th_k_per_w": 0.006883702750646324,
+  "saved_k_per_w": 0.006883702741646305,
+  "off": 1.3074386018274708e-09,
+  "same": true,
+  "seconds": 56.6
+ },
+ "speed": {
+  "cells": 1584856,
+  "iterations": 60,
+  "seconds": 140.8,
+  "complete": true
+ }
+}
