@@ -54,12 +54,12 @@ def test_bad_records_rejected(col, value):
         t.average(a, 2)
 
 
-def saved(error=0, shift=0):
+def saved(error=0, shift=0, cases=t.CASES):
     rows = {}
-    for mesh, co in t.CASES:
+    for mesh, co in cases:
         cfg = t.settings(0.5, mesh, co)
         a = series()
-        a[:, 1] = 0.00692 * (1 + error) * (1 + (shift if mesh == 0.5 else 0)) - 0.0012
+        a[:, 1] = 0.00692 * (1 + error) * (1 + (shift if mesh == cases[0][0] else 0)) - 0.0012
         a[:, 7] = co
         a[:, 0] *= co
         rows[t.key(cfg)] = {**t.average(a, 2), "solved_with": cfg}
@@ -73,6 +73,18 @@ def test_endpoint_and_mesh():
     assert t.judge(saved(-0.101), 0.5)["verdict"] == "fail"
     assert t.judge(saved(shift=0.031), 0.5)["verdict"] == "no verdict"
     assert t.judge({}, 0.5)["verdict"] == "not solved"
+
+
+def test_finer_set_replaces_a_failed_mesh_check():
+    rows = saved(0.05, shift=0.2)
+    assert t.judge(rows, 0.5)["verdict"] == "no verdict"
+    finer = saved(0.099, 0.029, t.FINER)
+    partial = {k: v for k, v in finer.items() if "mesh2" not in k}
+    assert t.judge({**rows, **partial}, 0.5)["mesh"] == 1
+    result = t.judge({**rows, **finer}, 0.5)
+    assert result["verdict"] == "pass" and result["mesh"] == 2
+    # A finer set that fails its own check is not hidden by a coarser one that passes.
+    assert t.judge({**saved(), **saved(0.05, 0.031, t.FINER)}, 0.5)["verdict"] == "no verdict"
 
 
 @pytest.mark.parametrize("changes", [
@@ -149,6 +161,8 @@ def test_resume_and_skip(tmp_path, monkeypatch):
         if len(calls) == 1:
             (case / "transient.started").touch()
             (case / "system/controlDict").write_text((case / "system.transient/controlDict").read_text())
+            stale = case / "postProcessing/solid/baseT/0.01"
+            stale.mkdir(parents=True)
             for rank in range(4):
                 (case / f"processor{rank}/0.01").mkdir(parents=True)
             raise RuntimeError("interrupted")
@@ -162,6 +176,7 @@ def test_resume_and_skip(tmp_path, monkeypatch):
     assert t.current(json.loads(t.OUT.read_text()), cfg)
     t.solve(cfg)
     assert len(calls) == 2 and "log.restart.0.01" in calls[1] and "setFields" not in calls[1]
+    assert not list(tmp_path.glob("*/postProcessing/solid/baseT/0.01")) and list(tmp_path.glob("*/baseT.stale.0.01.*"))
     assert "fluid/uniform/meanFlowProperties" in calls[1] and "cd /case" in calls[1]
     t.solve(t.settings(1, 0.5, passes=40))
     assert len(calls) == 3 and "gmshToFoam" not in calls[-1]

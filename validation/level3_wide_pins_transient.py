@@ -11,7 +11,7 @@ Rules fixed before production:
   target Co 1, start at 1 us. Check temporal sensitivity at Co 0.5 on the half-size mesh.
   Require peak reported Co below 1.5 times target and a mean step at least 40% shorter.
 * Run 20 cell transits (fluid volume / throughput), discard half, integrate in physical
-  time. If unsettled, double the duration with --passes 40, then 80. Never pick a window.
+  time. If unsettled, double the duration with --passes 40, 80, then 160. Never pick a window.
   Compare the means of both quarters in the retained half. Also check every running
   mean over the last tenth against its final value. R and dp must both drift <0.1%.
 * Worst final linear residual per equation and step <1e-8 in the window (a transient's
@@ -19,6 +19,8 @@ Rules fixed before production:
   of applied heat. Half-step and half-size R within 3% of their respective references.
   Compare production R + 1.2 mK/W to the measurement within 10%. Only the high endpoint
   is judged here. A plate needs the independent low endpoint and the middle flow report.
+* If the half-size mesh misses the 3%, solve --mesh 2. The full mesh then plays the half-size
+  one, with its own Co 0.5 check. The finest complete set is judged, by the same limits.
 """
 import argparse
 import hashlib
@@ -43,7 +45,8 @@ from validation import level3_wide_pins as wide  # noqa: E402
 OUT = Path(__file__).with_suffix(".json")
 ROOT = study.RUNS / "wide_transient"
 PLATES = {wide.pins(p)["gap"]: p for p in wide.FLOWS if p.endswith(", copper")}
-CORES = 4
+PASSES = (20, 40, 80, 160)
+WARM = {0.5: 2000, 1: 2500, 2: 1500}  # SIMPLE iterations before the switch
 
 
 def settings(gap, mesh, co=1.0, passes=20, smoke=False):
@@ -57,8 +60,8 @@ def settings(gap, mesh, co=1.0, passes=20, smoke=False):
                 case_sha256=hashlib.sha256(source.encode()).hexdigest(),
                 cu_cp=foam.CU_CP, cu_rho=foam.CU_RHO, mesh=mesh, gmsh=gmsh.__version__,
                 plan=lp.PLAN, layers=lp.Z_CELLS, grading=lp.GRADING, image=foam.IMAGE,
-                solver="chtMultiRegionFoam", version=1, cores=CORES, smoke=smoke,
-                steady_iter=200 if smoke else wide.N_ITER[mesh][0], kick=0.2,
+                solver="chtMultiRegionFoam", version=2, cores=8 if mesh == 2 else 4, smoke=smoke,
+                steady_iter=200 if smoke else WARM[mesh], kick=0.2,
                 max_co=co, dt0=1e-6, write_interval=0.001 if smoke else transit,
                 end_time=0.002 if smoke else passes * transit)
 
@@ -97,7 +100,7 @@ regions
 
 
 def launch(case):
-    cmd = lp.docker_cmd(case, CORES)
+    cmd = lp.docker_cmd(case, json.loads((case / "setup.json").read_text())["solved_with"]["cores"])
     cmd.insert(2, "--pull=never")
     subprocess.run(cmd, check=True)
 
@@ -138,6 +141,7 @@ def average(series, heat):
 
 
 CASES = ((0.5, 1.0), (0.5, 0.5), (1.0, 1.0))
+FINER = ((1.0, 1.0), (1.0, 0.5), (2.0, 1.0))
 
 
 def key(cfg):
@@ -157,15 +161,18 @@ def settled(row):
             and wide.settled(wide.gates([row])))
 
 
+def longest(saved, gap, mesh, co):
+    rows = (current(saved, settings(gap, mesh, co, passes)) for passes in reversed(PASSES))
+    return next(filter(None, rows), None)
+
+
 def judge(saved, gap):
-    rows = []
-    for mesh, co in CASES:
-        for passes in (80, 40, 20):
-            if row := current(saved, settings(gap, mesh, co, passes)):
-                rows.append(row)
-                break
-        else:
-            return {"verdict": "not solved"}
+    for cases in (FINER, CASES):
+        rows = [longest(saved, gap, mesh, co) for mesh, co in cases]
+        if all(rows):
+            break
+    else:
+        return {"verdict": "not solved"}
     coarse, half_dt, production = [r["r_th_k_per_w"] + wide.INTERFACE for r in rows]
     if not all(math.isfinite(v) and v > 0 for v in (coarse, half_dt, production)):
         return {"verdict": "no verdict"}
@@ -176,7 +183,7 @@ def judge(saved, gap):
     step = abs(coarse / half_dt - 1)
     ok = (all(map(settled, rows)) and wide.settled(gates) and step < wide.LIMITS["mesh"]
           and rows[1]["mean_dt_s"] <= 0.6 * rows[0]["mean_dt_s"])
-    return dict(verdict=("pass" if abs(error) <= wide.LIMITS["error"] else "fail") if ok else "no verdict",
+    return dict(mesh=cases[-1][0], verdict=("pass" if abs(error) <= wide.LIMITS["error"] else "fail") if ok else "no verdict",
                 r_k_per_w=production, measured_k_per_w=measured, error=error, gates=gates, time_step=step)
 
 
@@ -262,6 +269,10 @@ def resume(case, cfg):
     control = case / "system/controlDict"
     control.write_text(re.sub(r"^endTime\s+[^;]+;", f"endTime {cfg['end_time']};", control.read_text(), flags=re.M))
     log = f"log.restart.{start}" if float(start) else "log.solver"
+    # OpenFOAM keeps an old series and writes the new one beside it under another name.
+    stale = case / "postProcessing/solid/baseT" / start
+    if stale.exists():
+        stale.rename(case / f"baseT.stale.{start}.{time.time_ns()}")
     # v2406 writes the forcing gradient in the region but looks in the time directory on restart.
     script = "set -e\ncd /case\n"
     if float(start):
@@ -274,7 +285,7 @@ def solve(cfg):
     name = key(cfg)
     saved = json.loads(OUT.read_text()) if OUT.exists() else {}
     if not cfg["smoke"]:
-        for passes in (20, 40, 80):
+        for passes in PASSES:
             other = {**cfg, "end_time": cfg["pass_s"] * passes}
             if other["end_time"] >= cfg["end_time"] and current(saved, other):
                 print(f"{name}: already saved ({passes} passes)", flush=True)
@@ -311,16 +322,17 @@ def report(row):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     action = ap.add_mutually_exclusive_group()
-    action.add_argument("--run", action="store_true", help="run serially, four MPI ranks per case")
+    action.add_argument("--run", action="store_true", help="run serially, four MPI ranks per case, eight for mesh 2")
     action.add_argument("--smoke", action="store_true", help="2 ms only, excluded from the comparison")
     ap.add_argument("--gap", type=float, choices=PLATES, help="slot width in mm, default both")
-    ap.add_argument("--mesh", type=float, choices=wide.MESHES, help="default both, half-size only for smoke")
-    ap.add_argument("--co", type=float, choices=(0.5, 1), help="default both on half-size, 1 on production")
-    ap.add_argument("--passes", type=int, choices=(20, 40, 80), default=20)
+    ap.add_argument("--mesh", type=float, choices=WARM, help="default 0.5 and 1, half-size only for smoke")
+    ap.add_argument("--co", type=float, choices=(0.5, 1), help="default every target the mesh needs")
+    ap.add_argument("--passes", type=int, choices=PASSES, default=20)
     args = ap.parse_args()
     gaps = PLATES if args.gap is None else [args.gap]
     if args.run or args.smoke:
-        cases = [(m, c) for m, c in CASES if args.mesh in (None, m) and args.co in (None, c)
+        pool = CASES if args.mesh is None else sorted({*CASES, *FINER}, key=lambda x: (x[0], -x[1]))
+        cases = [(m, c) for m, c in pool if args.mesh in (None, m) and args.co in (None, c)
                  and (not args.smoke or (m, c) == CASES[0])]
         if not cases:
             ap.error("unsupported mesh and Courant target")
@@ -331,11 +343,9 @@ def main():
         saved = json.loads(OUT.read_text()) if OUT.exists() else {}
         for gap in gaps:
             if not args.run:
-                for mesh, co in CASES:
-                    for passes in (80, 40, 20):
-                        if row := current(saved, settings(gap, mesh, co, passes)):
-                            report(row)
-                            break
+                for mesh, co in sorted({*CASES, *FINER}):
+                    if row := longest(saved, gap, mesh, co):
+                        report(row)
             print(f"{PLATES[gap]}, high flow only: {judge(saved, gap)}")
 
 

@@ -727,7 +727,8 @@ relaxationFactors
 }
 """
     final = "" if steady else '    "(U|h)Final" { solver PBiCGStab; preconditioner DILU; tolerance 1e-12; relTol 0; }\n' \
-        '    p_rghFinal { solver GAMG; smoother GaussSeidel; tolerance 1e-10; relTol 0; }\n' \
+        '    p_rghFinal { solver PCG; tolerance 1e-10; relTol 0; maxIter 1000;\n' \
+        '        preconditioner { preconditioner GAMG; smoother GaussSeidel; tolerance 1e-10; relTol 0; nVcycles 1; } }\n' \
         '    rhoFinal { solver PCG; preconditioner DIC; tolerance 1e-12; relTol 0; }\n'
     _w(case / "system/fluid/fvSolution", _header("fvSolution") + f"""
 solvers
@@ -841,7 +842,7 @@ purgeWrite      3;
 """
     _w(case / "system/controlDict", _header("controlDict") + time_ctl + f"""writeFormat     ascii;
 writePrecision  12;
-timePrecision   10;
+timePrecision   12;
 runTimeModifiable false;
 
 functions
