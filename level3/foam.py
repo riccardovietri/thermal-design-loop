@@ -305,5 +305,5 @@ def parse_check_mesh(text: str) -> dict:
         m = re.search(pattern, text)
         return float(m.group(1)) if m else None
     return {"cells": num(r"cells:\s+(\d+)"), "max_non_orthogonality": num(r"Mesh non-orthogonality Max: (\S+)"),
-            "max_skewness": num(r"Max skewness = (\S+)"), "max_aspect_ratio": num(r"Max aspect ratio = (\S+)"),
+            "max_skewness": num(r"Max skewness = (\S+)"), "max_aspect_ratio": num(r"Max aspect ratio(?: =|:) ([\d.eE+-]*\d)"),
             "mesh_ok": "Mesh OK." in text}

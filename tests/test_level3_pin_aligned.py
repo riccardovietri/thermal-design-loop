@@ -49,13 +49,15 @@ def test_the_wall_term_is_written_only_when_asked_for(tmp_path):
     assert text.count("{") == text.count("}") and "L3MON" not in text
 
 
-def rows(values, y_plus=0.5, residual=1e-9):
-    ok = {"max_final_residual_used": residual, "flat_last_10pct": {"r_th": 1e-6, "dp": 1e-6}, "energy_balance_error": 1e-6, "y_plus": {"cover": y_plus / 2, "fluid_to_solid": y_plus}}
-    return {f"{s:g}": {"r_th_k_per_w": r, "dpdx_pa_per_m": r, **ok} for s, r in zip(v.SIZES, values)}
+def rows(values, y_plus=0.5, residual=1e-9, iterations=400):
+    ok = {"max_final_residual_used": residual, "flat_last_10pct": {"r_th": 1e-6, "dp": 1e-6}, "energy_balance_error": 1e-6, "y_plus": {"cover": y_plus / 2, "fluid_to_solid": y_plus},
+          "iterations": iterations, "solved_with": {"iterations": [300, 100]}}
+    return {f"{s:g}": {"r_th_k_per_w": r, "dpdx_pa_per_m": r, "n_cells": 1e5 * s**3, **ok} for s, r in zip(v.SIZES, values)}
 
 
 @pytest.mark.parametrize("values, kw, verdict", [
-    ((1.02, 1.01, 1.005), {}, "good enough"), ((1.0, 1.02, 1.04), {}, "not good enough"), ((1.0, 1.02, 1.01), {}, "not good enough"),
-    ((1.02, 1.01, 1.005), {"y_plus": 1.2}, "no answer"), ((1.02, 1.01, 1.005), {"residual": 1e-5}, "no answer")])
+    ((1.02, 1.01, 1.0045), {}, "good enough"), ((1.0, 1.02, 1.04), {}, "not good enough"), ((1.0, 1.02, 1.01), {}, "not good enough"),
+    ((1.02, 1.01, 1.0045), {"y_plus": 1.2}, "no answer"), ((1.02, 1.01, 1.0045), {"residual": 1e-5}, "no answer"),
+    ((1.02, 1.01, 1.0045), {"iterations": 300}, "no answer")])
 def test_rule(values, kw, verdict):
     assert v.judge(rows(values, **kw))["verdict"] == verdict

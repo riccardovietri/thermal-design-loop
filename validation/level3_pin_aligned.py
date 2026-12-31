@@ -27,7 +27,7 @@ OUT = Path(__file__).with_suffix(".json")
 FLOWS = (max(p.MEASURED), min(p.MEASURED))
 SIZES = (1, 1.4, 2)
 LAYERS = {1: {"n_fluid_z": 44, "n_base": 4}, 1.4: {"n_fluid_z": 62, "n_base": 6}, 2: {"n_fluid_z": 88, "n_base": 8}}  # largest over smallest 25 on all
-N_ITER = {1: (3000, 1000), 1.4: (4000, 1200), 2: (5500, 1500)}
+N_ITER = {1: (2000, 2000), 1.4: (2500, 3000), 2: (3500, 4500)}  # the second stage settles more slowly: a factor of ten in about 270 iterations on size 1
 SST = {"wall_term": True, "turbulence": "kOmegaSST"}
 MODELS = {"laminar": {"wall_term": True}, "sst": SST, "sst_strong": {**SST, "start": (0.2, 50.0)}, "whole": {"wall_term": True, "full_pitch": True},
           "whole_sst": {**SST, "full_pitch": True}, "no_wall_term": {}}
@@ -115,6 +115,7 @@ def checks(row: dict) -> dict:
     """The gates of one solve: name -> (value, limit)."""
     g = p.gates([row])
     out = {k: (g[k], LIMITS["residual_sst" if k == "residual" and "y_plus" in row else k]) for k in g}
+    out["iterations missing"] = (sum(row["solved_with"]["iterations"]) - row["iterations"], 1)  # a last stage that crashed would leave the answer of the one before
     if "y_plus" in row:
         out["y+"] = (max(row["y_plus"].values()), Y_PLUS)
     return out
@@ -123,7 +124,8 @@ def checks(row: dict) -> dict:
 def judge(rows: dict) -> dict:
     """Three sizes of one model at one flow. The rule of 024: order between 0.5 and 2.1 and a band below 3% for resistance and pressure drop, every solver check met."""
     sizes = [rows[f"{s:g}"] for s in SIZES]
-    c = {k: card.convergence([r[k] for r in sizes], 1.4) for k in ("r_th_k_per_w", "dpdx_pa_per_m")}
+    n = [r["n_cells"] for r in sizes]  # whole numbers of cells, so the two steps are not both 1.4
+    c = {k: card.convergence([r[k] for r in sizes], ((n[1] / n[0]) ** (1 / 3), (n[2] / n[1]) ** (1 / 3))) for k in ("r_th_k_per_w", "dpdx_pa_per_m")}
     settled = all(v < limit for r in sizes for v, limit in checks(r).values())
     good = all(v["ok"] and v["band"] is not None and v["band"] < BAND for v in c.values())
     return {"convergence": c, "settled": settled, "verdict": "no answer" if not settled else "good enough" if good else "not good enough"}
@@ -156,7 +158,8 @@ def main() -> int:
                 missed = [f"{k} {v:.2g} (limit {limit:g})" for k, (v, limit) in checks(r).items() if not v < limit]
                 total, measured = 1e3 * (r["r_th_k_per_w"] + p.INTERFACE), p.MEASURED[float(flow)]
                 print(f"{model:10s} {flow} L/min, size {s:3s}: plate {1e3 * r['r_th_k_per_w']:.3f} K/kW, with interface {total:.2f} against {measured:.2f} measured ({100 * (total / measured - 1):+.1f}%), "
-                      f"{r['dpdx_pa_per_m']:.0f} Pa/m, {r['n_cells']} cells" + (f", largest y+ {max(r['y_plus'].values()):.2f}, eddy viscosity {r['eddy_ratio']['Mean']:.2g} times the water's" if "y_plus" in r else "")
+                      f"{r['dpdx_pa_per_m']:.0f} Pa/m, {r['n_cells']} cells" + (f", largest y+ {max(r['y_plus'].values()):.2f}, eddy viscosity {r['eddy_ratio']['Mean']:.2g} times the water's"
+                         + (" (switched itself off, so this says nothing about turbulence)" if r["eddy_ratio"]["Mean"] < card.EDDY_ON else "") if "y_plus" in r else "")
                       + (", missed: " + ", ".join(missed) if missed else ""))
             if set(rows) == {f"{s:g}" for s in SIZES}:
                 v = judge(rows)

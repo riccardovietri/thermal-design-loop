@@ -132,3 +132,6 @@ Format: date — decision — why — alternatives rejected.
 - 2026-12-31 — **Water that changes with temperature is out as a cause of the pin miss** (023). It is worth 0.6% and the rule asks for 1%. Turbulence stays open until the pin is solved in time on a sound mesh.
 - 2026-12-31 — **Reviews and research go to Antigravity while Codex is out of usage** (Riccardo). Solves stay on the Mac, one with four cores at a time.
 - 2026-12-31 — **The board refuses an answer without a line in this log, and lists what runs in the cloud** (Riccardo). Why: two cloud results sat on branches, and a day of findings was in the register but not here.
+- 2026-12-31 — **No heat number from a turbulent solve is quoted until 025 is answered.** Why: the setup was checked for friction only, and it uses a turbulent Prandtl number of 1.0 where 0.85 is usual, which moves the heat transfer by 6 to 7%.
+  The slim pins are not affected, because the model switches itself off there. Rejected: changing the number now, in the middle of a mesh study.
+- 2026-12-31 — **Mesh order from the real cell counts, and an unfinished last stage is no answer** (024). Why: a review showed that assuming equal steps can shift the error band. Both make the check stricter or more exact, and no limit moved.

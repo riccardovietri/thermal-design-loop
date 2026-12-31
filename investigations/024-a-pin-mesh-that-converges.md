@@ -57,3 +57,11 @@ Other candidates are the sharp tips of the diamonds and a wake that grows longer
   sizes follow, so there is no error band yet.
 - 2026-12-31: `checkMesh` passes in the water. In the copper it fails one check: 32 cells out of 48,576 are up to 1,900 times longer than they are thin. Skewness and angles are fine there, and the heat balance closes to 1e-6. By
   the rule of docs/CFD.md that is a miss, so it stays open until the finer sizes show whether the answer still moves.
+- 2026-12-31: **A review by Antigravity tried to break the wall term and could not.** On a stack of water and copper with an exact answer, sign, size and units are right, and the error shrinks with the cell size, from 17% to 3% to
+  0.8%. On the pins that error is below 0.06% of the resistance.
+- 2026-12-31: The same review found four gaps in the checks, before any second size was solved. Fixed: the two mesh steps are not equal, so the order now uses the real numbers of cells. A last stage that crashes no longer
+  counts as settled. The aspect ratio of a failed mesh check is saved. The printout says when SST switched itself off. The limits did not move.
+- 2026-12-31: Still open from it: cells are whole numbers, so the directions are not refined by quite the same factor (11, 15 and 22 along the flow, 4, 6 and 8 in the base). If one direction dominates the error, the band could be
+  too narrow by a factor of up to 3. So the band is quoted together with that factor. The heat transfer of a turbulent solve is a question of its own (025).
+- 2026-12-31: The laminar solve of size 1 misses the residual limit by a hair, 1.1e-8 in pressure against 1e-8. The first stage had settled long before its end, and the last one was too short. So iterations move from the first
+  stage to the last on all three sizes, 2,000 and 2,000 on size 1, and size 1 is solved again. The limit stays.

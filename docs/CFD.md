@@ -32,6 +32,7 @@ A run cannot be queued until its investigation has a `plan` with these five answ
 - With a turbulence model, y+ below 1 at every wall and not only on average. The first cells at pins, floor and lid stay within a factor of 2 of each other.
 - **Repeating cells with copper walls that lean into the flow** need the heat that the copper carries along the flow (`wall_term` in `level3/pins.py`). The heat balance cannot show that it is missing.
 - `checkMesh` passes. It says that the cells are well shaped. It does not say that there are enough of them.
+- **Heat needs its own check.** A setup that gets friction right in a turbulent channel can still be off in heat transfer. In water it also needs thinner cells than friction does (025).
 
 **Pilot.** The coarsest mesh runs first. If it does not settle, find out where the flow still moves before anything longer starts.
 
