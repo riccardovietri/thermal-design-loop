@@ -1,0 +1,802 @@
+{
+ "wide pins, copper-tungsten_mesh0.5_co0.5": {
+  "dpdx_pa_per_m": 76766.87537735385,
+  "drift": {
+   "dp": 0.0009774459424407578,
+   "r_th": 4.9325850906778435e-05
+  },
+  "energy_balance_error": 0.000123231588938566,
+  "flat_last_10pct": {
+   "dp": 0.0001471527896600433,
+   "r_th": 4.3396136465423396e-05
+  },
+  "heat_applied_w": 2.3283797253332583,
+  "heat_w": {
+   "bottom": 2.3283797253400005,
+   "fluid": 2.3286661564963262,
+   "solid": 2.3286666552664634
+  },
+  "max_co": 0.551363809845,
+  "max_final_residual_used": 9.99997609e-11,
+  "mean_dt_s": 9.95265162664457e-06,
+  "mesh_quality": {
+   "fluid": {
+    "cells": 28080.0,
+    "max_aspect_ratio": 81.8366062145,
+    "max_non_orthogonality": 39.8713665527,
+    "max_skewness": 1.04433787061,
+    "mesh_ok": true
+   },
+   "solid": {
+    "cells": 41388.0,
+    "max_aspect_ratio": 240.518143067,
+    "max_non_orthogonality": 48.939716433,
+    "max_skewness": 1.07904659815,
+    "mesh_ok": true
+   }
+  },
+  "n_cells": 69468,
+  "n_steps": 77979,
+  "r_th_k_per_w": 0.008779503008966058,
+  "re_d_max": 2234.811277901585,
+  "seconds": 4417.0,
+  "seconds_per_step": 0.05664345528924454,
+  "solved_with": {
+   "case_sha256": "6b43d8b1ec12e8312a137d68adebe89693a204b042db10d6e2d595e7847c81bb",
+   "cell": {
+    "base_m": 0.002,
+    "cp": 4180.026888344089,
+    "d_m": 0.002,
+    "design_id": "pin_long_diamond_x2000_y4000_gap0500_h_fin4000",
+    "flow_length_m": 0.075,
+    "flow_m3_s": 6.123333333333334e-05,
+    "footprint_w_m": 0.075,
+    "full_pitch": true,
+    "gap_m": 0.0005,
+    "heat_load_w": 1000.0,
+    "height_m": 0.004,
+    "k_fluid": 0.6113064782138717,
+    "k_solid": 174.1,
+    "mu": 0.0008330868533829055,
+    "rho": 996.2912903756966,
+    "s_l_m": 0.0025590169943749473,
+    "s_t_m": 0.0025590169943749473,
+    "y_m": 0.004
+   },
+   "cores": 4,
+   "cu_cp": 385.0,
+   "cu_rho": 8960.0,
+   "dt0": 1e-06,
+   "end_time": 0.7806859935939277,
+   "flow_lpm": 3.674,
+   "gmsh": "4.15.2",
+   "grading": {
+    "base_z": 0.25,
+    "fluid_z": 4.0
+   },
+   "image": "opencfd/openfoam-default:2406@sha256:dd5aa20630a55722663bf83ba0cb74870cba130081303e32e3865007fa2aa35a",
+   "kick": 0.2,
+   "layers": {
+    "n_base": 4,
+    "n_fluid_z": 24
+   },
+   "max_co": 0.5,
+   "mesh": 0.5,
+   "pass_s": 0.009758574919924096,
+   "plan": {
+    "core": 0.08333333333333333,
+    "wall": 0.03125
+   },
+   "plate": "wide pins, copper-tungsten",
+   "smoke": false,
+   "solver": "chtMultiRegionFoam",
+   "steady_iter": 2000,
+   "version": 2,
+   "write_interval": 0.009758574919924096
+  },
+  "window_s": [
+   0.390342996797,
+   0.780685993594
+  ]
+ },
+ "wide pins, copper-tungsten_mesh0.5_co1": {
+  "dpdx_pa_per_m": 76796.04218366367,
+  "drift": {
+   "dp": 0.001722007951617588,
+   "r_th": 0.005240615956691341
+  },
+  "energy_balance_error": 0.0026484494421936677,
+  "flat_last_10pct": {
+   "dp": 0.0003022598965096712,
+   "r_th": 0.0007239077205629663
+  },
+  "heat_applied_w": 2.3283797253332583,
+  "heat_w": {
+   "bottom": 2.32837972534,
+   "fluid": 2.334546321318032,
+   "solid": 2.3345445551180486
+  },
+  "max_co": 1.07593881641,
+  "max_final_residual_used": 9.99991897681e-11,
+  "mean_dt_s": 1.994293142579063e-05,
+  "mesh_quality": {
+   "fluid": {
+    "cells": 28080.0,
+    "max_aspect_ratio": 81.8366062145,
+    "max_non_orthogonality": 39.8713665527,
+    "max_skewness": 1.04433787061,
+    "mesh_ok": true
+   },
+   "solid": {
+    "cells": 41388.0,
+    "max_aspect_ratio": 240.518143067,
+    "max_non_orthogonality": 48.939716433,
+    "max_skewness": 1.07904659815,
+    "mesh_ok": true
+   }
+  },
+  "n_cells": 69468,
+  "n_steps": 38984,
+  "r_th_k_per_w": 0.008751266303817718,
+  "re_d_max": 2234.811277901585,
+  "seconds": 2374.0,
+  "seconds_per_step": 0.06089677816540119,
+  "solved_with": {
+   "case_sha256": "6b43d8b1ec12e8312a137d68adebe89693a204b042db10d6e2d595e7847c81bb",
+   "cell": {
+    "base_m": 0.002,
+    "cp": 4180.026888344089,
+    "d_m": 0.002,
+    "design_id": "pin_long_diamond_x2000_y4000_gap0500_h_fin4000",
+    "flow_length_m": 0.075,
+    "flow_m3_s": 6.123333333333334e-05,
+    "footprint_w_m": 0.075,
+    "full_pitch": true,
+    "gap_m": 0.0005,
+    "heat_load_w": 1000.0,
+    "height_m": 0.004,
+    "k_fluid": 0.6113064782138717,
+    "k_solid": 174.1,
+    "mu": 0.0008330868533829055,
+    "rho": 996.2912903756966,
+    "s_l_m": 0.0025590169943749473,
+    "s_t_m": 0.0025590169943749473,
+    "y_m": 0.004
+   },
+   "cores": 4,
+   "cu_cp": 385.0,
+   "cu_rho": 8960.0,
+   "dt0": 1e-06,
+   "end_time": 0.7806859935939277,
+   "flow_lpm": 3.674,
+   "gmsh": "4.15.2",
+   "grading": {
+    "base_z": 0.25,
+    "fluid_z": 4.0
+   },
+   "image": "opencfd/openfoam-default:2406@sha256:dd5aa20630a55722663bf83ba0cb74870cba130081303e32e3865007fa2aa35a",
+   "kick": 0.2,
+   "layers": {
+    "n_base": 4,
+    "n_fluid_z": 24
+   },
+   "max_co": 1.0,
+   "mesh": 0.5,
+   "pass_s": 0.009758574919924096,
+   "plan": {
+    "core": 0.08333333333333333,
+    "wall": 0.03125
+   },
+   "plate": "wide pins, copper-tungsten",
+   "smoke": false,
+   "solver": "chtMultiRegionFoam",
+   "steady_iter": 2000,
+   "version": 2,
+   "write_interval": 0.009758574919924096
+  },
+  "window_s": [
+   0.390342996797,
+   0.780685993594
+  ]
+ },
+ "wide pins, copper-tungsten_mesh1_co1": {
+  "dpdx_pa_per_m": 83353.09228299883,
+  "drift": {
+   "dp": 0.00021525935264143925,
+   "r_th": 0.001931692312412192
+  },
+  "energy_balance_error": 0.0026369420081329142,
+  "flat_last_10pct": {
+   "dp": 0.00021597538296058705,
+   "r_th": 0.00020687357507886972
+  },
+  "heat_applied_w": 2.3283797253332583,
+  "heat_w": {
+   "bottom": 2.32837972534,
+   "fluid": 2.3345182841016046,
+   "solid": 2.3345195276418744
+  },
+  "max_co": 1.05352838169,
+  "max_final_residual_used": 9.99998622815e-11,
+  "mean_dt_s": 8.558276623481693e-06,
+  "mesh_quality": {
+   "fluid": {
+    "cells": 211128.0,
+    "max_aspect_ratio": 65.6410957043,
+    "max_non_orthogonality": 36.3935079645,
+    "max_skewness": 0.681857990179,
+    "mesh_ok": true
+   },
+   "solid": {
+    "cells": 311212.0,
+    "max_aspect_ratio": 253.474718461,
+    "max_non_orthogonality": 48.0444065442,
+    "max_skewness": 1.17237887317,
+    "mesh_ok": true
+   }
+  },
+  "n_cells": 522340,
+  "n_steps": 45597,
+  "r_th_k_per_w": 0.00821002594849051,
+  "re_d_max": 2234.8112779016665,
+  "seconds": 22439.0,
+  "seconds_per_step": 0.4921157093668443,
+  "solved_with": {
+   "case_sha256": "6b43d8b1ec12e8312a137d68adebe89693a204b042db10d6e2d595e7847c81bb",
+   "cell": {
+    "base_m": 0.002,
+    "cp": 4180.026888342555,
+    "d_m": 0.002,
+    "design_id": "pin_long_diamond_x2000_y4000_gap0500_h_fin4000",
+    "flow_length_m": 0.075,
+    "flow_m3_s": 6.123333333333334e-05,
+    "footprint_w_m": 0.075,
+    "full_pitch": true,
+    "gap_m": 0.0005,
+    "heat_load_w": 1000.0,
+    "height_m": 0.004,
+    "k_fluid": 0.6113064782139116,
+    "k_solid": 174.1,
+    "mu": 0.0008330868533829009,
+    "rho": 996.2912903757274,
+    "s_l_m": 0.0025590169943749473,
+    "s_t_m": 0.0025590169943749473,
+    "y_m": 0.004
+   },
+   "cores": 4,
+   "cu_cp": 385.0,
+   "cu_rho": 8960.0,
+   "dt0": 1e-06,
+   "end_time": 0.3903429967969638,
+   "flow_lpm": 3.674,
+   "gmsh": "4.15.2",
+   "grading": {
+    "base_z": 0.25,
+    "fluid_z": 4.0
+   },
+   "image": "opencfd/openfoam-default:2406@sha256:dd5aa20630a55722663bf83ba0cb74870cba130081303e32e3865007fa2aa35a",
+   "kick": 0.2,
+   "layers": {
+    "n_base": 4,
+    "n_fluid_z": 24
+   },
+   "max_co": 1.0,
+   "mesh": 1.0,
+   "pass_s": 0.009758574919924096,
+   "plan": {
+    "core": 0.08333333333333333,
+    "wall": 0.03125
+   },
+   "plate": "wide pins, copper-tungsten",
+   "smoke": false,
+   "solver": "chtMultiRegionFoam",
+   "steady_iter": 2500,
+   "version": 2,
+   "write_interval": 0.009758574919924096
+  },
+  "window_s": [
+   0.1951714983985,
+   0.390342996797
+  ]
+ },
+ "wide pins, copper_mesh0.5_co0.5": {
+  "dpdx_pa_per_m": 80322.26145596652,
+  "drift": {
+   "dp": 3.095826649834876e-05,
+   "r_th": 0.0007489845119181826
+  },
+  "energy_balance_error": 0.0005051647949452232,
+  "flat_last_10pct": {
+   "dp": 6.315444986737528e-05,
+   "r_th": 0.00014576576368363625
+  },
+  "heat_applied_w": 2.3283797253332583,
+  "heat_w": {
+   "bottom": 2.32837972534,
+   "fluid": 2.327203509866756,
+   "solid": 2.3272036623900463
+  },
+  "max_co": 0.538179557522,
+  "max_final_residual_used": 9.99992907022e-11,
+  "mean_dt_s": 9.666543649188323e-06,
+  "mesh_quality": {
+   "fluid": {
+    "cells": 28080.0,
+    "max_aspect_ratio": 81.8366062145,
+    "max_non_orthogonality": 39.8713665527,
+    "max_skewness": 1.04433787061,
+    "mesh_ok": true
+   },
+   "solid": {
+    "cells": 41388.0,
+    "max_aspect_ratio": 240.518143067,
+    "max_non_orthogonality": 48.939716433,
+    "max_skewness": 1.07904659815,
+    "mesh_ok": true
+   }
+  },
+  "n_cells": 69468,
+  "n_steps": 78409,
+  "r_th_k_per_w": 0.006297404314748921,
+  "re_d_max": 2290.1501965725843,
+  "seconds": 5148.0,
+  "seconds_per_step": 0.06565572829649657,
+  "solved_with": {
+   "case_sha256": "6b43d8b1ec12e8312a137d68adebe89693a204b042db10d6e2d595e7847c81bb",
+   "cell": {
+    "base_m": 0.002,
+    "cp": 4180.04047477439,
+    "d_m": 0.002,
+    "design_id": "pin_long_diamond_x2000_y4000_gap0500_h_fin4000",
+    "flow_length_m": 0.075,
+    "flow_m3_s": 6.281666666666667e-05,
+    "footprint_w_m": 0.075,
+    "full_pitch": true,
+    "gap_m": 0.0005,
+    "heat_load_w": 1000.0,
+    "height_m": 0.004,
+    "k_fluid": 0.6112291264652513,
+    "k_solid": 380.0,
+    "mu": 0.0008339889076480661,
+    "rho": 996.3053286715382,
+    "s_l_m": 0.0025590169943749473,
+    "s_t_m": 0.0025590169943749473,
+    "y_m": 0.004
+   },
+   "cores": 4,
+   "cu_cp": 385.0,
+   "cu_rho": 8960.0,
+   "dt0": 1e-06,
+   "end_time": 0.761008315326105,
+   "flow_lpm": 3.769,
+   "gmsh": "4.15.2",
+   "grading": {
+    "base_z": 0.25,
+    "fluid_z": 4.0
+   },
+   "image": "opencfd/openfoam-default:2406@sha256:dd5aa20630a55722663bf83ba0cb74870cba130081303e32e3865007fa2aa35a",
+   "kick": 0.2,
+   "layers": {
+    "n_base": 4,
+    "n_fluid_z": 24
+   },
+   "max_co": 0.5,
+   "mesh": 0.5,
+   "pass_s": 0.009512603941576313,
+   "plan": {
+    "core": 0.08333333333333333,
+    "wall": 0.03125
+   },
+   "plate": "wide pins, copper",
+   "smoke": false,
+   "solver": "chtMultiRegionFoam",
+   "steady_iter": 2000,
+   "version": 2,
+   "write_interval": 0.009512603941576313
+  },
+  "window_s": [
+   0.380504157663,
+   0.761008315326
+  ]
+ },
+ "wide pins, copper_mesh0.5_co1": {
+  "dpdx_pa_per_m": 80385.36516208742,
+  "drift": {
+   "dp": 0.0003556042250534297,
+   "r_th": 0.0005908406954229228
+  },
+  "energy_balance_error": 0.0008428287390824796,
+  "flat_last_10pct": {
+   "dp": 0.00037746645417335856,
+   "r_th": 0.00033992903536328445
+  },
+  "heat_applied_w": 2.3283797253332583,
+  "heat_w": {
+   "bottom": 2.3283797253399996,
+   "fluid": 2.3264172999852506,
+   "solid": 2.326418954123557
+  },
+  "max_co": 1.1395426193,
+  "max_final_residual_used": 9.99991982076e-11,
+  "mean_dt_s": 1.954008923447851e-05,
+  "mesh_quality": {
+   "fluid": {
+    "cells": 28080.0,
+    "max_aspect_ratio": 81.8366062145,
+    "max_non_orthogonality": 39.8713665527,
+    "max_skewness": 1.04433787061,
+    "mesh_ok": true
+   },
+   "solid": {
+    "cells": 41388.0,
+    "max_aspect_ratio": 240.518143067,
+    "max_non_orthogonality": 48.939716433,
+    "max_skewness": 1.07904659815,
+    "mesh_ok": true
+   }
+  },
+  "n_cells": 69468,
+  "n_steps": 38801,
+  "r_th_k_per_w": 0.0063002968959512155,
+  "re_d_max": 2290.1501965725843,
+  "seconds": 3724.0,
+  "seconds_per_step": 0.09597690781165434,
+  "solved_with": {
+   "case_sha256": "6b43d8b1ec12e8312a137d68adebe89693a204b042db10d6e2d595e7847c81bb",
+   "cell": {
+    "base_m": 0.002,
+    "cp": 4180.04047477439,
+    "d_m": 0.002,
+    "design_id": "pin_long_diamond_x2000_y4000_gap0500_h_fin4000",
+    "flow_length_m": 0.075,
+    "flow_m3_s": 6.281666666666667e-05,
+    "footprint_w_m": 0.075,
+    "full_pitch": true,
+    "gap_m": 0.0005,
+    "heat_load_w": 1000.0,
+    "height_m": 0.004,
+    "k_fluid": 0.6112291264652513,
+    "k_solid": 380.0,
+    "mu": 0.0008339889076480661,
+    "rho": 996.3053286715382,
+    "s_l_m": 0.0025590169943749473,
+    "s_t_m": 0.0025590169943749473,
+    "y_m": 0.004
+   },
+   "cores": 4,
+   "cu_cp": 385.0,
+   "cu_rho": 8960.0,
+   "dt0": 1e-06,
+   "end_time": 0.761008315326105,
+   "flow_lpm": 3.769,
+   "gmsh": "4.15.2",
+   "grading": {
+    "base_z": 0.25,
+    "fluid_z": 4.0
+   },
+   "image": "opencfd/openfoam-default:2406@sha256:dd5aa20630a55722663bf83ba0cb74870cba130081303e32e3865007fa2aa35a",
+   "kick": 0.2,
+   "layers": {
+    "n_base": 4,
+    "n_fluid_z": 24
+   },
+   "max_co": 1.0,
+   "mesh": 0.5,
+   "pass_s": 0.009512603941576313,
+   "plan": {
+    "core": 0.08333333333333333,
+    "wall": 0.03125
+   },
+   "plate": "wide pins, copper",
+   "smoke": false,
+   "solver": "chtMultiRegionFoam",
+   "steady_iter": 2000,
+   "version": 2,
+   "write_interval": 0.009512603941576313
+  },
+  "window_s": [
+   0.380504157663,
+   0.761008315326
+  ]
+ },
+ "wide pins, copper_mesh1_co1": {
+  "dpdx_pa_per_m": 87332.05971724623,
+  "drift": {
+   "dp": 0.0022569772547949007,
+   "r_th": 0.00023640955098280791
+  },
+  "energy_balance_error": 0.0008502735464348543,
+  "flat_last_10pct": {
+   "dp": 0.0004071246124908168,
+   "r_th": 0.00021897055560082812
+  },
+  "heat_applied_w": 2.3283797253332583,
+  "heat_w": {
+   "bottom": 2.32837972534,
+   "fluid": 2.3303594850197644,
+   "solid": 2.3303588528880907
+  },
+  "max_co": 1.08463394505,
+  "max_final_residual_used": 9.99970766133e-11,
+  "mean_dt_s": 8.296719673433343e-06,
+  "mesh_quality": {
+   "fluid": {
+    "cells": 211128.0,
+    "max_aspect_ratio": 65.6410957043,
+    "max_non_orthogonality": 36.3935079645,
+    "max_skewness": 0.681857990179,
+    "mesh_ok": true
+   },
+   "solid": {
+    "cells": 311184.0,
+    "max_aspect_ratio": 253.474718461,
+    "max_non_orthogonality": 48.0444065442,
+    "max_skewness": 1.17237887317,
+    "mesh_ok": true
+   }
+  },
+  "n_cells": 522312,
+  "n_steps": 45850,
+  "r_th_k_per_w": 0.005852945060777157,
+  "re_d_max": 2290.1501965725843,
+  "seconds": 21954.0,
+  "seconds_per_step": 0.47882224645583427,
+  "solved_with": {
+   "case_sha256": "6b43d8b1ec12e8312a137d68adebe89693a204b042db10d6e2d595e7847c81bb",
+   "cell": {
+    "base_m": 0.002,
+    "cp": 4180.04047477439,
+    "d_m": 0.002,
+    "design_id": "pin_long_diamond_x2000_y4000_gap0500_h_fin4000",
+    "flow_length_m": 0.075,
+    "flow_m3_s": 6.281666666666667e-05,
+    "footprint_w_m": 0.075,
+    "full_pitch": true,
+    "gap_m": 0.0005,
+    "heat_load_w": 1000.0,
+    "height_m": 0.004,
+    "k_fluid": 0.6112291264652513,
+    "k_solid": 380.0,
+    "mu": 0.0008339889076480661,
+    "rho": 996.3053286715382,
+    "s_l_m": 0.0025590169943749473,
+    "s_t_m": 0.0025590169943749473,
+    "y_m": 0.004
+   },
+   "cores": 4,
+   "cu_cp": 385.0,
+   "cu_rho": 8960.0,
+   "dt0": 1e-06,
+   "end_time": 0.3805041576630525,
+   "flow_lpm": 3.769,
+   "gmsh": "4.15.2",
+   "grading": {
+    "base_z": 0.25,
+    "fluid_z": 4.0
+   },
+   "image": "opencfd/openfoam-default:2406@sha256:dd5aa20630a55722663bf83ba0cb74870cba130081303e32e3865007fa2aa35a",
+   "kick": 0.2,
+   "layers": {
+    "n_base": 4,
+    "n_fluid_z": 24
+   },
+   "max_co": 1.0,
+   "mesh": 1.0,
+   "pass_s": 0.009512603941576313,
+   "plan": {
+    "core": 0.08333333333333333,
+    "wall": 0.03125
+   },
+   "plate": "wide pins, copper",
+   "smoke": false,
+   "solver": "chtMultiRegionFoam",
+   "steady_iter": 2500,
+   "version": 2,
+   "write_interval": 0.009512603941576313
+  },
+  "window_s": [
+   0.1902520788315,
+   0.380504157663
+  ]
+ },
+ "wide pins, wide slots, copper_mesh0.5_co1": {
+  "dpdx_pa_per_m": 20936.02573083212,
+  "drift": {
+   "dp": 7.238421219057933e-05,
+   "r_th": 0.0025580440757522194
+  },
+  "energy_balance_error": 0.006837196391596745,
+  "flat_last_10pct": {
+   "dp": 1.3502105854823476e-05,
+   "r_th": 0.00045997438031752935
+  },
+  "heat_applied_w": 3.4567594506665174,
+  "heat_w": {
+   "bottom": 3.4567594506500003,
+   "fluid": 3.480393993909232,
+   "solid": 3.4803888687585864
+  },
+  "max_co": 1.01787778547,
+  "max_final_residual_used": 9.9999516037e-11,
+  "mean_dt_s": 4.9295649617021276e-05,
+  "mesh_quality": {
+   "fluid": {
+    "cells": 14916.0,
+    "max_aspect_ratio": 39.8324916096,
+    "max_non_orthogonality": 35.1633342868,
+    "max_skewness": 0.805302939323,
+    "mesh_ok": true
+   },
+   "solid": {
+    "cells": 15800.0,
+    "max_aspect_ratio": 123.007768266,
+    "max_non_orthogonality": 47.9486800891,
+    "max_skewness": 1.16101058947,
+    "mesh_ok": true
+   }
+  },
+  "n_cells": 30716,
+  "n_steps": 7055,
+  "r_th_k_per_w": 0.010107642473087819,
+  "re_d_max": 1406.9278973344467,
+  "seconds": 380.0,
+  "seconds_per_step": 0.05386250885896527,
+  "solved_with": {
+   "case_sha256": "6652f11ef981e8c75c046b04e628e02bbef6175d6e5583461b49f863c285b4c2",
+   "cell": {
+    "base_m": 0.002,
+    "cp": 4180.045057993592,
+    "d_m": 0.002,
+    "design_id": "pin_long_diamond_x2000_y4000_gap1000_h_fin4000",
+    "flow_length_m": 0.075,
+    "flow_m3_s": 6.336666666666667e-05,
+    "footprint_w_m": 0.075,
+    "full_pitch": true,
+    "gap_m": 0.001,
+    "heat_load_w": 1000.0,
+    "height_m": 0.004,
+    "k_fluid": 0.6112031491978026,
+    "k_solid": 380.0,
+    "mu": 0.000834292050484139,
+    "rho": 996.3100359023641,
+    "s_l_m": 0.003118033988749895,
+    "s_t_m": 0.003118033988749895,
+    "y_m": 0.004
+   },
+   "cores": 4,
+   "cu_cp": 385.0,
+   "cu_rho": 8960.0,
+   "dt0": 1e-06,
+   "end_time": 0.3475343298096206,
+   "flow_lpm": 3.802,
+   "gmsh": "4.15.2",
+   "grading": {
+    "base_z": 0.25,
+    "fluid_z": 4.0
+   },
+   "image": "opencfd/openfoam-default:2406@sha256:dd5aa20630a55722663bf83ba0cb74870cba130081303e32e3865007fa2aa35a",
+   "kick": 0.2,
+   "layers": {
+    "n_base": 4,
+    "n_fluid_z": 24
+   },
+   "max_co": 1.0,
+   "mesh": 0.5,
+   "pass_s": 0.01737671649048103,
+   "plan": {
+    "core": 0.08333333333333333,
+    "wall": 0.03125
+   },
+   "plate": "wide pins, wide slots, copper",
+   "smoke": false,
+   "solver": "chtMultiRegionFoam",
+   "steady_iter": 2000,
+   "version": 1,
+   "write_interval": 0.01737671649048103
+  },
+  "window_s": [
+   0.1737671649,
+   0.3475343298
+  ]
+ },
+ "wide pins, wide slots, copper_mesh1_co1": {
+  "dpdx_pa_per_m": 21904.606580494572,
+  "drift": {
+   "dp": 0.003611258193513711,
+   "r_th": 0.0003581771170072523
+  },
+  "energy_balance_error": 0.001030625200810098,
+  "flat_last_10pct": {
+   "dp": 0.00340961313442123,
+   "r_th": 0.00025382954637365174
+  },
+  "heat_applied_w": 3.4567594506665174,
+  "heat_w": {
+   "bottom": 3.45675945065,
+   "fluid": 3.460321153940147,
+   "solid": 3.460322074069513
+  },
+  "max_co": 1.06163260438,
+  "max_final_residual_used": 9.99900117164e-11,
+  "mean_dt_s": 2.1319816564014478e-05,
+  "mesh_quality": {
+   "fluid": {
+    "cells": 111312.0,
+    "max_aspect_ratio": 30.8396550703,
+    "max_non_orthogonality": 36.6236048887,
+    "max_skewness": 0.927729447614,
+    "mesh_ok": true
+   },
+   "solid": {
+    "cells": 116244.0,
+    "max_aspect_ratio": 168.583282319,
+    "max_non_orthogonality": 55.845448281,
+    "max_skewness": 1.17649909347,
+    "mesh_ok": true
+   }
+  },
+  "n_cells": 227556,
+  "n_steps": 32498,
+  "r_th_k_per_w": 0.008318671115606031,
+  "re_d_max": 1406.9278973344467,
+  "seconds": 8046.0,
+  "seconds_per_step": 0.24758446673641454,
+  "solved_with": {
+   "case_sha256": "6b43d8b1ec12e8312a137d68adebe89693a204b042db10d6e2d595e7847c81bb",
+   "cell": {
+    "base_m": 0.002,
+    "cp": 4180.045057993592,
+    "d_m": 0.002,
+    "design_id": "pin_long_diamond_x2000_y4000_gap1000_h_fin4000",
+    "flow_length_m": 0.075,
+    "flow_m3_s": 6.336666666666667e-05,
+    "footprint_w_m": 0.075,
+    "full_pitch": true,
+    "gap_m": 0.001,
+    "heat_load_w": 1000.0,
+    "height_m": 0.004,
+    "k_fluid": 0.6112031491978026,
+    "k_solid": 380.0,
+    "mu": 0.000834292050484139,
+    "rho": 996.3100359023641,
+    "s_l_m": 0.003118033988749895,
+    "s_t_m": 0.003118033988749895,
+    "y_m": 0.004
+   },
+   "cores": 4,
+   "cu_cp": 385.0,
+   "cu_rho": 8960.0,
+   "dt0": 1e-06,
+   "end_time": 0.6950686596192412,
+   "flow_lpm": 3.802,
+   "gmsh": "4.15.2",
+   "grading": {
+    "base_z": 0.25,
+    "fluid_z": 4.0
+   },
+   "image": "opencfd/openfoam-default:2406@sha256:dd5aa20630a55722663bf83ba0cb74870cba130081303e32e3865007fa2aa35a",
+   "kick": 0.2,
+   "layers": {
+    "n_base": 4,
+    "n_fluid_z": 24
+   },
+   "max_co": 1.0,
+   "mesh": 1.0,
+   "pass_s": 0.01737671649048103,
+   "plan": {
+    "core": 0.08333333333333333,
+    "wall": 0.03125
+   },
+   "plate": "wide pins, wide slots, copper",
+   "smoke": false,
+   "solver": "chtMultiRegionFoam",
+   "steady_iter": 2500,
+   "version": 2,
+   "write_interval": 0.01737671649048103
+  },
+  "window_s": [
+   0.34753432981,
+   0.69506865962
+  ]
+ }
+}
