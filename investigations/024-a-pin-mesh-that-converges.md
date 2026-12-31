@@ -53,3 +53,5 @@ Other candidates are the sharp tips of the diamonds and a wake that grows longer
 - 2026-12-31: First solves on the aligned mesh, size 1, 3.85 L/min, 186,000 cells. Laminar 7.319 K/kW, without the wall term 7.330, so that error was worth 0.15%. SST 7.318: it switches itself off, with an eddy viscosity of
   0.00007 times the water's. The largest y+ is 1.20, at one spot on the pins, and the limit is 1. So the first cell at the pins goes from 10 to 8 µm on all three sizes before the finer ones are solved. The limit stays.
 - 2026-12-31: The plain channel now passes its rule. The finest mesh needed 24,000 iterations to settle: friction 1.2% high at 10000, last step 0.7%, laminar at 170 to 0.05%.
+- 2026-12-31: Size 1 again with 8 µm first cells, laminar, 3.85 L/min: 7.318 K/kW against 7.319 before, so the thinner cells do not move the answer. With the interface that is 8.52 against 7.60 measured (+12.1%). The other two
+  sizes follow, so there is no error band yet.

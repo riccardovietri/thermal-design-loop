@@ -27,7 +27,10 @@ A run cannot be queued until its investigation has a `plan` with these five answ
 **Mesh.**
 - Three meshes, refined by the same factor in every direction, at least 1.3.
 - At least 10 cells across a slot on the coarsest one.
+- **Cells in rows that follow the walls, in the water and in the copper.** Filling a narrow slot with cells in no order read the heat transfer 13 to 38% too high, and it still looked like a mesh that was slowly settling (024).
+- **A thin slice first.** Solve a thin slice of water with an even heat flux on the new mesh and compare it with a second method. It takes minutes and it found what three full 3D meshes had hidden.
 - With a turbulence model, y+ below 1 at every wall and not only on average. The first cells at pins, floor and lid stay within a factor of 2 of each other.
+- **Repeating cells with copper walls that lean into the flow** need the heat that the copper carries along the flow (`wall_term` in `level3/pins.py`). The heat balance cannot show that it is missing.
 - `checkMesh` passes. It says that the cells are well shaped. It does not say that there are enough of them.
 
 **Pilot.** The coarsest mesh runs first. If it does not settle, find out where the flow still moves before anything longer starts.
@@ -53,7 +56,8 @@ Still missing in the code: saving the eddy viscosity ratio and the `checkMesh` r
 | Observed order | 1.8 | 0.0 |
 | Error band | 0.06% | none |
 
-On every pin mesh so far the first cell at the floor is 5 times thicker than the one at the pins.
+On the old pin meshes the first cell at the floor is 5 times thicker than the one at the pins.
+The card still shows the old pin mesh. The one that replaces it (`validation/level3_pin_aligned.py`) is being solved at three sizes, and its first cells are 8 µm at the pins and 12 µm at the floor and lid.
 So the 3D result for the straight fins stands. The one for the pins has no error band yet. [Investigation 024](../investigations/024-a-pin-mesh-that-converges.md) comes before any other pin run.
 
 ## Where this comes from

@@ -24,6 +24,15 @@ Worked on at night, one at a time.
 |---|---|---|---|
 | [024. Which mesh gives the pins an answer that stops moving?](024-a-pin-mesh-that-converges.md) | Every 3D pin number in this project, and whether 021, 022 and 023 can tell their causes apart | active | 7 h |
 
+## Running elsewhere
+
+Started by Riccardo in the cloud. The result comes in as a branch.
+
+| Question | Job | Where | Branch |
+|---|---|---|---|
+| [022. Does the wake behind the slim pins move, and is that the miss?](022-wake-behind-the-slim-pins.md) | One whole pin in time, full mesh, no turbulence model | Claude cloud | results/wake-full |
+| [023. Which one makes the pins miss, turbulence, the entrance, water that changes with temperature or a moving wake?](023-what-makes-the-pins-miss.md) | Whole row, full mesh, k-omega SST, highest flow | Claude cloud | results/row-full |
+
 ## Not started
 
 An idea has no pass rule or script yet. A blocked one needs something we do not have.

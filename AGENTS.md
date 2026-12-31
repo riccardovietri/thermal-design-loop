@@ -18,6 +18,9 @@ One file per question in `investigations/`, YAML at the top, dated notes below. 
 - **This is the only list,** for thermal-mcp-server too. GitHub issues are for bugs and code tasks. An investigation can name its issue, but the state is in the file.
 - **The rule comes first.** `rule` is committed before the first solve and does not move afterwards. A miss is an answer. If the plan has to change, say so in a dated note.
 - **Every session that learns something adds a dated note** to the file, with the number, what it was compared with, and whether the solve settled.
+- **Log before you report.** A result, a decision by Riccardo or a change of plan goes into the investigation and, if it settles something, into `docs/notes/DECISIONS.md` as a line that names the number, like (007).
+  That happens in the same piece of work, before it is told to anyone, and nobody should have to ask for it. The board refuses an answer that is not in the decision log.
+- **Work outside the Mac** is listed under `elsewhere` with its branch and a state: running, in or stopped. "in" means that the result is saved here.
 - **To close one,** fill in `answer`, `decision` and `answered`. The decision is what the project did about it, "nothing" included.
 - **A new question** starts as `idea`. It becomes `queued` when it has a rule, a command, an estimate in hours from a timing run and a `plan` that answers the five questions in `docs/CFD.md`.
 - **Unpublished findings stay out.** This repository is public.

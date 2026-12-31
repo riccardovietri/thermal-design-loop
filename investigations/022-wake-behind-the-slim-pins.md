@@ -27,6 +27,8 @@ runs:
     cores: 4
     hours: 8
     restarts: true
+elsewhere:
+  - {job: "One whole pin in time, full mesh, no turbulence model", where: Claude cloud, branch: results/wake-full, state: running}
 ---
 
 Why this one: the wide pins already show it. With a wake that is free to move, the full mesh goes from +8.7 to +1.9% on the wide copper pins and from +10.9 to +7.0% with wide slots, at the highest flow

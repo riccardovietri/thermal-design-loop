@@ -14,22 +14,30 @@ runs:
     branch: feat/slim-pins-unsteady
     cores: 4
     hours: 1
+    done: true
   - cmd: uv run python validation/level3_diamond_row.py --run --mesh 0.5 --flow 3.847 --intensity 0.01
     branch: feat/slim-pins-unsteady
     cores: 4
     hours: 0.3
+    done: true
   - cmd: uv run python validation/level3_diamond_row.py --run --mesh 0.5 --flow 3.847 --intensity 0.1
     branch: feat/slim-pins-unsteady
     cores: 4
     hours: 0.3
+    done: true
   - cmd: uv run python validation/level3_diamond_row.py --run --mesh 0.5 --flow 3.847 --intensity 0.2
     branch: feat/slim-pins-unsteady
     cores: 4
     hours: 0.3
+    done: true
   - cmd: uv run python validation/level3_diamond_row.py --run --mesh 1 --flow 3.847
     branch: feat/slim-pins-unsteady
     cores: 4
     hours: 3.5
+elsewhere:
+  - {job: "Whole row, water that changes with temperature, three flows", where: Antigravity cloud, branch: results/water, state: in}
+  - {job: "Whole row, 1, 10 and 20% turbulence at the inlet, highest flow", where: Antigravity cloud, branch: results/inlet-turbulence, state: in}
+  - {job: "Whole row, full mesh, k-omega SST, highest flow", where: Claude cloud, branch: results/row-full, state: running}
 ---
 
 | Cause | Compare | With |
@@ -50,3 +58,9 @@ Density and heat capacity stay fixed, so mass flow and heat are the same in both
   varying water were dropped from this list.
 - 2026-12-31: Stopped until 024 is done. On these meshes two layouts of the same pin differ by 2%, and one refinement moves the answer by 2.5%. The effects to be told apart are 0.5 to 1.6%.
 - 2026-12-31: The slot width is no longer a likely reason. The pressure the pins do not explain is the same as on the straight copper plate (017).
+- 2026-12-31, from the cloud: **water that changes with temperature is out.** It lowers the plate resistance by 0.5, 0.6 and 0.6% at the three flows and the pressure drop by 3.1, 2.4 and 1.8%. The rule asks for 1% in
+  resistance. Everything else in the two solves is the same.
+- 2026-12-31, from the cloud: **the turbulence of the incoming water changes nothing in this model.** 1, 10 and 20% at the inlet give 6.960 K/kW each, within 0.002% of the solve with 5%. This is one of the two extra tests the
+  rule asks for. The other is the run in time on the full mesh (022), so turbulence is not out yet. The eddy viscosity was not saved, so these solves do not show whether the model was at work between the pins.
+- 2026-12-31: Both ran on the old half-size mesh, which 024 has replaced, with a largest y+ of 7 to 8. At the highest flow the pressure residual is 2e-6 and the one for the water temperature 1e-6, where 021 asks for less than
+  1e-6. The resistance itself is flat to 0.001%. The comparisons hold, because both sides share the mesh. The values themselves are not to be quoted. The water run is repeated once on the new mesh.

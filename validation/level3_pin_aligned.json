@@ -2,41 +2,41 @@
  "laminar": {
   "3.847": {
    "1": {
-    "r_th_k_per_w": 0.0073189413236462875,
-    "dpdx_pa_per_m": 28114.450949599996,
-    "n_cells": 185856,
+    "r_th_k_per_w": 0.007318112034946284,
+    "dpdx_pa_per_m": 28117.0663674,
+    "n_cells": 211200,
     "iterations": 4000,
-    "seconds": 547.103385000024,
-    "max_final_residual_used": 2.3891076715e-09,
+    "seconds": 566.5218105418608,
+    "max_final_residual_used": 1.10105096174e-08,
     "flat_last_10pct": {
-     "r_th": 7.793613481243966e-07,
-     "dp": 7.469491691836083e-11
+     "r_th": 1.6322105980126622e-06,
+     "dp": 3.261364511786269e-09
     },
-    "energy_balance_error": -3.954328993138745e-07,
+    "energy_balance_error": -8.74641136072718e-07,
     "re_d_max": 750.0795689248563,
     "mesh_quality": {
      "fluid": {
-      "cells": 139392.0,
-      "max_non_orthogonality": 14.0362438737,
-      "max_skewness": 0.618936609311,
-      "max_aspect_ratio": 58.4388900118,
+      "cells": 162624.0,
+      "max_non_orthogonality": 14.0362438735,
+      "max_skewness": 0.620149287527,
+      "max_aspect_ratio": 73.0486150284,
       "mesh_ok": true
      },
      "solid": {
-      "cells": 46464.0,
-      "max_non_orthogonality": 14.0362438737,
+      "cells": 48576.0,
+      "max_non_orthogonality": 20.0996971689,
       "max_skewness": 0.624598559273,
       "max_aspect_ratio": null,
       "mesh_ok": false
      }
     },
     "residuals": {
-     "Ux_fluid": 9.32551527223e-13,
-     "Uy_fluid": 3.12252380659e-12,
-     "Uz_fluid": 1.76984233826e-11,
-     "h_fluid": 2.3891076715e-09,
-     "p_rgh_fluid": 1.50547096121e-09,
-     "h_solid": 1.41848706986e-09
+     "Ux_fluid": 4.17923256255e-12,
+     "Uy_fluid": 1.74523700589e-11,
+     "Uz_fluid": 5.47991854963e-11,
+     "h_fluid": 4.50286536738e-09,
+     "p_rgh_fluid": 1.10105096174e-08,
+     "h_solid": 2.49340037895e-09
     },
     "solved_with": {
      "pins_mm": {
@@ -63,7 +63,7 @@
       "n_base": 4,
       "fluid_z": 25.0,
       "plan": {
-       "wall": 0.01,
+       "wall": 0.008,
        "wall_growth": 1.12,
        "tip": 0.015,
        "tip_growth": 1.2,

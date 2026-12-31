@@ -35,6 +35,21 @@ def test_an_incomplete_entry_is_refused(changes, word):
     assert any(word in e for e in board.errors(item(**changes)))
 
 
+def test_every_answer_is_in_the_decision_log():
+    assert board.unlogged(board.load(), board.DECISIONS.read_text()) == []
+    done = item(status="answered", answered="2026-12-31")
+    assert board.unlogged([done], "see (002)") and not board.unlogged([done], "see (001)")
+    assert not board.unlogged([{**done, "answered": "2026-12-30"}], "")
+
+
+def test_a_job_elsewhere_is_on_the_board_until_its_result_is_in():
+    job = {"job": "J", "where": "Claude cloud", "branch": "results/j", "state": "running"}
+    assert board.errors(item(elsewhere=[job])) == []
+    assert "results/j" in board.render([item(elsewhere=[job])]) and "results/j" not in board.render([item(elsewhere=[{**job, "state": "in"}])])
+    assert any("state" in e for e in board.errors(item(elsewhere=[{**job, "state": "lost"}])))
+    assert any("branch" in e for e in board.errors(item(elsewhere=[{**job, "branch": ""}])))
+
+
 def test_an_idea_needs_no_rule_yet_and_a_long_run_must_restart():
     assert board.errors(item(status="idea", rule=None, rule_set=None, runs=[])) == []
     assert board.errors(item(runs=[{"cmd": "x", "cores": 4, "hours": 14, "restarts": True}])) == []
