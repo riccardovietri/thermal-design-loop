@@ -1,24 +1,16 @@
 ---
-title: Do the slim copper pins agree in 3D with a turbulence model?
-question: The laminar 3D model reads them 11% high at the highest flow, where the authors of the measurement use k-omega SST. Is the missing turbulence the reason?
-could_change: Whether pins can be sized with this model at all, and what is worth solving for the wide pins of 001, 002 and 013
-status: active
-rule_set: 2026-12-31
-rule: >-
-  k-omega SST resolved down to the wall, at all three flows, on the same cell, water and interface as 011. Within 10% of the measured resistance at 0.96 and at 3.85 L/min. Residual below 1e-8,
-  flat to 0.1%, heat balance within 1%, the two finest meshes within 3% at every flow with the interface left out, and an average y+ below 1. If a check is missed there is no verdict, and the next
-  finer mesh decides. No other turbulence model is tried to turn a fail into a pass.
-runs:
-  - cmd: uv run python validation/level3_diamond_pins_sst.py --run
-    cores: 4
-    hours: 3
+title: Is one pin and no turbulence model enough at high flow?
+question: The 3D pins are solved for one repeating pin without a turbulence model. Do two pins in a row, or a turbulence model, give another resistance?
+could_change: Whether the results of 001, 002 and 013 can be trusted at the highest flow
+status: idea
+needs: The mesh of 024 first, then 021, 022 and 023, which test one cause each
 ---
 
-The authors solve the full plate with k-omega SST from 0.5 to 12.5 L/min and an average y+ of 1.5. Their own model misses the measured resistance by up to 11.6%, and by 7.4% on average for this
-plate (Pinkus et al. 2026, section 4.4 and table 6). The measurement is 7.6 ± 0.6 K/kW at the highest flow. So 10% is a hard limit here, and a fail would not mean that the model is useless.
+It checks the method. It does not replace the pass rule of 001.
 
-Left out by us and not by them: the first and last rows, the plenums and the tubes. Two pins in a row are not needed for a steady model and come back only if this one does not settle.
+Since 2026-12-31 this is the main open question about pins. Three things are being tested apart from each other: a turbulence model, a whole row from inlet to outlet instead of one repeating pin, and
+a wake that is free to move in time.
 
 ## Notes
-- 2026-12-31, before the first solve: the laminar runs point here. The error grows with flow, from -7.0 to +11.2%, and the last two refinements moved the answer by the same amount instead of less. Both fit
-  a flow that mixes more than the model allows.
+- 2026-12-31: k-omega SST on one repeating pin of the slim plate, half-size mesh, highest flow: 0.5% lower than laminar. That is no evidence against turbulence. The model's eddy viscosity between the pins is 4% of the
+  water's own, so it had switched itself off. The rule of 10% of the measurement and the results are on feat/slim-pins-unsteady.

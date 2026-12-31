@@ -226,3 +226,9 @@ Searched with Semantic Scholar, OpenAlex and web search. No downloadable data se
 - **Sahar et al. (2016)**, Appl. Therm. Eng. 93, 1324-1336: 25 copper channels, 0.297 x 0.697 mm. Not used. The authors' own model with conduction in the copper missed their data, which they put down to the even heat flux assumed when the data were worked up.
 - **Al-Neama et al. (2017)**, Appl. Therm. Eng. 116, 709-723, https://eprints.whiterose.ac.uk/id/eprint/111922/: 1 mm channels, too wide to say anything about the pick.
 
+## Seventh pass (2026-12-31, checking CFD and turbulence in pins)
+- How meshes, solves and comparisons are checked: the sources are at the end of `docs/CFD.md`.
+- **Rasouli et al. (2018)**, https://www.osti.gov/servlets/purl/1828578: in rows of diamond pins the wakes were seen to shed only with the pins at least two pin widths apart to the side.
+- **Vangeffelen et al. (2024)**, https://arxiv.org/pdf/2404.17450, and the others found on pin arrays give no single Reynolds number above which every pin array needs a turbulence model. 200 in `docs/CFD.md` is our own limit.
+- **Pinkus et al. (2026)**, read again: steady k-omega SST for the whole plate, about 45 million cells, average y+ 1.5, water properties at 60 °C, plenums included. Their largest error in resistance is 11.6%. Their pressure drop is
+  14, 31 and 37% off on average on the three pin layouts, which they put down partly to tubing and bends that they left out.

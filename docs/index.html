@@ -74,7 +74,7 @@ td.n { white-space: nowrap; }
   <div class="results">
     <a href="#fins"><b>5,606 fins, one pick</b> <span>The coolest plate that stays inside the pressure allowed</span></a>
     <a href="#hotspot"><b>59.7 to 78.1 °C</b> <span>Same 1 kW, same fins. Only the heat layout and the flow direction change</span></a>
-    <a href="#measured"><b>Within 8%, or off by 40%</b> <span>Straight fins match the measurements. Pins don't, so I don't use the model for them</span></a>
+    <a href="#measured"><b>Within 8% of measured</b> <span>Straight fins, on two plates other people built. Pins are still off, so I don't use the model for them</span></a>
   </div>
 
   <div class="stage" hidden>
@@ -103,11 +103,10 @@ td.n { white-space: nowrap; }
 
   <h2 id="measured">3. Does the model match real plates?</h2>
   <p>Nobody has built the plate above, so I ran the same models on plates that people have built and measured. Nothing was fitted. To pass, a plate had to be within 10% at every flow.</p>
-  <figure><img src="img/measured_plates.png" alt="Four panels, each with a top view of the fins and the temperature rise against water flow. For straight fins the model line runs through the measured points. For slim pins it drifts away at high flow. For wide pins and wide pins with wide slots the model sits well above the measured points.">
-    <figcaption>Top row: each plate from above, to scale, with water flowing left to right. Below: measured points and the model's line, with the gap between them shaded. All four are copper, from [1].</figcaption></figure>
-  <p><b>Straight fins pass and pins don't.</b> For straight fins the prediction landed within 8% of the measurement at every flow. Pins missed by up to 40%, mostly by reading too hot. The same shapes in copper-tungsten gave the same verdicts, and a ninth plate with split flow missed too. Two of the nine passed.</p>
-  <p>The pin model is 2D and assumes laminar flow. In 3D the slim copper pins read 7% low at the lowest flow and 11% high at the highest, where the flow is probably turbulent and my model is not. A turbulence model is the next step.</p>
-  <p>That is why the pick is a straight fin, and why there are no pins in the first figure.</p>
+  <figure><img src="img/straight_fins.png" alt="Two panels, copper and copper-tungsten, each with a top view of the straight fins and the temperature rise against water flow. In both the model line runs through or close to the measured points.">
+    <figcaption>Top row: each plate from above, to scale, with water flowing left to right. Below: measured points and the model's line, with the gap between them shaded. Both plates are from [1].</figcaption></figure>
+  <p><b>Straight fins pass.</b> On both plates the prediction landed within 8% of the measurement at every flow. That is why the pick is a straight fin.</p>
+  <p>Pins missed by up to 40%, mostly by reading too hot. That is still open, so there are none in the first figure, and I am solving them again in 3D with a turbulence model. Two of the nine passed. <a href="#nine">All nine are listed below.</a></p>
 
   <h2>What I'd use it for</h2>
   <div class="use">
@@ -134,7 +133,9 @@ td.n { white-space: nowrap; }
     <figcaption>One assumption changed at a time. Blue is the problem, orange is the modeling detail.</figcaption></figure>
   <p>Shrinking the heater to chip size adds 12.2 mK/W. A poorer interface adds 4.8. Using the 1D model in place of CFD changes the answer by 0.7, and allowing for developing flow by 0.1.</p>
   </details>
-  <details><summary>All nine measured plates, and why the pins miss</summary>
+  <details id="nine"><summary>All nine measured plates, and what is open on pins</summary>
+  <figure><img src="img/measured_plates.png" alt="Four panels, each with a top view of the fins and the temperature rise against water flow. For straight fins the model line runs through the measured points. For slim pins it drifts away at high flow. For wide pins and wide pins with wide slots the model sits well above the measured points.">
+    <figcaption>The four copper plates from [1], with the quick model.</figcaption></figure>
   <div class="tablewrap"><table>
     <thead><tr><th>Plate</th><th>Copper</th><th>Copper-tungsten</th></tr></thead>
     <tbody>
@@ -146,10 +147,12 @@ td.n { white-space: nowrap; }
     </tbody>
   </table></div>
 
+  <p>The same shapes in copper-tungsten gave the same verdicts, and a ninth plate with split flow missed too.</p>
   <p>Points below about 1 L/min were left out from the start. The main rule was set before the run: every measured point within 10%, plate by plate. It was not a blind test. The measured points had already been read off the published plots, and earlier hand estimates had come close on two of the plates.</p>
   <p><b>Straight fins.</b> The result is weaker than it looks. The measurements carry about 7% of their own uncertainty [1], so a closer match would prove little. About half of each reading is not the fins at all. It is the interface, the base and the water warming up, and those are given or easy to predict. On the part that belongs to the fins, the model reads 17% low on the copper plate at the lowest flow and within 1% at the highest. The predictions include a correction for developing flow that the pick leaves out. Without it they read -7.2 to +5.9% and still pass.</p>
   <p><b>Pins.</b> The model for pins looks at the plate from above and assumes even heating along each pin wall. A copper pin holds nearly one temperature around its section instead, so its leading edge takes more heat than the model gives it. That makes the model read too hot. It also gets the order wrong. A second rule was to put the fin shapes in the measured order. That failed. In copper, the wide pins measured better than straight fins at 1.5, 2.5 and 3.5 L/min, and the model says the opposite each time. At 3.5 L/min the slim pins measured 19% better than straight fins, and the model gives 8%.</p>
-  <p>3D explains only part of the miss. The simple model misses the slim copper pins by more than 10% at 4 of 19 flows. Solved in 3D, with conduction inside the copper, the same pins land within 8% at the two lower flows and read 11% high at the highest. That is a fail. On the first two meshes it was a narrow pass, and a mesh twice as fine moved it past the limit. The likely reason is the laminar flow I assumed. The highest flow has a Reynolds number of 750 by pin width, and the authors of the measurement use a turbulence model because pins like these can turn turbulent above about 600 [1]. A model without that mixing reads too hot, and more so as the flow rises. With rising flow the 3D model falls 43% from the lowest flow to the highest where the measurement falls 53%. Wide pins, where the misses reach 40%, have no verdict in 3D. At the highest flow the wake behind each pin keeps moving, and the answer still changes with the mesh by more than the 3% allowed. They are further into the turbulent range than the slim ones.</p>
+  <p>3D explains only part of the miss. The simple model misses the slim copper pins by more than 10% at 4 of 19 flows. Solved in 3D, with conduction inside the copper, the same pins land within 8% at the two lower flows and read 11% high at the highest. That is a fail. On the first two meshes it was a narrow pass, and a mesh twice as fine moved it past the limit.</p>
+  <p>I don't know the reason yet. With rising flow the 3D model falls 43% from the lowest flow to the highest where the measurement falls 53%, so it misses something that helps the cooling at high flow. It holds the flow steady and has no turbulence model. The highest flow has a Reynolds number of 750 by pin width, and the authors of the measurement use a turbulence model because pins like these can turn turbulent above about 600 [1]. I am testing both. Wide pins have no verdict in 3D. At the highest flow the wake behind each pin keeps moving, and the answer still changes with the mesh by more than the 3% allowed.</p>
   <p>Would pins change the pick? On the 1 kW plate, the slim pins in 3D read 22.4 mK/W at 0.92 kPa. The best straight fins at that pressure drop read 21.8, which is too close to call. If a shop can't cut gaps and fins finer than 0.5 mm, the pins read 14% lower than straight fins at the same pressure drop. The pin numbers come from the 3D model that fails above, so they are a hint and not a result.</p>
   <p><b>Split flow.</b> The coolant enters across the middle and leaves at both ends. The plate tested has fine gaps and a small heater, so it is the closest to the pick, and it is one that failed: split flow read 4 to 13% high. Its paper gives the base as 0.7 mm in a table and 0.07 mm in the text. The table value is used here, because 0.07 mm could not carry these fins. With 0.07 mm every point would land inside 10%, and three of the nine plates would pass.</p>
   </details>

@@ -2,7 +2,8 @@
 title: Which one makes the pins miss, turbulence, the entrance, water that changes with temperature or a moving wake?
 question: The slim pins read 11% high at the highest flow. Four things were left out of that model. How much does each one change the answer when it is switched on alone?
 could_change: Which model every pin plate is solved with, and whether 013 is worth running at all
-status: active
+status: blocked
+needs: The mesh of 024. The branch feat/slim-pins-unsteady holds the scripts and results
 rule_set: 2026-12-31
 rule: >-
   One change at a time, same plate, half-size mesh, 3.85 L/min, interface left out. A cause that moves the plate resistance by less than 1% is out. Those that move it by more are switched on together
@@ -10,18 +11,23 @@ rule: >-
   the 10% limit. Turbulence is only out if two more tests also stay below 1%, the turbulence at the inlet raised to 10 and 20%, and the full-mesh run in time without a model (022). If all four together do not bring it down, the model is not the reason, and the inputs come next. Those are the slot width, the interface value and the pressure drop (004, 017, 018).
 runs:
   - cmd: uv run python validation/level3_diamond_row.py --run --mesh 0.5 --water varies
+    branch: feat/slim-pins-unsteady
     cores: 4
     hours: 1
   - cmd: uv run python validation/level3_diamond_row.py --run --mesh 0.5 --flow 3.847 --intensity 0.01
+    branch: feat/slim-pins-unsteady
     cores: 4
     hours: 0.3
   - cmd: uv run python validation/level3_diamond_row.py --run --mesh 0.5 --flow 3.847 --intensity 0.1
+    branch: feat/slim-pins-unsteady
     cores: 4
     hours: 0.3
   - cmd: uv run python validation/level3_diamond_row.py --run --mesh 0.5 --flow 3.847 --intensity 0.2
+    branch: feat/slim-pins-unsteady
     cores: 4
     hours: 0.3
   - cmd: uv run python validation/level3_diamond_row.py --run --mesh 1 --flow 3.847
+    branch: feat/slim-pins-unsteady
     cores: 4
     hours: 3.5
 ---
@@ -42,3 +48,5 @@ Density and heat capacity stay fixed, so mass flow and heat are the same in both
   its eddy viscosity is 4% of the water's own on average. The model switched itself off, so SST and laminar had to agree. It is a model known to do that at low Reynolds numbers. It does not show that
   the real flow is laminar. The water also reaches the real pins from a plenum that is not modeled. That is why the inlet sweep and the run in time decide, and the full-mesh runs without a model and with
   varying water were dropped from this list.
+- 2026-12-31: Stopped until 024 is done. On these meshes two layouts of the same pin differ by 2%, and one refinement moves the answer by 2.5%. The effects to be told apart are 0.5 to 1.6%.
+- 2026-12-31: The slot width is no longer a likely reason. The pressure the pins do not explain is the same as on the straight copper plate (017).

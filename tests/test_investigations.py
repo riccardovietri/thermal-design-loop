@@ -6,7 +6,7 @@ import pytest
 from investigations import board, night
 
 HEAD = {"title": "T", "question": "Q?", "could_change": "C", "status": "queued", "rule": "R", "rule_set": "2026-12-30",
-        "runs": [{"cmd": "uv run python x.py", "cores": 4, "hours": 2}]}
+        "runs": [{"cmd": "uv run python x.py", "cores": 4, "hours": 2}], "plan": {k: "P" for k in ("decides", "hand", "flow", "mesh", "known")}}
 
 
 def item(**changes):
@@ -29,6 +29,7 @@ def test_board_is_up_to_date():
     ({"status": "waiting"}, "needs"), ({"status": "blocked"}, "needs"),
     ({"runs": [{"cmd": "x", "cores": 3, "hours": 1}]}, "cores"), ({"runs": [{"cmd": "x", "cores": 1, "hours": 0}]}, "hours"),
     ({"runs": [{"cmd": "x", "cores": 1, "hours": 8}]}, "night"), ({"runs": [{"cmd": "x", "cores": 1, "hours": 1}] * 2}, "twice"), ({"rule_set": None}, "rule_set"),
+    ({"plan": None}, "plan"), ({"plan": {"decides": "P", "hand": "P", "flow": "", "mesh": "P", "known": "P"}}, "flow"),
 ])
 def test_an_incomplete_entry_is_refused(changes, word):
     assert any(word in e for e in board.errors(item(**changes)))
@@ -48,6 +49,13 @@ def test_window_crosses_midnight():
 
 def queue(*runs):
     return night.runs([item(runs=list(runs))])
+
+
+def test_the_night_leaves_out_what_the_board_refuses():
+    good, bad, idea = item(id="001"), item(id="002", file="002-t.md", plan=None), item(id="003", status="idea", plan=None, runs=[])
+    kept, problems = night.admitted([good, bad, idea])
+    assert [i["id"] for i in kept] == ["001", "003"]
+    assert len(problems) == 5 and all("002-t.md" in p and "plan" in p for p in problems)
 
 
 def names(picked):

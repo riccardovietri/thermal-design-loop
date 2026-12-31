@@ -14,7 +14,7 @@ runs:
     done: 2026-12-31
 answered: 2026-12-31
 answer: No. 8.45 against 7.60 K/kW (+11.2%), with every solver check met. The slim pins fail
-decision: The page and the README say so. No finer laminar mesh. The next step is a turbulence model (019), because the highest flow is past the point where the authors use one
+decision: The page and the README say so. No finer laminar mesh. The next step is a turbulence model and a flow that can change in time (019)
 ---
 
 Known since 2026-12-25 and written down in the old work plan, but never queued.

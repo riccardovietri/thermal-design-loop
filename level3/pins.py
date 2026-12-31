@@ -427,10 +427,11 @@ def plan_mesh_stats(params: dict, wall_mm: float, core_mm: float, full_pitch: bo
         gmsh.finalize()
 
 
-def write_mesh(path: Path, params: dict, factor: int, mode: str, full_pitch: bool = False) -> dict:
+def write_mesh(path: Path, params: dict, factor: float, mode: str, full_pitch: bool = False, z_factor: float | None = None) -> dict:
     """Plan mesh + extrusion, written as gmsh 2.2 (mm). mode 'conjugate': base + pins + fluid, cellZones fluid / solid;
     mode 'p0': the fluid layer only, one cell over a P0_SLAB_MM slab. Physical surface names end in 'Raw'; createPatch
-    turns them into the final patches."""
+    turns them into the final patches. z_factor: refine the layers along the height by this instead of by `factor`."""
+    z_factor = z_factor or factor
     import gmsh
     wall, core, ramp = plan_sizes(params, factor)
     h_mm, tb_mm = params["h_fin"], 2.0
@@ -442,7 +443,7 @@ def write_mesh(path: Path, params: dict, factor: int, mode: str, full_pitch: boo
         g = _plan_geometry(params, full_pitch, with_pins=(mode == "conjugate"))
         plan = [g["fluid"]] + g["pins"]
         if mode == "conjugate":
-            nb, nz = round(Z_CELLS["n_base"] * factor), round(Z_CELLS["n_fluid_z"] * factor)
+            nb, nz = round(Z_CELLS["n_base"] * z_factor), round(Z_CELLS["n_fluid_z"] * z_factor)
             hb = layer_heights(nb, GRADING["base_z"], symmetric=False)
             hz = layer_heights(nz, GRADING["fluid_z"], symmetric=True)
             ext_b = geo.extrude([(2, s) for s in plan], 0, 0, tb_mm, [1] * nb, hb, recombine=True)
@@ -505,7 +506,7 @@ def write_mesh(path: Path, params: dict, factor: int, mode: str, full_pitch: boo
             for t, tags, _ in zip(*gmsh.model.mesh.getElements(3, v)):
                 nm = gmsh.model.mesh.getElementProperties(t)[0]
                 types[nm] = types.get(nm, 0) + len(tags)
-        stats.update({"factor": factor, "wall_mm": wall, "core_mm": core, "mode": mode, "full_pitch": full_pitch,
+        stats.update({"factor": factor, "z_factor": z_factor, "wall_mm": wall, "core_mm": core, "mode": mode, "full_pitch": full_pitch,
                       "patches": sorted(groups), "element_counts": types,
                       "n_cells": sum(types.values())})
         if mode == "conjugate":
