@@ -6,7 +6,7 @@ import pytest
 from investigations import board, night
 
 HEAD = {"title": "T", "question": "Q?", "could_change": "C", "status": "queued", "rule": "R", "rule_set": "2026-12-30",
-        "runs": [{"cmd": "uv run python x.py", "cores": 4, "hours": 2}]}
+        "runs": [{"cmd": "uv run python x.py", "cores": 4, "hours": 2}], "plan": {k: "P" for k in ("decides", "hand", "flow", "mesh", "known")}}
 
 
 def item(**changes):
@@ -29,6 +29,7 @@ def test_board_is_up_to_date():
     ({"status": "waiting"}, "needs"), ({"status": "blocked"}, "needs"),
     ({"runs": [{"cmd": "x", "cores": 3, "hours": 1}]}, "cores"), ({"runs": [{"cmd": "x", "cores": 1, "hours": 0}]}, "hours"),
     ({"runs": [{"cmd": "x", "cores": 1, "hours": 8}]}, "night"), ({"runs": [{"cmd": "x", "cores": 1, "hours": 1}] * 2}, "twice"), ({"rule_set": None}, "rule_set"),
+    ({"plan": None}, "plan"), ({"plan": {"decides": "P", "hand": "P", "flow": "", "mesh": "P", "known": "P"}}, "flow"),
 ])
 def test_an_incomplete_entry_is_refused(changes, word):
     assert any(word in e for e in board.errors(item(**changes)))

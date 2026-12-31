@@ -13,6 +13,7 @@ BOARD = HERE / "README.md"
 STATUS = ("active", "queued", "waiting", "idea", "blocked", "answered")  # waiting: on Riccardo. blocked: on something nobody here controls
 RUNS_AT_NIGHT = ("active", "queued")
 NIGHT_HOURS = 8
+PLAN = ("decides", "hand", "flow", "mesh", "known")  # what has to be thought through before a run is queued, docs/CFD.md
 
 INTRO = """# Investigations
 
@@ -42,6 +43,7 @@ def errors(item: dict) -> list[str]:
         out.append(f"status must be one of {', '.join(STATUS)}")
     if status in RUNS_AT_NIGHT:
         need += ["rule", "rule_set", "runs"]
+        out += [f"plan has no {k} (docs/CFD.md, before a run)" for k in PLAN if not (item.get("plan") or {}).get(k)]
     if status in ("waiting", "blocked"):
         need.append("needs")
     if status == "answered":

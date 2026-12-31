@@ -15,6 +15,7 @@ Nobody else can settle these.
 | [009. Should the old selection rule still be fixed?](009-old-selection-rule.md) | Close issue 22 or ask for a fix. Closing is recommended, because new work picks the lowest resistance inside the pressure limit |
 | [015. Should thermal-mcp-server keep its invented package resistance?](015-package-resistance-defaults.md) | A choice. Recommended is to use the estimate from the chip area as a band and drop the invented value. Not urgent, because the docs call it a placeholder |
 | [017. Does the model get the pressure drop of the measured plates right?](017-pressure-drop-of-the-measured-plates.md) | The measured data from the authors of Pinkus et al. (2026), who offer it on request. |
+| [024. Which mesh gives the pins an answer that stops moving?](024-a-pin-mesh-that-converges.md) | Riccardo's go-ahead for step 1, about 1 hour on 4 cores |
 
 ## Not started
 
@@ -28,10 +29,13 @@ An idea has no pass rule or script yet. A blocked one needs something we do not 
 | [014. How far off are the results in thermal-mcp-server because coolant properties stay at 25 °C?](014-coolant-properties-with-temperature.md) | Every number the package prints for a warm loop | idea | A published property source that was read, and a go-ahead. This piece (P3 in its docs/work-plan.md) was put off until after the demo |
 | [016. Can thermal-mcp-server size a rack, and not only add up its plates?](016-rack-pressure-and-pumping.md) | Whether a rack result may be called feasible | idea | The answer to 006 for the plate end, component data that was read, and approval for Milestone 2 |
 | [018. Do cutting tolerances or a few blocked channels change the pick?](018-tolerances-and-blocked-channels.md) | The tolerance to ask a shop for, and whether wider gaps are the safer pick | idea | Typical tolerances for skived or cut fins from a source that was read, and a rule. Minutes of computing with the models in the repo |
-| [019. Is one pin and no turbulence model enough at high flow?](019-turbulence-and-wake-length-in-pins.md) | Whether the results of 001, 002 and 013 can be trusted at the highest flow | idea | The runs on the branches feat/pins-turbulence and feat/slim-pins-unsteady. Each has its rule, written before its first solve |
+| [019. Is one pin and no turbulence model enough at high flow?](019-turbulence-and-wake-length-in-pins.md) | Whether the results of 001, 002 and 013 can be trusted at the highest flow | idea | The mesh of 024 first, then 021, 022 and 023, which test one cause each |
 | [020. Does the pin model hold on a test that needs no interface value?](020-short-square-pins.md) | Whether the pin misses come from the model or from the inputs of one test | idea | A rule, the points read off figures 3.1 and 3.2 of the thesis, and a timing run in 3D |
 | [008. Is the heat spreading under a small chip right?](008-heat-spreading-from-a-small-chip.md) | The hot-spot numbers, which are marked as indicative | blocked | A measured plate with a heater smaller than its fins and every dimension given |
 | [013. Do the wide copper pins with 1.0 mm slots agree in 3D?](013-wide-copper-pins-with-wide-slots.md) | Whether 3D holds for the worst plate of the nine | blocked | The answer to 019. The Reynolds number is about 1,400 and these runs have no turbulence model, so 45 more hours would likely repeat the problem of 001 |
+| [021. Do the slim copper pins agree when a whole row is solved from inlet to outlet?](021-slim-pins-as-a-whole-row.md) | Whether pins can be sized with this model, and how 001, 002 and 013 should be solved | blocked | The mesh of 024. The branch feat/slim-pins-unsteady holds the scripts and results |
+| [022. Does the wake behind the slim pins move, and is that the miss?](022-wake-behind-the-slim-pins.md) | Why the slim pins fail at the highest flow, and how every pin plate has to be solved from now on | blocked | The mesh of 024. The branch feat/slim-pins-unsteady holds the scripts and results |
+| [023. Which one makes the pins miss, turbulence, the entrance, water that changes with temperature or a moving wake?](023-what-makes-the-pins-miss.md) | Which model every pin plate is solved with, and whether 013 is worth running at all | blocked | The mesh of 024. The branch feat/slim-pins-unsteady holds the scripts and results |
 
 ## Answered
 
