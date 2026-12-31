@@ -16,6 +16,12 @@ plan:
   flow: Reynolds number 211 and 750. Steady laminar on purpose, to test the mesh and nothing else. The flow between the pins settles to 0.02% on the half-size mesh (021)
   mesh: Today the first cell is 16 µm at the pins and 76 µm at the floor on the full mesh, y+ about 0.8 and 4. The new one starts below 20 µm at every wall on the coarsest size
   known: Laminar duct flow and the straight fins are reproduced. Not yet done is a case with published numbers for a turbulent channel, needed before SST results count, and pins without an interface (020)
+runs:
+  - cmd: uv run python validation/level3_pin_aligned.py --run laminar sst --size 1 1.4 2
+    branch: feat/pin-mesh-sst
+    cores: 4
+    hours: 7
+    restarts: true
 ---
 
 | Step | Solves | Time on 4 cores |

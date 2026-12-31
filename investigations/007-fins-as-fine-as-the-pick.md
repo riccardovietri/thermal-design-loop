@@ -2,12 +2,15 @@
 title: Does the model hold for fins as fine as the ones we picked?
 question: The pick has 0.21 mm gaps. The measured plates have 0.5 mm or more. Does the model match a test of channels that fine?
 could_change: How much to trust the pick itself
-status: active
+status: answered
 rule_set: 2026-12-31
 rule: >-
   Average Nusselt number of the 0.194 mm channels, laminar points up to a Reynolds number of 1,500 (hydraulic diameter). Our prediction is the laminar one used for the pick with the correction for developing
   flow, water at the mean temperature, nothing fitted, saved before the measured points are opened. Pass if the mean absolute error is at most 10% and no point is off by more than 17%, the largest
   uncertainty the paper states. The two readings of the figure have to agree within 5%. The other four channel widths are reported and do not decide.
+answered: 2026-12-31
+answer: Not within 10%. Our prediction of the heat transfer is 16% too low on average, so the real channels cooled better than we said
+decision: The pick stays. Its fin resistance is likely on the safe side, and the quick formula for developing flow is checked against a 3D solve before it is used for another choice
 issue: 11
 ---
 

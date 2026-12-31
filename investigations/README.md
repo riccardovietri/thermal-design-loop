@@ -15,7 +15,14 @@ Nobody else can settle these.
 | [009. Should the old selection rule still be fixed?](009-old-selection-rule.md) | Close issue 22 or ask for a fix. Closing is recommended, because new work picks the lowest resistance inside the pressure limit |
 | [015. Should thermal-mcp-server keep its invented package resistance?](015-package-resistance-defaults.md) | A choice. Recommended is to use the estimate from the chip area as a band and drop the invented value. Not urgent, because the docs call it a placeholder |
 | [017. Does the model get the pressure drop of the measured plates right?](017-pressure-drop-of-the-measured-plates.md) | The measured data from the authors of Pinkus et al. (2026), who offer it on request. |
-| [024. Which mesh gives the pins an answer that stops moving?](024-a-pin-mesh-that-converges.md) | Riccardo's go-ahead for step 1, about 1 hour on 4 cores |
+
+## Running or queued
+
+Worked on at night, one at a time.
+
+| Question | What it could change | Status | Solving left |
+|---|---|---|---|
+| [024. Which mesh gives the pins an answer that stops moving?](024-a-pin-mesh-that-converges.md) | Every 3D pin number in this project, and whether 021, 022 and 023 can tell their causes apart | active | 7 h |
 
 ## Not started
 
@@ -25,7 +32,6 @@ An idea has no pass rule or script yet. A blocked one needs something we do not 
 |---|---|---|---|
 | [005. Why does the split-flow plate miss its measurement?](005-split-flow-plate.md) | Whether split flow can be compared with side-to-side flow at all | idea | A model with developing flow for this plate, and a rule before it is solved |
 | [006. How much pressure do the ports and manifolds take?](006-port-and-manifold-pressure.md) | The pressure limit of the fins, and with it their size | idea | Sources that were read, then a hand calculation. No solving. The model belongs in thermal-mcp-server, its issue 35 |
-| [007. Does the model hold for fins as fine as the ones we picked?](007-fins-as-fine-as-the-pick.md) | How much to trust the pick itself | idea | The points read off figure 7 of Lee et al. (2005) by two people or agents apart from each other, who do not see our prediction |
 | [014. How far off are the results in thermal-mcp-server because coolant properties stay at 25 °C?](014-coolant-properties-with-temperature.md) | Every number the package prints for a warm loop | idea | A published property source that was read, and a go-ahead. This piece (P3 in its docs/work-plan.md) was put off until after the demo |
 | [016. Can thermal-mcp-server size a rack, and not only add up its plates?](016-rack-pressure-and-pumping.md) | Whether a rack result may be called feasible | idea | The answer to 006 for the plate end, component data that was read, and approval for Milestone 2 |
 | [018. Do cutting tolerances or a few blocked channels change the pick?](018-tolerances-and-blocked-channels.md) | The tolerance to ask a shop for, and whether wider gaps are the safer pick | idea | Typical tolerances for skived or cut fins from a source that was read, and a rule. Minutes of computing with the models in the repo |
@@ -47,6 +53,7 @@ The decision is what the project did about the answer.
 | [002. Do the wide copper-tungsten pins with 0.5 mm slots agree in 3D as well?](002-wide-copper-tungsten-pins-in-3d.md) | No verdict. The full mesh reads 9.41 against 9.00 K/kW at the highest flow, but it is 6.9% away from the half-size one, with a limit of 3% | Stop here. The Reynolds number is about 2,300, where the authors use a turbulence model and we have none. 019 looks at that. A finer laminar mesh would cost about 100 hours for this plate | 2026-12-31 |
 | [003. Do the slim copper pins still pass on a finer mesh?](003-slim-pins-on-a-finer-mesh.md) | No. 8.45 against 7.60 K/kW (+11.2%), with every solver check met. The slim pins fail | The page and the README say so. No finer laminar mesh. The next step is a turbulence model and a flow that can change in time (019) | 2026-12-31 |
 | [004. How much do the verdicts lean on the interface value?](004-interface-value.md) | Four flip. Straight copper fins fail at 0.6. The slim pins in 3D fail at 1.2 and would pass up to 1.11. Slim copper-tungsten pins pass near 1.65. Split flow passes with 10% less interface | The verdicts stay at the stated value. ASSUMPTIONS C3 lists the ranges, and the page does not lean on them | 2026-12-30 |
+| [007. Does the model hold for fins as fine as the ones we picked?](007-fins-as-fine-as-the-pick.md) | Not within 10%. Our prediction of the heat transfer is 16% too low on average, so the real channels cooled better than we said | The pick stays. Its fin resistance is likely on the safe side, and the quick formula for developing flow is checked against a 3D solve before it is used for another choice | 2026-12-31 |
 | [010. How far is the model from plates that other people measured?](010-nine-measured-plates.md) | Both straight-fin plates pass, within 8%. In 2D all six pin plates and the split-flow plate fail | The pick stays with straight fins | 2026-12-25 |
 | [011. Do the slim copper pins agree in 3D?](011-slim-copper-pins-in-3d.md) | No. -7.0, +3.2 and +11.2% at three flows. It passed narrowly with +8.8% until the finer mesh of 003 | Pins stay out of the pick. On the 1 kW plate they tie with the best straight fins at the same pressure drop | 2026-12-31 |
 | [012. Do round pins beat straight fins at the same pressure drop?](012-round-pins-against-straight-fins.md) | No. In 3D the three pin designs are 4.3, 8.8 and 1.0% worse than straight fins chosen for the same pressure drop | Straight fins | 2026-12-24 |
