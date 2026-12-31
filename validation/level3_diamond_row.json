@@ -238,5 +238,78 @@
    "upstream_mm": 5.0,
    "downstream_mm": 10.0
   }
+ },
+ "laminar_mesh0.5_q3.847": {
+  "r_th_k_per_w": 0.007002680934699129,
+  "r_along_k_per_w": {
+   "0.1": 0.005636038846585905,
+   "0.25": 0.006053047162823646,
+   "0.5": 0.007002680934699129,
+   "0.75": 0.007985508240950082,
+   "0.9": 0.008818488125009764
+  },
+  "dp_pa": 2093.0395234000025,
+  "n_cells": 346918,
+  "iterations": 5000,
+  "residuals": {
+   "Ux_fluid": 0.00128306928332,
+   "Uy_fluid": 0.00143733030904,
+   "Uz_fluid": 0.0273686191081,
+   "h_fluid": 0.000881845243332,
+   "p_rgh_fluid": 0.00731836400177,
+   "h_solid": 5.92816621605e-06
+  },
+  "flat_last_10pct": {
+   "r_th": 1.1825820001032383e-05,
+   "dp": 0.0023007897587039583
+  },
+  "energy_balance_error": 5.6368122776317975e-05,
+  "re_d_max": 750.0795689248563,
+  "mesh_quality": {
+   "fluid": {
+    "cells": 177840.0,
+    "max_non_orthogonality": 34.8173365278,
+    "max_skewness": 1.05492997681,
+    "max_aspect_ratio": 47.657445719,
+    "mesh_ok": true
+   },
+   "solid": {
+    "cells": 169078.0,
+    "max_non_orthogonality": 66.0763350656,
+    "max_skewness": 1.0888999411,
+    "max_aspect_ratio": 421.86037216,
+    "mesh_ok": true
+   }
+  },
+  "seconds": 663,
+  "solved_with": {
+   "pins_mm": {
+    "x": 1.0,
+    "y": 4.0,
+    "gap": 0.5,
+    "h_fin": 4.0
+   },
+   "side_m": 0.075,
+   "base_m": 0.002,
+   "copper_w_mk": 380.0,
+   "heat_w": 1000.0,
+   "inlet_c": 26.0,
+   "flow_lpm": 3.847,
+   "water": {
+    "rho": 996.3,
+    "cp": 4180.0,
+    "mu": 0.0008347,
+    "k": 0.6112
+   },
+   "mesh": 0.5,
+   "iterations": [
+    4000,
+    1000
+   ],
+   "turbulence": null,
+   "intensity": null,
+   "upstream_mm": 5.0,
+   "downstream_mm": 10.0
+  }
  }
 }
