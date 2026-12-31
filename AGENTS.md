@@ -24,7 +24,7 @@ One file per question in `investigations/`, YAML at the top, dated notes below. 
 **Night runs.** `uv run python -m investigations.night` works down the queue from 23:00 to 07:00 on Riccardo's Mac, when it is plugged in. At the start of a session there, read
 `~/.thermal-night/latest.md`, copy the results and a note into the investigation, commit from the checkout in `~/.thermal-night/work/`, and set `done` on the run. The runner
 never commits, pushes or judges: "finished" means that the command ended without an error, not that the solve settled. It has one four-core place and two single-core ones, because more at
-once was measured to gain nothing. Before solving by hand, check that it is not at work. It waits while someone else's solve runs.
+once was measured to gain nothing. Before solving by hand, check that it is not at work. It leaves other people's solves alone and starts only what fits beside them.
 
 ## Commands
 - `uv sync` then `uv run pytest` (must pass before any commit).

@@ -28,7 +28,7 @@ def test_board_is_up_to_date():
     ({"status": "answered"}, "answer"), ({"status": "answered", "answer": "A", "answered": "2026-12-30"}, "decision"),
     ({"status": "waiting"}, "needs"), ({"status": "blocked"}, "needs"),
     ({"runs": [{"cmd": "x", "cores": 3, "hours": 1}]}, "cores"), ({"runs": [{"cmd": "x", "cores": 1, "hours": 0}]}, "hours"),
-    ({"runs": [{"cmd": "x", "cores": 1, "hours": 9}]}, "night"), ({"rule_set": None}, "rule_set"),
+    ({"runs": [{"cmd": "x", "cores": 1, "hours": 8}]}, "night"), ({"runs": [{"cmd": "x", "cores": 1, "hours": 1}] * 2}, "twice"), ({"rule_set": None}, "rule_set"),
 ])
 def test_an_incomplete_entry_is_refused(changes, word):
     assert any(word in e for e in board.errors(item(**changes)))
@@ -92,3 +92,144 @@ def test_report_says_what_ran_and_what_waits(tmp_path):
     events = [{"id": "001", "title": "T", "cmd": "a", "status": "ok", "hours": 1.25, "log": str(log)}]
     text = night.report("2026-12-30", events, [item(id="002", title="Pick a rule", status="waiting", needs="Choose A or B")], "7 AM")
     assert "plate: pass" in text and "Choose A or B" in text and "1.2 h" in text and text.count("noise") < 10
+
+
+def test_a_fix_gives_a_finished_or_failed_run_another_try():
+    q = [{**r, "commit": "new"} for r in queue({"cmd": "a", "cores": 1, "hours": 1}, {"cmd": "b", "cores": 1, "hours": 1})]
+    state = {q[0]["key"]: {"status": "ok", "commit": "old"}, q[1]["key"]: {"status": "failed", "fails": 2, "commit": "old"}}
+    assert names(night.pick(q, state, [], 8)) == ["a", "b"]
+    for past in state.values():
+        past["commit"] = "new"
+    assert night.pick(q, state, [], 8) == []
+
+
+def test_the_same_run_never_starts_twice():
+    q = queue({"cmd": "a", "cores": 1, "hours": 1}, {"cmd": "a", "cores": 1, "hours": 1})
+    assert len(q) == 1 and names(night.pick(q * 2, {}, [], 8)) == ["a"]
+
+
+def test_a_broken_state_file_falls_back_to_the_one_before(tmp_path):
+    path = tmp_path / "state.json"
+    assert night.load_state(path) == {}
+    night.save_state(path, {"a": 1})
+    night.save_state(path, {"a": 2})
+    assert night.load_state(path) == {"a": 2}
+    path.write_text('{"a": ')
+    assert night.load_state(path) == {"a": 1} and list(tmp_path.glob("*.broken.*"))
+
+
+@pytest.fixture
+def mac(tmp_path, monkeypatch):
+    """The runner in an empty folder, with Docker and git played by hand. `world` holds our containers and what the clock says."""
+    world = {"ours": [], "others": [], "plugged": True, "runs": [], "branches": {}}
+    (tmp_path / "logs").mkdir()
+    monkeypatch.setattr(night, "HOME", tmp_path)
+    monkeypatch.setattr(night, "SHUTDOWN_S", 6)
+    monkeypatch.setattr(night, "stop", night.threading.Event())
+    monkeypatch.setattr(night, "plugged_in", lambda: world["plugged"])
+    monkeypatch.setattr(night, "docker_ready", lambda: True)
+    monkeypatch.setattr(night, "shim", lambda: tmp_path)
+    monkeypatch.setattr(night, "ours", lambda: world["ours"])
+    monkeypatch.setattr(night, "others", lambda: world["others"])
+    monkeypatch.setattr(night, "checkout", lambda b: (tmp_path, "abc"))
+    monkeypatch.setattr(night.board, "load", lambda: [item(runs=world["runs"])])
+    monkeypatch.setattr(night.shutil, "disk_usage", lambda p: type("D", (), {"free": 1e12}))
+    monkeypatch.setattr(night.subprocess, "Popen", _popen(night.subprocess.Popen))
+    return world
+
+
+def _popen(real):
+    return lambda cmd, **kw: real(["sleep", "60"] if cmd[0] == "caffeinate" else cmd, **kw)
+
+
+def states():
+    return {s["cmd"]: s["status"] for s in night.load_state(night.HOME / "state.json").values()}
+
+
+def test_the_end_of_the_night_stops_children_too(mac):
+    mac["runs"] = [{"cmd": "sleep 61.25 & wait", "cores": 4, "hours": 9, "restarts": True}, {"cmd": "echo hi", "cores": 1, "hours": 0.0002}]
+    night.work(datetime.now() + timedelta(seconds=3))
+    assert states() == {"sleep 61.25 & wait": "stopped", "echo hi": "ok"}
+    assert night.subprocess.run(["pgrep", "-f", "sleep 61.25"], capture_output=True).returncode == 1
+    assert "Ended: 7 AM" in (night.HOME / "latest.md").read_text()
+
+
+def test_nothing_starts_after_seven_or_on_battery(mac, monkeypatch):
+    mac["runs"] = [{"cmd": "echo hi", "cores": 1, "hours": 0.1}]
+    monkeypatch.setattr(night, "checkout", lambda b: (night.time.sleep(1.2), (night.HOME, "abc"))[1])  # slow git across the hour
+    night.work(datetime.now() + timedelta(seconds=1))
+    mac["plugged"] = False
+    night.work(datetime.now() + timedelta(hours=1))
+    assert states() == {}
+
+
+def test_a_solve_by_hand_takes_a_place(mac):
+    mac["runs"] = [{"cmd": "echo big", "cores": 4, "hours": 0.0002}, {"cmd": "echo small", "cores": 1, "hours": 0.0002}]
+    mac["others"] = [{"key": "x", "cores": 4}]
+    night.work(datetime.now() + timedelta(seconds=4))
+    assert states() == {"echo small": "ok"}
+
+
+def test_told_to_stop_ends_at_once(mac):
+    mac["runs"] = [{"cmd": "sleep 61.5", "cores": 4, "hours": 9, "restarts": True}]
+    night.threading.Timer(1.5, night.stop.set).start()
+    t0 = night.time.monotonic()
+    night.work(datetime.now() + timedelta(hours=1))
+    assert night.time.monotonic() - t0 < 8 and states() == {"sleep 61.5": "stopped"}
+
+
+def test_a_container_that_will_not_stop_blocks_the_next_start(mac, monkeypatch):
+    mac["runs"], mac["ours"] = [{"cmd": "echo hi", "cores": 1, "hours": 0.1}], ["f" * 64]
+    monkeypatch.setattr(night, "_out", lambda *a, **k: "")  # docker stop answers, the container stays
+    night.work(datetime.now() + timedelta(hours=1))
+    assert states() == {} and "still there" in (night.HOME / "latest.md").read_text()
+
+
+def test_a_silent_docker_is_not_an_empty_one(monkeypatch):
+    monkeypatch.setattr(night.subprocess, "run", lambda *a, **k: (_ for _ in ()).throw(night.subprocess.TimeoutExpired("docker", 20)))
+    with pytest.raises(night.Unsure):
+        night.ours()
+
+
+def test_a_branch_that_cannot_be_updated_waits_for_a_person(mac, monkeypatch):
+    mac["runs"] = [{"cmd": "echo old", "cores": 1, "hours": 0.1, "branch": "feat/gone"}, {"cmd": "echo hi", "cores": 1, "hours": 0.0002}]
+
+    def checkout(branch):
+        if branch != "main":
+            raise night.Unsure("feat/gone could not be updated")
+        return night.HOME, "abc"
+    monkeypatch.setattr(night, "checkout", checkout)
+    night.work(datetime.now() + timedelta(seconds=4))
+    assert states() == {"echo hi": "ok"} and "feat/gone could not be updated" in (night.HOME / "latest.md").read_text()
+
+
+def test_clones_follow_their_branch_and_keep_results(tmp_path, monkeypatch):
+    def git(path, *args):
+        return night.subprocess.run(["git", "-C", str(path), "-c", "user.name=t", "-c", "user.email=t@t", *args], check=True, capture_output=True, text=True).stdout.strip()
+
+    def commit(text):
+        (origin / "results.json").write_text(text)
+        git(origin, "add", "-A")
+        git(origin, "commit", "-qm", text)
+        return git(origin, "rev-parse", "HEAD")
+    origin = tmp_path / "origin"
+    origin.mkdir()
+    git(origin, "init", "-qb", "main")
+    commit("0")
+    git(origin, "checkout", "-qb", "feat/a")
+    monkeypatch.setattr(night, "HOME", tmp_path / "home")
+    monkeypatch.setattr(night, "REPO", str(origin))
+    path, first = night.checkout("feat/a")
+    second = commit("1")
+    assert night.checkout("feat/a") == (path, second) and first != second
+    (path / "results.json").write_text("solved tonight")
+    commit("2")
+    with pytest.raises(night.Unsure, match="in the way"):
+        night.checkout("feat/a")
+    assert (path / "results.json").read_text() == "solved tonight"
+    git(origin, "checkout", "-q", "main")
+    git(origin, "branch", "-qD", "feat/a")
+    with pytest.raises(night.Unsure, match="gone"):
+        night.checkout("feat/a")
+    origin.rename(tmp_path / "offline")
+    assert night.checkout("feat/a") == (path, second)

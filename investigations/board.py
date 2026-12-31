@@ -54,8 +54,11 @@ def errors(item: dict) -> list[str]:
             out.append("cores must be 1 or 4: the night runner has one four-core place and two single-core ones")
         if not (run.get("hours") or 0) > 0:
             out.append("hours must be an estimate above 0")
-        elif run["hours"] > NIGHT_HOURS and not run.get("restarts"):
-            out.append("a run longer than a night must be able to restart (restarts: true)")
+        elif run["hours"] > NIGHT_HOURS - 1 and not run.get("restarts"):
+            out.append("a run that needs the whole night must be able to restart (restarts: true)")
+    cmds = [(r.get("branch"), r.get("cmd")) for r in item.get("runs") or []]
+    if len(set(cmds)) < len(cmds):
+        out.append("the same run is listed twice")
     return [f"{item['file']}: {e}" for e in out]
 
 

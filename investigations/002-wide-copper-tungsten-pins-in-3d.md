@@ -8,4 +8,5 @@ issue: 46
 ---
 
 ## Notes
-- 2026-12-30: The lowest flow of both plates is being solved in steady mode. The higher flows will need time-varying runs, like the copper ones.
+- 2026-12-30: Lowest flow, full mesh, steady and settled: 16.53 against 17.56 K/kW measured with 0.5 mm slots (-5.9%), 22.79 against 21.68 with 1.0 mm slots (+5.1%). Both
+  within 10%. No verdict yet: the highest flow decides, and it needs time-varying runs like the copper ones.
