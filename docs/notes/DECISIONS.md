@@ -113,3 +113,6 @@ Format: date — decision — why — alternatives rejected.
 - 2026-12-30 — **One register of open questions, `investigations/`, for both repositories, and solves at night from its queue** (Riccardo). Why: open questions were spread over four notes files and the issues, and
   one that could undo a published pass (003) had never been queued. Replaces `PLAN.md`, `work-plan.md` and `PROGRESS.md`, now in `docs/notes/history/`. Rejected: GitHub issues, because a script cannot
   queue from them and answers get lost in comments, and Notion, because it would drift from the code.
+- 2026-12-31 — **CFD practice in `docs/CFD.md`, a check card in `level3/card.py`, and no run is queued without a plan** (Riccardo). Why: the pins ran without a turbulence model far above a Reynolds number of 200, and
+  a limit of 3% between two meshes hid an answer that moves by 2.5% at every refinement. All pin runs wait for a mesh with an error band (024). Rejected: running narrower slots, because the
+  straight plate loses the same extra pressure (017).

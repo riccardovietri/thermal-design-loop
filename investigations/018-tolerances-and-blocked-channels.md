@@ -7,3 +7,5 @@ needs: Typical tolerances for skived or cut fins from a source that was read, an
 ---
 
 Uneven flow between channels belongs here too. Both reviews of 2026-12-30 ranked this or uneven flow among the most useful next steps.
+
+- 2026-12-31: Narrower slots were considered as the reason for the pin miss and not run. The pressure drop leaves room for about 0.01 mm (017).
