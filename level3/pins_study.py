@@ -130,12 +130,11 @@ def _cell(s: dict) -> lp.PinCell:
     return lp.pin_cell(s["params_mm"], req, fluid, full_pitch=s["full_pitch"])
 
 
-def residual_histories(case: Path) -> dict:
+def residual_histories(case: Path, regions=("fluid", "solid")) -> dict:
+    """Every region that was solved has to be there: a missing file would leave its residuals out of the check."""
     out = {}
-    for region in ("fluid", "solid"):
+    for region in regions:
         f = case / f"postProcessing/{region}/residuals{region.capitalize()}/0/solverInfo.dat"
-        if not f.exists():
-            continue
         lines = f.read_text().splitlines()
         head = lines[1].lstrip("#").split()
         rows = [ln.split() for ln in lines[2:] if ln.strip()]
@@ -171,7 +170,7 @@ def analyse(case: Path) -> dict:
     s = json.loads((case / "setup.json").read_text())
     kind, cell = s["kind"], _cell(s)
     h = histories(case, cell, kind)
-    res_h = residual_histories(case)
+    res_h = residual_histories(case, s["case"]["regions"])
     # cross-stream velocity in the P0 slab is identically zero: its normalised residual is round-off, not used
     used = [k for k in res_h if not (kind == "p0" and k.startswith("Uz"))]
     final_res = {k: res_h[k][-1] for k in res_h}

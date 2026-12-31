@@ -91,7 +91,7 @@ def judge(saved: dict) -> dict:
 
 
 def finer(solve: bool) -> int:
-    """Within 3% of the full mesh and within 10% of the measurement, with the usual gates, and the first verdict stands."""
+    """Within 3% of the full mesh, interface left out, and within 10% of the measurement, with the usual gates, and the first verdict stands."""
     flow = max(MEASURED)
     inputs = {**solved_with(flow, 1), "mesh": FINER, "iterations": list(FINER_ITER)}
     base = json.loads(OUT.read_text())
@@ -118,7 +118,7 @@ def finer(solve: bool) -> int:
 
 def judge_finer(row: dict, full: float, measured: float) -> dict:
     r = row["r_th_k_per_w"] + INTERFACE
-    g, error = {**gates([row]), "mesh": abs(full / r - 1)}, r / (1e-3 * measured) - 1
+    g, error = {**gates([row]), "mesh": abs((full - INTERFACE) / row["r_th_k_per_w"] - 1)}, r / (1e-3 * measured) - 1
     ok = settled(g) and math.isfinite(r)
     return {"r_k_per_w": r, "error": error, "gates": g, "verdict": ("pass" if abs(error) <= LIMITS["error"] else "fail") if ok else "no verdict"}
 
