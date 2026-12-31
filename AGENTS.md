@@ -3,14 +3,28 @@
 Instructions for any coding agent (or person) picking this project up cold.
 
 ## Read in this order
-0. `docs/notes/work-plan.md` — order and scope of open work for this repository and thermal-mcp-server.
-1. `docs/notes/PROGRESS.md` — "Resume here" says what to do next. Update it at the end of every working session.
-2. `docs/notes/SPEC.md` — frozen scope. Do not change it without Riccardo's OK; propose scope changes in one line with the reason.
-3. `docs/notes/PLAN.md` — milestones and acceptance checks.
-4. `docs/ASSUMPTIONS.md` — every external number and modelling choice, with its basis. Add a row before relying on a new one.
-5. `docs/notes/DECISIONS.md` — one line per decision: date, decision, why, alternatives rejected.
-6. `docs/literature.md` — literature survey with confidence flags; snippet-level numbers are unverified.
-7. `docs/notes/build-log.md` — what was tried and what the numbers were; raw material for the write-up.
+1. `investigations/README.md`: every open question, what it could change, its status, and what was answered. Start here to see what to do next.
+2. `docs/notes/SPEC.md`: frozen scope. Do not change it without Riccardo's OK; propose scope changes in one line with the reason.
+3. `docs/ASSUMPTIONS.md`: every external number and modelling choice, with its basis. Add a row before relying on a new one.
+4. `docs/notes/DECISIONS.md`: choices about the model, the tools and the text that did not come out of an investigation.
+5. `docs/literature.md`: literature survey with confidence flags; snippet-level numbers are unverified.
+6. `docs/notes/build-log.md`: what was tried and what the numbers were; raw material for the write-up.
+
+`docs/notes/history/` holds the plans and progress notes that `investigations/` replaced on 2026-12-30. Do not add to them.
+
+## Investigations
+One file per question in `investigations/`, YAML at the top, dated notes below. `uv run python -m investigations.board` checks them and rewrites the board.
+- **This is the only list,** for thermal-mcp-server too. GitHub issues are for bugs and code tasks. An investigation can name its issue, but the state is in the file.
+- **The rule comes first.** `rule` is committed before the first solve and does not move afterwards. A miss is an answer. If the plan has to change, say so in a dated note.
+- **Every session that learns something adds a dated note** to the file, with the number, what it was compared with, and whether the solve settled.
+- **To close one,** fill in `answer`, `decision` and `answered`. The decision is what the project did about it, "nothing" included.
+- **A new question** starts as `idea`. It becomes `queued` when it has a rule, a command and an estimate in hours from a timing run, not a guess.
+- **Unpublished findings stay out.** This repository is public.
+
+**Night runs.** `uv run python -m investigations.night` works down the queue from 23:00 to 07:00 on Riccardo's Mac, when it is plugged in. At the start of a session there, read
+`~/.thermal-night/latest.md`, copy the results and a note into the investigation, commit from the checkout in `~/.thermal-night/work/`, and set `done` on the run. The runner
+never commits, pushes or judges: "finished" means that the command ended without an error, not that the solve settled. It has one four-core place and two single-core ones, because more at
+once was measured to gain nothing. Before solving by hand, check that it is not at work. It leaves other people's solves alone and starts only what fits beside them.
 
 ## Commands
 - `uv sync` then `uv run pytest` (must pass before any commit).
@@ -81,7 +95,9 @@ runs on this machine and repeats the committed 3D numbers.
 - Do not weaken a test or a confidence-check limit to make a run pass.
 - Every CFD number must trace to `runs/<study>/<design_id>/`.
 - Work on a branch; merge to `main` by pull request once tests pass. Conventional commit prefixes (`feat:`, `fix:`, `docs:`, `test:`, `examples:`).
-- Do not write outside this repository: no edits to other repositories, no writes to external services or note systems.
+- Do not write outside this repository: no edits to other repositories, no writes to external services or note systems. The one exception is `~/.thermal-night`, where the night runs live.
+- One issue or investigation, one branch, one pull request, from an up-to-date `main`. Merging is Riccardo's.
+- Physics-judgment calls go to Riccardo: thermal boundary conditions, the reference result, any change to requirements, and anything that would change the recommended design.
 - `docs/prototypes/` is exploratory code: not covered by tests, not part of the pipeline.
 - Test first for pure functions, physics formulas and selection logic: write the failing test from a hand calculation or a
   published value before the implementation. Field solves are validated against known solutions instead.
@@ -90,6 +106,14 @@ runs on this machine and repeats the committed 3D numbers.
   real, and stop after one round unless something major turns up.
 - Text that quotes results (README.md, docs/notes/first-study.md, docs/index.html) must pass `tests/test_docs_consistency.py`; add a check there when
   a new number is quoted.
+
+## What each claim needs
+| Claim | Evidence it needs |
+|---|---|
+| Verified | The code solves its equations: known solutions, hand calculations, mesh refinement, energy balance |
+| Agrees with another model | Two models with the same assumptions, difference stated |
+| Compared with a measurement | Published test, every input marked as read, digitised or assumed, error stated |
+| Validated | The above with complete geometry, an acceptance error fixed before the run, measurement uncertainty included, and the range stated. Nothing here is there yet: do not use the word |
 
 ## Review guidelines
 CI already covers tests, so spend the review on what it cannot see. Treat these as P1:

@@ -45,7 +45,7 @@ The rule is the lowest Level 1 CFD R_th with ΔP no higher than the pin design's
 | | production | 8,640 | 13.314 | 1979.9 | 1.9e-11 | -1.9e-10% |
 | | fine | 69,120 | 13.299 | 1988.0 | 5.9e-11 | -5.1e-10% |
 
-| Straight design | Gate (docs/notes/work-plan.md, issue #10) | Value | Limit | Result |
+| Straight design | Gate (docs/notes/history/work-plan.md, issue #10) | Value | Limit | Result |
 |---|---|---|---|---|
 | `w0394_t0385_h3850_q150` | G1 R_th vs Level 1 | +0.17% | ±2% | pass |
 | `w0394_t0385_h3850_q150` | G1 ΔP vs Level 1 | -0.55% | ±2% | pass |
