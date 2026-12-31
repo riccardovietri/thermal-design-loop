@@ -27,6 +27,8 @@ DATA = json.loads(Path(__file__).with_name("measured_plates_data.json").read_tex
 # L/min: the lowest one above 0.95, one near the middle, the highest
 FLOWS = {"wide pins, copper": (1.105, 2.401, 3.769), "wide pins, wide slots, copper": (0.962, 2.434, 3.802),
          "wide pins, copper-tungsten": (1.098, 2.344, 3.674), "wide pins, wide slots, copper-tungsten": (0.966, 2.433, 3.799)}
+# Missed the residual gate at the usual count (1.1e-8 against 1e-8), so it gets more iterations. The gate stays.
+LONGER = {("wide pins, copper", 1.105, 1): (2500, 2500)}
 PLATES = {p["id"]: p for p in DATA["plates"] if p["id"] in FLOWS}
 
 
@@ -46,11 +48,15 @@ def cell(plate: str, flow_lpm: float) -> lp.PinCell:
     return lp.pin_cell(pins(plate), req, water(flow_lpm), flow_lpm)
 
 
+def iterations(plate: str, flow_lpm: float, mesh: float) -> tuple[int, int]:
+    return LONGER.get((plate, flow_lpm, mesh), N_ITER[mesh])
+
+
 def solved_with(plate: str, flow_lpm: float, mesh: float) -> dict:
     """What one saved solve depends on. Water is rounded so that a new version of its property tables does not count as a change."""
     f = water(flow_lpm)
     return {"pins_mm": pins(plate), "side_m": SIDE_M, "base_m": BASE_M, "metal_w_mk": PLATES[plate]["k_w_mk"], "heat_w": HEAT_W, "inlet_c": INLET_C,
-            "flow_lpm": flow_lpm, "water": {k: float(f"{getattr(f, k):.4g}") for k in ("rho", "cp", "mu", "k")}, "mesh": mesh, "iterations": list(N_ITER[mesh])}
+            "flow_lpm": flow_lpm, "water": {k: float(f"{getattr(f, k):.4g}") for k in ("rho", "cp", "mu", "k")}, "mesh": mesh, "iterations": list(iterations(plate, flow_lpm, mesh))}
 
 
 def current(saved: dict, plate: str, mesh: float, flow: float) -> dict | None:
@@ -81,7 +87,8 @@ def solve(plates: list[str], meshes: list[float], jobs: int, n_flows: int = 3) -
         cases = {}
         for p, q in todo:  # gmsh works in the main thread only
             name = f"{p.replace(', ', '_').replace(' ', '-')}_q{q:g}_mesh{mesh:g}"
-            cases[prepare(pins(p), "conjugate", mesh, N_ITER[mesh][0], case=RUNS / "wide" / name, cell=cell(p, q), finish=N_ITER[mesh][1])] = (p, q)
+            n, finish = iterations(p, q, mesh)
+            cases[prepare(pins(p), "conjugate", mesh, n, case=RUNS / "wide" / name, cell=cell(p, q), finish=finish)] = (p, q)
         with ThreadPoolExecutor(jobs) as pool:
             futures = {pool.submit(run, c): pq for c, pq in cases.items()}
             for done in as_completed(futures):
