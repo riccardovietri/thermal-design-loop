@@ -73,11 +73,11 @@ def judge(saved: dict, plate: str) -> dict:
     return {"r_k_per_w": r, "error": err, "gates": g, "verdict": ("pass" if ends else "fail") if ok else "no verdict"}
 
 
-def solve(plates: list[str], meshes: list[float], jobs: int) -> None:
+def solve(plates: list[str], meshes: list[float], jobs: int, n_flows: int = 3) -> None:
     """Solve what is not saved yet and save each one as it finishes, so that a stopped run can be continued."""
     saved = json.loads(OUT.read_text()) if OUT.exists() else {}
     for mesh in sorted(meshes):
-        todo = [(p, q) for p in plates for q in FLOWS[p] if not current(saved, p, mesh, q)]
+        todo = [(p, q) for p in plates for q in FLOWS[p][:n_flows] if not current(saved, p, mesh, q)]
         cases = {}
         for p, q in todo:  # gmsh works in the main thread only
             name = f"{p.replace(', ', '_').replace(' ', '-')}_q{q:g}_mesh{mesh:g}"
@@ -101,9 +101,10 @@ def main() -> int:
     ap.add_argument("--metal", choices=("copper", "copper-tungsten"), default="copper", help="with --run")
     ap.add_argument("--mesh", type=float, nargs="+", default=list(MESHES), help="with --run: which meshes")
     ap.add_argument("--jobs", type=int, default=6, help="with --run: solves at once, one core each")
+    ap.add_argument("--flows", type=int, choices=(1, 2, 3), default=3, help="with --run: how many of the three flows, from the lowest up")
     a = ap.parse_args()
     if a.run:
-        solve([p for p in FLOWS if p.endswith(f", {a.metal}")], a.mesh, a.jobs)
+        solve([p for p in FLOWS if p.endswith(f", {a.metal}")], a.mesh, a.jobs, a.flows)
     saved = json.loads(OUT.read_text())
     for plate in FLOWS:
         for mesh in MESHES:

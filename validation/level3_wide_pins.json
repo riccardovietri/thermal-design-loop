@@ -118,6 +118,125 @@
      }
     }
    }
+  },
+  "1": {
+   "1.105": {
+    "dpdx_pa_per_m": 10930.5072065,
+    "energy_balance_error": -1.5413833875932426e-08,
+    "flat_last_10pct": {
+     "dp": 9.148792834423602e-12,
+     "r_th": 4.291847288673267e-08
+    },
+    "iterations": 3500,
+    "max_final_residual_used": 1.1394754865e-08,
+    "n_cells": 258356,
+    "r_th_k_per_w": 0.012847614107603727,
+    "re_d_max": 739.5671101537635,
+    "seconds": 2601.280664375052,
+    "solved_with": {
+     "base_m": 0.002,
+     "flow_lpm": 1.105,
+     "heat_w": 1000.0,
+     "inlet_c": 26.0,
+     "iterations": [
+      2500,
+      1000
+     ],
+     "mesh": 1.0,
+     "metal_w_mk": 380.0,
+     "pins_mm": {
+      "gap": 0.5,
+      "h_fin": 4.0,
+      "x": 2.0,
+      "y": 4.0
+     },
+     "side_m": 0.075,
+     "water": {
+      "cp": 4179.0,
+      "k": 0.6182,
+      "mu": 0.0007561,
+      "rho": 994.9
+     }
+    }
+   },
+   "2.401": {
+    "dpdx_pa_per_m": 38270.9394407,
+    "energy_balance_error": 0.005245529194338516,
+    "flat_last_10pct": {
+     "dp": 0.008496029500498992,
+     "r_th": 0.00031367526261494305
+    },
+    "iterations": 3500,
+    "max_final_residual_used": 0.0325426672277,
+    "n_cells": 258356,
+    "r_th_k_per_w": 0.008033977493113511,
+    "re_d_max": 1493.4160879824387,
+    "seconds": 1676.0412667919882,
+    "solved_with": {
+     "base_m": 0.002,
+     "flow_lpm": 2.401,
+     "heat_w": 1000.0,
+     "inlet_c": 26.0,
+     "iterations": [
+      2500,
+      1000
+     ],
+     "mesh": 1.0,
+     "metal_w_mk": 380.0,
+     "pins_mm": {
+      "gap": 0.5,
+      "h_fin": 4.0,
+      "x": 2.0,
+      "y": 4.0
+     },
+     "side_m": 0.075,
+     "water": {
+      "cp": 4180.0,
+      "k": 0.6129,
+      "mu": 0.0008145,
+      "rho": 996.0
+     }
+    }
+   },
+   "3.769": {
+    "dpdx_pa_per_m": 88180.8361093,
+    "energy_balance_error": 0.07394142606790655,
+    "flat_last_10pct": {
+     "dp": 0.09978276099461947,
+     "r_th": 0.004969424276212386
+    },
+    "iterations": 3500,
+    "max_final_residual_used": 0.113183550596,
+    "n_cells": 258356,
+    "r_th_k_per_w": 0.006322439291495116,
+    "re_d_max": 2290.1501965725843,
+    "seconds": 1867.275537834037,
+    "solved_with": {
+     "base_m": 0.002,
+     "flow_lpm": 3.769,
+     "heat_w": 1000.0,
+     "inlet_c": 26.0,
+     "iterations": [
+      2500,
+      1000
+     ],
+     "mesh": 1.0,
+     "metal_w_mk": 380.0,
+     "pins_mm": {
+      "gap": 0.5,
+      "h_fin": 4.0,
+      "x": 2.0,
+      "y": 4.0
+     },
+     "side_m": 0.075,
+     "water": {
+      "cp": 4180.0,
+      "k": 0.6112,
+      "mu": 0.000834,
+      "rho": 996.3
+     }
+    }
+   }
   }
  },
  "wide pins, wide slots, copper": {
@@ -223,6 +342,125 @@
       1000
      ],
      "mesh": 0.5,
+     "metal_w_mk": 380.0,
+     "pins_mm": {
+      "gap": 1.0,
+      "h_fin": 4.0,
+      "x": 2.0,
+      "y": 4.0
+     },
+     "side_m": 0.075,
+     "water": {
+      "cp": 4180.0,
+      "k": 0.6112,
+      "mu": 0.0008343,
+      "rho": 996.3
+     }
+    }
+   }
+  },
+  "1": {
+   "0.962": {
+    "dpdx_pa_per_m": 2167.28716158,
+    "energy_balance_error": 1.4182497620751633e-08,
+    "flat_last_10pct": {
+     "dp": 1.3842260671026452e-11,
+     "r_th": 1.2730374088221197e-07
+    },
+    "iterations": 3500,
+    "max_final_residual_used": 6.31498116752e-10,
+    "n_cells": 111244,
+    "r_th_k_per_w": 0.018673449842808387,
+    "re_d_max": 400.02101719692104,
+    "seconds": 1168.5651866251137,
+    "solved_with": {
+     "base_m": 0.002,
+     "flow_lpm": 0.962,
+     "heat_w": 1000.0,
+     "inlet_c": 26.0,
+     "iterations": [
+      2500,
+      1000
+     ],
+     "mesh": 1.0,
+     "metal_w_mk": 380.0,
+     "pins_mm": {
+      "gap": 1.0,
+      "h_fin": 4.0,
+      "x": 2.0,
+      "y": 4.0
+     },
+     "side_m": 0.075,
+     "water": {
+      "cp": 4179.0,
+      "k": 0.6196,
+      "mu": 0.0007412,
+      "rho": 994.6
+     }
+    }
+   },
+   "2.434": {
+    "dpdx_pa_per_m": 12536.4830521,
+    "energy_balance_error": 0.060814228959712224,
+    "flat_last_10pct": {
+     "dp": 0.1863452987485733,
+     "r_th": 0.001219794978382982
+    },
+    "iterations": 3500,
+    "max_final_residual_used": 0.141952483556,
+    "n_cells": 111244,
+    "r_th_k_per_w": 0.010731189447402013,
+    "re_d_max": 921.5319204234191,
+    "seconds": 810.6228910000063,
+    "solved_with": {
+     "base_m": 0.002,
+     "flow_lpm": 2.434,
+     "heat_w": 1000.0,
+     "inlet_c": 26.0,
+     "iterations": [
+      2500,
+      1000
+     ],
+     "mesh": 1.0,
+     "metal_w_mk": 380.0,
+     "pins_mm": {
+      "gap": 1.0,
+      "h_fin": 4.0,
+      "x": 2.0,
+      "y": 4.0
+     },
+     "side_m": 0.075,
+     "water": {
+      "cp": 4180.0,
+      "k": 0.6129,
+      "mu": 0.0008152,
+      "rho": 996.0
+     }
+    }
+   },
+   "3.802": {
+    "dpdx_pa_per_m": 30549.8512313,
+    "energy_balance_error": 0.10227448694797503,
+    "flat_last_10pct": {
+     "dp": 0.2901428194818354,
+     "r_th": 0.009348474634787385
+    },
+    "iterations": 3500,
+    "max_final_residual_used": 0.221887869424,
+    "n_cells": 111244,
+    "r_th_k_per_w": 0.008671283398293036,
+    "re_d_max": 1406.9278973344467,
+    "seconds": 806.3975960421376,
+    "solved_with": {
+     "base_m": 0.002,
+     "flow_lpm": 3.802,
+     "heat_w": 1000.0,
+     "inlet_c": 26.0,
+     "iterations": [
+      2500,
+      1000
+     ],
+     "mesh": 1.0,
      "metal_w_mk": 380.0,
      "pins_mm": {
       "gap": 1.0,
