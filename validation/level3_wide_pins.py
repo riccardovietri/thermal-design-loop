@@ -79,8 +79,9 @@ def judge(saved: dict, plate: str) -> dict:
     return {"r_k_per_w": r, "error": err, "gates": g, "verdict": ("pass" if ends else "fail") if ok else "no verdict"}
 
 
-def solve(plates: list[str], meshes: list[float], jobs: int, n_flows: int = 3) -> None:
-    """Solve what is not saved yet and save each one as it finishes, so that a stopped run can be continued."""
+def solve(plates: list[str], meshes: list[float], jobs: int, n_flows: int = 3) -> bool:
+    """Solve what is not saved yet and save each one as it finishes, so that a stopped run can be continued. True if nothing broke."""
+    broken = 0
     saved = json.loads(OUT.read_text()) if OUT.exists() else {}
     for mesh in sorted(meshes):
         todo = [(p, q) for p in plates for q in FLOWS[p][:n_flows] if not current(saved, p, mesh, q)]
@@ -97,9 +98,11 @@ def solve(plates: list[str], meshes: list[float], jobs: int, n_flows: int = 3) -
                     row = done.result()
                 except Exception as e:  # one broken solve must not lose the others
                     print(f"{p}, {q:g} L/min, mesh {mesh:g}: {e!r}", flush=True)
+                    broken += 1
                     continue
                 saved.setdefault(p, {}).setdefault(f"{mesh:g}", {})[f"{q:g}"] = {**{k: row[k] for k in KEEP}, "solved_with": solved_with(p, q, mesh)}
                 OUT.write_text(json.dumps(saved, indent=1, sort_keys=True) + "\n")
+    return not broken
 
 
 def main() -> int:
@@ -110,8 +113,7 @@ def main() -> int:
     ap.add_argument("--jobs", type=int, default=6, help="with --run: solves at once, one core each")
     ap.add_argument("--flows", type=int, choices=(1, 2, 3), default=3, help="with --run: how many of the three flows, from the lowest up")
     a = ap.parse_args()
-    if a.run:
-        solve([p for p in FLOWS if p.endswith(f", {a.metal}")], a.mesh, a.jobs, a.flows)
+    fine = not a.run or solve([p for p in FLOWS if p.endswith(f", {a.metal}")], a.mesh, a.jobs, a.flows)
     saved = json.loads(OUT.read_text())
     for plate in FLOWS:
         for mesh in MESHES:
@@ -123,7 +125,7 @@ def main() -> int:
                           f"{'settled' if settled(g) else 'NOT settled'} ({', '.join(f'{k} {x:.1e}' for k, x in g.items())})")
         v = judge(saved, plate)
         print(f"{plate}: {v['verdict']}" + (f" (mesh {100 * v['gates']['mesh']:.1f}%)" if "gates" in v else ""))
-    return 0
+    return 0 if fine else 1
 
 
 if __name__ == "__main__":
