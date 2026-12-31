@@ -1,3 +1,5 @@
+> **Closed on 2026-12-30.** Kept because code and results refer to it. Open questions are in [investigations/](../../../investigations/README.md).
+
 # PROGRESS
 
 ## Resume here

@@ -1,3 +1,5 @@
+> **Closed on 2026-12-30.** Kept because code and results refer to it. Open questions are in [investigations/](../../../investigations/README.md).
+
 # Work plan: thermal-design-loop and thermal-mcp-server
 
 One plan for both repositories, for whoever picks up the work, human or agent. Combined on 2026-12-24 from this file and

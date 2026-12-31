@@ -110,3 +110,6 @@ Format: date — decision — why — alternatives rejected.
   error chart, and a separate hotspot page.
 - 2026-12-29 — **The hotspot study keeps the four heat layouts, and reverses the flow only for the uneven one.** Why: the other three are symmetric along the flow, so reversing changes nothing. Split flow is
   out because it missed its measured plate. Rejected: four layouts in five routings, and a first cut to the two-chip layout alone, which lost the point that concentrating heat matters most.
+- 2026-12-30 — **One register of open questions, `investigations/`, for both repositories, and solves at night from its queue** (Riccardo). Why: open questions were spread over four notes files and the issues, and
+  one that could undo a published pass (003) had never been queued. Replaces `PLAN.md`, `work-plan.md` and `PROGRESS.md`, now in `docs/notes/history/`. Rejected: GitHub issues, because a script cannot
+  queue from them and answers get lost in comments, and Notion, because it would drift from the code.
