@@ -16,7 +16,8 @@ Rules fixed before production:
   mean over the last tenth against its final value. R and dp must both drift <0.1%.
 * Worst final linear residual per equation and step <1e-8 in the window (a transient's
   initial residual includes real change). Mean fluid and solid heat rates within 1%
-  of applied heat. Half-step and half-size R within 3% of their respective references.
+  of applied heat. Half-step and half-size R within 3% of their respective references,
+  without the interface (stricter, since 2026-12-30, before any full mesh was judged).
   Compare production R + 1.2 mK/W to the measurement within 10%. Only the high endpoint
   is judged here. A plate needs the independent low endpoint and the middle flow report.
 * If the half-size mesh misses the 3%, solve --mesh 2. The full mesh then plays the half-size
@@ -175,13 +176,15 @@ def judge(saved, gap, metal="copper"):
             break
     else:
         return {"verdict": "not solved"}
-    coarse, half_dt, production = [r["r_th_k_per_w"] + wide.INTERFACE for r in rows]
-    if not all(math.isfinite(v) and v > 0 for v in (coarse, half_dt, production)):
+    # Meshes and time steps are compared on the plate alone: the interface is the same in both and would hide part of the difference.
+    coarse, half_dt, fine = [r["r_th_k_per_w"] for r in rows]
+    production = fine + wide.INTERFACE
+    if not all(math.isfinite(v) and v > 0 for v in (coarse, half_dt, fine)):
         return {"verdict": "no verdict"}
     plate = METALS[metal][gap]
     measured = wide.measured(plate)[wide.FLOWS[plate][-1]] * 1e-3
     error = production / measured - 1
-    gates = {**wide.gates(rows), "mesh": abs(coarse / production - 1)}
+    gates = {**wide.gates(rows), "mesh": abs(coarse / fine - 1)}
     step = abs(coarse / half_dt - 1)
     ok = (all(map(settled, rows)) and wide.settled(gates) and step < wide.LIMITS["mesh"]
           and rows[1]["mean_dt_s"] <= 0.6 * rows[0]["mean_dt_s"])

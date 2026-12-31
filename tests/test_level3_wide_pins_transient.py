@@ -59,7 +59,7 @@ def saved(error=0, shift=0, cases=t.CASES):
     for mesh, co in cases:
         cfg = t.settings(0.5, mesh, co)
         a = series()
-        a[:, 1] = 0.00692 * (1 + error) * (1 + (shift if mesh == cases[0][0] else 0)) - 0.0012
+        a[:, 1] = (0.00692 * (1 + error) - 0.0012) * (1 + (shift if mesh == cases[0][0] else 0))  # the shift is on the plate, not the interface
         a[:, 7] = co
         a[:, 0] *= co
         rows[t.key(cfg)] = {**t.average(a, 2), "solved_with": cfg}
