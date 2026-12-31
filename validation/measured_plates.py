@@ -188,6 +188,26 @@ def verdict(err: list[float], limit: float = DATA["limit"]) -> str:
     return "pass" if err and all(abs(e) <= limit + 1e-12 for e in err) else "fail"
 
 
+def passing_interface(curve: dict, measured: list, stated: float, limit: float = DATA["limit"]) -> tuple[float, float] | None:
+    """The interface values, K/kW, that would put every point inside the limit. The interface adds the same amount at every flow, so nothing is solved again."""
+    low = stated + max((1 - limit) * r - curve[q] for q, r in measured)
+    high = stated + min((1 + limit) * r - curve[q] for q, r in measured)
+    return (low, high) if low <= high else None
+
+
+def interfaces(saved: dict) -> dict[str, tuple]:
+    """Per plate: the interface the paper states, and the range that passes. The 3D slim pins too."""
+    out = {}
+    for p in DATA["plates"]:
+        own = PINKUS["interface_k_per_kw"] if p["source"] == "pinkus" else 1e3 * interface_resistance(RADMARD["interface_k_cm2_per_w"], *[RADMARD["heater_mm"][0] * 1e-3] * 2)
+        out[p["id"]] = own, passing_interface({float(q): r for q, r in saved["predicted_k_per_kw"][p["id"]].items()}, p["measured_lpm_mk_per_w"], own)
+    for r in solved_in_3d():
+        from validation.level3_diamond_pins import MEASURED
+        curve = {q: m * (1 + e) for (q, m), e in zip(MEASURED.items(), r["errors"])}
+        out[r["id"]] = PINKUS["interface_k_per_kw"], passing_interface(curve, list(MEASURED.items()), PINKUS["interface_k_per_kw"])
+    return out
+
+
 def compare(saved: dict) -> list[dict]:
     rows = []
     for p in DATA["plates"]:
@@ -279,6 +299,8 @@ def main() -> int:
     rows[at:at] = solved_in_3d()
     for r in rows:
         print(f"{r['id']:44s} {100 * r['low']:+5.1f} to {100 * r['high']:+5.1f}%  {r['inside']:2d} of {r['points']:2d} within 10%  {r['verdict']}")
+    for name, (own, span) in interfaces(saved).items():
+        print(f"{name:44s} interface {own:.2f} K/kW as stated, passes " + (f"from {max(span[0], 0):.2f} to {span[1]:.2f}" if span and span[1] >= 0 else "at no value"))
     for r in order(saved):
         wrong = "; ".join(" / ".join(p) for p in r["wrong_pairs"]) or "none"
         print(f"{r['metal']}, {r['flow_lpm']} L/min, wrong order: {wrong}. "

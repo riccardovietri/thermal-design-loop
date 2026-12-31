@@ -227,3 +227,10 @@ def test_finishing_stage_restarts_from_the_settled_solution_and_keeps_one_histor
     s = allrun(["fluid", "solid"], finish=(5000, 1500))
     first, second = s.index("> log.solver"), s.index(">> log.solver")
     assert first < s.index("latestTime") < s.index("endTime 6500;") < s.index("h 0.99;") < second < s.index("postProcessing/*/*/5000")
+
+
+def test_the_finishing_stage_runs_on_all_cores_and_the_pieces_are_joined_once_at_the_end():
+    from level3.pins import allrun
+    s = allrun(["fluid", "solid"], n_procs=4, finish=(5000, 1500))
+    assert s.count("mpirun --oversubscribe -np 4") == 2 and s.count("reconstructPar") == 2  # the command and its log
+    assert s.index(">> log.solver") < s.index("reconstructPar")

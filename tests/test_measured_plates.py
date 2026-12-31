@@ -117,3 +117,18 @@ def test_committed_result_matches_the_data_and_keeps_the_misses():
     assert all(row["points"] == len(PLATES[name]["measured_lpm_mk_per_w"]) for name, row in table.items())
     assert all(math.isfinite(e) for row in table.values() for e in row["errors"])
     assert saved["inputs"] == mp.inputs(), "the data or the solver settings changed after the run: solve again with --run"
+
+
+def test_the_interface_values_that_pass_by_hand():
+    # 10.5 against 10 passes from -1.5 to +0.5, 8.4 against 8 from -1.2 to +0.4. Both hold from -1.2 to +0.4 around a stated 1.2.
+    assert mp.passing_interface({1.0: 10.5, 2.0: 8.4}, [[1.0, 10.0], [2.0, 8.0]], 1.2) == pytest.approx((0.0, 1.6))
+    assert mp.passing_interface({1.0: 12.0, 2.0: 5.0}, [[1.0, 10.0], [2.0, 8.0]], 1.2) is None  # too high at one flow, too low at the other
+
+
+def test_every_pass_holds_at_the_stated_interface_and_the_3d_one_only_just():
+    saved = json.loads(mp.OUT.read_text())
+    got = mp.interfaces(saved)
+    for r in mp.compare(saved) + mp.solved_in_3d():
+        own, span = got[r["id"]]
+        assert (r["verdict"] == "pass") == bool(span and span[0] <= own <= span[1])
+    assert got["slim pins, copper, in 3D"][1] == pytest.approx((0.72, 1.29), abs=0.01)
