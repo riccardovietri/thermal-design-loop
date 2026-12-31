@@ -123,7 +123,11 @@ def test_the_finer_mesh_counts_only_with_the_same_inputs_and_settled(monkeypatch
     v.FINER_OUT.write_text(json.dumps({**row, "solved_with": {**row["solved_with"], "copper_w_mk": 174.1}}))
     assert v.latest(data) == v.judge(data)
     v.FINER_OUT.write_text(json.dumps({**row, "max_final_residual_used": 1e-6}))
-    assert v.latest(data)["verdict"] == "no verdict"
+    assert v.latest(data)["verdict"] == "no verdict" and v.latest(data)["error"] == v.judge(data)["error"]
+    monkeypatch.setitem(v.MEASURED, 0.962, 10.0)  # the first two meshes fail as well: an unsettled finer solve still leaves no verdict
+    assert v.judge(data)["verdict"] == "fail" and v.latest(data)["verdict"] == "no verdict"
+    v.FINER_OUT.write_text(json.dumps(row))
+    assert v.latest(data)["verdict"] == "fail"
 
 
 def test_the_finer_mesh_is_judged_by_the_same_limits():

@@ -14,7 +14,7 @@ runs:
     done: 2026-12-31
 answered: 2026-12-31
 answer: No. 8.45 against 7.60 K/kW (+11.2%), with every solver check met. The slim pins fail
-decision: The page, the README and 011 now say that 3D does not rescue the pins. No finer mesh after this one, because each refinement moved the answer further from the measurement
+decision: The page and the README say so. No finer laminar mesh. The next step is a turbulence model (019), because the highest flow is past the point where the authors use one
 ---
 
 Known since 2026-12-25 and written down in the old work plan, but never queued.
@@ -28,3 +28,5 @@ Known since 2026-12-25 and written down in the old work plan, but never queued.
   mesh with the interface left out (limit 3%). Only the highest flow was solved again. The other two stay on the full mesh.
 - 2026-12-31: The miss is still small next to what is unknown. The authors give about 7% on the measurement, and the plate would pass with an interface of 1.11 instead of 1.2 mK/W. The rule was
   set before the solve, so it is a fail.
+- 2026-12-31: The two refinements moved the resistance by the same amount, +0.184 and +0.183 K/kW. A solution that converges moves less each time. So the 3% check is met, but the laminar answer has not
+  reached its end value.

@@ -459,6 +459,7 @@ def pins_plate(c, name, case="even"):
 RANGE = r" \| [+]?{N} to [+]?{N}%"
 ROW = r" \| {N} / {N} / {N} \| {N} \| \**{N} / {N}\** \| \**{N} / {N}\**$"
 I = "docs/index.html"
+PINKUS_TURBULENT = 600  # Pinkus et al. (2026), section 2.2: "an early transition to turbulence at Re > 600", with the pin-fin equivalent diameter
 PLATE_CLAIMS = [
     ("plate table, first study's fins", {I: 1}, r"^First study's fins, side to side" + ROW, plate_row("earlier")),
     ("plate table, the pick", {I: 1}, r"^\**The pick, side to side\**" + ROW, plate_row("side")),
@@ -534,8 +535,10 @@ PLATE_CLAIMS = [
         min(without_correction(c)), max(without_correction(c))]),
     ("slim pins in 3D", {I: 1}, r"land within {N}% at the two lower flows and read {N}% high at the highest", lambda c, g: [
         ("ceil", 100 * max(map(abs, list(c["pins_3d"]["error"].values())[:2]))), 100 * list(c["pins_3d"]["error"].values())[-1]]),
+    ("slim pins in 3D, Reynolds number", {I: 1}, r"The highest flow has a Reynolds number of {N} by pin width, and the authors of the measurement use a turbulence model because pins like these can turn turbulent above about {N}", lambda c, g: [
+        _json(level3_diamond_pins.FINER_OUT)["re_d_max"], PINKUS_TURBULENT]),
     ("pins in 3D, the mesh limit", {I: 1}, r"changes with the mesh by more than the {N}% allowed", lambda c, g: [100 * level3_diamond_pins.LIMITS["mesh"]]),
-    ("slim pins in 3D, beside the 2D model", {"README.md": 1, I: 1}, r"The slim copper pins read {N}% low at the lowest flow and {N}% high at the highest", lambda c, g: [
+    ("slim pins in 3D, beside the 2D model", {"README.md": 1, I: 1}, r"the slim copper pins read {N}% low at the lowest flow and {N}% high at the highest", lambda c, g: [
         -100 * list(c["pins_3d"]["error"].values())[0], 100 * list(c["pins_3d"]["error"].values())[-1]]),
     ("slim pins in 3D, trend", {I: 1}, r"the 3D model falls {N}% from the lowest flow to the highest where the measurement falls {N}%", lambda c, g: [
         100 * c["pins_3d"]["fall"][k] for k in ("solved", "measured")]),
@@ -930,8 +933,7 @@ VERDICTS = [
     (I, "About half of each reading is not the fins at all.", lambda c: all(0.40 < x < 0.60 for m in ("copper", "copper-tungsten") for x in share_not_fins(f"straight, {m}"))),
     (I, "That is a fail. On the first two meshes it was a narrow pass, and a mesh twice as fine moved it past the limit.", lambda c: c["pins_3d"]["verdict"] == "fail" and (
         (first := level3_diamond_pins.judge(_json(level3_diamond_pins.OUT)))["verdict"] == "pass" and max(map(abs, first["error"].values())) > 0.08)),
-    ("README.md", "3D does not rescue it", lambda c: c["pins_3d"]["verdict"] == "fail"),
-    (I, "3D does not rescue it", lambda c: c["pins_3d"]["verdict"] == "fail"),
+    *((f, "where the flow is probably turbulent", lambda c: c["pins_3d"]["verdict"] == "fail" and _json(level3_diamond_pins.FINER_OUT)["re_d_max"] > PINKUS_TURBULENT) for f in ("README.md", I)),
     (I, "which is too close to call.", lambda c: abs(pins_plate(c, "pins") / pins_plate(c, "any") - 1) < 0.10),
     ("README.md", "Two of the nine pass, both with straight fins", lambda c: len(c["measured"]) == 9 and _passed(c) == {"straight, copper", "straight, copper-tungsten"}),
 ]

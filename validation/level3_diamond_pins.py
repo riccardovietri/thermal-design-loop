@@ -96,15 +96,19 @@ def finer_inputs() -> dict:
 
 
 def latest(saved: dict) -> dict:
-    """The verdict that counts: the one of `judge`, with the highest flow taken from the finer mesh once that is solved (investigation 003)."""
+    """The verdict that counts: the one of `judge`, with the highest flow taken from the finer mesh once that is solved (investigation 003).
+    A finer solve that misses a solver check leaves no verdict, whatever the first one was, and its number is not shown."""
     v, flow = judge(saved), f"{max(MEASURED):g}"
     row = json.loads(FINER_OUT.read_text()) if FINER_OUT.exists() else {}
     if v["verdict"] == "no verdict" or row.get("solved_with") != finer_inputs():
         return v
     f = judge_finer(row, v["r_k_per_w"][flow], max(MEASURED.items())[1])
+    if f["verdict"] == "no verdict":
+        return {**v, "verdict": "no verdict"}
     r, err = {**v["r_k_per_w"], flow: f["r_k_per_w"]}, {**v["error"], flow: f["error"]}
     return {**v, "r_k_per_w": r, "error": err, "outside": [q for q in err if not abs(err[q]) <= LIMITS["error"]],
-            "fall": {**v["fall"], "solved": 1 - r[flow] / r[f"{min(MEASURED):g}"]}, "verdict": f["verdict"] if v["verdict"] == "pass" else v["verdict"]}
+            "fall": {**v["fall"], "solved": 1 - r[flow] / r[f"{min(MEASURED):g}"]},
+            "verdict": "pass" if all(abs(err[f"{q:g}"]) <= LIMITS["error"] for q in (min(MEASURED), max(MEASURED))) else "fail"}
 
 
 def finer(solve: bool) -> int:
@@ -166,7 +170,8 @@ def main() -> int:
         return 1
     first, v = judge(saved), latest(saved)
     if v != first:
-        print(f"On the first two meshes: {first['verdict']}. Below, the highest flow is on the mesh twice as fine (--finer shows its checks).")
+        print(f"On the first two meshes: {first['verdict']}. " + ("The mesh twice as fine misses a solver check (--finer shows them)." if v["verdict"] == "no verdict" else
+              "Below, the highest flow is on the mesh twice as fine (--finer shows its checks)."))
     for (f, m), r, e in zip(MEASURED.items(), v["r_k_per_w"].values(), v["error"].values()):
         print(f"{f:g} L/min: measured {m:.2f}, 3D {1e3 * r:.2f} K/kW ({100 * e:+.1f}%)")
     print("; ".join(f"{k} {x:.2g} (limit {LIMITS[k]:g})" for k, x in v["gates"].items()))

@@ -49,7 +49,7 @@ def test_the_run_itself_applies_the_gates(monkeypatch):
 
 
 def test_the_run_needs_the_pins_to_have_passed_against_the_measurement(monkeypatch):
-    monkeypatch.setattr(pp, "judge", lambda saved: {"verdict": "fail"})
+    monkeypatch.setattr(pp, "solve_pins", lambda *a: pytest.fail("a solve was started"))  # the committed results fail on the finer mesh
     monkeypatch.setattr(pp, "solve_pins", lambda *a: pytest.fail("solved although the rule of piece 10 was not met"))
     with pytest.raises(SystemExit, match="fail"):
         pp.solve()
