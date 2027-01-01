@@ -3,7 +3,7 @@
 For whoever picks this up next, person or agent. It is rewritten, not added to, so it only says what is true now. The findings are in [investigations](../../investigations/README.md) and the choices in
 [DECISIONS.md](DECISIONS.md). If this page disagrees with them, they are right.
 
-**Last written: 2027-01-01, 10:15.** Branch `feat/pin-mesh-sst`. No pull request yet. `main` and the page wait for a review by Riccardo.
+**Last written: 2027-01-01, 12:10.** Branch `feat/pin-mesh-sst`. No pull request yet. `main` and the page wait for a review by Riccardo.
 
 ## In one paragraph
 Straight fins agree with their measured plate within 8%, and the heater block of the test explains most of what is left (027). Slim pins read 12% too warm at the highest flow on a mesh that no longer moves the answer (024). Water
@@ -14,9 +14,8 @@ On the old mesh it hardly moves and 5% is left. So the effect depends on the mes
 One whole pin in time, 3.85 L/min, on Riccardo's Mac, in this order:
 
     R="uv run python validation/level3_diamond_pins_transient.py --run --aligned"
-    $R --mesh 0.7 --model sst --passes 40
+    $R --mesh 1 --model laminar --passes 80               # running, at pass 48 at 12:05, about 20:00
     $R --mesh 0.7 --model laminar --passes 80             # 40 are saved, 2 hours more
-    $R --mesh 1 --model laminar --passes 80               # 40 are saved, goes on from pass 45, 8 hours more
     $R --mesh 0.7 --model laminar --co 0.5 --passes 40    # half the time step, 5 hours
     $R --mesh 1 --model sst --passes 20                   # 5 hours
 

@@ -75,3 +75,5 @@ two pin widths apart to the side (Rasouli et al. 2018), and these stand closer. 
   So the swing is resolved by the mesh and the time step, and the model adds nothing to it. Largest y+ 1.5 at one spot and 0.4 on average on this coarser mesh.
 - 2027-01-01, 10:10: Order from here: size 0.7 and then size 1 to 80 passes, size 0.7 with half the time step, SST on size 1. Size 1.4 in time takes about a day on the Mac. Its first 20 passes can be compared with the other two pass by pass,
   since all start the same way, and that can run in the cloud.
+- 2027-01-01, 12:10: **Size 0.7 with k-omega SST, 40 passes:** 6.67 K/kW over passes 20 to 40, or 7.87 with the interface (+3.5%). That is 0.3% from the run without a model (6.64). Eddy viscosity 0.0001 times the water's at the end, so it stays
+  switched off. Drift 0.64%, so not settled, like the other two. Size 1 without a model goes on and is at pass 48: 6.45, flat to the third digit over the last five passes.
