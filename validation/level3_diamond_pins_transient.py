@@ -3,6 +3,7 @@
     uv run python validation/level3_diamond_pins_transient.py                          # judge the saved results (seconds, no solver)
     uv run python validation/level3_diamond_pins_transient.py --run --mesh 0.5         # the highest flow, k-omega SST (Docker, 4 cores)
     uv run python validation/level3_diamond_pins_transient.py --run --mesh 0.5 --model laminar
+    uv run python validation/level3_diamond_pins_transient.py --run --mesh 1 --model laminar --aligned   # on the mesh of investigation 024
 
 The steady cell mirrors the flow in the middle of each pin, so the wake cannot swing. Here one whole pin is solved in time with periodic sides, started from the steady flow with a push to
 one side. Same solver, averaging and checks as the wide pins (validation/level3_wide_pins_transient.py). The rule is in investigations/022 and was set before the first solve.
@@ -17,7 +18,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from level3 import foam, pins as lp, pins_study as study  # noqa: E402
-from validation import level3_diamond_pins as steady, level3_diamond_pins_sst as sst, level3_wide_pins_transient as wt  # noqa: E402
+from validation import level3_diamond_pins as steady, level3_diamond_pins_sst as sst, level3_pin_aligned as new, level3_wide_pins_transient as wt  # noqa: E402
 
 OUT = Path(__file__).with_suffix(".json")
 ROOT = study.RUNS / "slim_transient"
@@ -26,21 +27,22 @@ MOVED = 0.01  # the wake matters if the mean plate resistance changes by more th
 WARM = {0.5: 2000, 1: 2500, 2: 5000}
 
 
-def settings(flow_lpm: float, model: str, mesh: float, co: float = 1.0, passes: int = 20) -> dict:
+def settings(flow_lpm: float, model: str, mesh: float, co: float = 1.0, passes: int = 20, aligned: bool = False) -> dict:
     cell = replace(steady.cell(flow_lpm), full_pitch=True)
     transit = cell.period_m * cell.porosity / cell.u_superficial
     return {**steady.solved_with(flow_lpm, 1), "plate": f"slim_{model}", "cell": asdict(cell), "pass_s": transit, "mesh": mesh, "iterations": None, "turbulence": MODELS[model],
             "layers": lp.Z_CELLS, "grading": lp.GRADING, "image": foam.IMAGE, "cores": 4, "steady_iter": WARM[mesh], "kick": 0.2, "smoke": False,
-            "max_co": co, "dt0": 1e-6, "write_interval": transit, "end_time": passes * transit}
+            "max_co": co, "dt0": 1e-6, "write_interval": transit, "end_time": passes * transit,
+            **({"aligned": new.layers(mesh), "plan": lp.ALIGNED} if aligned else {})}
 
 
-def name(flow_lpm: float, model: str, mesh: float, co: float) -> str:
-    return f"{model}_q{flow_lpm:g}_mesh{mesh:g}_co{co:g}"
+def name(flow_lpm: float, model: str, mesh: float, co: float, aligned: bool = False) -> str:
+    return f"{'aligned_' if aligned else ''}{model}_q{flow_lpm:g}_mesh{mesh:g}_co{co:g}"
 
 
-def solve(flow_lpm: float, model: str, mesh: float, co: float, passes: int) -> dict:
-    cfg = json.loads(json.dumps(settings(flow_lpm, model, mesh, co, passes)))
-    case = ROOT / name(flow_lpm, model, mesh, co)
+def solve(flow_lpm: float, model: str, mesh: float, co: float, passes: int, aligned: bool = False) -> dict:
+    cfg = json.loads(json.dumps(settings(flow_lpm, model, mesh, co, passes, aligned)))
+    case = ROOT / name(flow_lpm, model, mesh, co, aligned)
     if (case / "transient.started").exists():  # go on from the last complete checkpoint, or to a longer time
         wt.save(case / "setup.json", {**json.loads((case / "setup.json").read_text()), "solved_with": cfg})
         wt.clean(case, cfg)
@@ -58,7 +60,7 @@ def steady_start(case: Path, cfg: dict) -> float:
     return lp.r_th_pins(lp.PinCell(**cfg["cell"]), base, bulk)
 
 
-def judge(saved: dict, model: str = "sst") -> dict:
+def judge(saved: dict, model: str = "sst", aligned: bool = False) -> dict:
     """The rule of investigation 022 at the highest flow."""
     flow = max(steady.MEASURED)
     if model == "sst":  # each model against its own steady solve
@@ -67,7 +69,7 @@ def judge(saved: dict, model: str = "sst") -> dict:
         base = {**json.loads(steady.OUT.read_text()), "2": {f"{flow:g}": json.loads(steady.FINER_OUT.read_text())}}
     out = {}
     for mesh in WARM:
-        row = saved.get(name(flow, model, mesh, 1))
+        row = saved.get(name(flow, model, mesh, 1, aligned))
         if not row:
             continue
         ref = row.get("steady_start_k_per_w") or base.get(f"{mesh:g}", {}).get(f"{flow:g}", {}).get("r_th_k_per_w")
@@ -89,15 +91,19 @@ def main() -> int:
     ap.add_argument("--co", type=float, choices=(0.5, 1), default=1)
     ap.add_argument("--flow", type=float, choices=list(steady.MEASURED), default=max(steady.MEASURED))
     ap.add_argument("--passes", type=int, choices=wt.PASSES, default=20)
+    ap.add_argument("--aligned", action="store_true", help="the mesh of investigation 024, sizes 1 and 2 only")
     a = ap.parse_args()
+    if a.aligned and a.mesh not in new.LAYERS:
+        ap.error(f"the aligned mesh has sizes {sorted(new.LAYERS)}")
     saved = json.loads(OUT.read_text()) if OUT.exists() else {}
     if a.run:
-        row = solve(a.flow, a.model, a.mesh, a.co, a.passes)
+        row = solve(a.flow, a.model, a.mesh, a.co, a.passes, a.aligned)
         saved = json.loads(OUT.read_text()) if OUT.exists() else {}
-        saved[name(a.flow, a.model, a.mesh, a.co)] = row
+        saved[name(a.flow, a.model, a.mesh, a.co, a.aligned)] = row
         wt.save(OUT, saved)
     for model in MODELS:
         print(model, json.dumps(judge(saved, model), indent=2))
+        print(model, "on the mesh of 024", json.dumps(judge(saved, model, True), indent=2))
     return 0
 
 

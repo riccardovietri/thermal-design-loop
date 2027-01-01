@@ -2,8 +2,7 @@
 title: Does the wake behind the slim pins move, and is that the miss?
 question: Every slim-pin solve so far is steady and mirrors the flow in the middle of each pin. Both keep the wake still. What does the plate read when the wake is free to swing?
 could_change: Why the slim pins fail at the highest flow, and how every pin plate has to be solved from now on
-status: blocked
-needs: The mesh of 024. The branch feat/pin-mesh-sst holds the scripts and results
+status: queued
 rule_set: 2026-12-31
 rule: >-
   One whole pin, periodic along the flow and to the side, solved in time at 3.85 L/min from the steady flow with a push to one side. k-omega SST decides and a run without a turbulence model is
@@ -11,21 +10,17 @@ rule: >-
   coarse mesh can hold a wake still that would move. If the mean plate resistance is within 1% of the steady cell on the same mesh in all of them, the wake is not the reason. If it moves by more,
   the full mesh is solved with SST as well, and the half-size one again with half the time step. Then the plate has to land within 10% of the measured
   7.60 K/kW, interface included, with both meshes and both time steps within 3% without the interface. A missed check means no verdict.
+plan:
+  decides: Whether the missing wake explains why the slim pins read 12% too warm at the highest flow. If it does, every pin plate has to be solved in time
+  hand: If the wake is the miss, the plate falls by about 0.9 K/kW, from 7.3 to 6.4. A fall below 0.2 rules it out as the main cause. On the half-size old mesh it moved by 0.1%
+  flow: Reynolds number 750 on the pin width. No turbulence model first, because k-omega SST switches itself off on this mesh (024). SST follows only if the wake moves
+  mesh: The aligned mesh of 024 at size 1, one whole pin, 422,400 cells, y+ 0.99. The three steady sizes of 024 give its error band
+  known: The same solver and averaging were used on the wide pins, where the wake does move. A few steps on this mesh run with the residuals below 1e-8
 runs:
-  - cmd: uv run python validation/level3_diamond_pins_transient.py --run --mesh 0.5
-    branch: feat/slim-pins-unsteady
+  - cmd: uv run python validation/level3_diamond_pins_transient.py --run --mesh 1 --model laminar --aligned
+    branch: feat/pin-mesh-sst
     cores: 4
-    hours: 0.7
-    restarts: true
-  - cmd: uv run python validation/level3_diamond_pins_transient.py --run --mesh 0.5 --model laminar
-    branch: feat/slim-pins-unsteady
-    cores: 4
-    hours: 0.6
-    restarts: true
-  - cmd: uv run python validation/level3_diamond_pins_transient.py --run --mesh 1 --model laminar
-    branch: feat/slim-pins-unsteady
-    cores: 4
-    hours: 8
+    hours: 7
     restarts: true
 elsewhere:
   - {job: "One whole pin in time, full mesh, no turbulence model", where: Claude cloud, branch: results/wake-full, state: running}
@@ -45,3 +40,8 @@ two pin widths apart to the side (Rasouli et al. 2018), and these stand closer. 
   script now compares with the steady start of each run. Both numbers point away from a pass: the whole pin reads 8.23 K/kW without a model and 8.19 with SST, against 7.60 measured.
 - 2026-12-31: The full mesh without a model is still to come and decides, because a coarse mesh can hold a wake still.
 - 2026-12-31: A full-mesh run without a model was started in the cloud. It uses the mesh that 024 questions, so it can show whether the wake moves there and it cannot decide a pass.
+- 2026-12-31, **written before the solve on the mesh of 024**: the limits of the rule stay. Three things change. The mesh is the aligned one at size 1, because the old one is retired. The steady flow to compare with is the
+  one the run starts from, on the same mesh. And the run without a model comes first, with SST only if the wake moves, because SST switches itself off on this mesh when steady.
+- 2026-12-31: One limit of this setup to keep in mind. A single pin with periodic sides forces every pin to shed in step with its neighbours. If the wake stays still here, it could still move in a longer row.
+- 2026-12-31: A smoke test found the pressure solver stuck at 1.5e-6 after 1,000 iterations on the thin cells, at 17 s a step. A symmetric smoother fixes it, at 2.7 s a step on two cores with another solve running.
+  A full run is about 21,000 steps, or 6 to 7 hours on four cores. The copper mesh still misses the one check on long cells (024), and the script lets that one through for this mesh only.

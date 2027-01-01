@@ -46,3 +46,21 @@ def test_the_steady_start_on_the_same_mesh_comes_first(monkeypatch):
     monkeypatch.setattr(t.wt, "settled", lambda row: True)
     row = {"r_th_k_per_w": 7.02e-3, "dpdx_pa_per_m": 1.0, "steady_start_k_per_w": 7.01e-3}
     assert t.judge({t.name(3.847, "laminar", 0.5, 1): row}, "laminar")["wake"] == "does not matter"
+
+
+def test_the_aligned_mesh_brings_the_wall_term_along(tmp_path):
+    cfg = json.loads(json.dumps(t.settings(3.847, "laminar", 1, aligned=True)))
+    t.wt.prepare(tmp_path / "case", cfg)
+    old = json.loads(json.dumps(t.settings(3.847, "laminar", 0.5)))
+    t.wt.prepare(tmp_path / "old", old)
+    assert "wallTerm" in (tmp_path / "case/constant/solid/fvOptions").read_text()
+    assert not (tmp_path / "old/constant/solid/fvOptions").exists() and "aligned" not in old
+    assert "symGaussSeidel" in (tmp_path / "case/system.transient/fluid/fvSolution").read_text()
+    assert "symGaussSeidel" not in (tmp_path / "old/system.transient/fluid/fvSolution").read_text()
+    assert t.name(3.847, "laminar", 1, 1, True) != t.name(3.847, "laminar", 1, 1)
+
+
+def test_long_cells_are_the_only_excuse_for_a_failed_mesh_check():
+    long = " ***High aspect ratio cells found, Max aspect ratio: 1873.9, number of cells 32\n"
+    assert t.wt.only_long_cells(long + "Failed 1 mesh checks.")
+    assert not t.wt.only_long_cells(long + "Failed 2 mesh checks.") and not t.wt.only_long_cells("Failed 1 mesh checks.")

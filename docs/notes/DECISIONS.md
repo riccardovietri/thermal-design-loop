@@ -144,3 +144,6 @@ Format: date — decision — why — alternatives rejected.
   the comparison and the page at once, because the result is almost too good.
 - 2026-12-31 — **The flow between the pins is the lead suspect for their miss, not the sensors** (023). Why: the straight plate used the same rig and agrees. This goes against the ranking of the agent that looked for causes.
   The pin is solved in time next, on the new mesh.
+- 2026-12-31 — **The pin is solved in time on the new mesh before the finest steady mesh at low flow** (022). Why: it tests the lead suspect, and the low-flow mesh would only add a second error band. No turbulence model first, because SST
+  switches itself off on this mesh. Limits unchanged and written down before the solve. Rejected: the old mesh, which is already running in the cloud and cannot decide a pass.
+- 2026-12-31 — **A symmetric smoother for the pressure on the new mesh** (022). Why: the old setting stalled at 1,000 iterations a step, which would have cost days. The equations and the residual limit are the same.
