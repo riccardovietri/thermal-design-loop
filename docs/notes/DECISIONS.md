@@ -147,3 +147,5 @@ Format: date — decision — why — alternatives rejected.
 - 2026-12-31 — **The pin is solved in time on the new mesh before the finest steady mesh at low flow** (022). Why: it tests the lead suspect, and the low-flow mesh would only add a second error band. No turbulence model first, because SST
   switches itself off on this mesh. Limits unchanged and written down before the solve. Rejected: the old mesh, which is already running in the cloud and cannot decide a pass.
 - 2026-12-31 — **A symmetric smoother for the pressure on the new mesh** (022). Why: the old setting stalled at 1,000 iterations a step, which would have cost days. The equations and the residual limit are the same.
+- 2026-12-31 — **The heater block holds up in a second calculation, and it waits for Riccardo** (027). Why: another agent got within 0.03% of it in 3D without seeing it. Recommended is a second column beside the nine plates, marked as
+  worked out afterwards. No verdict changes either way. Rejected: adding it to the page before Riccardo has seen it.

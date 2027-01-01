@@ -73,3 +73,5 @@ Other candidates are the sharp tips of the diamonds and a wake that grows longer
 - 2026-12-31: The first solves with 10 µm cells are kept in `validation/level3_pin_aligned_wall10.json`. The height-only solve of step 1 (7.072) and the 4% eddy viscosity in 019 and 023 were read from local runs that were not saved.
 - 2026-12-31: Small faults in the scripts, to be fixed when no solve is using them: the base is always meshed 2 mm thick whatever the plate says, which is right for every plate so far, and a crashed solver does not stop
   the case script. The mesh study of this page now catches the second one.
+- 2026-12-31: Size 1.4, laminar, 3.85 L/min, 587,520 cells: 7.313 K/kW against 7.318 at size 1, a change of 0.06%. Pressure drop 0.6% lower. The old mesh moved by 2.5% at each step. With the interface it is 8.51 against 7.60 measured
+  (+12.0%), so the miss at the highest flow does not come from the mesh. Size 2 still has to confirm it before there is an error band.

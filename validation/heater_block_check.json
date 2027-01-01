@@ -1,0 +1,51 @@
+{
+ "what": "A second calculation by another agent (Antigravity, 2026-12-31) that was given the paper and the even-heat values, not the first results. 3D, with the eight heaters, the interface pad and conduction along the 2 mm copper base. 105,000 cells. The six points were solved again here with its script.",
+ "heat_capacity": {
+  "rho": 995.65,
+  "cp": 4178.4
+ },
+ "points": [
+  {
+   "plate": "straight, copper",
+   "flow_lpm": 0.969,
+   "even_k_per_kw": 15.466,
+   "block_and_base_k_per_kw": 16.6411,
+   "block_only_k_per_kw": 16.5882
+  },
+  {
+   "plate": "straight, copper",
+   "flow_lpm": 2.461,
+   "even_k_per_kw": 10.722,
+   "block_and_base_k_per_kw": 10.9081,
+   "block_only_k_per_kw": 10.8993
+  },
+  {
+   "plate": "straight, copper",
+   "flow_lpm": 3.886,
+   "even_k_per_kw": 9.485,
+   "block_and_base_k_per_kw": 9.5594,
+   "block_only_k_per_kw": 9.5559
+  },
+  {
+   "plate": "slim pins, copper",
+   "flow_lpm": 0.962,
+   "even_k_per_kw": 14.94,
+   "block_and_base_k_per_kw": 16.1777,
+   "block_only_k_per_kw": 16.1199
+  },
+  {
+   "plate": "slim pins, copper",
+   "flow_lpm": 2.446,
+   "even_k_per_kw": 9.81,
+   "block_and_base_k_per_kw": 10.011,
+   "block_only_k_per_kw": 10.0008
+  },
+  {
+   "plate": "slim pins, copper",
+   "flow_lpm": 3.847,
+   "even_k_per_kw": 8.52,
+   "block_and_base_k_per_kw": 8.6015,
+   "block_only_k_per_kw": 8.5973
+  }
+ ]
+}

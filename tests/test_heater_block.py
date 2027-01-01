@@ -31,3 +31,13 @@ def test_saved_table_matches_the_saved_predictions():
     for plate, points in now.items():
         assert [(r["flow_lpm"], r["measured"]) for r in rows[plate]] == [(q, pytest.approx(m)) for q, _, m in points]
         assert [r["even"] for r in rows[plate]] == pytest.approx([e for _, e, _ in points], rel=1e-3)
+
+
+def test_a_second_calculation_in_3d_agrees():
+    """By another agent, without the first results. The base of the plate adds a little more, and ours leaves it out."""
+    saved = json.loads(b.OUT.with_name("heater_block_check.json").read_text())
+    for p in saved["points"]:
+        c = p["flow_lpm"] / 6e4 * saved["heat_capacity"]["rho"] * saved["heat_capacity"]["cp"]
+        ours = 1e3 * b.reading(c, p["even_k_per_kw"] / 1e3 - 0.5 / c)["block"]
+        assert ours == pytest.approx(p["block_only_k_per_kw"], rel=5e-4)
+        assert 0 < p["block_and_base_k_per_kw"] / p["block_only_k_per_kw"] - 1 < 0.004
