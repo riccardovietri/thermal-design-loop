@@ -2,17 +2,17 @@
  "laminar": {
   "3.847": {
    "1": {
-    "r_th_k_per_w": 0.007318112034946284,
-    "dpdx_pa_per_m": 28117.0663674,
+    "r_th_k_per_w": 0.0073181189915462585,
+    "dpdx_pa_per_m": 28117.066350500005,
     "n_cells": 211200,
     "iterations": 4000,
-    "seconds": 566.5218105418608,
-    "max_final_residual_used": 1.10105096174e-08,
+    "seconds": 712.1760230830405,
+    "max_final_residual_used": 4.31340710326e-10,
     "flat_last_10pct": {
-     "r_th": 1.6322105980126622e-06,
-     "dp": 3.261364511786269e-09
+     "r_th": 7.54975442163186e-08,
+     "dp": 3.9122038941741266e-11
     },
-    "energy_balance_error": -8.74641136072718e-07,
+    "energy_balance_error": -3.5161961897678395e-08,
     "re_d_max": 750.0795689248563,
     "mesh_quality": {
      "fluid": {
@@ -26,17 +26,17 @@
       "cells": 48576.0,
       "max_non_orthogonality": 20.0996971689,
       "max_skewness": 0.624598559273,
-      "max_aspect_ratio": null,
+      "max_aspect_ratio": 1873.96634457,
       "mesh_ok": false
      }
     },
     "residuals": {
-     "Ux_fluid": 4.17923256255e-12,
-     "Uy_fluid": 1.74523700589e-11,
-     "Uz_fluid": 5.47991854963e-11,
-     "h_fluid": 4.50286536738e-09,
-     "p_rgh_fluid": 1.10105096174e-08,
-     "h_solid": 2.49340037895e-09
+     "Ux_fluid": 1.50644388156e-13,
+     "Uy_fluid": 9.70619274183e-13,
+     "Uz_fluid": 3.60124893054e-12,
+     "h_fluid": 1.74125579593e-10,
+     "p_rgh_fluid": 4.31340710326e-10,
+     "h_solid": 9.1868075623e-11
     },
     "solved_with": {
      "pins_mm": {
@@ -71,8 +71,8 @@
       }
      },
      "iterations": [
-      3000,
-      1000
+      2000,
+      2000
      ],
      "wall_term": true
     }

@@ -65,3 +65,6 @@ Other candidates are the sharp tips of the diamonds and a wake that grows longer
   too narrow by a factor of up to 3. So the band is quoted together with that factor. The heat transfer of a turbulent solve is a question of its own (025).
 - 2026-12-31: The laminar solve of size 1 misses the residual limit by a hair, 1.1e-8 in pressure against 1e-8. The first stage had settled long before its end, and the last one was too short. So iterations move from the first
   stage to the last on all three sizes, 2,000 and 2,000 on size 1, and size 1 is solved again. The limit stays.
+- 2026-12-31: The thin slice is now saved (`validation/level3_pin_slice.json`). Old mesh at sizes 0.5, 1, 1.4 and 2: heat transfer 38, 13, 8 and 4% above the finite elements. New mesh: 3% above, then 0.8, 1.0 and 1.1% below.
+  The new one has stopped moving, by 0.1% in the last step, and the two methods end about 1% apart. That last 1% is not explained. In the plate it would be worth well under 1% and makes the pins read a little too warm.
+- 2026-12-31: Size 1 laminar with the longer last stage: 7.318 K/kW again, with a residual of 4e-10. Settling, flatness and heat balance now all pass. The long thin cells in the copper remain.

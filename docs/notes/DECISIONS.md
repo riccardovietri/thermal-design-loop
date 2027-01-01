@@ -121,7 +121,7 @@ Format: date — decision — why — alternatives rejected.
 - 2026-12-31 — **No verdict on the wide pins** (001) (002). Why: the two finest meshes are 7 to 8% apart, with a limit of 3%, and there is no turbulence model at a Reynolds number of 2,300. Rejected: 100 more hours without a model.
 - 2026-12-31 — **3D says the same on the slim pins** (011). They stay out of the pick, as before.
 - 2026-12-31 — **The pin mesh follows the walls of the slots, and the old one is retired** (024). Why: cells in no order read the heat transfer 13 to 38% too high in a thin slice of water, and less so on each finer mesh, which is the
-  2.5% step that never shrank. The new one is within 1% there with fewer cells. The solve with only the plan refined was stopped, because it could only confirm this. Rejected: more cells in the old layout.
+  2.5% step that never shrank. The new one is about 1% low there, with fewer cells. The solve with only the plan refined was stopped, because it could only confirm this. Rejected: more cells in the old layout.
 - 2026-12-31 — **The equations of the repeating pin get a term for heat that the copper carries along the flow** (024). Why: a review by Codex found it missing on walls that lean into the flow. It is worth 0.15%, so old
   results stay as they are and are marked by the switch `wall_term`. Rejected: leaving it out because it is small.
 - 2026-12-31 — **First cells at the pins go from 10 to 8 µm on all three sizes** (024). Why: the largest y+ was 1.20 at one spot and the limit is 1 at every wall. Rejected: judging by the average.
