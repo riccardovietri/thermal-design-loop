@@ -25,6 +25,8 @@ runs:
 elsewhere:
   - {job: "One whole pin in time, full mesh, no turbulence model", where: Claude cloud, branch: results/wake-full, state: in}
   - {job: "The same run taken to 40 passes", where: Claude cloud, branch: results/wake-full-40, state: in}
+  - {job: "New mesh, size 0.7, half the time step, 80 passes", where: Claude cloud, branch: results/wake-aligned-0.7-half-step, state: running}
+  - {job: "New mesh, size 1.4, 20 passes", where: Claude cloud, branch: results/wake-aligned-1.4, state: running}
 ---
 
 Why this one: the wide pins already show it. With a wake that is free to move, the full mesh goes from +8.7 to +1.9% on the wide copper pins and from +10.9 to +7.0% with wide slots, at the highest flow.
@@ -80,3 +82,5 @@ two pin widths apart to the side (Rasouli et al. 2018), and these stand closer. 
 - 2027-01-01, 14:45, **a gap in the queue, seen before the runs start**: half the time step is queued for 40 passes. With the full time step, size 0.7 still drifted by 0.68% at 40 passes, with a limit of 0.1%, so the half one will probably miss it
   too, and the rule then gives no verdict. Going on to 80 passes costs about 4.5 hours more. k-omega SST on size 1 is queued for 20 passes and will not settle either (1.7% drift without a model at that point). It can only be compared pass by
   pass. Nothing is added to the queue until Riccardo decides. The limits stay.
+- 2027-01-01, 14:55: Riccardo sent two runs to the cloud, both from commit 7f8e8c4 and without a model. Size 0.7 with half the time step goes straight to 80 passes, which closes the gap above, and the 40-pass version is off the queue on the Mac.
+  Size 1.4 gets 20 passes. It will not settle in that time. It is compared with sizes 0.7 and 1 pass by pass, each against the steady start on its own mesh.

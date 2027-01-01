@@ -3,7 +3,7 @@
 For whoever picks this up next, person or agent. It is rewritten, not added to, so it only says what is true now. The findings are in [investigations](../../investigations/README.md) and the choices in
 [DECISIONS.md](DECISIONS.md). If this page disagrees with them, they are right.
 
-**Last written: 2027-01-01, 14:45.** Branch `feat/pin-mesh-sst`. No pull request yet. `main` and the page wait for a review by Riccardo.
+**Last written: 2027-01-01, 14:55.** Branch `feat/pin-mesh-sst`. No pull request yet. `main` and the page wait for a review by Riccardo.
 
 ## Where each part stands
 | Part | State | What is left |
@@ -35,7 +35,8 @@ Water properties and inlet turbulence are ruled out (023).
 | `results/water`, `results/inlet-turbulence` | Water that changes with temperature, turbulence at the inlet | In, both without effect |
 | `results/wake-full`, `results/wake-full-40` | One pin in time, old mesh | In, saved here |
 | `results/row-full` | A whole row, old mesh | Crashed, no result. The record of the crash was pushed on 1 January. Not to be repeated (021) |
-| `results/wake-aligned-1.4` | One pin in time, new mesh, size 1.4, 20 passes | Suggested on 1 January, not seen yet |
+| `results/wake-aligned-1.4` | One pin in time, new mesh, size 1.4, 20 passes | Sent to a Claude cloud session on 1 January, 14:46. 17 to 20 hours. Brings a table pass by pass |
+| `results/wake-aligned-0.7-half-step` | One pin in time, new mesh, size 0.7, half the time step, 80 passes | Sent to another one at the same time. 8 to 9 hours. Brings a table pass by pass |
 
 ## Running
 One whole pin in time, 3.85 L/min, on Riccardo's Mac, in this order:
@@ -43,11 +44,10 @@ One whole pin in time, 3.85 L/min, on Riccardo's Mac, in this order:
     R="uv run python validation/level3_diamond_pins_transient.py --run --aligned"
     $R --mesh 1 --model laminar --passes 80               # running, at pass 58 at 14:35, about 20:00
     $R --mesh 0.7 --model laminar --passes 80             # 40 are saved, 2 hours more
-    $R --mesh 0.7 --model laminar --co 0.5 --passes 40    # half the time step, 5 hours
     $R --mesh 1 --model sst --passes 20                   # 5 hours
 
-- The whole list runs from one queue script on the Mac, started at 14:40. Never start a second copy. It saves size 1 only after size 0.7 has run to 80 passes, so size 1 is saved by hand when its container is gone.
-- **Half the time step is queued for 40 passes, which will probably not settle** (022). 80 would take about 4.5 hours more. Waits for Riccardo.
+- The whole list runs from one queue script on the Mac, `~/.thermal-night/handoff/chain7.sh`. It replaces chain6. Never start a second copy. It saves size 1 first. After this list it goes on with the steady meshes of 024.
+- Half the time step is no longer solved here. It runs in the cloud to 80 passes.
 - Before starting anything: `docker ps`. A solve goes on in its container when the command that started it is stopped. Wait for it, then give the same command again. It carries on from the last pass, or only reads the result.
 - One four-core solve at a time. The Mac has to be plugged in.
 - The case folders are in `runs/`, which is not in git. If they are gone, the solve starts from zero (about 5 hours for 20 passes).

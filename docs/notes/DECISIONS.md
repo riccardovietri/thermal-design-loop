@@ -164,3 +164,5 @@ Format: date — decision — why — alternatives rejected.
   measurement can be luck. Rejected: 80 passes first, which only makes the mean of one mesh more exact.
 - 2027-01-01 — **Both new-mesh sizes go to 80 passes before SST on size 1** (022). Why: SST switches itself off in time as well, so it repeats the run without a model, and the drift check is what both runs miss. SST on size 1 stays in the
   queue because the rule asks for it. Rejected: dropping it.
+- 2027-01-01 — **Half the time step is solved in the cloud to 80 passes, and no longer on the Mac to 40** (Riccardo, 022). Why: with the full time step, 40 passes still drifted by 0.68% with a limit of 0.1%, so 40 would probably have ended without
+  a verdict. Size 1.4 in time goes to the cloud as well, to see whether a finer mesh still reads lower. Rejected: solving all 80 on the Mac, and taking the old mesh to 80 passes, because that mesh is retired.
