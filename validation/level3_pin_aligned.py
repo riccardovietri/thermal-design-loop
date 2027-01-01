@@ -26,7 +26,7 @@ from validation import level3_diamond_pins as p  # noqa: E402
 OUT = Path(__file__).with_suffix(".json")
 FLOWS = (max(p.MEASURED), min(p.MEASURED))
 SIZES = (1, 1.4, 2)
-LAYERS = {1: {"n_fluid_z": 44, "n_base": 4}, 1.4: {"n_fluid_z": 62, "n_base": 6}, 2: {"n_fluid_z": 88, "n_base": 8}}  # largest over smallest 25 on all
+LAYERS = {0.7: {"n_fluid_z": 31, "n_base": 3}, 1: {"n_fluid_z": 44, "n_base": 4}, 1.4: {"n_fluid_z": 62, "n_base": 6}, 2: {"n_fluid_z": 88, "n_base": 8}}  # largest over smallest 25 on all. 0.7 is only for solves in time (022)
 N_ITER = {1: (2000, 2000), 1.4: (2500, 3000), 2: (3500, 4500)}  # the second stage settles more slowly: a factor of ten in about 270 iterations on size 1
 SST = {"wall_term": True, "turbulence": "kOmegaSST"}
 MODELS = {"laminar": {"wall_term": True}, "sst": SST, "sst_strong": {**SST, "start": (0.2, 50.0)}, "whole": {"wall_term": True, "full_pitch": True},

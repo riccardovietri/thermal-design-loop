@@ -160,3 +160,5 @@ Format: date — decision — why — alternatives rejected.
   was too short in the cloud run as well.
 - 2026-12-31 — **One page says where the work stands, `docs/notes/HANDOFF.md`, and it is rewritten each time** (Riccardo). Why: the state of the runs was only in a chat and in a temporary folder. Rejected: a growing log, because the register is
   that already.
+- 2027-01-01 — **A coarser new mesh is solved in time before the long mean is finished** (022). Why: in time, the old mesh moves the slim pins by 1.3% and the new one by 11.2%. Until a second size of the new mesh agrees, landing 1% from the
+  measurement can be luck. Rejected: 80 passes first, which only makes the mean of one mesh more exact.

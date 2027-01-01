@@ -24,6 +24,7 @@ runs:
     restarts: true
 elsewhere:
   - {job: "One whole pin in time, full mesh, no turbulence model", where: Claude cloud, branch: results/wake-full, state: in}
+  - {job: "The same run taken to 40 passes", where: Claude cloud, branch: results/wake-full-40, state: in}
 ---
 
 Why this one: the wide pins already show it. With a wake that is free to move, the full mesh goes from +8.7 to +1.9% on the wide copper pins and from +10.9 to +7.0% with wide slots, at the highest flow.
@@ -60,3 +61,9 @@ two pin widths apart to the side (Rasouli et al. 2018), and these stand closer. 
   meets its limit (0.7%), and so do the residuals, the time step and the pressure drop. The resistance still drifts by 0.75%, with a limit of 0.1%, because the mean includes the end of the fall.
 - 2027-01-01, 06:00: The curve itself is nearly flat. At pass 45.6 it reads 6.45, or 7.65 with the interface (+0.7%), and falls by less than 0.001 a pass. It goes on to 80 passes as written at midnight, so that the mean starts after the fall. The
   heater block (027) would add about 1%.
+- 2027-01-01, 06:15: **The two full-size meshes do not agree in time, so the 1% is not to be leaned on.** The cloud took the old mesh to 40 passes (branch `results/wake-full-40`): 6.80 K/kW, 1.3% below its steady start, or 8.00 with the interface
+  (+5.3%). The new mesh falls by 11.2%. The cloud run misses the drift limit by a hair (0.11% against 0.1%), and its resistance hardly moves any more, so its wake looks almost still. On the new mesh the flow does swing:
+  the largest side velocity moves by 1% around its mean, and as much at pass 45 as at pass 20.
+- 2027-01-01, 06:15: So the size of the effect depends on the mesh, and a second size of the new mesh decides more than a longer mean. The run on size 1 is stopped at pass 45 and goes on later. Size 0.7 of the same mesh comes first,
+  145,000 cells, 40 passes, without a model and with k-omega SST, about 2 hours each. Written before it starts: within 3% of 6.49 K/kW, the limit of the rule, the two sizes agree. If the coarser one holds the wake still, size 1.4 has to be solved in
+  time before anything is said about the miss.

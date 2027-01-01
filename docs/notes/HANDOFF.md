@@ -3,25 +3,29 @@
 For whoever picks this up next, person or agent. It is rewritten, not added to, so it only says what is true now. The findings are in [investigations](../../investigations/README.md) and the choices in
 [DECISIONS.md](DECISIONS.md). If this page disagrees with them, they are right.
 
-**Last written: 2027-01-01, 06:10.** Branch `feat/pin-mesh-sst`. No pull request yet. `main` and the page wait for a review by Riccardo.
+**Last written: 2027-01-01, 06:20.** Branch `feat/pin-mesh-sst`. No pull request yet. `main` and the page wait for a review by Riccardo.
 
 ## In one paragraph
 Straight fins agree with their measured plate within 8%, and the heater block of the test explains most of what is left (027). Slim pins read 12% too warm at the highest flow on a mesh that no longer moves the answer (024). Water
-properties, inlet turbulence and a steady k-omega SST model are not the reason (023). Solved in time on the new mesh, the wake swings and the miss shrinks to about 1%. The mean is
-not settled, and a second mesh and half the time step are missing, so there is no verdict yet (022).
+properties, inlet turbulence and a steady k-omega SST model are not the reason (023). Solved in time on the new mesh, the wake swings and the miss shrinks to about 1%.
+On the old mesh it hardly moves and 5% is left. So the effect depends on the mesh, and there is no verdict (022).
 
 ## Running
-One whole pin in time, 3.85 L/min, no turbulence model. 40 passes are saved, and it is on its way to 80, about 15:00 on 1 January. After it the same with k-omega SST. Both on Riccardo's Mac:
+One whole pin in time, 3.85 L/min, on Riccardo's Mac, in this order. The first two take about 2 hours each:
 
-    uv run python validation/level3_diamond_pins_transient.py --run --mesh 1 --aligned --model laminar --passes 20   # then --passes 40, then --model sst
+    R="uv run python validation/level3_diamond_pins_transient.py --run --aligned"
+    $R --mesh 0.7 --model laminar --passes 40
+    $R --mesh 0.7 --model sst --passes 40
+    $R --mesh 1 --model laminar --passes 80    # 40 are saved, and it goes on from pass 45
+    $R --mesh 1 --model sst --passes 40
 
 - Before starting anything: `docker ps`. A solve goes on in its container when the command that started it is stopped. Wait for it, then give the same command again. It carries on from the last pass, or only reads the result.
 - One four-core solve at a time. The Mac has to be plugged in.
 - The case folders are in `runs/`, which is not in git. If they are gone, the solve starts from zero (about 5 hours for 20 passes).
-- In the cloud, `results/wake-full` is being extended to 40 passes on the old mesh. Compare it with its own steady start, 6.896 K/kW without the interface. The mirrored cell has another mesh.
+- The old mesh is done in the cloud (40 passes, `results/wake-full-40`, saved here as well). Nothing else is needed from it.
 
 ## Next, in this order
-1. Judge 022 by its rule. A verdict also needs a second mesh and half the time step, so one good number is not a pass.
+1. Compare sizes 0.7 and 1 in time. If they are more than 3% apart, solve size 1.4 in time before saying anything about the miss. A verdict also needs half the time step.
 2. The rest of 024: low flow at size 1.4, then size 2 at both flows, and the whole pin in steady flow. That gives the error band.
 3. Solve the pins on the 1 kW plate again on the new mesh (026). If the wake matters, in time.
 4. Open a pull request for this branch with a list of what changes for readers.
