@@ -77,3 +77,6 @@ two pin widths apart to the side (Rasouli et al. 2018), and these stand closer. 
   since all start the same way, and that can run in the cloud.
 - 2027-01-01, 12:10: **Size 0.7 with k-omega SST, 40 passes:** 6.67 K/kW over passes 20 to 40, or 7.87 with the interface (+3.5%). That is 0.3% from the run without a model (6.64). Eddy viscosity 0.0001 times the water's at the end, so it stays
   switched off. Drift 0.64%, so not settled, like the other two. Size 1 without a model goes on and is at pass 48: 6.45, flat to the third digit over the last five passes.
+- 2027-01-01, 14:45, **a gap in the queue, seen before the runs start**: half the time step is queued for 40 passes. With the full time step, size 0.7 still drifted by 0.68% at 40 passes, with a limit of 0.1%, so the half one will probably miss it
+  too, and the rule then gives no verdict. Going on to 80 passes costs about 4.5 hours more. k-omega SST on size 1 is queued for 20 passes and will not settle either (1.7% drift without a model at that point). It can only be compared pass by
+  pass. Nothing is added to the queue until Riccardo decides. The limits stay.

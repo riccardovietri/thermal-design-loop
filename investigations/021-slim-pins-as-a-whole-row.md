@@ -40,3 +40,4 @@ The residual limit is 1e-6 and not the 1e-8 of issue 46. A row with an open outl
   iteration 6,349. The old mesh has copper cells 66 degrees off square, where this correction is known to blow up. The last state before the switch read 8.21 K/kW against 7.60 measured, with the copper still a thousand times
   above the residual limit, so it is not a result. It is within 1% of one repeating pin on a mesh of that size (8.27), as on the half-size mesh. Nothing was pushed and the state is only on that machine.
 - 2026-12-31: It is not restarted. If a row is still needed after 022, it is solved on the mesh of 024, where the copper cells are at most 21 degrees off square.
+- 2027-01-01: The record of the crashed full-mesh row is now pushed (branch `results/row-full`, `records/2026-12-31-row-full/`). It says the same as the note above: the copper diverged at iteration 6,349 of 7,500 and there is no result.
