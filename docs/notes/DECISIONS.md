@@ -156,3 +156,5 @@ Format: date — decision — why — alternatives rejected.
 - 2026-12-31 — **`main` and the page wait for a review by Riccardo. Work in progress is pushed to its branch** (Riccardo). Why: the register has to stay current, and a branch is not what readers are sent to.
 - 2026-12-31 — **The failed whole-row solve is not restarted** (021). Why: it ran on the mesh that 024 retired, and its slanted copper cells are what broke it. Stronger damping would buy a number that could not decide anything. Rejected: 50 more
   minutes from the saved state.
+- 2026-12-31 — **The pin in time goes on to 40 passes, and SST in time follows before the finest steady meshes** (022). Why: the wake moves on the new mesh and the copper is still cooling at pass 6. Rejected: stopping at 20 passes, which
+  was too short in the cloud run as well.

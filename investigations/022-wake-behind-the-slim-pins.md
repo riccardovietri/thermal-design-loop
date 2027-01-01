@@ -49,3 +49,6 @@ two pin widths apart to the side (Rasouli et al. 2018), and these stand closer. 
   verdict. So far it reads 0.8% below the steady flow it started from, on the same mesh (6.84 against 6.90 K/kW without the interface), and it was still falling slowly. The half-size mesh moved by 0.1%.
 - 2026-12-31: The cloud reported 3.2%. That compares with the mirrored cell, which has another mesh. Its script was older than the fix above. The steady start was worked out here from the last lines of its steady log.
   For the wake to explain the miss the drop has to be near 12%. The run on the mesh of 024 is next and may need 40 passes instead of 20.
+- 2026-12-31, 20:00, **seen while it runs, not a result**: on the mesh of 024 the wake starts to swing by itself around pass 3. By pass 6 of 20 the resistance has gone from 7.31 to 7.01 K/kW without the interface and is still falling. About 9%
+  more heat leaves the copper than enters it, so the copper is still cooling down. A hand estimate from that puts the end near 6.7, or 7.9 with the interface against 7.60 measured. Written down now so that it can be checked later.
+- 2026-12-31: Next, set before the end is known: this run goes on to 40 passes, then the same with k-omega SST, as the rule asks when the wake moves the answer by more than 1%. A second mesh and half the time step are still needed for a verdict.
