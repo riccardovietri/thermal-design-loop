@@ -23,7 +23,7 @@ Straight fins came out within 8% of the measurement at every flow, on both plate
 
 ![Model against measurement for two plates with straight fins](docs/img/straight_fins.png)
 
-Pins are still open. They missed by up to 40%, so I don't use the model to rank them, and I am solving them again in 3D with a turbulence model. Two of the nine pass, both with
+Pins are still open. They missed by up to 40%, so I don't use the model to rank them, and I am solving them again in 3D on a better mesh. Two of the nine pass, both with
 straight fins. [All nine](https://riccardovietri.github.io/thermal-design-loop/#nine) are in the case study.
 
 *Measurements: [Pinkus et al. 2026](https://doi.org/10.1016/j.ijheatmasstransfer.2025.128080). The ninth plate, with split flow, is from
@@ -33,6 +33,7 @@ straight fins. [All nine](https://riccardovietri.github.io/thermal-design-loop/#
 
 - The picked plate has not been built or measured.
 - The straight fins that passed have 0.5 mm gaps and ran on water. The pick has 0.21 mm gaps and uses glycol.
+- On [published tests of channels 0.19 mm wide](investigations/007-fins-as-fine-as-the-pick.md), the predicted heat transfer was 16% too low on average. Real channels that fine cool better than predicted, so the miss is on the safe side.
 - The quick 1D model reads low on the measured plate closest to the pick, which has nearly the same fins and also ran on glycol. Its base thickness is not published, so this is a
   [rough check](https://github.com/riccardovietri/thermal-design-loop/issues/11) and not one of the nine.
 - Eight of the nine measured plates come from one paper. The points are read off its charts, and the interface value is the one its authors state. The pressure drop has not been checked.

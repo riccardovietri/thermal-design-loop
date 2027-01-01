@@ -3,7 +3,7 @@ title: Which one makes the pins miss, turbulence, the entrance, water that chang
 question: The slim pins read 11% high at the highest flow. Four things were left out of that model. How much does each one change the answer when it is switched on alone?
 could_change: Which model every pin plate is solved with, and whether 013 is worth running at all
 status: blocked
-needs: The mesh of 024. The branch feat/slim-pins-unsteady holds the scripts and results
+needs: The mesh of 024. The branch feat/pin-mesh-sst holds the scripts and results
 rule_set: 2026-12-31
 rule: >-
   One change at a time, same plate, half-size mesh, 3.85 L/min, interface left out. A cause that moves the plate resistance by less than 1% is out. Those that move it by more are switched on together
@@ -50,7 +50,7 @@ elsewhere:
 Density and heat capacity stay fixed, so mass flow and heat are the same in both water cases. Between 26 and 45 °C they change by less than 1%.
 
 ## Notes
-- 2026-12-31, before this rule: two of the four had a first answer on the half-size mesh. SST lowers the resistance of the repeating pin by 0.5%. The whole row reads 1.6% higher than the repeating pin.
+- 2026-12-31, before this rule: two of the four had a first answer on the half-size mesh. SST lowers the resistance of the repeating pin by 0.4%. The whole row reads 1.6% higher than the repeating pin.
 - 2026-12-31, before this rule: on a mesh four times coarser than the full one, only to test the code, water that changes with temperature lowers the resistance by 0.5% and the pressure drop by 2.9%.
 - 2026-12-31, before the runs of this rule: the SST answer so far says little about turbulence. In the half-size whole row at the highest flow the model starts with 5% turbulence, and between the pins
   its eddy viscosity is 4% of the water's own on average. The model switched itself off, so SST and laminar had to agree. It is a model known to do that at low Reynolds numbers. It does not show that
@@ -62,7 +62,7 @@ Density and heat capacity stay fixed, so mass flow and heat are the same in both
   resistance. Everything else in the two solves is the same.
 - 2026-12-31, from the cloud: **the turbulence of the incoming water changes nothing in this model.** 1, 10 and 20% at the inlet give 6.960 K/kW each, within 0.002% of the solve with 5%. This is one of the two extra tests the
   rule asks for. The other is the run in time on the full mesh (022), so turbulence is not out yet. The eddy viscosity was not saved, so these solves do not show whether the model was at work between the pins.
-- 2026-12-31: Both ran on the old half-size mesh, which 024 has replaced, with a largest y+ of 7 to 8. At the highest flow the pressure residual is 2e-6 and the one for the water temperature 1e-6, where 021 asks for less than
-  1e-6. The resistance itself is flat to 0.001%. The comparisons hold, because both sides share the mesh. The values themselves are not to be quoted. The water run is repeated once on the new mesh.
+- 2026-12-31: Both ran on the old half-size mesh, which 024 has replaced, with a largest y+ of 7 to 8. At the highest flow the residuals are 5e-6 for the velocity along the pins, 2e-6 for pressure and 1e-6 for the water temperature, where
+  021 asks for less than 1e-6. The resistance itself is flat to 0.001%. The comparisons hold, because both sides use the same mesh settings. The cloud mesh has 14 cells more out of 346,918. The values themselves are not to be quoted. The water run is repeated once on the new mesh.
 - 2026-12-31: Two causes are now small and SST switches itself off on the new mesh as well, so the inputs of the test get a closer look while the solves run. Antigravity reads the paper and the literature for what the model
   leaves out, with a hand estimate for each candidate. Nothing is solved for this.

@@ -118,14 +118,14 @@ Format: date — decision — why — alternatives rejected.
   a limit of 3% between two meshes hid an answer that moves by 2.5% at every refinement. All pin runs wait for a mesh with an error band (024). Rejected: running narrower slots, because the
   straight plate loses the same extra pressure (017).
 - 2026-12-31 — **The slim pins fail, and the page says so** (003). Why: the finer mesh moved 8.8% to 11.2%, past the 10% set before the run. Rejected: a finer mesh of the same kind.
-- 2026-12-31 — **No verdict on the wide pins** (001) (002). Why: the two finest meshes are 7 to 8% apart, with a limit of 3%, and there is no turbulence model at a Reynolds number of 2,300. Rejected: 100 more hours without a model.
+- 2026-12-31 — **No verdict on the wide pins** (001) (002). Why: the two finest meshes are 7 to 8% apart, with a limit of 3%, and there is no turbulence model at a Reynolds number of 2,200 to 2,300. Rejected: 100 more hours without a model.
 - 2026-12-31 — **3D says the same on the slim pins** (011). They stay out of the pick, as before.
 - 2026-12-31 — **The pin mesh follows the walls of the slots, and the old one is retired** (024). Why: cells in no order read the heat transfer 13 to 38% too high in a thin slice of water, and less so on each finer mesh, which is the
   2.5% step that never shrank. The new one is about 1% low there, with fewer cells. The solve with only the plan refined was stopped, because it could only confirm this. Rejected: more cells in the old layout.
 - 2026-12-31 — **The equations of the repeating pin get a term for heat that the copper carries along the flow** (024). Why: a review by Codex found it missing on walls that lean into the flow. It is worth 0.15%, so old
   results stay as they are and are marked by the switch `wall_term`. Rejected: leaving it out because it is small.
 - 2026-12-31 — **First cells at the pins go from 10 to 8 µm on all three sizes** (024). Why: the largest y+ was 1.20 at one spot and the limit is 1 at every wall. Rejected: judging by the average.
-- 2026-12-31 — **k-omega SST beside laminar on the new mesh** (Riccardo) (024). The setup first had to reproduce a plain channel, and it does: friction 1.2% high at a Reynolds number of 10,000, laminar at 170 to 0.05%. On the pins it
+- 2026-12-31 — **k-omega SST beside laminar on the new mesh** (Riccardo) (024). The setup first had to reproduce a plain channel, and it does: friction 1.2% high at a Reynolds number of 10,000, laminar at 170 to 0.04%. On the pins it
   switches itself off. That is not proof that the real flow is laminar.
 - 2026-12-31 — **The pick stays, although the prediction for fins that fine misses the 10%** (007). Why: the real channels cooled 16% better than predicted, so the miss is to the safe side, and a full 3D solve shares most
   of it. Rejected: tuning the formula to the test.
@@ -135,3 +135,8 @@ Format: date — decision — why — alternatives rejected.
 - 2026-12-31 — **No heat number from a turbulent solve is quoted until 025 is answered.** Why: the setup was checked for friction only, and it uses a turbulent Prandtl number of 1.0 where 0.85 is usual, which moves the heat transfer by 6 to 7%.
   The slim pins are not affected, because the model switches itself off there. Rejected: changing the number now, in the middle of a mesh study.
 - 2026-12-31 — **Mesh order from the real cell counts, and an unfinished last stage is no answer** (024). Why: a review showed that assuming equal steps can shift the error band. Both make the check stricter or more exact, and no limit moved.
+- 2026-12-31 — **The pin comparison on the 1 kW plate is no longer leaned on** (026). Why: it was solved on the coarsest version of the mesh that 024 retired, which makes pins look better than they are. The page says so until it
+  is solved again. Rejected: taking it off the page, because pins are the first question a reader asks.
+- 2026-12-31 — **The miss on fine channels is in the README and on the page** (007). Why: it is the closest test to the pick and it failed its rule. It was only in the register. Rejected: leaving it out because it is on the safe side.
+- 2026-12-31 — **The numbers in the register were traced by a second agent.** 175 were right, 4 wrong, 8 rounded or incomplete and 33 not saved in the repository. The wrong ones are corrected, and none changes an answer. The
+  board now also refuses a note that cites a saved file that is not here, and warns about result branches that no investigation lists.

@@ -42,6 +42,15 @@ def test_every_answer_is_in_the_decision_log():
     assert not board.unlogged([{**done, "answered": "2026-12-30"}], "")
 
 
+def test_a_cited_result_has_to_be_saved_and_a_result_branch_listed(tmp_path):
+    assert board.not_saved() == []
+    (tmp_path / "investigations").mkdir()
+    (tmp_path / "investigations" / "001-t.md").write_text("see validation/lost.json")
+    assert "lost.json" in board.not_saved(tmp_path / "investigations")[0]
+    job = {"job": "J", "where": "W", "branch": "results/j", "state": "in"}
+    assert board.unlisted([item(elsewhere=[job])], ["results/j", "results/k"]) == ["results/k holds results and no investigation lists it"]
+
+
 def test_a_job_elsewhere_is_on_the_board_until_its_result_is_in():
     job = {"job": "J", "where": "Claude cloud", "branch": "results/j", "state": "running"}
     assert board.errors(item(elsewhere=[job])) == []

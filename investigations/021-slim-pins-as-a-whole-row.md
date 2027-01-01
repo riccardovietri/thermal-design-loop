@@ -3,7 +3,7 @@ title: Do the slim copper pins agree when a whole row is solved from inlet to ou
 question: Every pin model so far repeats one pin, as if the plate were endless. At the highest flow the water needs about 150 mm to settle into that pattern, and the sensor sits at 37.5 mm. Is that the miss?
 could_change: Whether pins can be sized with this model, and how 001, 002 and 013 should be solved
 status: blocked
-needs: The mesh of 024. The branch feat/slim-pins-unsteady holds the scripts and results
+needs: The mesh of 024. The branch feat/pin-mesh-sst holds the scripts and results
 rule_set: 2026-12-31
 rule: >-
   One row of 24 pins with symmetry on both sides, uniform inlet, k-omega SST down to the wall, 5% turbulence at the inlet, at all three flows. The resistance is the mean temperature of the heated

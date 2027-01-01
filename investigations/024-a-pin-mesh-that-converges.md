@@ -39,7 +39,7 @@ Other candidates are the sharp tips of the diamonds and a wake that grows longer
 - 2026-12-31: Step 1, height refined alone: 7.072 against 7.068 K/kW before. That is 2% of the step of 0.183. The first suspect was wrong.
 - 2026-12-31: Riccardo gave the go-ahead for step 2 with k-omega SST beside the laminar solves, on the same meshes. The limits of the rule stay. For SST, k and omega are left out of the residual check, because
   they are noise where the turbulence dies out. The residual limit for velocity, pressure and temperature is 1e-6 there. Reported beside it: the largest y+, and the eddy viscosity over the water's own.
-- 2026-12-31: The SST setup alone, in a plain channel (`validation/level3_channel_sst.py`): friction within 0.5% of direct simulation at Re 10000 and 1.8% at 2857, and it dies out at 170, where the flow is laminar. It
+- 2026-12-31: The SST setup alone, in a plain channel (`validation/level3_channel_sst.py`): friction 0.5% low against direct simulation at Re 10000 and 1.8% at 2857, and it dies out at 170, where the flow is laminar. It
   still failed its rule, because the last refinement moved it by 1.4% and the limit is 1%. Two finer meshes follow. The limit stays.
 - 2026-12-31: **The cause.** The old mesh fills the slots with cells in no order. On a thin slice of water between the pins, with an even heat flux, it reads the heat transfer 38% too high at size 0.5 and 13% too high
   at size 1, against finite elements that have stopped moving (6,355 W/m²K). So the cooling looked too good, and less so on each finer mesh. That is the step of 2.5%. With rows that follow the walls of the slots and
@@ -52,7 +52,7 @@ Other candidates are the sharp tips of the diamonds and a wake that grows longer
   affected. It is now a switch (`wall_term`), on for the new solves and off for everything saved before. The new mesh is solved with and without it to see what it changes. Expected: below 1%.
 - 2026-12-31: First solves on the aligned mesh, size 1, 3.85 L/min, 186,000 cells. Laminar 7.319 K/kW, without the wall term 7.330, so that error was worth 0.15%. SST 7.318: it switches itself off, with an eddy viscosity of
   0.00007 times the water's. The largest y+ is 1.20, at one spot on the pins, and the limit is 1. So the first cell at the pins goes from 10 to 8 µm on all three sizes before the finer ones are solved. The limit stays.
-- 2026-12-31: The plain channel now passes its rule. The finest mesh needed 24,000 iterations to settle: friction 1.2% high at 10000, last step 0.7%, laminar at 170 to 0.05%.
+- 2026-12-31: The plain channel now passes its rule. The finest mesh needed 24,000 iterations to settle: friction 1.2% high at 10000, last step 0.8%, laminar at 170 to 0.04%.
 - 2026-12-31: Size 1 again with 8 µm first cells, laminar, 3.85 L/min: 7.318 K/kW against 7.319 before, so the thinner cells do not move the answer. With the interface that is 8.52 against 7.60 measured (+12.1%). The other two
   sizes follow, so there is no error band yet.
 - 2026-12-31: `checkMesh` passes in the water. In the copper it fails one check: 32 cells out of 48,576 are up to 1,900 times longer than they are thin. Skewness and angles are fine there, and the heat balance closes to 1e-6. By
@@ -68,3 +68,8 @@ Other candidates are the sharp tips of the diamonds and a wake that grows longer
 - 2026-12-31: The thin slice is now saved (`validation/level3_pin_slice.json`). Old mesh at sizes 0.5, 1, 1.4 and 2: heat transfer 38, 13, 8 and 4% above the finite elements. New mesh: 3% above, then 0.8, 1.0 and 1.1% below.
   The new one has stopped moving, by 0.1% in the last step, and the two methods end about 1% apart. That last 1% is not explained. In the plate it would be worth well under 1% and makes the pins read a little too warm.
 - 2026-12-31: Size 1 laminar with the longer last stage: 7.318 K/kW again, with a residual of 4e-10. Settling, flatness and heat balance now all pass. The long thin cells in the copper remain.
+- 2026-12-31: **k-omega SST on size 1 with y+ below 1 at every wall** (0.99 at the pins, 0.78 at the lid): 7.318 K/kW, the same as laminar to 0.005%. The eddy viscosity is 0.00004 times the water's. Started from strong
+  turbulence instead of weak, it ends at the same answer. So this model finds no turbulence between these pins, from either side. It is a model known to switch itself off at low Reynolds numbers, so this is not proof about the real flow.
+- 2026-12-31: The first solves with 10 µm cells are kept in `validation/level3_pin_aligned_wall10.json`. The height-only solve of step 1 (7.072) and the 4% eddy viscosity in 019 and 023 were read from local runs that were not saved.
+- 2026-12-31: Small faults in the scripts, to be fixed when no solve is using them: the base is always meshed 2 mm thick whatever the plate says, which is right for every plate so far, and a crashed solver does not stop
+  the case script. The mesh study of this page now catches the second one.

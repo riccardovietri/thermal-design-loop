@@ -234,7 +234,7 @@ def analyse(case: Path) -> dict:
     out = {"r_th_k_per_w": r(mid), "r_along_k_per_w": {f"{f:g}": r(f * cell.flow_length_m) for f in (0.1, 0.25, 0.5, 0.75, 0.9)}, "dp_pa": p_in[-1], "n_cells": s["mesh"]["n_cells"],
            "iterations": len(p_in), "residuals": {k: v[-1] for k, v in res.items()},
            "flat_last_10pct": {"r_th": flatness([(p[1] - T_REF_K) for p in probes]), "dp": flatness(p_in)},
-           "energy_balance_error": abs(q_fluid) / q_strip - 1, "re_d_max": cell.re_d_max,
+           "energy_balance_error": q_fluid / q_strip - 1, "re_d_max": cell.re_d_max,
            "mesh_quality": {x: parse_check_mesh((case / f"log.checkMesh.{x}").read_text()) for x in ("fluid", "solid")}}
     if s["turbulence"]:
         lines = [v.split() for f in sorted((case / "postProcessing/fluid/yPlus").glob("*/yPlus.dat")) for v in f.read_text().splitlines() if "fluid_to_solid" in v]

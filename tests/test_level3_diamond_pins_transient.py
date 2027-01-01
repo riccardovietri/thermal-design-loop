@@ -34,6 +34,14 @@ def test_each_model_is_compared_with_its_own_steady_solve(monkeypatch):
             assert out["wake"] == word and out["0.5"]["against_steady"] == pytest.approx(change - 1)
 
 
+def test_a_wake_that_only_the_fine_mesh_lets_move_still_matters(monkeypatch):
+    monkeypatch.setattr(t.wt, "settled", lambda row: row["ok"])
+    still, moved = ({"r_th_k_per_w": r, "dpdx_pa_per_m": 1.0, "steady_start_k_per_w": 7e-3, "ok": True} for r in (7e-3, 6.5e-3))
+    both = {t.name(3.847, "laminar", 0.5, 1): still, t.name(3.847, "laminar", 1, 1): moved}
+    assert t.judge(both, "laminar")["wake"] == "matters"
+    assert t.judge({k: {**r, "ok": r is still} for k, r in both.items()}, "laminar")["wake"] == "not settled"
+
+
 def test_the_steady_start_on_the_same_mesh_comes_first(monkeypatch):
     monkeypatch.setattr(t.wt, "settled", lambda row: True)
     row = {"r_th_k_per_w": 7.02e-3, "dpdx_pa_per_m": 1.0, "steady_start_k_per_w": 7.01e-3}

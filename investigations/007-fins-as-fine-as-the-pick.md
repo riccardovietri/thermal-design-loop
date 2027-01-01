@@ -37,3 +37,6 @@ The authors' own laminar models came within 5.2% on average over five channel si
   channel. Two curves in the paper for the same model differ by 7%. The developed-inlet solver and saved results are in validation/fine_channel_3d.py and validation/fine_channel_3d.json, without the OpenFOAM uniform-inlet cases or the extra isothermal, probe and paper-curve checks.
 - 2026-12-31: Antigravity moved Codex's solver into the repository. It runs in under a minute on one core and gives the same numbers, 13% low on average over the 23 points. It is the same method again, so this shows that the
   result can be repeated and not that a second method agrees. What checks the method are the known series, 0.2% off for friction and heat transfer on the finest mesh.
+- 2026-12-31: More from the same 3D solves, kept here because it bears on the miss. With the plain average of the local heat transfer along the channel the 3D answer is 5.5% low and not 13%. The paper's own definition is the
+  one that gives 13%. Conduction in the copper makes the miss larger, 8.02 against 8.20, so it is not the reason. Two of the paper's figures read together imply water near 20 °C by one property and near 34 °C by another,
+  which no single temperature gives. The observed order of the mesh study is 2.3, above the 2.1 we accept, so no error band is claimed.

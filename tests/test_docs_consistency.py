@@ -20,7 +20,7 @@ from pathlib import Path
 
 import pytest
 
-from validation import hotspots, level3_diamond_pins, measured_plates
+from validation import fine_channels, hotspots, level3_diamond_pins, measured_plates
 from validation.level1_conjugate import GATE_PCT
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -533,6 +533,8 @@ PLATE_CLAIMS = [
      lambda c, g: [-fins_own(c, "straight, copper", 0), ("ceil", abs(fins_own(c, "straight, copper", -1)))]),
     ("measured, without the correction", {I: 1}, r"Without it they read {N} to [+]{N}% and still pass", lambda c, g: [
         min(without_correction(c)), max(without_correction(c))]),
+    ("channels as fine as the pick", {"README.md": 1, I: 1}, r"channels {N} mm wide(?:\]\([^)]*\))?, the predicted heat transfer was {N}% too low on average", lambda c, g: [
+        fine_channels.WIDTH_MM, -100 * fine_channels.judge(_json(fine_channels.MEASURED), _json(fine_channels.OUT)["nusselt_by_mean_water_c"])["at_c"]["35"]["mean"]]),
     ("slim pins in 3D", {I: 1}, r"land within {N}% at the two lower flows and read {N}% high at the highest", lambda c, g: [
         ("ceil", 100 * max(map(abs, list(c["pins_3d"]["error"].values())[:2]))), 100 * list(c["pins_3d"]["error"].values())[-1]]),
     ("slim pins in 3D, Reynolds number", {I: 1}, r"The highest flow has a Reynolds number of {N} by pin width, and the authors of the measurement use a turbulence model because pins like these can turn turbulent above about {N}", lambda c, g: [
@@ -1009,6 +1011,7 @@ MUTATIONS = [
     ("case study, the 3D trend", "docs/index.html", "where the measurement falls 53%", "where the measurement falls 45%"),
     ("case study, pins on the plate", "docs/index.html", "pressure drop read 21.8", "pressure drop read 26.1"),
     ("case study, pins against equal gaps", "docs/index.html", "the pins read 14% lower", "the pins read 24% lower"),
+    ("README, channels as fine as the pick", "README.md", "was 16% too low", "was 6% too low"),
     ("README, how many pass", "README.md", "Two of the nine pass", "Three of the nine pass"),
     ("README, straight-fin error", "README.md", "came out within 8%", "came out within 4%"),
     ("case study, slots of the wide pins", "docs/index.html", "Wide pins, 2 × 4 mm, 1.0 mm slots", "Wide pins, 2 × 4 mm, 1.5 mm slots"),

@@ -7,7 +7,7 @@ Instructions for any coding agent (or person) picking this project up cold.
 2. `docs/notes/SPEC.md`: frozen scope. Do not change it without Riccardo's OK; propose scope changes in one line with the reason.
 3. `docs/ASSUMPTIONS.md`: every external number and modelling choice, with its basis. Add a row before relying on a new one.
 4. `docs/CFD.md`: what has to be true before a 3D run is queued and what is reported after it.
-5. `docs/notes/DECISIONS.md`: choices about the model, the tools and the text that did not come out of an investigation.
+5. `docs/notes/DECISIONS.md`: choices about the model, the tools and the text, and one line for every investigation that settles something.
 6. `docs/literature.md`: literature survey with confidence flags; snippet-level numbers are unverified.
 7. `docs/notes/build-log.md`: what was tried and what the numbers were; raw material for the write-up.
 
@@ -75,8 +75,10 @@ once was measured to gain nothing. Before solving by hand, check that it is not 
 - `uv run python validation/measured_plates.py` compares nine published measured plates with the models and redraws the two figures of them in the README and the case study (seconds); `--run` predicts them again
   first (about 6 min). A plate that fails is a result. Do not tune a model to it.
 - `uv run python -m level3.card` prints the checks of `docs/CFD.md` for the saved 3D studies (seconds); `--before` prints the ones that need no solve.
-- `uv run python validation/level3_diamond_pins.py` judges the slim diamond pins in 3D against their measurement (seconds); `--run` solves both meshes in Docker (about 45 min).
+- `uv run python validation/level3_diamond_pins.py` judges the slim diamond pins in 3D on the retired mesh (024) against their measurement (seconds); `--run` solves both meshes in Docker (about 45 min).
   `uv run python -m level3.pins_on_plate` sets the same pins beside straight fins on the 1 kW plate; `--run` solves again (Docker, a few minutes).
+- `uv run python validation/level3_pin_aligned.py` shows the slim pins on the mesh that replaces it, laminar and k-omega SST. `uv run python validation/fine_channels.py` and `fine_channel_3d.py` compare
+  channels as fine as the pick with a measurement (007).
 - `uv run python -m validation.hotspots` solves the picked fins under four heat layouts, coolant from either side (seconds), and compares with the saved numbers; `--write` saves them,
   redraws `heat_layouts.png` and `hotspot_reversal.png` in `docs/img/`, and writes `docs/js/maps.js`, the maps behind the 3D view (`docs/js/plate3d.js`).
 - `docs/index.html` is the one public page, served from `docs/`. `plate_choice.png` and `plate_changes.png` in `docs/img/` are copies of `choice.png` and
@@ -98,7 +100,7 @@ runs on this machine and repeats the committed 3D numbers.
   Riccardo first (Riccardo, 2026-12-24).
 - A physics change needs: a row in `docs/ASSUMPTIONS.md` or `docs/notes/DECISIONS.md`, and a test against a hand calculation or a published value.
 - Do not weaken a test or a confidence-check limit to make a run pass.
-- Every CFD number must trace to `runs/<study>/<design_id>/`.
+- Every CFD number that is quoted must trace to a saved JSON in `validation/` or `examples/output/`. `runs/` is not in git, so a number that is only there is lost.
 - Work on a branch; merge to `main` by pull request once tests pass. Conventional commit prefixes (`feat:`, `fix:`, `docs:`, `test:`, `examples:`).
 - Do not write outside this repository: no edits to other repositories, no writes to external services or note systems. The one exception is `~/.thermal-night`, where the night runs live.
 - One issue or investigation, one branch, one pull request, from an up-to-date `main`. Merging is Riccardo's.

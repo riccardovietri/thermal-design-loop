@@ -30,6 +30,8 @@ runs:
 answered: 2026-12-31
 answer: No verdict. The full mesh reads 7.05 against 6.92 K/kW at the highest flow, but it is 7.6% away from the half-size one, with a limit of 3%
 decision: Stop here. The Reynolds number is about 2,300, where the authors use a turbulence model and we have none. 019 looks at that. A finer laminar mesh would cost about 100 hours for this plate
+elsewhere:
+  - {job: "Wide pins in time, all saved solves", where: Mac, branch: results/wide-pins-3d, state: in}
 ---
 
 The rule was written in issue #46 before the first solve. Scripts: `validation/level3_wide_pins.py` (steady) and
@@ -45,5 +47,7 @@ The rule was written in issue #46 before the first solve. Scripts: `validation/l
 - 2026-12-30, before the full mesh finished: the mesh and time-step checks now leave the interface out, which makes them stricter. Both limits stay at 3%.
 - 2026-12-30: A review asked whether the copper has time to settle, because it takes 0.4 to 0.6 s to warm up and the run lasts 0.4 to 0.8 s. The runs start from a steady solution, so little is
   left. In the two settled runs the drift that remains is worth at most about 0.1%, and heat in and out agree within 0.1%.
-- 2026-12-30: The solver has no turbulence model at a pin Reynolds number of 1,400. Only the mesh check says whether the wake is resolved, so a miss there means no verdict.
+- 2026-12-30: The solver has no turbulence model at a pin Reynolds number of about 2,300 (corrected on 2026-12-31, it said 1,400, which is the plate of 013). Only the mesh check says whether the wake is resolved, so a miss there means no verdict.
 - 2026-12-31: Highest flow, full mesh, 40 passes: 7.05 against 6.92 (+1.9%). It looks good and does not count. The pressure drop still drifts by 0.23% (limit 0.1%), and the half-size mesh is 7.6% away.
+- 2026-12-31: The results are on the branch results/wide-pins-3d only. The pin mesh code has changed since, so the judge of today calls them "not solved". They are to be read with the code of that branch. They used the old mesh
+  layout that 024 retired, so they will be solved again and not carried over.

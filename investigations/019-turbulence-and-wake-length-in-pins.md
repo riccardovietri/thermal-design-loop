@@ -12,5 +12,5 @@ Since 2026-12-31 this is the main open question about pins. Three things are bei
 a wake that is free to move in time.
 
 ## Notes
-- 2026-12-31: k-omega SST on one repeating pin of the slim plate, half-size mesh, highest flow: 0.5% lower than laminar. That is no evidence against turbulence. The model's eddy viscosity between the pins is 4% of the
+- 2026-12-31: k-omega SST on one repeating pin of the slim plate, half-size mesh, highest flow: 0.4% lower than laminar. That is no evidence against turbulence. The model's eddy viscosity between the pins is 4% of the
   water's own, so it had switched itself off. The rule of 10% of the measurement and the results are on feat/slim-pins-unsteady.

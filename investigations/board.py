@@ -3,6 +3,7 @@
     uv run python -m investigations.board          # check every file and rewrite README.md, the board
 """
 import re
+import subprocess
 import sys
 from pathlib import Path
 
@@ -77,6 +78,18 @@ def unlogged(items: list[dict], log: str) -> list[str]:
             if i.get("status") == "answered" and str(i.get("answered")) >= LOGGED_FROM and f"({i['id']})" not in log]
 
 
+def not_saved(folder: Path = HERE) -> list[str]:
+    """Results that a file cites and the repository does not hold."""
+    return [f"{f.name}: cites {name}, which is not saved here" for f in sorted(folder.glob("[0-9]*.md"))
+            for name in sorted(set(re.findall(r"validation/\w+\.json", f.read_text()))) if not (folder.parent / name).exists()]
+
+
+def unlisted(items: list[dict], branches: list[str]) -> list[str]:
+    """Branches with results that no investigation lists under `elsewhere`."""
+    listed = {j.get("branch") for i in items for j in i.get("elsewhere") or []}
+    return [f"{b} holds results and no investigation lists it" for b in branches if b not in listed]
+
+
 def _hours(item: dict) -> str:
     left = [r for r in item.get("runs") or [] if not r.get("done")]
     return f"{sum(r['hours'] for r in left):g} h" if left else ""
@@ -114,12 +127,15 @@ def render(items: list[dict]) -> str:
 
 def main() -> int:
     items = load()
-    bad = [e for i in items for e in errors(i)] + unlogged(items, DECISIONS.read_text())
+    bad = [e for i in items for e in errors(i)] + unlogged(items, DECISIONS.read_text()) + not_saved()
     if bad:
         print("\n".join(bad))
         return 1
     BOARD.write_text(render(items))
     print(f"{BOARD}: {len(items)} investigations")
+    refs = subprocess.run(["git", "branch", "-r", "--list", "origin/results/*", "--format=%(refname:lstrip=3)"], capture_output=True, text=True, cwd=HERE).stdout.split()
+    for w in unlisted(items, refs):
+        print("warning:", w)
     return 0
 
 

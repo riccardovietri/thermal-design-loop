@@ -3,7 +3,7 @@ title: Does the wake behind the slim pins move, and is that the miss?
 question: Every slim-pin solve so far is steady and mirrors the flow in the middle of each pin. Both keep the wake still. What does the plate read when the wake is free to swing?
 could_change: Why the slim pins fail at the highest flow, and how every pin plate has to be solved from now on
 status: blocked
-needs: The mesh of 024. The branch feat/slim-pins-unsteady holds the scripts and results
+needs: The mesh of 024. The branch feat/pin-mesh-sst holds the scripts and results
 rule_set: 2026-12-31
 rule: >-
   One whole pin, periodic along the flow and to the side, solved in time at 3.85 L/min from the steady flow with a push to one side. k-omega SST decides and a run without a turbulence model is
@@ -31,7 +31,8 @@ elsewhere:
   - {job: "One whole pin in time, full mesh, no turbulence model", where: Claude cloud, branch: results/wake-full, state: running}
 ---
 
-Why this one: the wide pins already show it. With a wake that is free to move, the full mesh goes from +8.7 to +1.9% on the wide copper pins and from +10.9 to +7.0% with wide slots, at the highest flow
+Why this one: the wide pins already show it. With a wake that is free to move, the full mesh goes from +8.7 to +1.9% on the wide copper pins and from +10.9 to +7.0% with wide slots, at the highest flow.
+The two first numbers are snapshots of steady solves that never settled, so the size of the step is not to be quoted
 (branch results/wide-pins-3d, steady against time-varying). Those plates have no verdict yet because of the mesh. The slim pins were never solved this way.
 
 Why it may not be the reason: the steady slim solve settles to a residual of 1e-8, which the wide ones never do. In rows of diamond pins the wake was seen to swing only when the pins stand at least

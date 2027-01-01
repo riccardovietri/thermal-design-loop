@@ -15,6 +15,8 @@ runs:
 answered: 2026-12-31
 answer: No. 8.45 against 7.60 K/kW (+11.2%), with every solver check met. The slim pins fail
 decision: The page and the README say so. No finer laminar mesh. The next step is a turbulence model and a flow that can change in time (019)
+elsewhere:
+  - {job: "Mesh twice as fine", where: Claude cloud, branch: results/slim-finer, state: in}
 ---
 
 Known since 2026-12-25 and written down in the old work plan, but never queued.

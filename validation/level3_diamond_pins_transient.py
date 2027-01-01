@@ -75,8 +75,9 @@ def judge(saved: dict, model: str = "sst") -> dict:
         out[f"{mesh:g}"] = {"r_k_per_w": r, "error": r / (1e-3 * steady.MEASURED[flow]) - 1, "against_steady": row["r_th_k_per_w"] / ref - 1 if ref else None,
                             "dp_pa": row["dpdx_pa_per_m"] * steady.SIDE_M, "settled": wt.settled(row)}
     if out:
-        first = out[min(out, key=float)]
-        out["wake"] = "not settled" if not first["settled"] else "no steady solve to compare" if first["against_steady"] is None else "matters" if abs(first["against_steady"]) > MOVED else "does not matter"
+        rows = list(out.values())  # every mesh counts, because a coarse one can hold a wake still
+        out["wake"] = ("not settled" if not all(r["settled"] for r in rows) else "no steady solve to compare" if any(r["against_steady"] is None for r in rows)
+                       else "matters" if any(abs(r["against_steady"]) > MOVED for r in rows) else "does not matter")
     return out
 
 

@@ -40,5 +40,5 @@ The 36 hours are scaled from the full mesh: 1.77 million cells instead of 228,00
 - 2026-12-30: 1.0 mm slots, highest flow, half-size mesh, time-varying: 11.3 against 8.90. The wake dies out on that mesh, so it is too coarse. If the full mesh
   differs from it by more than 3%, a mesh twice as fine takes over as the production mesh (`--mesh 2`) and the limits stay.
 - 2026-12-30: 1.0 mm slots, highest flow, full mesh, 40 passes: 9.52 against 8.90 (+7.0%). The resistance is steady to 0.04%, but the pressure drop still drifts by 0.36%, so it is not
-  settled. The half-size mesh gave 11.31, which is 19% away with a limit of 3%, so there can be no verdict from this pair. It needs the mesh twice as fine, and a timing run before that is queued.
+  settled. The half-size mesh gave 11.31, which is 21.5% away without the interface, with a limit of 3%, so there can be no verdict from this pair. It needs the mesh twice as fine, and a timing run before that is queued.
 - 2026-12-30: Neither of those two solves had settled, and the half-size one is an earlier run of 20 passes. The 19% shows that a finer mesh is needed. It does not measure the mesh error.
