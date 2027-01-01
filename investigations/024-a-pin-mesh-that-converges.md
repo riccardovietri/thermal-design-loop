@@ -76,3 +76,4 @@ Other candidates are the sharp tips of the diamonds and a wake that grows longer
 - 2026-12-31: Size 1.4, laminar, 3.85 L/min, 587,520 cells: 7.313 K/kW against 7.318 at size 1, a change of 0.06%. Pressure drop 0.6% lower. The old mesh moved by 2.5% at each step. With the interface it is 8.51 against 7.60 measured
   (+12.0%), so the miss at the highest flow does not come from the mesh. Size 2 still has to confirm it before there is an error band.
 - 2026-12-31: Size 1.4 with SST: 7.313 K/kW, the same as without a model. Largest y+ 0.77, eddy viscosity 0.00002 times the water's, so it switches itself off again. The low flow on size 1 is next, and the pin solved in time (022) after it.
+- 2026-12-31: Size 1, laminar, 0.962 L/min: 13.80 K/kW, or 15.00 with the interface against 16.06 measured (-6.6%). The old full mesh gave -7.0%, so at low flow the mesh hardly mattered.

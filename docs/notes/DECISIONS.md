@@ -151,3 +151,6 @@ Format: date — decision — why — alternatives rejected.
   worked out afterwards. No verdict changes either way. Rejected: adding it to the page before Riccardo has seen it.
 - 2026-12-31 — **Order for the night: low flow on size 1, the pin in time, low flow on size 1.4, then size 2** (022) (024). Why: size 1 and 1.4 differ by 0.06% at the highest flow, so the mesh is no longer the main doubt there, and
   the wake is. Rejected: all steady meshes first, which would put the answer on the wake a day later.
+- 2026-12-31 — **No verdict from the cloud run on the wake, and its 3.2% is not used** (022). Why: it has not settled, and it was compared with a solve on another mesh. On its own mesh the change is 0.8% so far. Rejected: calling the wake
+  the cause, or ruling it out, before the run on the new mesh.
+- 2026-12-31 — **Nothing goes public before Riccardo has reviewed it** (Riccardo). New commits stay on the Mac until then, because branches of this repository can be read by anyone.

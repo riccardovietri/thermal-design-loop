@@ -23,7 +23,7 @@ runs:
     hours: 7
     restarts: true
 elsewhere:
-  - {job: "One whole pin in time, full mesh, no turbulence model", where: Claude cloud, branch: results/wake-full, state: running}
+  - {job: "One whole pin in time, full mesh, no turbulence model", where: Claude cloud, branch: results/wake-full, state: in}
 ---
 
 Why this one: the wide pins already show it. With a wake that is free to move, the full mesh goes from +8.7 to +1.9% on the wide copper pins and from +10.9 to +7.0% with wide slots, at the highest flow.
@@ -45,3 +45,7 @@ two pin widths apart to the side (Rasouli et al. 2018), and these stand closer. 
 - 2026-12-31: One limit of this setup to keep in mind. A single pin with periodic sides forces every pin to shed in step with its neighbours. If the wake stays still here, it could still move in a longer row.
 - 2026-12-31: A smoke test found the pressure solver stuck at 1.5e-6 after 1,000 iterations on the thin cells, at 17 s a step. A symmetric smoother fixes it, at 2.7 s a step on two cores with another solve running.
   A full run is about 21,000 steps, or 6 to 7 hours on four cores. The copper mesh still misses the one check on long cells (024), and the script lets that one through for this mesh only.
+- 2026-12-31: **The full-mesh run from the cloud is in, on the old mesh, and it has not settled.** After 20 passes the resistance still drifts by 0.43%, with a limit of 0.1%, and 0.9% more heat leaves the copper than enters it. So there is no
+  verdict. So far it reads 0.8% below the steady flow it started from, on the same mesh (6.84 against 6.90 K/kW without the interface), and it was still falling slowly. The half-size mesh moved by 0.1%.
+- 2026-12-31: The cloud reported 3.2%. That compares with the mirrored cell, which has another mesh. Its script was older than the fix above. The steady start was worked out here from the last lines of its steady log.
+  For the wake to explain the miss the drop has to be near 12%. The run on the mesh of 024 is next and may need 40 passes instead of 20.
