@@ -69,3 +69,9 @@ two pin widths apart to the side (Rasouli et al. 2018), and these stand closer. 
   time before anything is said about the miss.
 - 2027-01-01, 08:05, **seen while it runs, not a result**: size 0.7 of the new mesh swings as well, from about pass 3 and by the same 1%. At pass 34.6 of 40 it reads 6.62 K/kW against 6.47 for size 1 at the same point, 2.4% apart, with a limit
   of 3%. With the interface that is 7.82 (+2.9%). It still falls by about 0.004 a pass. So the swing is not an accident of one mesh. The finer mesh reads lower, so a still finer one may go lower again.
+- 2027-01-01, 10:10: **Size 0.7 of the new mesh, 40 passes, no model:** 6.64 K/kW over passes 20 to 40, 8.9% below its steady start, or 7.84 with the interface (+3.2%). Size 1 gives 6.49 over the same passes, so the two are 2.3% apart, inside the
+  limit of 3%. Neither has settled yet: the drift is 0.68% here and 0.75% on size 1. Both go on to 80 passes.
+- 2027-01-01, 10:10, **seen while it runs**: k-omega SST in time on size 0.7 switches itself off, with an eddy viscosity of 0.0001 times the water's at pass 23. The flow swings all the same and the resistance follows the run without a model.
+  So the swing is resolved by the mesh and the time step, and the model adds nothing to it. Largest y+ 1.5 at one spot and 0.4 on average on this coarser mesh.
+- 2027-01-01, 10:10: Order from here: size 0.7 and then size 1 to 80 passes, size 0.7 with half the time step, SST on size 1. Size 1.4 in time takes about a day on the Mac. Its first 20 passes can be compared with the other two pass by pass,
+  since all start the same way, and that can run in the cloud.

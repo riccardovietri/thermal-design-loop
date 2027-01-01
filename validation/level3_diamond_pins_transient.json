@@ -1,4 +1,127 @@
 {
+  "aligned_laminar_q3.847_mesh0.7_co1": {
+    "dpdx_pa_per_m": 28989.477320523434,
+    "drift": {
+      "dp": 0.0021184335047312874,
+      "r_th": 0.0067664633275129615
+    },
+    "energy_balance_error": 0.006981227015572022,
+    "flat_last_10pct": {
+      "dp": 0.0002575599774450321,
+      "r_th": 0.001103273361007906
+    },
+    "heat_applied_w": 1.6329965556653625,
+    "heat_w": {
+      "bottom": 1.63299655567,
+      "fluid": 1.6443968753361096,
+      "solid": 1.644384730417719
+    },
+    "max_co": 1.03550141895,
+    "max_final_residual_used": 4.99985817669e-09,
+    "mean_dt_s": 2.1127234200336478e-05,
+    "mesh_quality": {
+      "fluid": {
+        "cells": 119040.0,
+        "max_aspect_ratio": 66.4396098178,
+        "max_non_orthogonality": 14.0362438478,
+        "max_skewness": 0.618070410804,
+        "mesh_ok": true
+      },
+      "solid": {
+        "cells": 37632.0,
+        "max_aspect_ratio": 1280.00002417,
+        "max_non_orthogonality": 19.3622453564,
+        "max_skewness": 0.624383568618,
+        "mesh_ok": false
+      }
+    },
+    "n_cells": 156672,
+    "n_steps": 30178,
+    "r_th_k_per_w": 0.006644360754629945,
+    "re_d_max": 750.0795689248563,
+    "seconds": 8173.0,
+    "seconds_per_step": 0.2708264298495593,
+    "solved_with": {
+      "aligned": {
+        "fluid_z": 25.0,
+        "n_base": 3,
+        "n_fluid_z": 31,
+        "plan": {}
+      },
+      "base_m": 0.002,
+      "cell": {
+        "base_m": 0.002,
+        "cp": 4180.051198883731,
+        "d_m": 0.001,
+        "design_id": "pin_long_diamond_x1000_y4000_gap0500_h_fin4000",
+        "flow_length_m": 0.075,
+        "flow_m3_s": 6.411666666666666e-05,
+        "footprint_w_m": 0.075,
+        "full_pitch": true,
+        "gap_m": 0.0005,
+        "heat_load_w": 1000.0,
+        "height_m": 0.004,
+        "k_fluid": 0.6111684342177154,
+        "k_solid": 380.0,
+        "mu": 0.0008346973181040157,
+        "rho": 996.3163207380388,
+        "s_l_m": 0.0030307764064044155,
+        "s_t_m": 0.0015153882032022078,
+        "y_m": 0.004
+      },
+      "copper_w_mk": 380.0,
+      "cores": 4,
+      "dt0": 1e-06,
+      "end_time": 0.6404509775491362,
+      "flow_lpm": 3.847,
+      "grading": {
+        "base_z": 0.25,
+        "fluid_z": 4.0
+      },
+      "heat_w": 1000.0,
+      "image": "opencfd/openfoam-default:2406@sha256:dd5aa20630a55722663bf83ba0cb74870cba130081303e32e3865007fa2aa35a",
+      "inlet_c": 26.0,
+      "iterations": null,
+      "kick": 0.2,
+      "layers": {
+        "n_base": 4,
+        "n_fluid_z": 24
+      },
+      "max_co": 1,
+      "mesh": 0.7,
+      "pass_s": 0.016011274438728403,
+      "pins_mm": {
+        "gap": 0.5,
+        "h_fin": 4.0,
+        "x": 1.0,
+        "y": 4.0
+      },
+      "plan": {
+        "copper_rows": 4,
+        "tip": 0.015,
+        "tip_growth": 1.2,
+        "wall": 0.008,
+        "wall_growth": 1.12
+      },
+      "plate": "slim_laminar",
+      "side_m": 0.075,
+      "smoke": false,
+      "steady_iter": 2000,
+      "turbulence": null,
+      "water": {
+        "cp": 4180.0,
+        "k": 0.6112,
+        "mu": 0.0008347,
+        "rho": 996.3
+      },
+      "write_interval": 0.016011274438728403
+    },
+    "steady_start_k_per_w": 0.007294058284046217,
+    "window_s": [
+      0.3202254887745,
+      0.640450977549
+    ]
+  },
   "aligned_laminar_q3.847_mesh1_co1": {
     "dpdx_pa_per_m": 28835.464711079992,
     "drift": {

@@ -3,7 +3,7 @@
 For whoever picks this up next, person or agent. It is rewritten, not added to, so it only says what is true now. The findings are in [investigations](../../investigations/README.md) and the choices in
 [DECISIONS.md](DECISIONS.md). If this page disagrees with them, they are right.
 
-**Last written: 2027-01-01, 06:20.** Branch `feat/pin-mesh-sst`. No pull request yet. `main` and the page wait for a review by Riccardo.
+**Last written: 2027-01-01, 10:15.** Branch `feat/pin-mesh-sst`. No pull request yet. `main` and the page wait for a review by Riccardo.
 
 ## In one paragraph
 Straight fins agree with their measured plate within 8%, and the heater block of the test explains most of what is left (027). Slim pins read 12% too warm at the highest flow on a mesh that no longer moves the answer (024). Water
@@ -11,13 +11,14 @@ properties, inlet turbulence and a steady k-omega SST model are not the reason (
 On the old mesh it hardly moves and 5% is left. So the effect depends on the mesh, and there is no verdict (022).
 
 ## Running
-One whole pin in time, 3.85 L/min, on Riccardo's Mac, in this order. The first two take about 2 hours each:
+One whole pin in time, 3.85 L/min, on Riccardo's Mac, in this order:
 
     R="uv run python validation/level3_diamond_pins_transient.py --run --aligned"
-    $R --mesh 0.7 --model laminar --passes 40
     $R --mesh 0.7 --model sst --passes 40
-    $R --mesh 1 --model laminar --passes 80    # 40 are saved, and it goes on from pass 45
-    $R --mesh 1 --model sst --passes 40
+    $R --mesh 0.7 --model laminar --passes 80             # 40 are saved, 2 hours more
+    $R --mesh 1 --model laminar --passes 80               # 40 are saved, goes on from pass 45, 8 hours more
+    $R --mesh 0.7 --model laminar --co 0.5 --passes 40    # half the time step, 5 hours
+    $R --mesh 1 --model sst --passes 20                   # 5 hours
 
 - Before starting anything: `docker ps`. A solve goes on in its container when the command that started it is stopped. Wait for it, then give the same command again. It carries on from the last pass, or only reads the result.
 - One four-core solve at a time. The Mac has to be plugged in.
@@ -25,7 +26,7 @@ One whole pin in time, 3.85 L/min, on Riccardo's Mac, in this order. The first t
 - The old mesh is done in the cloud (40 passes, `results/wake-full-40`, saved here as well). Nothing else is needed from it.
 
 ## Next, in this order
-1. Compare sizes 0.7 and 1 in time. If they are more than 3% apart, solve size 1.4 in time before saying anything about the miss. A verdict also needs half the time step.
+1. Judge 022 when the runs above are in. So far sizes 0.7 and 1 are 2.3% apart, with a limit of 3%, and the finer one reads lower. Size 1.4 in time shows whether it goes on falling (about a day, or in the cloud).
 2. The rest of 024: low flow at size 1.4, then size 2 at both flows, and the whole pin in steady flow. That gives the error band.
 3. Solve the pins on the 1 kW plate again on the new mesh (026). If the wake matters, in time.
 4. Open a pull request for this branch with a list of what changes for readers.

@@ -24,7 +24,7 @@ OUT = Path(__file__).with_suffix(".json")
 ROOT = study.RUNS / "slim_transient"
 MODELS = {"sst": "kOmegaSST", "laminar": None}
 MOVED = 0.01  # the wake matters if the mean plate resistance changes by more than this against the steady cell on the same mesh
-WARM = {0.5: 2000, 0.7: 2000, 1: 2500, 2: 5000}
+WARM = {0.5: 2000, 0.7: 2000, 1: 2500, 1.4: 3500, 2: 5000}
 
 
 def settings(flow_lpm: float, model: str, mesh: float, co: float = 1.0, passes: int = 20, aligned: bool = False) -> dict:
@@ -91,7 +91,7 @@ def main() -> int:
     ap.add_argument("--co", type=float, choices=(0.5, 1), default=1)
     ap.add_argument("--flow", type=float, choices=list(steady.MEASURED), default=max(steady.MEASURED))
     ap.add_argument("--passes", type=int, choices=wt.PASSES, default=20)
-    ap.add_argument("--aligned", action="store_true", help="the mesh of investigation 024, sizes 0.7, 1 and 2")
+    ap.add_argument("--aligned", action="store_true", help="the mesh of investigation 024, sizes 0.7, 1, 1.4 and 2")
     a = ap.parse_args()
     if a.aligned and a.mesh not in new.LAYERS:
         ap.error(f"the aligned mesh has sizes {sorted(new.LAYERS)}")

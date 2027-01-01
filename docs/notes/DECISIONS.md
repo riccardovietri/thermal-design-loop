@@ -162,3 +162,5 @@ Format: date — decision — why — alternatives rejected.
   that already.
 - 2027-01-01 — **A coarser new mesh is solved in time before the long mean is finished** (022). Why: in time, the old mesh moves the slim pins by 1.3% and the new one by 11.2%. Until a second size of the new mesh agrees, landing 1% from the
   measurement can be luck. Rejected: 80 passes first, which only makes the mean of one mesh more exact.
+- 2027-01-01 — **Both new-mesh sizes go to 80 passes before SST on size 1** (022). Why: SST switches itself off in time as well, so it repeats the run without a model, and the drift check is what both runs miss. SST on size 1 stays in the
+  queue because the rule asks for it. Rejected: dropping it.
