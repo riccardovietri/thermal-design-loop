@@ -56,3 +56,7 @@ two pin widths apart to the side (Rasouli et al. 2018), and these stand closer. 
   measured (+3.6%, steady +12%). It misses two checks: the resistance drifts by 1.7% (limit 0.1%) and 3.1% more heat leaves the copper than enters it (limit 1%). Pressure drop 2% above the steady one. Residuals and time step are fine.
 - 2027-01-01, 00:00: It went on by itself to 40 passes. At pass 21.9 it reads 6.54, or 7.74 with the interface (+1.9%), and still falls by about 0.015 a pass. The estimate written at 20:00 was 7.9 for the end, so the fall goes further than
   expected. If 40 passes do not settle it, 80 follow, as for the wide pins.
+- 2027-01-01, 06:00: **40 passes on the mesh of 024, still no verdict.** The mean over passes 20 to 40 is 6.49 K/kW, 11.2% below the steady flow. With the interface that is 7.69 against 7.60 measured (+1.2%, steady +12%). The heat balance now
+  meets its limit (0.7%), and so do the residuals, the time step and the pressure drop. The resistance still drifts by 0.75%, with a limit of 0.1%, because the mean includes the end of the fall.
+- 2027-01-01, 06:00: The curve itself is nearly flat. At pass 45.6 it reads 6.45, or 7.65 with the interface (+0.7%), and falls by less than 0.001 a pass. It goes on to 80 passes as written at midnight, so that the mean starts after the fall. The
+  heater block (027) would add about 1%.
