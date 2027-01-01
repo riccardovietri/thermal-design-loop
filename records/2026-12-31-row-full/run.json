@@ -1,0 +1,134 @@
+{
+ "job": "row-full",
+ "status": "failed",
+ "investigation": "021",
+ "commit": "c37ad9a9b4055c5acda1be3357bb8d190790fb14",
+ "branch": "feat/slim-pins-unsteady",
+ "code_changed": false,
+ "command": "uv run python validation/level3_diamond_row.py --run --mesh 1 --flow 3.847",
+ "image": "opencfd/openfoam-default:2406@sha256:dd5aa20630a55722663bf83ba0cb74870cba130081303e32e3865007fa2aa35a",
+ "machine": "cloud container, 4 cores Intel Xeon 2.1 GHz, 16 GB",
+ "python": "3.13.18",
+ "started_utc": "2026-12-31T21:01:04Z",
+ "ended_utc": "2027-01-01T00:27:35Z",
+ "seconds": 12391,
+ "exit_code": 1,
+ "iterations_planned": [
+  6000,
+  1500
+ ],
+ "failed_at_iteration": 6349,
+ "failed_stage": "second: full diffusion correction in the copper with 0.99 damping",
+ "error": "FOAM FATAL ERROR: Negative initial temperature T0: -29.5097221264 (thermoI.H line 57), in the copper",
+ "results_json_written": false,
+ "mesh_retired": true,
+ "setup": {
+  "params_mm": {
+   "x": 1.0,
+   "y": 4.0,
+   "gap": 0.5,
+   "h_fin": 4.0
+  },
+  "mesh": {
+   "factor": 1,
+   "wall_mm": 0.015625,
+   "core_mm": 0.041666666666666664,
+   "n_rows": 24,
+   "patches": [
+    "bottomRaw",
+    "coverRaw",
+    "endsRaw",
+    "hiRaw",
+    "inletRaw",
+    "loRaw",
+    "outletRaw",
+    "pinTopRaw",
+    "plainRaw"
+   ],
+   "n_cells": 2642228,
+   "box": [
+    -5.0,
+    85.0,
+    0.0,
+    0.7576941016011038
+   ]
+  },
+  "n_procs": 4,
+  "cell": {
+   "design_id": "pin_long_diamond_x1000_y4000_gap0500_h_fin4000",
+   "d_m": 0.001,
+   "s_t_m": 0.0015153882032022078,
+   "s_l_m": 0.0030307764064044155,
+   "height_m": 0.004,
+   "base_m": 0.002,
+   "footprint_w_m": 0.075,
+   "flow_length_m": 0.075,
+   "heat_load_w": 1000.0,
+   "flow_m3_s": 6.411666666666666e-05,
+   "rho": 996.3163207380358,
+   "cp": 4180.051198883678,
+   "mu": 0.0008346973181040185,
+   "k_fluid": 0.6111684342177058,
+   "k_solid": 380.0,
+   "full_pitch": false,
+   "y_m": 0.004,
+   "gap_m": 0.0005
+  },
+  "turbulence": "kOmegaSST",
+  "intensity": 0.05,
+  "water_inlet_c": null
+ },
+ "mesh_check": {
+  "water": {
+   "non_orthogonality_max_deg": 33.26,
+   "skewness_max": 1.155,
+   "aspect_ratio_max": 72.3
+  },
+  "copper": {
+   "non_orthogonality_max_deg": 66.02,
+   "skewness_max": 1.185,
+   "aspect_ratio_max": 462.6
+  }
+ },
+ "state_at_6000": {
+  "note": "end of the first stage, NOT a result: the copper had not converged and the mesh is retired. Do not quote.",
+  "r_th_with_interface_k_per_kw": 8.206,
+  "measured_k_per_kw": 7.6,
+  "dp_pa": 2083.6,
+  "y_plus": {
+   "fluid_to_solid": {
+    "min": 0.01997493697969,
+    "max": 4.596625413893,
+    "average": 0.9578219971715
+   },
+   "cover": {
+    "min": 0.08667392014454,
+    "max": 4.596569252899,
+    "average": 2.044381649657
+   },
+   "plain": {
+    "min": 0.08666253958021,
+    "max": 3.085379249429,
+    "average": 1.194710454272
+   }
+  },
+  "residuals": {
+   "Ux": 1.72084794586e-08,
+   "Uy": 4.7848499687e-08,
+   "Uz": 1.38443985321e-07,
+   "h_water": 4.10411833843e-07,
+   "p_rgh": 2.18913609632e-07,
+   "omega": 9.16571632535e-06,
+   "k": 1.12606492494e-05,
+   "h_copper": 0.00131461023955
+  },
+  "flat_last_10pct_heated_face_mean": 7.051301346150396e-07,
+  "energy_balance_error": 6.3005728643261705e-06,
+  "limits_021": {
+   "residual_1e-6": "missed (copper energy)",
+   "y_plus_average_below_1": "met on fluid_to_solid, the only surface it is judged on",
+   "mesh_3pct": "not checked"
+  }
+ },
+ "not_saved": "full solver log (9.8 MB), case folder (2 GB) and the fields at iteration 6000 (360 MB) were only on the cloud machine"
+}

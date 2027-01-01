@@ -1,0 +1,70 @@
+Time = 6348
+
+
+Solving for fluid region fluid
+DILUPBiCGStab:  Solving for Ux, Initial residual = 1.72033933757e-08, Final residual = 1.00305156668e-10, No Iterations 2
+DILUPBiCGStab:  Solving for Uy, Initial residual = 4.78331233446e-08, Final residual = 2.46510892366e-10, No Iterations 2
+DILUPBiCGStab:  Solving for Uz, Initial residual = 1.38477427456e-07, Final residual = 1.25038301933e-09, No Iterations 2
+DILUPBiCGStab:  Solving for h, Initial residual = 0.000714496977857, Final residual = 1.78824113959e-06, No Iterations 7
+Min/max T:104.532764567 504.591761797
+GAMG:  Solving for p_rgh, Initial residual = 2.18990905151e-07, Final residual = 1.81795233212e-09, No Iterations 3
+time step continuity errors : sum local = 0.000434185924773, global = -1.13641340201e-08, cumulative = -2.4365263819e-07
+Min/max rho:996.316320738 996.316320738
+DILUPBiCGStab:  Solving for omega, Initial residual = 9.16585854315e-06, Final residual = 8.64338934843e-08, No Iterations 1
+DILUPBiCGStab:  Solving for k, Initial residual = 1.12540802998e-05, Final residual = 1.00662780105e-07, No Iterations 1
+
+Solving for solid region solid
+GAMG:  Solving for h, Initial residual = 0.122105012612, Final residual = 0.00304581839566, No Iterations 1
+Min/max T:-36.7986301832 632.908847671
+ExecutionTime = 679.68 s  ClockTime = 681 s
+
+    min/max/integ(fluid_to_solid) = -9349435.07415, 8272708.49497, 10.0975715648
+    min/max/integ(solid_to_fluid) = -20456841.2627, 23174129.2435, -10.1069610578
+    min/max/integ(bottom) = 177777.777778, 177777.777778, 10.1025880214
+Time = 6349
+
+
+Solving for fluid region fluid
+DILUPBiCGStab:  Solving for Ux, Initial residual = 1.72378916806e-08, Final residual = 9.72966971409e-11, No Iterations 2
+DILUPBiCGStab:  Solving for Uy, Initial residual = 4.79140998944e-08, Final residual = 2.47299559888e-10, No Iterations 2
+DILUPBiCGStab:  Solving for Uz, Initial residual = 1.3923217052e-07, Final residual = 1.38846978438e-09, No Iterations 2
+DILUPBiCGStab:  Solving for h, Initial residual = 0.000979599183808, Final residual = 8.18170181949e-06, No Iterations 5
+Min/max T:-36.7212585041 632.840548227
+GAMG:  Solving for p_rgh, Initial residual = 2.1965539777e-07, Final residual = 1.81214472947e-09, No Iterations 3
+time step continuity errors : sum local = 0.000432797680721, global = -4.59998913397e-09, cumulative = -2.48252627324e-07
+Min/max rho:996.316320738 996.316320738
+DILUPBiCGStab:  Solving for omega, Initial residual = 9.18695456101e-06, Final residual = 8.56418199358e-08, No Iterations 1
+DILUPBiCGStab:  Solving for k, Initial residual = 1.11676116466e-05, Final residual = 1.02878511795e-07, No Iterations 1
+
+Solving for solid region solid
+GAMG:  Solving for h, Initial residual = 0.0834632521987, Final residual = 0.0014963597979, No Iterations 1
+[0]
+[0]
+[0] --> FOAM FATAL ERROR: (openfoam-2406)
+[0] Negative initial temperature T0: -29.5097221264
+[0]
+[0]     From Foam::scalar Foam::species::thermo<Thermo, Type>::T(Foam::scalar, Foam::scalar, Foam::scalar, Foam::scalar (Foam::species::thermo<Thermo, Type>::*)(Foam::scalar, Foam::scalar) const, Foam::scalar (Foam::species::thermo<Thermo, Type>::*)(Foam::scalar, Foam::scalar) const, Foam::scalar (Foam::species::thermo<Thermo, Type>::*)(Foam::scalar) const) const [with Thermo = Foam::hConstThermo<Foam::rhoConst<Foam::specie> >; Type = Foam::sensibleEnthalpy; Foam::scalar = double; Foam::species::thermo<Thermo, Type> = Foam::species::thermo<Foam::hConstThermo<Foam::rhoConst<Foam::specie> >, Foam::sensibleEnthalpy>]
+[0]     in file ./src/thermophysicalModels/specie/lnInclude/thermoI.H at line 57.
+[0]
+FOAM parallel run aborting
+[0]
+[0] [stack trace]
+[0] =============
+[0] #1  Foam::error::simpleExit(int, bool) in /usr/lib/openfoam/openfoam2406/platforms/linux64GccDPInt32Opt/lib/libOpenFOAM.so
+[0] #2  ? in /usr/lib/openfoam/openfoam2406/platforms/linux64GccDPInt32Opt/lib/libsolidThermo.so
+[0] #3  ? in /usr/lib/openfoam/openfoam2406/platforms/linux64GccDPInt32Opt/lib/libsolidThermo.so
+[0] #4  ? in /usr/lib/openfoam/openfoam2406/platforms/linux64GccDPInt32Opt/lib/libsolidThermo.so
+[0] #5  ? in /usr/lib/openfoam/openfoam2406/platforms/linux64GccDPInt32Opt/lib/libsolidThermo.so
+[0] #6  ? in /usr/lib/openfoam/openfoam2406/platforms/linux64GccDPInt32Opt/bin/chtMultiRegionSimpleFoam
+[0] #7  ? in /lib/x86_64-linux-gnu/libc.so.6
+[0] #8  __libc_start_main in /lib/x86_64-linux-gnu/libc.so.6
+[0] #9  ? in /usr/lib/openfoam/openfoam2406/platforms/linux64GccDPInt32Opt/bin/chtMultiRegionSimpleFoam
+[0] =============
+--------------------------------------------------------------------------
+MPI_ABORT was invoked on rank 0 in communicator MPI_COMM_WORLD
+with errorcode 1.
+
+NOTE: invoking MPI_ABORT causes Open MPI to kill all MPI processes.
+You may or may not see output from other processes, depending on
+exactly when Open MPI kills them.
+--------------------------------------------------------------------------

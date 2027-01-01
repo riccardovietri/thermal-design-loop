@@ -1,0 +1,17 @@
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+Traceback (most recent call last):
+  File "/home/user/thermal-design-loop/validation/level3_diamond_row.py", line 100, in <module>
+    sys.exit(main())
+             ~~~~^^
+  File "/home/user/thermal-design-loop/validation/level3_diamond_row.py", line 83, in main
+    row_solved = solve(a.model, mesh, flow, a.intensity, a.water)
+  File "/home/user/thermal-design-loop/validation/level3_diamond_row.py", line 44, in solve
+    lp.run_docker(case, CORES)
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^
+  File "/home/user/thermal-design-loop/level3/pins.py", line 930, in run_docker
+    subprocess.run(docker_cmd(case, cpus), check=True)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/subprocess.py", line 578, in run
+    raise CalledProcessError(retcode, process.args,
+                             output=stdout, stderr=stderr)
+subprocess.CalledProcessError: Command '['docker', 'run', '--rm', '--cpus', '4', '--shm-size', '1g', '--user', '1000:1000', '-e', 'HOME=/tmp', '-v', '/home/user/thermal-design-loop/runs/level3/rows/sst_mesh1_q3.847:/case', '-w', '/case', 'opencfd/openfoam-default:2406@sha256:dd5aa20630a55722663bf83ba0cb74870cba130081303e32e3865007fa2aa35a', '-c', 'bash /case/Allrun']' returned non-zero exit status 1.
