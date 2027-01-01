@@ -149,3 +149,5 @@ Format: date — decision — why — alternatives rejected.
 - 2026-12-31 — **A symmetric smoother for the pressure on the new mesh** (022). Why: the old setting stalled at 1,000 iterations a step, which would have cost days. The equations and the residual limit are the same.
 - 2026-12-31 — **The heater block holds up in a second calculation, and it waits for Riccardo** (027). Why: another agent got within 0.03% of it in 3D without seeing it. Recommended is a second column beside the nine plates, marked as
   worked out afterwards. No verdict changes either way. Rejected: adding it to the page before Riccardo has seen it.
+- 2026-12-31 — **Order for the night: low flow on size 1, the pin in time, low flow on size 1.4, then size 2** (022) (024). Why: size 1 and 1.4 differ by 0.06% at the highest flow, so the mesh is no longer the main doubt there, and
+  the wake is. Rejected: all steady meshes first, which would put the answer on the wake a day later.
