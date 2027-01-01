@@ -140,3 +140,7 @@ Format: date — decision — why — alternatives rejected.
 - 2026-12-31 — **The miss on fine channels is in the README and on the page** (007). Why: it is the closest test to the pick and it failed its rule. It was only in the register. Rejected: leaving it out because it is on the safe side.
 - 2026-12-31 — **The numbers in the register were traced by a second agent.** 175 were right, 4 wrong, 8 rounded or incomplete and 33 not saved in the repository. The wrong ones are corrected, and none changes an answer. The
   board now also refuses a note that cites a saved file that is not here, and warns about result branches that no investigation lists.
+- 2026-12-31 — **The heater block explains most of the error of the straight fins, and no verdict changes for it** (027). Why: it was found after the measurements were seen. It waits for a second calculation. Rejected: putting it into
+  the comparison and the page at once, because the result is almost too good.
+- 2026-12-31 — **The flow between the pins is the lead suspect for their miss, not the sensors** (023). Why: the straight plate used the same rig and agrees. This goes against the ranking of the agent that looked for causes.
+  The pin is solved in time next, on the new mesh.
