@@ -51,7 +51,7 @@ def solved_with() -> dict:
 
 
 def exact_series(terms: int = 1000) -> dict:
-    """Exact fully developed rectangular-duct f*Re and four-wall H1 Nu from the series in methods.md."""
+    """Exact fully developed rectangular-duct f*Re and four-wall H1 Nu, both as series."""
     odd = np.arange(1, 2 * terms, 2, dtype=float)
     lam = math.pi**2 * ((odd / (2 * HALF_W)) ** 2 + (odd[:, None] / DEPTH) ** 2)
     weight = 64.0 / (math.pi**4 * odd**2 * odd[:, None] ** 2)
