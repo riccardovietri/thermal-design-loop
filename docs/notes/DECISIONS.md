@@ -153,6 +153,6 @@ Format: date — decision — why — alternatives rejected.
   the wake is. Rejected: all steady meshes first, which would put the answer on the wake a day later.
 - 2026-12-31 — **No verdict from the cloud run on the wake, and its 3.2% is not used** (022). Why: it has not settled, and it was compared with a solve on another mesh. On its own mesh the change is 0.8% so far. Rejected: calling the wake
   the cause, or ruling it out, before the run on the new mesh.
-- 2026-12-31 — **Nothing goes public before Riccardo has reviewed it** (Riccardo). New commits stay on the Mac until then, because branches of this repository can be read by anyone.
+- 2026-12-31 — **`main` and the page wait for a review by Riccardo. Work in progress is pushed to its branch** (Riccardo). Why: the register has to stay current, and a branch is not what readers are sent to.
 - 2026-12-31 — **The failed whole-row solve is not restarted** (021). Why: it ran on the mesh that 024 retired, and its slanted copper cells are what broke it. Stronger damping would buy a number that could not decide anything. Rejected: 50 more
   minutes from the saved state.
