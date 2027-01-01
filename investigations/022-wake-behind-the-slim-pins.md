@@ -67,3 +67,5 @@ two pin widths apart to the side (Rasouli et al. 2018), and these stand closer. 
 - 2027-01-01, 06:15: So the size of the effect depends on the mesh, and a second size of the new mesh decides more than a longer mean. The run on size 1 is stopped at pass 45 and goes on later. Size 0.7 of the same mesh comes first,
   145,000 cells, 40 passes, without a model and with k-omega SST, about 2 hours each. Written before it starts: within 3% of 6.49 K/kW, the limit of the rule, the two sizes agree. If the coarser one holds the wake still, size 1.4 has to be solved in
   time before anything is said about the miss.
+- 2027-01-01, 08:05, **seen while it runs, not a result**: size 0.7 of the new mesh swings as well, from about pass 3 and by the same 1%. At pass 34.6 of 40 it reads 6.62 K/kW against 6.47 for size 1 at the same point, 2.4% apart, with a limit
+  of 3%. With the interface that is 7.82 (+2.9%). It still falls by about 0.004 a pass. So the swing is not an accident of one mesh. The finer mesh reads lower, so a still finer one may go lower again.
