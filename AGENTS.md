@@ -3,6 +3,7 @@
 Instructions for any coding agent (or person) picking this project up cold.
 
 ## Read in this order
+0. `docs/notes/HANDOFF.md`: what is running, what comes next and the traps. Rewrite it whenever one of those changes, and always before a session ends.
 1. `investigations/README.md`: every open question, what it could change, its status, and what was answered. Start here to see what to do next.
 2. `docs/notes/SPEC.md`: frozen scope. Do not change it without Riccardo's OK; propose scope changes in one line with the reason.
 3. `docs/ASSUMPTIONS.md`: every external number and modelling choice, with its basis. Add a row before relying on a new one.

@@ -158,3 +158,5 @@ Format: date — decision — why — alternatives rejected.
   minutes from the saved state.
 - 2026-12-31 — **The pin in time goes on to 40 passes, and SST in time follows before the finest steady meshes** (022). Why: the wake moves on the new mesh and the copper is still cooling at pass 6. Rejected: stopping at 20 passes, which
   was too short in the cloud run as well.
+- 2026-12-31 — **One page says where the work stands, `docs/notes/HANDOFF.md`, and it is rewritten each time** (Riccardo). Why: the state of the runs was only in a chat and in a temporary folder. Rejected: a growing log, because the register is
+  that already.
