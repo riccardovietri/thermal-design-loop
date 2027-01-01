@@ -36,3 +36,7 @@ The residual limit is 1e-6 and not the 1e-8 of issue 46. A row with an open outl
 - 2026-12-31: Without a turbulence model the highest flow does not settle (residuals up to 0.03). The flow still moves only behind the last pins, by 11 to 17% of the mean speed between iterations 4,000 and 5,000. Between
   the pins it changes by less than 0.02%. The resistance is flat to 0.001% at 8.20 K/kW. A wake that sheds behind the last row does not reach the sensor in the middle of the plate.
 - 2026-12-31: Stopped before the full mesh. The pin mesh itself has no error band (024).
+- 2026-12-31: **The full-mesh row in the cloud failed and gives no result.** After 6,000 of 7,500 iterations the solver switches the copper to the full correction for slanted cells. The copper temperature then ran away and the solver stopped at
+  iteration 6,349. The old mesh has copper cells 66 degrees off square, where this correction is known to blow up. The last state before the switch read 8.21 K/kW against 7.60 measured, with the copper still a thousand times
+  above the residual limit, so it is not a result. It is within 1% of one repeating pin on a mesh of that size (8.27), as on the half-size mesh. Nothing was pushed and the state is only on that machine.
+- 2026-12-31: It is not restarted. If a row is still needed after 022, it is solved on the mesh of 024, where the copper cells are at most 21 degrees off square.

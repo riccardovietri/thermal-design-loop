@@ -37,7 +37,7 @@ runs:
 elsewhere:
   - {job: "Whole row, water that changes with temperature, three flows", where: Antigravity cloud, branch: results/water, state: in}
   - {job: "Whole row, 1, 10 and 20% turbulence at the inlet, highest flow", where: Antigravity cloud, branch: results/inlet-turbulence, state: in}
-  - {job: "Whole row, full mesh, k-omega SST, highest flow", where: Claude cloud, branch: results/row-full, state: running}
+  - {job: "Whole row, full mesh, k-omega SST, highest flow", where: Claude cloud, branch: results/row-full, state: stopped}
 ---
 
 | Cause | Compare | With |
