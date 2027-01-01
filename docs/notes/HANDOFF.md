@@ -3,18 +3,45 @@
 For whoever picks this up next, person or agent. It is rewritten, not added to, so it only says what is true now. The findings are in [investigations](../../investigations/README.md) and the choices in
 [DECISIONS.md](DECISIONS.md). If this page disagrees with them, they are right.
 
-**Last written: 2027-01-01, 12:10.** Branch `feat/pin-mesh-sst`. No pull request yet. `main` and the page wait for a review by Riccardo.
+**Last written: 2027-01-01, 14:30.** Branch `feat/pin-mesh-sst`. No pull request yet. `main` and the page wait for a review by Riccardo.
 
-## In one paragraph
-Straight fins agree with their measured plate within 8%, and the heater block of the test explains most of what is left (027). Slim pins read 12% too warm at the highest flow on a mesh that no longer moves the answer (024). Water
-properties, inlet turbulence and a steady k-omega SST model are not the reason (023). Solved in time on the new mesh, the wake swings and the miss shrinks to about 1%.
-On the old mesh it hardly moves and 5% is left. So the effect depends on the mesh, and there is no verdict (022).
+## Where each part stands
+| Part | State | What is left |
+|---|---|---|
+| Picking the fins (pressure drop against temperature, the Pareto front) | **Done.** 5,606 shapes, the pick is straight fins, 0.21 mm gaps, 59.7 °C at 1 kW. Nothing is running | The three pin designs on that chart come from the old mesh and have to be solved again (026) |
+| Comparison with nine measured plates | **Done with the quick models.** 2 of 9 pass, both straight fins, within 8%. Six pin plates and the split-flow plate fail | The heater block as a second column waits for Riccardo (027) |
+| Slim pins in 3D against their measurement | **Running.** The only thing being solved now (022) | See below |
+| Other pin plates in 3D | No verdict (001, 002), or not started (013) | Wait for 022, which decides how pins have to be solved |
+| Fins as fine as the pick | **Done.** Misses by 16%, on the safe side (007) | Nothing |
+| Public page and `main` | Unchanged since 31 December | A pull request, then a review by Riccardo |
+
+**The slim pins, at the highest flow, with the interface, against 7.60 K/kW measured:**
+
+| Solve | K/kW | Error | Settled |
+|---|---|---|---|
+| Steady, new mesh, with or without k-omega SST | 8.51 | +12% | yes |
+| In time, old mesh, 40 passes (cloud) | 8.00 | +5.3% | just missed |
+| In time, new mesh, size 0.7, 40 passes | 7.84 | +3.2% | no |
+| The same with k-omega SST, which switches itself off | 7.87 | +3.5% | no |
+| In time, new mesh, size 1, 40 passes | 7.69 | +1.2% | no |
+| The same at pass 56 of 80, one reading | 7.65 | +0.7% | running |
+
+Solved in time, the wake swings and cools the pins better. That looks like most of the miss. It is not a verdict (022): the means have to settle, half the time step is missing, and a finer mesh may read lower still.
+Water properties and inlet turbulence are ruled out (023).
+
+## Cloud runs
+| Branch | What | State |
+|---|---|---|
+| `results/water`, `results/inlet-turbulence` | Water that changes with temperature, turbulence at the inlet | In, both without effect |
+| `results/wake-full`, `results/wake-full-40` | One pin in time, old mesh | In, saved here |
+| `results/row-full` | A whole row, old mesh | Crashed, never pushed, not to be repeated (021) |
+| `results/wake-aligned-1.4` | One pin in time, new mesh, size 1.4, 20 passes | Suggested on 1 January, not seen yet |
 
 ## Running
 One whole pin in time, 3.85 L/min, on Riccardo's Mac, in this order:
 
     R="uv run python validation/level3_diamond_pins_transient.py --run --aligned"
-    $R --mesh 1 --model laminar --passes 80               # running, at pass 48 at 12:05, about 20:00
+    $R --mesh 1 --model laminar --passes 80               # running, at pass 56 at 14:05, about 20:00
     $R --mesh 0.7 --model laminar --passes 80             # 40 are saved, 2 hours more
     $R --mesh 0.7 --model laminar --co 0.5 --passes 40    # half the time step, 5 hours
     $R --mesh 1 --model sst --passes 20                   # 5 hours
