@@ -3,14 +3,15 @@
 For whoever picks this up next, person or agent. It is rewritten, not added to, so it only says what is true now. The findings are in [investigations](../../investigations/README.md) and the choices in
 [DECISIONS.md](DECISIONS.md). If this page disagrees with them, they are right.
 
-**Last written: 2026-12-31, 20:30.** Branch `feat/pin-mesh-sst`. No pull request yet. `main` and the page wait for a review by Riccardo.
+**Last written: 2027-01-01, 00:10.** Branch `feat/pin-mesh-sst`. No pull request yet. `main` and the page wait for a review by Riccardo.
 
 ## In one paragraph
 Straight fins agree with their measured plate within 8%, and the heater block of the test explains most of what is left (027). Slim pins read 12% too warm at the highest flow on a mesh that no longer moves the answer (024). Water
-properties, inlet turbulence and a steady k-omega SST model are not the reason (023). The wake is being tested now: on the new mesh it starts to swing and the resistance falls (022).
+properties, inlet turbulence and a steady k-omega SST model are not the reason (023). Solved in time on the new mesh, the wake swings and the miss shrinks to about 2%, still falling and
+not settled, so there is no verdict yet (022).
 
 ## Running
-One whole pin in time, 3.85 L/min, no turbulence model, 20 passes, then on to 40. After it the same with k-omega SST. Both on Riccardo's Mac:
+One whole pin in time, 3.85 L/min, no turbulence model. 20 passes are saved, and it is on its way to 40. If that does not settle, 80. After it the same with k-omega SST. Both on Riccardo's Mac:
 
     uv run python validation/level3_diamond_pins_transient.py --run --mesh 1 --aligned --model laminar --passes 20   # then --passes 40, then --model sst
 
