@@ -25,7 +25,7 @@ elsewhere:
      inputs: [validation/square_pins_data.json]}
   - {job: "Three mesh sizes at 420 kg/m2s. About 2.3 h", where: Claude cloud, branch: results/square-pins-420, state: running,
      cmd: uv run python validation/level3_square_pins.py --run --flow 420, results: [validation/square_pins/g420_1.json, validation/square_pins/g420_1.4.json, validation/square_pins/g420_2.json], inputs: [], hours: 2.5, docker: true}
-  - {job: "Three mesh sizes at 264 kg/m2s. About 2.3 h", where: Claude cloud, branch: results/square-pins-264, state: running,
+  - {job: "Three mesh sizes at 264 kg/m2s. About 2.3 h", where: Claude cloud, branch: results/square-pins-264, state: in,
      cmd: uv run python validation/level3_square_pins.py --run --flow 264, results: [validation/square_pins/g264_1.json, validation/square_pins/g264_1.4.json, validation/square_pins/g264_2.json], inputs: [], hours: 2.5, docker: true}
   - {job: "Three mesh sizes at 183 kg/m2s. About 2.3 h", where: Claude cloud, branch: results/square-pins-183, state: running,
      cmd: uv run python validation/level3_square_pins.py --run --flow 183, results: [validation/square_pins/g183_1.json, validation/square_pins/g183_1.4.json, validation/square_pins/g183_2.json], inputs: [], hours: 2.5, docker: true}
@@ -153,3 +153,15 @@ The first round is done: rule, data, script and the slice that failed are on `re
   - **What it is worth.** It was worked out after the miss was seen, so it explains and does not count as a pass. The rule and its verdict stay with even heat. It corrects the note of 2027-01-01 that little heat runs along the plate, which is what the thesis aims for with the slots.
 - 2027-01-02, 04:30: **264 kg/m²s reads 4.156 and 4.165 K on sizes 1 and 1.4, against 8.29 K measured (-50%), unfinished.** Both settled, says the log of the cloud session. Pushed and saved here at 04:40, and the checks are met. The note of 03:30 expected 4.15 K from the other two flows, and with that film the block leaves -12 to -23%.
   The two solves were already done on the cloud machine when that note was written, and nobody here had looked at them. So all three flows are outside the 15%, and size 2 decides whether the rule can call it a miss. It is slower than planned: 420 should end at about 05:40.
+- 2027-01-02, 06:10: **264 kg/m²s is complete: 50% too cool, and "no answer" by the letter of the rule.** All three sizes settled, size 2 took 4 hours.
+
+  | Size | Pins above water | Pressure gradient |
+  |---|---|---|
+  | 1 | 4.156 K | 142,943 Pa/m |
+  | 1.4 | 4.165 K | 143,082 Pa/m |
+  | 2 | 4.169 K | 143,359 Pa/m |
+  | Measured | 8.29 K (uncertain by 10.3%) | not read off |
+
+  - The temperature is clean: the steps are 0.21% and 0.09%, and the band at order 2 is 0.12%, with a limit of 3%.
+  - **The pressure gradient spoils it.** Its steps are 0.10% and 0.19%, so the second is larger than the first and there is no order and no band. The rule asks for both. The slice showed why this can happen: too few cells in the slot and too few at the corners pull the pressure in opposite directions.
+  - **What that means in plain words:** the rule gives no answer, and the temperature is not in doubt. It moves by 0.3% over all three meshes and would have to double. The rule is not changed.
