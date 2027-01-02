@@ -23,7 +23,7 @@ runs:
   - {cmd: uv run python validation/level3_channel_heat.py --run, branch: results/channel-heat, cores: 4, hours: 0.2, done: 2027-01-02}
 elsewhere:
   - {job: "Find a published value, write the rule, then check the heat transfer of the plain channel. About 2 to 3 h", where: Claude cloud, branch: results/channel-heat, state: in}
-  - {job: "Second round: does the heat transfer stop rising when omega is set by its exact wall law in every cell next to the wall? About 2 h", where: Claude cloud, branch: results/channel-heat-2, state: ready,
+  - {job: "Second round: does the heat transfer stop rising when omega is set by its exact wall law in every cell next to the wall? About 2 h", where: Claude cloud, branch: results/channel-heat-2, state: running,
      inputs: [validation/level3_channel_heat.py, validation/level3_channel_heat.json, validation/level3_channel_sst.py]}
 ---
 
@@ -77,3 +77,4 @@ The first round is done and saved. This one tests one suspect. Inputs are listed
 5. If the drift stays, say so and name what the saved fields point to next. Try at most one more idea, and write it down before solving.
 6. Change nothing in `level3/pins.py` that alters the pin cases. Whether the pins get this wall treatment is for Riccardo. Do not pick the better Prandtl number.
 7. Tests, commit, push to `results/channel-heat-2`.
+- 2027-01-02: Riccardo gave the go-ahead for the second round, and it started in the cloud.

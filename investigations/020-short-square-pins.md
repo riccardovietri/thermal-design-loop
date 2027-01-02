@@ -3,26 +3,32 @@ title: Does the pin model hold on a test that needs no interface value?
 question: Every pin comparison so far leans on one paper and its stated interface. Does the model match a second lab's pins, with sensors in the copper?
 could_change: Whether the pin misses come from the model or from the inputs of one test
 status: idea
-needs: A mesh that passes the thin slice on its coarsest size (pressure gradient is 8.1% off, limit 2%), then the timing run and Riccardo's go for the full set
+needs: The three cloud runs that started on 2 January
 rule_set: 2027-01-02
 rule: >-
   Compared is the temperature at the foot of the pins minus the temperature of the water, both 16.6 mm from the inlet, the mean of the three sensor positions. Inlet temperature and the warming of the water are taken out, because they
   say nothing about the pins. Water at 30 °C inlet, three flows, 420, 264 and 183 kg/m²s. At each flow the saved point is taken whose water at 16.6 mm is nearest to 45 °C, so that the flow changes and the water does not. These are 50.62 W/cm²
   and 52.66 °C, 33.18 and 53.18, 21.68 and 52.18. Measured against the water that is 8.4, 8.3 and 8.1 K. The limit is 15% at each flow. The uncertainty of the points is 9.5, 10.3 and 11.2%, so less than that could not be told apart, and the slim
   pins miss by about 25% when counted the same way. Before any verdict, every solve has to settle (residuals below 1e-8, flat to 0.1% over the last tenth, heat balance within 1%), and the three meshes need an observed order between 0.5 and
-  2.1 for temperature and pressure drop, with an error band below 3%. Then all three within 15% is a match, and any one outside is a miss at that flow. An error below the uncertainty of its point is not blamed on the model. The thin slice of
+  2.1 for temperature and pressure drop, with an error band below 3%. Added on 2027-01-02 by Riccardo, before any of the nine: if the error shrinks faster than order 2.1, the band is worked out at order 2 and the same 3% holds. Then all three within 15% is a match, and any one outside is a miss at that flow. An error below the uncertainty of its point is not blamed on the model. The thin slice of
   water comes first. On the coarsest mesh it has to agree with finite elements within 2% in heat transfer and pressure gradient, otherwise no 3D mesh is solved. Nothing is fitted.
 plan:
   decides: Whether the pin miss of 022 and 023 is looked for in the model or in the inputs of that one test. A match here points at the inputs or at the moving wake, a miss at the 3D pin model or at what both tests leave out
   hand: Textbook correlations for staggered pins (Nusselt number 0.9 Re^0.4 Pr^0.36, from memory) and a fin efficiency of 0.8 give 4 to 5 K at 420 kg/m²s, against 8.4 measured, and a cooling that grows with flow to the power 0.4 to 0.5. The
     measured one grows almost in proportion to the flow. So the model probably cools too well, and it is unlikely to be within 15% at all three flows. Heat lost to the room, largest at low flow, could bend the measurement that way
   flow: Reynolds number 140, 90 and 60 on the pin width and the speed between the pins, with the water at 16.6 mm. Below 200, so steady laminar, half a pin to each side. At the outlet it is at most 180 at these points
-  mesh: Three sizes, 1, 1.4 and 2, all directions by exactly the same factor. Rows that follow the pins, in water and copper, every corner square. 20 cells across the slot on size 1. First cells there 5 µm at the pins and 6.5 µm at floor and
-    lid, 29 µm in the copper under the floor. About 64,000, 176,000 and 512,000 cells
+  mesh: Three sizes, 1, 1.4 and 2, all directions by the same factor. Rows that follow the pins, in water and copper, every corner square. 34 cells across the slot on size 1. First cells there 2.5 µm at the pins and 4.2 µm at floor and
+    lid, 29 µm in the copper under the floor. About 190,000, 538,000 and 1,523,000 cells. Changed on 2027-01-01, after the first mesh missed the slice
   known: The same solver and schemes give the straight fins and a laminar channel, and the slim pins on such rows are within 1% of finite elements on a thin slice (024). The pins here get their own slice first
 elsewhere:
-  - {job: "Second round: a finer mesh that passes the thin slice, then one short solve for the time. No full solve. About 2 h", where: Claude cloud, branch: results/square-pins-setup, state: running,
+  - {job: "Second round: a finer mesh that passes the thin slice, then one short solve for the time. No full solve. About 2 h", where: Claude cloud, branch: results/square-pins-setup, state: in,
      inputs: [validation/square_pins_data.json]}
+  - {job: "Three mesh sizes at 420 kg/m2s. About 2.3 h", where: Claude cloud, branch: results/square-pins-420, state: running,
+     cmd: uv run python validation/level3_square_pins.py --run --flow 420, results: [validation/square_pins/g420_1.json, validation/square_pins/g420_1.4.json, validation/square_pins/g420_2.json], inputs: [], hours: 2.5, docker: true}
+  - {job: "Three mesh sizes at 264 kg/m2s. About 2.3 h", where: Claude cloud, branch: results/square-pins-264, state: running,
+     cmd: uv run python validation/level3_square_pins.py --run --flow 264, results: [validation/square_pins/g264_1.json, validation/square_pins/g264_1.4.json, validation/square_pins/g264_2.json], inputs: [], hours: 2.5, docker: true}
+  - {job: "Three mesh sizes at 183 kg/m2s. About 2.3 h", where: Claude cloud, branch: results/square-pins-183, state: running,
+     cmd: uv run python validation/level3_square_pins.py --run --flow 183, results: [validation/square_pins/g183_1.json, validation/square_pins/g183_1.4.json, validation/square_pins/g183_2.json], inputs: [], hours: 2.5, docker: true}
 ---
 
 Siu-Ho (2007), master's thesis, University of Hawaii, [record](https://scholarspace.manoa.hawaii.edu/items/545b8e62-40f1-47dc-a9fb-8640f85f570e). Published in part as Qu and Siu-Ho (2008), J. Heat Transfer 130.
@@ -66,6 +72,48 @@ Siu-Ho (2007), master's thesis, University of Hawaii, [record](https://scholarsp
   about 3 hours. A finer set costs more: three sizes that start at today's size 2 have 8 times the cells, which is a day or more.
 - Next, before any 3D: change the plan mesh, test it on the slice (2 minutes for all three sizes), and write the new sizes here with a dated note. The 2% stays, and so does the 15% of the rule.
 - 2027-01-01: Riccardo gave the go-ahead for the finer mesh. The steps are below. The full set is still not started.
+- 2027-01-01: **A finer mesh passes the thin slice, and nothing in 3D was solved before this note.** Everything is saved in `validation/level3_square_pins.json` (`--slice`, `--tries`).
+  - **The finite elements were not finished.** Their pressure gradient kept rising: 275,507, 276,409 and 276,964 Pa/m with 13, 18 and 25 cells. The pressure jumps at the sharp corners of the pins, and even cells settle slowly there. With the
+    triangles split nine times at the corners only, it is 278,224, 278,660 and 278,692 Pa/m on three base meshes. The last one is the new reference, 1.2% above the old one. Heat transfer is 23,459 W/m²K, 0.1% below the old one.
+  - **Where cells were missing: across the slot, and at the pin walls.** Size 1, one change at a time, against the new reference:
+
+    | Plan mesh, size 1 | Cells | Heat transfer | Pressure gradient |
+    |---|---|---|---|
+    | As it was | 1,200 | +1.7% | +6.9% |
+    | 20 cells instead of 10 on every line across the slot | 2,400 | +1.4% | +2.2% |
+    | The same ahead of the pins | 1,600 | +1.6% | +7.6% |
+    | The same behind the pins | 1,600 | +1.8% | +7.2% |
+    | The same beside the pins, along the flow | 1,600 | +0.7% | +8.2% |
+    | First cell 2.5 instead of 5 µm, 10 cells | 1,200 | +4.2% | +3.4% |
+    | Growth 1.05 instead of 1.15, so 14 cells | 2,352 | +0.4% | +5.1% |
+
+  - **The new sizes.** First cell 2.5 µm at the pins, growth 1.1 across the slot and 1.15 along the flow. Eleven combinations were tried after the six above (not saved), and
+    eight pass. This one was taken because it has the fewest cells of those that grow by no more than 1.15 anywhere and are also within 2% of the old reference (+0.8%). So the pass does not come from the new reference. Over the height 40 layers instead of 30, so that the first cells at floor and lid stay within a factor of 2 of those at the pins.
+
+    | Size | Cells in the slice | Cells in 3D | Heat transfer | Pressure gradient |
+    |---|---|---|---|---|
+    | 1 | 2,856 | 190,400 | +0.4% | -0.3% |
+    | 1.4 | 5,760 | 537,600 | +0.2% | -1.2% |
+    | 2 | 11,424 | 1,523,200 | +0.1% | -1.4% |
+
+    All settled, residuals below 2e-9 and flat to 6e-8. Size 1 passes its 2%, and so do the other two.
+  - **Size 1 is good on pressure partly by luck.** Too few cells in the slot read the pressure too high, and too few at the corners read it too low. On size 1 the two nearly cancel. The steps are -0.9% and -0.2%, observed order 4.6, band 0.2%.
+    For heat transfer they are -0.3% and -0.03%, order 6.0, band 0.04%. Both orders are far above the 2 that the scheme can have, so the bands are too narrow: the pressure on size 2 is 1.4% off, not 0.2%.
+  - **This can spoil the full set.** The rule asks for an order between 0.5 and 2.1 for temperature and pressure drop in 3D. If the 3D solves behave like the slice, the order is above 2.1 and the rule gives no answer, whatever the temperature is.
+    Floor and lid can change the order in 3D, and that is not known before the solves. The rule is not changed. Riccardo should decide on this before the nine solves are paid for.
+- 2027-01-01: **The short solve for the time, after the note above was committed.** Size 1 at 420 kg/m²s, 190,400 cells, 600 iterations in 87 s on 4 cloud cores, 0.11 s per iteration, 867 MB at the peak. The residuals were at 3.7e-5 and still falling
+  evenly, so 1e-8 comes after about 1,700 iterations. On the slice that took 1,800, 3,300 and 5,100 for the three sizes, so the planned 3,000, 4,500 and 7,000 leave a margin. Its temperature is not settled and not an answer.
+
+  | Size | Cells | Iterations | 420 kg/m²s | 264 kg/m²s | 183 kg/m²s | Memory |
+  |---|---|---|---|---|---|---|
+  | 1 | 190,400 | 3,000 | 0.1 h | 0.1 h | 0.1 h | 0.9 GB |
+  | 1.4 | 537,600 | 4,500 | 0.4 h | 0.4 h | 0.4 h | 2.4 GB |
+  | 2 | 1,523,200 | 7,000 | 1.75 h | 1.75 h | 1.75 h | 6.9 GB |
+
+  Together about 6.7 h on one machine with 4 cores, or 1.75 h on nine. Only size 1 at the highest flow was timed. The rest assumes the same time and memory per cell, and the two lower flows were not timed. Larger meshes are often slower per cell,
+  so size 2 could take half as long again.
+- **Each of the nine can run alone:** `uv run python validation/level3_square_pins.py --run --flow 420 --size 1.4`. Each writes its own file in `validation/square_pins/`, so nine machines do not overwrite each other. Tested with 20 iterations at
+  183 kg/m²s and size 1, saved outside the repository and thrown away. None of the nine was started.
 
 ## Cloud job
 The first round is done: rule, data, script and the slice that failed are on `results/square-pins-setup`. Work on that branch, and start with `git switch results/square-pins-setup`. Everything needed is there. Do not look for the thesis.
@@ -78,3 +126,5 @@ The first round is done: rule, data, script and the slice that failed are on `re
 5. If it passes: the short solve on the coarsest size (`--time`), for the time only. Its temperature is not an answer.
 6. Give `--run` the options `--flow` and `--size`, so that each of the nine solves can run alone on its own machine, and test that. Write down the hours and memory of each of the nine, from the timing. Start none of them.
 7. Run the tests, commit and push. Change no file that the other pin scripts use in a way that changes their cases.
+- 2027-01-02: **Riccardo gave the go-ahead for the nine solves and for one line in the rule.** An order above 2.1 no longer means "no answer": the band is then worked out at order 2, which is wider. The 3% and the 15% stay, and a value that swings still gives no answer. No 3D solve had been made.
+  Three cloud sessions, one for each flow. The cap of 030 does not matter here, because every corner of these cells is square.
