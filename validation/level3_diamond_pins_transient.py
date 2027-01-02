@@ -26,7 +26,51 @@ MODELS = {"sst": "kOmegaSST", "laminar": None}
 MOVED = 0.01  # the wake matters if the mean plate resistance changes by more than this against the steady cell on the same mesh
 WARM = {0.5: 2000, 0.7: 2000, 1: 2500, 1.4: 3500, 2: 5000}
 # How a run starts. "push" is the start of 022. The others are from investigation 029, because that one crashed at the lower flows. The means leave out the first half of a run either way.
-STARTS = {"push": {}, "small-step": {"dt0": 1e-7}, "no-push": {"kick": 0.0}}
+# "stable" is the small first step with the two changes of stable_heat below.
+STARTS = {"push": {}, "small-step": {"dt0": 1e-7}, "no-push": {"kick": 0.0}, "stable": {"dt0": 1e-7, "heat": "stable"}}
+# OpenFOAM v2406 works the wall temperature out when it sets up a solve and puts that older value back after it. So the slope correction next to the wall always uses a wall that is one solve old.
+# In the thin copper cells at the sharp pin tips that makes noise grow once the time step passes 50 to 70 us (size 0.7, investigation 029). This works the wall out again after every step.
+WALLS = {"fluid": "fluid_to_solid", "solid": "solid_to_fluid"}
+FRESH_WALL = """
+    freshWall_{region}
+    {{
+        type coded; libs (utilityFunctionObjects); name freshWall_{region}; region {region}; executeControl timeStep; executeInterval 1; writeControl none;
+        codeExecute
+        #{{
+            const label wall = mesh().boundaryMesh().findPatchID("{wall}");
+            volScalarField& T = const_cast<volScalarField&>(mesh().lookupObject<volScalarField>("T"));
+            volScalarField& h = const_cast<volScalarField&>(mesh().lookupObject<volScalarField>("h"));
+            fvPatchScalarField& Tw = T.boundaryFieldRef()[wall];
+            fvPatchScalarField& hw = h.boundaryFieldRef()[wall];
+            const scalarField old(Tw);
+            Tw.evaluate();
+            hw == scalarField(hw + {cp!r}*(Tw - old));
+        #}};
+    }}
+"""
+
+
+def plain_convection(system: Path) -> None:
+    """Without the form "bounded", which is meant for steady solves. In time it turns the mass error of the first steps into heat (029)."""
+    path = system / "fluid/fvSchemes"
+    text = path.read_text()
+    if "bounded Gauss" not in text:
+        raise ValueError("no bounded scheme to replace")
+    path.write_text(text.replace("bounded Gauss", "Gauss"))
+
+
+def fresh_wall(system: Path, cp_water: float) -> None:
+    path = system / "controlDict"
+    code = "".join(FRESH_WALL.format(region=r, wall=WALLS[r], cp=cp) for r, cp in (("fluid", cp_water), ("solid", foam.CU_CP)))
+    text, n = re.subn(r"\nfunctions\s*\{", lambda m: m[0] + code, path.read_text(), count=1)
+    if not n:
+        raise ValueError("no functions in controlDict")
+    path.write_text(text)
+
+
+def stable_heat(system: Path, cp_water: float) -> None:
+    plain_convection(system)
+    fresh_wall(system, cp_water)
 
 
 def settings(flow_lpm: float, model: str, mesh: float, co: float = 1.0, passes: int = 20, aligned: bool = False, start: str = "push") -> dict:
@@ -53,6 +97,8 @@ def solve(flow_lpm: float, model: str, mesh: float, co: float, passes: int, alig
         wt.prepare(case, cfg)
         if not cfg["kick"]:  # a push of zero would still set the speed along the flow in that box
             (case / "system.transient/fluid/setFieldsDict").write_text(lp._header("setFieldsDict") + "\ndefaultFieldValues ();\nregions ();\n")
+        if cfg.get("heat") == "stable":
+            stable_heat(case / "system.transient", cfg["cell"]["cp"])
         wt.launch(case)
     return {**wt.analyse(case, cfg), "steady_start_k_per_w": steady_start(case, cfg)}
 

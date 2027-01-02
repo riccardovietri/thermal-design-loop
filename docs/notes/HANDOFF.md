@@ -3,7 +3,7 @@
 For whoever picks this up next, person or agent. It is rewritten, not added to, so it only says what is true now. The findings are in [investigations](../../investigations/README.md) and the choices in
 [DECISIONS.md](DECISIONS.md). If this page disagrees with them, they are right.
 
-**Last written: 2027-01-01, 20:45.** Branch `feat/pin-mesh-sst`. No pull request yet. `main` and the page wait for a review by Riccardo.
+**Last written: 2027-01-01, 22:45.** Branch `feat/pin-mesh-sst`. No pull request yet. `main` and the page wait for a review by Riccardo.
 
 ## Where each part stands
 | Part | State | What is left |
@@ -21,7 +21,7 @@ For whoever picks this up next, person or agent. It is rewritten, not added to, 
 |---|---|---|---|
 | Steady, new mesh, with or without k-omega SST | 8.51 | +12% | yes |
 | In time, old mesh, 40 passes (cloud) | 8.00 | +5.3% | just missed |
-| In time, new mesh, size 0.7, 40 passes | 7.84 | +3.2% | no |
+| In time, new mesh, size 0.7, 80 passes | 7.80 | +2.7% | just missed, drift 0.144% with a limit of 0.1% |
 | The same with k-omega SST, which switches itself off | 7.87 | +3.5% | no |
 | **In time, new mesh, size 1, 80 passes** | **7.65** | **+0.7%** | **yes, all checks met** |
 
@@ -39,7 +39,8 @@ Water properties and inlet turbulence are ruled out (023).
 | `results/aligned-steady-size2-{high,low}-{laminar,sst}` | The four steady solves of size 2 for 024, one machine each. Moved here from the Mac's queue | Started by the agent on the Mac on 1 January at 19:46 as one-time cloud tasks. 4 to 5.5 hours each. Each branch adds one row to `validation/level3_pin_aligned.json`, so merge them by row |
 | `results/square-pins-setup` | Second round of 020: a finer mesh that passes the thin slice, then one short solve for the time | Started the same way at 19:46. About 2 hours. It changes `level3/pins.py`, which the Mac's queue uses, so merge it only when nothing on the Mac is about to start |
 | `results/pins-transient-low-flow-2`, `results/pins-transient-mid-flow-2` | The slim pins in time at the two lower flows (028), with the start of 029 | **Both failed, no result.** The middle flow on step 36, the lowest in pass 9 of 40, where the copper temperature ran away in a calm flow. 029 is open again: two faults, see its notes |
-| `results/pin-heat-start`, `results/pin-heat-late-1`, `results/pin-heat-late-2` | One change at a time to find why the temperatures run away (029) | `start` is in and merged: the setting `bounded` in the energy equation causes the crash at the start. The other two started on 1 January at 21:20, about 1.5 hours each. All three write `validation/pin_heat_check.json`, so merge them by entry |
+| `results/pin-heat-start`, `results/pin-heat-late-1`, `results/pin-heat-late-2` | One change at a time to find why the temperatures run away (029) | All in and merged. Two causes: the setting `bounded` at the start, and a wall temperature that is one solve old at long time steps |
+| `results/pin-wall-alone`, `results/pin-wall-both-flows` | Third round of 029: the fix, alone and as the whole setting at both flows | Started by the agent on the Mac on 1 January at about 22:50. About 1 hour each. Both write `validation/pin_heat_check.json`, so merge them by entry. If they hold, 028 runs both flows with `--start stable` |
 | `results/wide-pins-rows` | A mesh with rows along the slots for the wide pins, checked on a thin slice (013) | Starts at 20:30. About 2 hours |
 | `results/channel-heat-2` | Second round of the turbulent channel: how omega is set at the wall (025) | **Not started.** The steps are written. It waits for Riccardo |
 | `results/wake-aligned-0.7-half-step` | One pin in time, new mesh, size 0.7, half the time step, 80 passes | **Crashed on step 61**, the water at the wall ran hot. No result. Two short tests in the cloud did not crash: the full step, and half the step from a calm checkpoint on the same core split, 733 steps. The step alone is not the cause, the rough start is the main suspect (022). The record is in `records/`. The 80 passes started in the cloud on 2 January (UTC) from the calm checkpoint after pass 1, which used the full step. About 11 hours, a table every 10 passes, marked UNFINISHED |
@@ -54,8 +55,8 @@ fails the check on a thin slice. The second round for a finer mesh runs in the c
 One whole pin in time, 3.85 L/min, on Riccardo's Mac, in this order:
 
     R="uv run python validation/level3_diamond_pins_transient.py --run --aligned"
-    $R --mesh 0.7 --model laminar --passes 80             # running since 20:06, from pass 40, about 22:20
-    $R --mesh 1 --model sst --passes 20                   # 5 hours
+    $R --mesh 0.7 --model laminar --passes 80             # done at 22:38, drift just missed
+    $R --mesh 1 --model sst --passes 20                   # running since 22:38, about 5 hours
 
 - The whole list runs from one queue script on the Mac, `~/.thermal-night/handoff/chain7.sh`. At its next restart `chain8.sh` takes over, which is the same list without the size 2 solves that moved to the cloud. Never start a second copy. It saves size 1 first. After this list it goes on with the steady meshes of 024.
 - Half the time step is not solved here. It crashed in the cloud, and 022 gets no verdict without it. Do not start it again before the cause is known.
@@ -65,7 +66,7 @@ One whole pin in time, 3.85 L/min, on Riccardo's Mac, in this order:
 - The old mesh is done in the cloud (40 passes, `results/wake-full-40`, saved here as well). Nothing else is needed from it.
 
 ## Next, in this order
-1. Judge 022 when the runs above are in. So far sizes 0.7 and 1 are 2.3% apart, with a limit of 3%, and the finer one reads lower. Size 1.4 in time shows whether it goes on falling (about a day, or in the cloud).
+1. Judge 022 when the runs above are in. Size 1 has settled, size 0.7 just misses the drift check after 80 passes, and Riccardo decides whether it goes to 160 (about 5 hours on the Mac). They are 2.3% apart, with a limit of 3%, and the finer one reads lower. Size 1.4 in time shows whether it goes on falling (about a day, or in the cloud).
 2. The rest of 024: low flow at size 1.4, then size 2 at both flows, and the whole pin in steady flow. That gives the error band.
 3. Solve the pins on the 1 kW plate again on the new mesh (026). If the wake matters, in time.
 4. Open a pull request for this branch with a list of what changes for readers.

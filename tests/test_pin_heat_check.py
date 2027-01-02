@@ -37,13 +37,18 @@ def test_every_change_still_finds_its_text(tmp_path):
     import json
     cfg = json.loads(json.dumps({**v.pins.settings(0.962, "laminar", 0.7, 1.0, 4, True)}))
     cell = v.lp.PinCell(**cfg["cell"])
-    for change in v.CHANGES:
+    for change in [*v.CHANGES, *v.MORE]:
         case = tmp_path / change.replace(" ", "_")
         v.lp.write_pin_case(case, cell, {"fluid_area_mm2": 1.0}, "conjugate", 0, transient=cfg, n_procs=4, wall_term=True)
+        plain = (case / "system/controlDict").read_text()
         schemes = case / "system/solid/fvSchemes"
         schemes.write_text(schemes.read_text().replace("limited corrected 0.5", "corrected"))  # as level3_wide_pins_transient.prepare does
-        v.edit(case, change)
+        v.edit(case, change, cfg["cell"]["cp"])
+        control, water = (case / "system/controlDict").read_text(), (case / "system/fluid/fvSchemes").read_text()
+        assert control.count("type coded") - plain.count("type coded") == (2 if change in v.MORE else 0) and control.count("{") == control.count("}")
+        assert ("bounded" not in water) == (change in ("plain", "stable"))
 
 
 def test_groups_name_known_changes_and_start_with_the_method_as_it_is():
-    assert all(set(g[3]) <= set(v.CHANGES) and g[3][0] == "as now" for g in v.GROUPS.values())
+    assert all(set(g[3]) <= {*v.CHANGES, *v.MORE} and g[3][0] in ("as now", "stable") for g in v.GROUPS.values())
+    assert v.pins.STARTS["stable"] == {**v.pins.STARTS["small-step"], "heat": "stable"}

@@ -37,11 +37,17 @@ CHANGES = {
     "three solves": [(TOP, "nOuterCorrectors 1", "nOuterCorrectors 3")],
     "short step": [("controlDict", "maxCo           1.0", "maxCo           0.22")],  # about 21 us at 0.962 L/min, the step that holds at 3.847
 }
+# Changes that are more than a replaced word. Each works on the system folder of a test
+MORE = {"fresh wall": pins.fresh_wall, "stable": pins.stable_heat}
 # flow in L/min, start, passes, tests. A "short step" gets one pass, because its steps are five times as many
 GROUPS = {"start": (2.446, {"kick": 0.0, "dt0": 1e-6}, 1, ("as now", "plain")),
           "start-push": (2.446, {"dt0": 1e-6}, 1, ("as now", "plain")),
           "late-1": (0.962, {"kick": 0.0, "dt0": 1e-7}, 4, ("as now", "plain", "three solves")),
-          "late-2": (0.962, {"kick": 0.0, "dt0": 1e-7}, 4, ("as now", "copper capped", "water not capped", "short step"))}
+          "late-2": (0.962, {"kick": 0.0, "dt0": 1e-7}, 4, ("as now", "copper capped", "water not capped", "short step")),
+          # third round: the wall temperature worked out again after every step, alone, and then the whole setting for 028 with its own start
+          "late-3": (0.962, {"kick": 0.0, "dt0": 1e-7}, 4, ("as now", "fresh wall")),
+          "low": (0.962, {"dt0": 1e-7}, 4, ("stable",)),
+          "mid": (2.446, {"dt0": 1e-7}, 1, ("stable",))}
 GROWS = 1e-3  # share per step. The run that failed grew by about 0.3 to 0.7%
 
 JITTER = """
@@ -82,7 +88,9 @@ def base(name: str, mesh: float = 0.7, cores: int = 4, steady: int | None = None
     return case, cfg
 
 
-def edit(case: Path, change: str) -> None:
+def edit(case: Path, change: str, cp_water: float) -> None:
+    if change in MORE:
+        return MORE[change](case / "system", cp_water)
     for file, old, new in CHANGES[change]:
         path = case / "system" / file
         text = path.read_text()
@@ -117,7 +125,7 @@ def solve(name: str, change: str, ready: Path, cfg: dict) -> dict:
         end = cfg["pass_s"]
         control = case / "system/controlDict"
         control.write_text(re.sub(r"^endTime .*$", f"endTime         {end!r};", control.read_text(), flags=re.M))
-    edit(case, change)
+    edit(case, change, cfg["cell"]["cp"])
     (case / "Allrun").write_text("set -e\ncd /case\n" + wt.command(cfg, "log.solver"))
     try:
         wt.launch(case)

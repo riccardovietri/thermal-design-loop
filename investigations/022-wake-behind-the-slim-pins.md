@@ -127,3 +127,16 @@ two pin widths apart to the side (Rasouli et al. 2018), and these stand closer. 
 - **Still no verdict.** Size 0.7 has to settle as well: its 40 passes read 6.644 and were still falling, and size 1 is 2.9% below that, just inside the limit of 3%. Its 80 passes run on the Mac now. Half the time step is at work in the cloud.
   The finer mesh reads lower, so size 1.4 could still move the answer. A fall as large as the last one would leave it about 2% below the measurement, far inside the 10%.
 - 2027-01-01, 20:45: **The copper temperature of the size 1 run was read step by step, because the lowest flow of 028 failed there.** Over all 80 passes the hottest copper only falls, from 317.91 to 317.62 K, and after the start no water is hotter than it. So the settled result of size 1 does not carry that fault. Size 0.7 is clean up to pass 49.
+- 2027-01-01, 22:40: **Size 0.7 took its 80 passes and just misses one check, so it is not settled.** New mesh, no turbulence model, 3.85 L/min, 1.28 s of flow, the mean covers the last 0.64 s. It reads 7.80 K/kW with the interface against 7.60 measured (+2.7%), and 6.602 for the plate alone.
+
+  | Check | Value | Limit |
+  |---|---|---|
+  | Drift, resistance and pressure drop | **0.144%** and 0.027% | 0.1% |
+  | Flatness over the last tenth | 0.032% and 0.005% | 0.1% |
+  | Heat balance | 0.06% | 1% |
+  | Residual | 5.0e-9 | 1e-8 |
+  | Peak Courant number | 1.04 | 1.5 |
+
+  The limit stays. After 40 passes the drift was 0.68%, so it is fading.
+- **The two mesh sizes differ by 2.3% without the interface** (6.602 on size 0.7, 6.452 on size 1). That is inside the 3% of the rule, and it does not count until size 0.7 has settled. Still no verdict. The next length the script offers is 160 passes, about 5 more hours on the Mac. That run is not in the queue, so it waits for Riccardo.
+  The half step in the cloud has 80 passes on the same mesh and may miss the same check.

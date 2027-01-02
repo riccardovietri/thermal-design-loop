@@ -3,7 +3,7 @@ title: Why do transient pin solves heat up by themselves at the start?
 question: Four transient solves of the slim pins crashed within their first 61 steps. Which start avoids it without changing what is averaged?
 could_change: Whether the lower flows (028) and finer meshes can be solved in time at all, and how every later transient run starts
 status: idea
-needs: The second round, which runs in the cloud
+needs: The third round, which runs in the cloud
 rule_set: 2027-01-01
 rule: >-
   One pass each at 2.446 and 0.962 L/min, size 0.7 of the mesh of 024, no turbulence model, with three starts in this order: as now, a first time step of 0.1 us, and no push to one side. A start is calm if the pass ends and, in its second
@@ -19,10 +19,14 @@ elsewhere:
      cmd: uv run python validation/pin_start_check.py --run, results: [validation/pin_start_check.json], inputs: [], hours: 1, docker: true}
   - {job: "Second round, the crash at the start, 2.446 L/min, two starts, each with and without the bounded form", where: Claude cloud, branch: results/pin-heat-start, state: in,
      cmd: uv run python validation/pin_heat_check.py --run start start-push, results: [validation/pin_heat_check.json], inputs: [], hours: 1, docker: true}
-  - {job: "Second round, the slow failure at 0.962 L/min: as now, without the bounded form, three solves per step", where: Claude cloud, branch: results/pin-heat-late-1, state: running,
+  - {job: "Second round, the slow failure at 0.962 L/min: as now, without the bounded form, three solves per step", where: Claude cloud, branch: results/pin-heat-late-1, state: in,
      cmd: uv run python validation/pin_heat_check.py --run late-1, results: [validation/pin_heat_check.json], inputs: [], hours: 1.5, docker: true}
-  - {job: "Second round, the slow failure at 0.962 L/min: as now, copper capped, water not capped, short step", where: Claude cloud, branch: results/pin-heat-late-2, state: running,
+  - {job: "Second round, the slow failure at 0.962 L/min: as now, copper capped, water not capped, short step", where: Claude cloud, branch: results/pin-heat-late-2, state: in,
      cmd: uv run python validation/pin_heat_check.py --run late-2, results: [validation/pin_heat_check.json], inputs: [], hours: 1.5, docker: true}
+  - {job: "Third round, the wall temperature worked out again after every step, 0.962 L/min, against the method as now", where: Claude cloud, branch: results/pin-wall-alone, state: running,
+     cmd: uv run python validation/pin_heat_check.py --run late-3, results: [validation/pin_heat_check.json], inputs: [], hours: 1, docker: true}
+  - {job: "Third round, the whole setting for 028 with its own start, 0.962 L/min for 4 passes and 2.446 L/min for 1", where: Claude cloud, branch: results/pin-wall-both-flows, state: running,
+     cmd: uv run python validation/pin_heat_check.py --run low mid, results: [validation/pin_heat_check.json], inputs: [], hours: 1, docker: true}
 ---
 
 Every transient run starts from the steady flow, with a push to one side in a small box behind the pin. The push sets the speed of the water in that box, close to the wall, and does not conserve mass.
@@ -85,3 +89,25 @@ Every transient run starts from the steady flow, with a push to one side in a sm
 - At the end of the pass the temperature jitter of the two runs with the push agrees within 2%. So once the start has died out, both forms give the same solve, as they should without a mass error.
 - The side velocity still jumps to about 5 m/s in the first steps. That comes from the lost mass and dies out. The mean leaves out the first half of a run.
 - The slow failure at 0.962 L/min is still open, `late-1` and `late-2` are running.
+- 2027-01-01, 22:40: **The slow failure comes from the copper, and only at a long time step.** Cloud, 0.962 L/min, four passes at about 95 us per step unless noted. The jitter is the largest jump in temperature from step to step:
+
+  | Change | Growth per step, end of the run | Jitter in the copper at the end |
+  |---|---|---|
+  | as now, two runs on two machines | +0.23% and +0.23% | 0.013 and 0.018 K, rising |
+  | without `bounded` | +0.23% | 0.013 K, rising |
+  | water not capped | +0.22% | 0.014 K, rising |
+  | water and copper solved three times per step | +18% | crashed on step 131 |
+  | copper capped | flat from about step 1,000 on | stays near 0.01 K, does not die out |
+  | step of 21 us, one pass | -0.16% | 5e-10 K, rounding noise |
+
+  The test as now grew by more than 0.1%, so the group counts. In all of them the largest jitter of the copper sits in the thin cells at the sharp tips of the pins. `bounded` has nothing to do with this one. The cap in the copper only holds the noise down.
+- **The cause: next to the wall, the copper uses a wall temperature that is one solve old.** Read in the source of OpenFOAM v2406: the wall temperature is worked out when a solve is set up, the solve gives a new one, and the update of the material data then puts the older value back.
+  The slope correction of the next step uses that value. In the tip cells, whose centre is 0.58 um from the wall, this makes the noise swing with a growing size.
+  - The copy of the equations in Python had used the new wall temperature, which is why it showed nothing. With the old one the copper alone grows at the same tips: -0.11% per step at 50 us, +0.25% at 70 us, +1.0% at 94 us. With the new one it is stable at every step tried, from 15 to 94 us.
+  - Checked in OpenFOAM itself, five steps on one core: after each step the stored wall value is off by up to 1.7 mK. With the new code below it agrees to 6e-11 K.
+  - **Not explained yet:** the copy gives a faster growth than the cloud (1.0 against 0.23% per step, with the water left out), and it does not show the crash with three solves per step. So the place, the sign and the time step fit, the exact rate does not.
+- **What this says about 022:** its runs use steps of 14 to 21 us on sizes 0.7 and 1, and their jitter is flat. The limit of 50 to 70 us was worked out for size 0.7 only. 2.446 L/min steps at 35 us, below it.
+- **Third round, written before it runs.** The new start `stable` is the small first step with two changes: no `bounded` in the water, and the wall temperature worked out again after every step. Neither changes what a settled solve converges to. It is an option of its own, so all saved runs keep their settings.
+  - `late-3`: as now against the fresh wall temperature alone, same flow, same core split. The cause is confirmed if the first grows by more than 0.1% per step again and the jitter of the second is below 1e-5 K at the end and not growing. If the second grows too, this is not the cause.
+  - `low` and `mid`: the whole setting with the start of 028, push included, at both flows. Each has to end, with the jitter at the end below 1e-3 K and not growing, and no water more than 0.1 K hotter than the hottest copper in the second half.
+  - If all of that holds, 028 runs both flows again with `--start stable`, as Riccardo agreed. If not, 028 waits.
