@@ -75,12 +75,12 @@ def _cells(path: Path) -> np.ndarray:
     return np.array([[float(x) for x in ln.strip("() ").split()] for ln in body.strip().splitlines()])
 
 
-def solve(name: str, prt: str, mesh: float, folder: str = "channel_heat", change=None) -> dict:
-    """change(case, name): edits the case files before the solve, for a later round under a folder of its own."""
+def solve(name: str, prt: str, mesh: float, folder: str = "channel_heat", change=None, n_iter: int | None = None) -> dict:
+    """change(case, name): edits the case files before the solve, for a later round under a folder of its own. n_iter: instead of N_ITER."""
     re, pr, re_tau, _, _ = CASES[name]
     case = RUNS / folder / f"{name}_prt{prt}_mesh{mesh:g}"
     shutil.rmtree(case, ignore_errors=True)
-    n_iter = N_ITER.get(mesh, 8000)
+    n_iter = n_iter or N_ITER.get(mesh, 8000)
     c, m = channel(re, pr), sst_mesh(case, re, mesh, re_tau)
     setup = lp.write_pin_case(case, c, m, "p0", n_iter, turbulence="kOmegaSST")
     if PRT[prt]:

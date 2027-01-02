@@ -15,7 +15,7 @@ Nobody else can settle these.
 | [009. Should the old selection rule still be fixed?](009-old-selection-rule.md) | Close issue 22 or ask for a fix. Closing is recommended, because new work picks the lowest resistance inside the pressure limit |
 | [015. Should thermal-mcp-server keep its invented package resistance?](015-package-resistance-defaults.md) | A choice. Recommended is to use the estimate from the chip area as a band and drop the invented value. Not urgent, because the docs call it a placeholder |
 | [017. Does the model get the pressure drop of the measured plates right?](017-pressure-drop-of-the-measured-plates.md) | The measured data from the authors of Pinkus et al. (2026), who offer it on request. |
-| [025. Does the turbulence setup carry heat correctly, and not only friction?](025-heat-in-the-turbulence-setup.md) | The answer of the second round. Until then no heat number from a turbulent solve is quoted |
+| [025. Does the turbulence setup carry heat correctly, and not only friction?](025-heat-in-the-turbulence-setup.md) | Riccardo decides whether the longer laminar solve counts, and whether the pins get the same omega near the wall. Until then no heat number from a turbulent solve is quoted |
 | [027. Does the copper block under the measured plates change what we compare with?](027-the-heater-block-under-the-plates.md) | A choice. Recommended is to add the block as a second column beside the comparison of the nine plates, marked as worked out after the measurements were seen, and to leave every verdict as it is |
 
 ## Running or queued
@@ -42,7 +42,6 @@ Started by Riccardo in the cloud. The result comes in as a branch.
 | [024. Which mesh gives the pins an answer that stops moving?](024-a-pin-mesh-that-converges.md) | Steady, size 2, 3.847 L/min, k-omega SST. About 4 h | Claude cloud | results/aligned-steady-size2-high-sst |
 | [024. Which mesh gives the pins an answer that stops moving?](024-a-pin-mesh-that-converges.md) | Steady, size 2, 0.962 L/min, no turbulence model. About 5.5 h | Claude cloud | results/aligned-steady-size2-low-laminar |
 | [024. Which mesh gives the pins an answer that stops moving?](024-a-pin-mesh-that-converges.md) | Steady, size 2, 0.962 L/min, k-omega SST. About 4 h | Claude cloud | results/aligned-steady-size2-low-sst |
-| [025. Does the turbulence setup carry heat correctly, and not only friction?](025-heat-in-the-turbulence-setup.md) | Second round: does the heat transfer stop rising when omega is set by its exact wall law in every cell next to the wall? About 2 h | Claude cloud | results/channel-heat-2 |
 | [028. Does the transient model also match the slim pins at the lower flows?](028-transient-pins-at-the-lower-flows.md) | Slim copper pins, transient, 0.962 L/min, 40 passes (2.6 s of flow), with the two changes of 029 | Claude cloud | results/pins-transient-low-flow-3 |
 | [028. Does the transient model also match the slim pins at the lower flows?](028-transient-pins-at-the-lower-flows.md) | Slim copper pins, transient, 2.446 L/min, 80 passes (2.0 s of flow), with the two changes of 029 | Claude cloud | results/pins-transient-mid-flow-3 |
 | [030. Does a cap in the water solve shift the 3D results of the pins?](030-capped-correction-in-the-water.md) | The steady slim pin without the cap in the water, size 1, both flows | Claude cloud | results/pin-no-cap |

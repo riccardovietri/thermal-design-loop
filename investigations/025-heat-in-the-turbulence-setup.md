@@ -3,7 +3,7 @@ title: Does the turbulence setup carry heat correctly, and not only friction?
 question: The k-omega SST setup reproduces the friction of a plain channel. Nobody checked its heat transfer. Is that right for water?
 could_change: Every heat number from a solve in which the turbulence model stays on, which today means the wide pins and any faster flow
 status: waiting
-needs: The answer of the second round. Until then no heat number from a turbulent solve is quoted
+needs: Riccardo decides whether the longer laminar solve counts, and whether the pins get the same omega near the wall. Until then no heat number from a turbulent solve is quoted
 rule_set: 2027-01-02
 rule: >-
   The k-omega SST setup of the pins, in a channel with even heat flux on both walls, against the direct simulation of Alcántara-Ávila and Hoyas (2021) at Prandtl 7: Nu 132.04 at a Reynolds number of 9,044 and 265.82 at 20,395
@@ -21,9 +21,10 @@ plan:
   known: The same case reproduces published friction within 1.2% at 10,000 and the laminar answer at 170 (validation/level3_channel_sst.py)
 runs:
   - {cmd: uv run python validation/level3_channel_heat.py --run, branch: results/channel-heat, cores: 4, hours: 0.2, done: 2027-01-02}
+  - {cmd: uv run python validation/level3_channel_heat_omega.py --run, branch: results/channel-heat-2, cores: 4, hours: 0.2, done: 2027-01-02}
 elsewhere:
   - {job: "Find a published value, write the rule, then check the heat transfer of the plain channel. About 2 to 3 h", where: Claude cloud, branch: results/channel-heat, state: in}
-  - {job: "Second round: does the heat transfer stop rising when omega is set by its exact wall law in every cell next to the wall? About 2 h", where: Claude cloud, branch: results/channel-heat-2, state: running,
+  - {job: "Second round: does the heat transfer stop rising when omega is set by its exact wall law in every cell next to the wall? About 2 h", where: Claude cloud, branch: results/channel-heat-2, state: in,
      inputs: [validation/level3_channel_heat.py, validation/level3_channel_heat.json, validation/level3_channel_sst.py]}
 ---
 
@@ -95,3 +96,28 @@ The first round is done and saved. This one tests one suspect. Inputs are listed
   - Warning, also written before: the order is partly luck. The edge of the zone falls between different cells on each mesh, and one cell more or less moves Nu by 0.2 to 1%. In the one-dimensional code a zone of 2.4 or 2.6 wall units instead of 2.5
     gives an order of 5 or a swing at one of the two Reynolds numbers, which would be no verdict. 2.5 was taken from the job text before this was looked at, and it stays. The zone itself also moves the answer: at Re 9,044 and 1.0, Nu on the finest mesh is
     1.4% high with 1.5 wall units, 2.2% with 2.5, 2.7% with 3 and 6.3% with 4.
+- 2027-01-02, steps 3 and 4: **The drift is gone, so the suspect was the cause. By the rule there is still no verdict, because of one laminar solve that had not finished settling.** 40 solves, 10.5 minutes (`validation/level3_channel_heat_omega.json`).
+  Same rule, same code, Nu against the direct simulation on the finest mesh:
+
+  | Case | Turbulent Prandtl number | Error, first round | Error, now | Last step, first round | now | Order, first round | now | Band, first round | now | This case alone |
+  |---|---|---|---|---|---|---|---|---|---|---|
+  | Re 9,044, Pr 7 | 1.0, unstated | -1.3% | +2.2% | 1.4% | 0.44% | 0.60 | 1.68 | 7.3% | 0.68% | pass |
+  | Re 9,044, Pr 7 | 0.85 | +4.9% | +9.0% | 1.4% | 0.45% | 0.59 | 1.67 | 7.8% | 0.69% | fail |
+  | Re 20,395, Pr 7 | 1.0, unstated | -1.7% | +1.4% | 1.3% | 0.25% | 0.56 | 1.43 | 7.1% | 0.48% | pass |
+  | Re 20,395, Pr 7 | 0.85 | +4.9% | +8.4% | 1.3% | 0.25% | 0.54 | 1.41 | 7.7% | 0.49% | fail |
+  | Re 9,045, Pr 4 | 1.0, unstated | -0.4% | +2.7% | 1.2% | 0.41% | 0.66 | 1.71 | 5.7% | 0.61% | reported only |
+  | Re 9,045, Pr 4 | 0.85 | +6.8% | +10.2% | 1.2% | 0.42% | 0.65 | 1.70 | 6.1% | 0.63% | reported only |
+  | Re 170, laminar | both | -0.03% | -0.03% | 0.03% | 0.03% | 2.0 | 1.8 | 0.04% | 0.05% | no verdict, one mesh not settled |
+
+  Friction moves by 0.30 and 0.19% in the last step, at order 1.8 and 1.6, and ends 3.5 and 3.1% above the direct simulation (+1.6 and +1.5% in the first round, still rising). All turbulent solves pass every check.
+  Everything came out as written before the solve: the one-dimensional code and OpenFOAM differ by at most 0.002% in Nu, in both rounds.
+- 2027-01-02: The missed check. In the laminar case on the middle mesh the residual of k was 2.5e-6 after 8,000 iterations, with a limit of 1e-6. It was still falling steadily. The limit stays. That one mesh was solved again with 24,000 iterations, **after the result was seen**,
+  and saved apart (`validation/level3_channel_heat_omega_longer.json`): residual 3e-13, Nu changed by 0.003%. With it every check is met, and the same code says **pass for 1.0 and fail for 0.85**. Whether the longer solve counts is for Riccardo. The script prints both.
+- 2027-01-02: What this does and does not say.
+  - 1.0 meets the 5% here and 0.85 does not. That is the whole setup in a plain channel, at Reynolds numbers of 9,000 and up. Friction is 3% high as well, so two errors may be partly canceling. No value is picked and nothing is called validated.
+  - The first round read the other way for 0.85 (4.9% on the finest mesh) only because its numbers had not stopped rising.
+  - The order is partly luck, as written before the solve: with the zone edge at 2.4 or 2.6 wall units the one-dimensional code gives no usable order at one of the two Reynolds numbers, though the last step stays below 0.5%.
+  - The zone adds a little of its own. On meshes two and four times finer than any run here, at Re 9,044, the one-dimensional code gives Nu with 1.0 at +0.3 and +1.1% without the zone (still rising), +1.8 and +1.9% with 1.5 wall units and +2.3 and +2.4% with 2.5. With 0.85 it is +6.7 and +7.6%, +8.5 and +8.6%,
+    +9.0 and +9.1%. So this model's own answer there is near +2% and +8.5% (+1% and +8% at Re 20,395), and the zone of 2.5 adds about half a percent.
+- 2027-01-02, step 5: The drift did not stay, so no second idea was tried. Step 6: `level3/pins.py` is unchanged. The pins still run with OpenFOAM's omega, so their turbulent heat numbers would carry the first round's mesh error.
+  If they get the wall law, 1.5 wall units or a zone edge at the same cell faces on all meshes should disturb less than 2.5. That is a guess from the one-dimensional code, not tested in OpenFOAM.

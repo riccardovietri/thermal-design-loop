@@ -1,7 +1,7 @@
 """The plain channel of level3_channel_heat.py once more, without OpenFOAM: k-omega SST from wall to centre in one dimension.
 
     uv run python validation/channel_sst_1d.py                  # both turbulent cases on the five meshes, with OpenFOAM's omega and with the wall law in a zone (about 15 s)
-    uv run python validation/channel_sst_1d.py --zone 0 2.5     # other zones, in wall units. 0: first cell only, as OpenFOAM does
+    uv run python validation/channel_sst_1d.py --zone 0 1.5 --mesh 8 16    # other zones, in wall units (0: first cell only, as OpenFOAM does), and finer meshes than OpenFOAM was run on
 
 Written from the model equations as OpenFOAM 2406 codes them (kOmegaSSTBase.C, omegaWallFunction with its default blending), with the same cells and central differences. It says what to
 expect from a change before OpenFOAM is run. It shares the model with OpenFOAM, so agreement says nothing about the model.
@@ -103,21 +103,25 @@ def _job(a):
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--zone", type=float, nargs="+", default=[0.0, 2.5])
+    ap.add_argument("--mesh", type=float, nargs="+", default=heat.MESHES, help="the order needs three")
     a = ap.parse_args()
     names = ("re9044_pr7", "re20395_pr7")
-    jobs = [(n, m, z) for n in names for z in a.zone for m in heat.MESHES]
+    jobs = [(n, m, z) for n in names for z in a.zone for m in a.mesh]
     with ProcessPoolExecutor(2) as pool:
         out = dict(zip(jobs, pool.map(_job, jobs)))
     for n in names:
         known, re_known = heat.CASES[n][3], heat.CASES[n][2]
         for z in a.zone:
-            rows = [out[n, m, z] for m in heat.MESHES]
+            rows = [out[n, m, z] for m in a.mesh]
             print(f"{n}, wall law below {z:g} wall units: friction off by {', '.join(f'{100 * ((r['re_tau'] / re_known) ** 2 - 1):+.2f}' for r in rows)}%")
             for p in heat.PRT:
                 nu = [r["nu"][p] for r in rows]
-                c = heat.convergence(nu[-3:], (rows[3]["n_across"] / rows[2]["n_across"], rows[4]["n_across"] / rows[3]["n_across"]))
-                print(f"  turbulent Prandtl number {p}: Nu off by {', '.join(f'{100 * (x / known - 1):+.2f}' for x in nu)}%, last step {100 * c['steps'][1]:+.2f}%, "
-                      + ("swings" if c["order"] is None else f"order {c['order']:.2f}"))
+                text = f"  turbulent Prandtl number {p}: Nu off by {', '.join(f'{100 * (x / known - 1):+.2f}' for x in nu)}%"
+                if len(rows) >= 3:
+                    across = [r["n_across"] for r in rows[-3:]]
+                    c = heat.convergence(nu[-3:], (across[1] / across[0], across[2] / across[1]))
+                    text += f", last step {100 * c['steps'][1]:+.2f}%, " + ("swings" if c["order"] is None else f"order {c['order']:.2f}")
+                print(text)
     return 0
 
 
