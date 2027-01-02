@@ -3,7 +3,23 @@ title: Does the pin model hold on a test that needs no interface value?
 question: Every pin comparison so far leans on one paper and its stated interface. Does the model match a second lab's pins, with sensors in the copper?
 could_change: Whether the pin misses come from the model or from the inputs of one test
 status: idea
-needs: A rule and a timing run in 3D. The measured points are in validation/square_pins_data.json
+needs: The thin slice, a timing run on the coarsest mesh, then Riccardo's go for the full set
+rule_set: 2027-01-02
+rule: >-
+  Compared is the temperature at the foot of the pins minus the temperature of the water, both 16.6 mm from the inlet, the mean of the three sensor positions. Inlet temperature and the warming of the water are taken out, because they
+  say nothing about the pins. Water at 30 °C inlet, three flows, 420, 264 and 183 kg/m²s. At each flow the saved point is taken whose water at 16.6 mm is nearest to 45 °C, so that the flow changes and the water does not. These are 50.62 W/cm²
+  and 52.66 °C, 33.18 and 53.18, 21.68 and 52.18. Measured against the water that is 8.4, 8.3 and 8.1 K. The limit is 15% at each flow. The uncertainty of the points is 9.5, 10.3 and 11.2%, so less than that could not be told apart, and the slim
+  pins miss by about 25% when counted the same way. Before any verdict, every solve has to settle (residuals below 1e-8, flat to 0.1% over the last tenth, heat balance within 1%), and the three meshes need an observed order between 0.5 and
+  2.1 for temperature and pressure drop, with an error band below 3%. Then all three within 15% is a match, and any one outside is a miss at that flow. An error below the uncertainty of its point is not blamed on the model. The thin slice of
+  water comes first. On the coarsest mesh it has to agree with finite elements within 2% in heat transfer and pressure gradient, otherwise no 3D mesh is solved. Nothing is fitted.
+plan:
+  decides: Whether the pin miss of 022 and 023 is looked for in the model or in the inputs of that one test. A match here points at the inputs or at the moving wake, a miss at the 3D pin model or at what both tests leave out
+  hand: Textbook correlations for staggered pins (Nusselt number 0.9 Re^0.4 Pr^0.36, from memory) and a fin efficiency of 0.8 give 4 to 5 K at 420 kg/m²s, against 8.4 measured, and a cooling that grows with flow to the power 0.4 to 0.5. The
+    measured one grows almost in proportion to the flow. So the model probably cools too well, and it is unlikely to be within 15% at all three flows. Heat lost to the room, largest at low flow, could bend the measurement that way
+  flow: Reynolds number 140, 90 and 60 on the pin width and the speed between the pins, with the water at 16.6 mm. Below 200, so steady laminar, half a pin to each side. At the outlet it is at most 180 at these points
+  mesh: Three sizes, 1, 1.4 and 2, all directions by exactly the same factor. Rows that follow the pins, in water and copper, every corner square. 20 cells across the slot on size 1. First cells there 5 µm at the pins and 6.5 µm at floor and
+    lid, 29 µm in the copper under the floor. About 64,000, 176,000 and 512,000 cells
+  known: The same solver and schemes give the straight fins and a laminar channel, and the slim pins on such rows are within 1% of finite elements on a thin slice (024). The pins here get their own slice first
 elsewhere:
   - {job: "Write the rule from the saved data, build the mesh and time one short solve. No full solve yet. About 2 h", where: Claude cloud, branch: results/square-pins-setup, state: ready,
      inputs: [validation/square_pins_data.json]}
@@ -27,6 +43,14 @@ Siu-Ho (2007), master's thesis, University of Hawaii, [record](https://scholarsp
   copy of the thesis. The PDF stays out, because this repository is public. Readings that appear in two figures agree within 0.4 °C. The job can go on without the thesis.
 - **What the thesis adds to the conditions.** The temperature is given at the foot of the pins, worked out from the sensors with one-dimensional conduction. Three narrow slots were cut into the copper from below, so that little heat
   runs along the plate. The heat flux counts the whole base, 10 x 33.8 mm, after the heat lost to the room. The pressure drop was not read off.
+- 2027-01-02: **Rule and plan written before any solve.** What the saved data say about them:
+  - The flow area in the data, 3.352 mm², is the width times the height times one half. So the pins stand with a flat side to the flow, as drawn in the model. Turned by 45 degrees it would be 1.96 mm².
+  - 1,950 pins at 0.4 mm fill 31.2 of the 33.8 mm. **Missing: where the first row starts.** The heat of the bare ends goes into the pins next to them, which makes the outer two positions worse than the middle one. At 420 kg/m²s the middle one and the
+    mean of the three agree within 0.1 K, so the mean is used at all flows.
+  - **Missing: the conductivity of copper that the thesis used** to get from the sensors to the foot of the pins. 385 W/mK is assumed. 3% either way is 0.1 K.
+  - **Missing: how well the heat loss to the room is known.** It was 3 to 15% of the power at 30 °C inlet. It is not in the uncertainty above.
+  - **Missing: the lid.** It is taken as insulated. The pressure drop was not read off, so it is not compared.
+  - Correction to the first note of 2027-01-02: Reynolds number 180 is at the inlet. The water warms, and at the highest heat flux it reaches 255 at the outlet. The points above stay below 200 everywhere.
 
 ## Cloud job
 1. Read `validation/square_pins_data.json`. It holds everything this job needs from the thesis. Do not look for the PDF. If a number is missing, name it in one line and go on.
