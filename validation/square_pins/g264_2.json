@@ -1,0 +1,69 @@
+{
+ "foot_minus_water_k": 4.169026667863673,
+ "r_th_k_per_w": 0.18771882887064395,
+ "dpdx_pa_per_m": 143358.512358,
+ "n_cells": 1523200,
+ "iterations": 7000,
+ "seconds": 14579.132703405,
+ "max_final_residual_used": 1.99413131359e-10,
+ "flat_last_10pct": {
+  "r_th": 3.325173469903575e-11,
+  "dp": 6.9755312637198585e-12
+ },
+ "energy_balance_error": -1.0736966871149889e-11,
+ "re_d_max": 88.50327433772641,
+ "mesh_quality": {
+  "fluid": {
+   "cells": 913920.0,
+   "max_non_orthogonality": 0.0,
+   "max_skewness": 1.63384985043e-11,
+   "max_aspect_ratio": 16.963996654,
+   "mesh_ok": true
+  },
+  "solid": {
+   "cells": 609280.0,
+   "max_non_orthogonality": 0.0,
+   "max_skewness": 1.6324431473e-11,
+   "max_aspect_ratio": 243.801536476,
+   "mesh_ok": true
+  }
+ },
+ "solved_with": {
+  "pins_mm": {
+   "side": 0.2,
+   "s_t": 0.4,
+   "s_l": 0.4,
+   "h_fin": 0.67
+  },
+  "base_mm": [
+   10.0,
+   33.8
+  ],
+  "copper_w_mk": 385.0,
+  "flux_w_cm2": 33.18,
+  "mass_velocity": 264,
+  "water": {
+   "rho": 990.3,
+   "cp": 4180.0,
+   "mu": 0.0005969,
+   "k": 0.6347
+  },
+  "mesh": {
+   "size": 2,
+   "n_fluid_z": 80,
+   "fluid_z": 10.0,
+   "n_base": 20,
+   "base_z": 0.05,
+   "plan": {
+    "wall": 0.0025,
+    "wall_growth": 1.15,
+    "across": {
+     "wall": 0.0025,
+     "wall_growth": 1.1
+    }
+   }
+  },
+  "iterations": 7000,
+  "wall_term": true
+ }
+}
