@@ -26,14 +26,6 @@ Worked on at night, one at a time.
 | [024. Which mesh gives the pins an answer that stops moving?](024-a-pin-mesh-that-converges.md) | Every 3D pin number in this project, and whether 021, 022 and 023 can tell their causes apart | active | 7 h |
 | [022. Does the wake behind the slim pins move, and is that the miss?](022-wake-behind-the-slim-pins.md) | Why the slim pins fail at the highest flow, and how every pin plate has to be solved from now on | queued | 7 h |
 
-## Ready for a cloud session
-
-Not started. One session per row, all can run at once. The steps are under "Cloud job" in the file.
-
-| Question | Job | Where | Branch |
-|---|---|---|---|
-| [028. Does the transient model also match the slim pins at the lower flows?](028-transient-pins-at-the-lower-flows.md) | Slim copper pins, transient, 2.446 L/min, 80 passes (2.0 s of flow). About 5.5 h | Claude cloud | results/pins-transient-mid-flow-2 |
-
 ## Running elsewhere
 
 Started by Riccardo in the cloud. The result comes in as a branch.
@@ -48,6 +40,7 @@ Started by Riccardo in the cloud. The result comes in as a branch.
 | [024. Which mesh gives the pins an answer that stops moving?](024-a-pin-mesh-that-converges.md) | Steady, size 2, 0.962 L/min, no turbulence model. About 5.5 h | Claude cloud | results/aligned-steady-size2-low-laminar |
 | [024. Which mesh gives the pins an answer that stops moving?](024-a-pin-mesh-that-converges.md) | Steady, size 2, 0.962 L/min, k-omega SST. About 4 h | Claude cloud | results/aligned-steady-size2-low-sst |
 | [028. Does the transient model also match the slim pins at the lower flows?](028-transient-pins-at-the-lower-flows.md) | Slim copper pins, transient, 0.962 L/min, 40 passes (2.6 s of flow). About 3 h | Claude cloud | results/pins-transient-low-flow-2 |
+| [028. Does the transient model also match the slim pins at the lower flows?](028-transient-pins-at-the-lower-flows.md) | Slim copper pins, transient, 2.446 L/min, 80 passes (2.0 s of flow). About 5.5 h | Claude cloud | results/pins-transient-mid-flow-2 |
 
 ## Not started
 

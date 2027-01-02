@@ -19,7 +19,7 @@ elsewhere:
   - {job: "The middle flow with the old start, crashed on step 20", where: Claude cloud, branch: results/pins-transient-mid-flow, state: stopped}
   - {job: "Slim copper pins, transient, 0.962 L/min, 40 passes (2.6 s of flow). About 3 h", where: Claude cloud, branch: results/pins-transient-low-flow-2, state: running,
      cmd: "uv run python validation/level3_diamond_pins_transient.py --run --mesh 0.7 --model laminar --aligned --flow 0.962 --passes 40 --start small-step", results: [validation/level3_diamond_pins_transient.json], inputs: [], hours: 3, docker: true}
-  - {job: "Slim copper pins, transient, 2.446 L/min, 80 passes (2.0 s of flow). About 5.5 h", where: Claude cloud, branch: results/pins-transient-mid-flow-2, state: ready,
+  - {job: "Slim copper pins, transient, 2.446 L/min, 80 passes (2.0 s of flow). About 5.5 h", where: Claude cloud, branch: results/pins-transient-mid-flow-2, state: running,
      cmd: "uv run python validation/level3_diamond_pins_transient.py --run --mesh 0.7 --model laminar --aligned --flow 2.446 --passes 80 --start small-step", results: [validation/level3_diamond_pins_transient.json], inputs: [], hours: 5.5, docker: true}
 ---
 
@@ -43,3 +43,4 @@ One session per flow, with the command at the top of this file through `uv run p
 - 2027-01-01: Both runs crashed in the same way, so they wait for 029. They should not have been sent with this start: it had already crashed twice in 022.
 - 2027-01-01: **Riccardo agreed to run both flows again once 029 has found a start,** in the cloud environment Thermal-Lab. The agent on the Mac starts them as one-time cloud tasks, the lowest flow first. Only the start changes (`--start`). The rule, the mesh, the averaging and the limits stay. A five-minute check showed that OpenFOAM repeats the saved numbers there.
 - 2027-01-01: 029 found a start that is calm at both flows, a first step of 0.1 us. The lowest flow goes again with it, in the cloud. The middle flow follows once the first passes of the lowest one are in. New branches, `-2` at the end, because the old ones hold the records of the crashes.
+- 2027-01-01, 20:22: The lowest flow is 2.9 passes in, 2,000 steps past the old crash, with the hottest water steady at 317 K. So the middle flow starts too.
