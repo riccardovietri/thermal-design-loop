@@ -32,7 +32,6 @@ Not started. One session per row, all can run at once. The steps are under "Clou
 
 | Question | Job | Where | Branch |
 |---|---|---|---|
-| [005. Why does the split-flow plate miss its measurement?](005-split-flow-plate.md) | Write the rule, then add developing flow to the split-flow model and compare. No 3D solve. About 1 to 2 h | Claude or Antigravity cloud | results/split-flow-developing |
 | [018. Do cutting tolerances or a few blocked channels change the pick?](018-tolerances-and-blocked-channels.md) | Find real tolerances for cut fins, write the rule, then compute what they do to the picked plate. About 1 to 2 h | Claude or Antigravity cloud | results/cutting-tolerances |
 | [020. Does the pin model hold on a test that needs no interface value?](020-short-square-pins.md) | Read the data off the figures, write the rule, build the mesh and time one short solve. No full solve yet. About 2 to 3 h | Claude cloud | results/square-pins-setup |
 | [025. Does the turbulence setup carry heat correctly, and not only friction?](025-heat-in-the-turbulence-setup.md) | Find a published value, write the rule, then check the heat transfer of the plain channel. About 2 to 3 h | Claude cloud | results/channel-heat |
@@ -45,6 +44,7 @@ Started by Riccardo in the cloud. The result comes in as a branch.
 
 | Question | Job | Where | Branch |
 |---|---|---|---|
+| [005. Why does the split-flow plate miss its measurement?](005-split-flow-plate.md) | Write the rule, then add developing flow to the split-flow model and compare. No 3D solve. About 1 to 2 h | Claude or Antigravity cloud | results/split-flow-developing |
 | [022. Does the wake behind the slim pins move, and is that the miss?](022-wake-behind-the-slim-pins.md) | New mesh, size 0.7, half the time step, 80 passes | Claude cloud | results/wake-aligned-0.7-half-step |
 | [022. Does the wake behind the slim pins move, and is that the miss?](022-wake-behind-the-slim-pins.md) | New mesh, size 1.4, 20 passes | Claude cloud | results/wake-aligned-1.4 |
 | [024. Which mesh gives the pins an answer that stops moving?](024-a-pin-mesh-that-converges.md) | Steady, size 1.4 at 0.96 L/min, and the whole pin at size 1 at 3.85 L/min, each with and without SST | Antigravity cloud | results/aligned-steady-small |
