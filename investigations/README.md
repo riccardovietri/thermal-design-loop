@@ -36,7 +36,6 @@ Started by Riccardo in the cloud. The result comes in as a branch.
 | [020. Does the pin model hold on a test that needs no interface value?](020-short-square-pins.md) | Three mesh sizes at 420 kg/m2s. About 2.3 h | Claude cloud | results/square-pins-420 |
 | [020. Does the pin model hold on a test that needs no interface value?](020-short-square-pins.md) | Three mesh sizes at 264 kg/m2s. About 2.3 h | Claude cloud | results/square-pins-264 |
 | [020. Does the pin model hold on a test that needs no interface value?](020-short-square-pins.md) | Three mesh sizes at 183 kg/m2s. About 2.3 h | Claude cloud | results/square-pins-183 |
-| [022. Does the wake behind the slim pins move, and is that the miss?](022-wake-behind-the-slim-pins.md) | New mesh, size 0.7, half the time step, 80 passes | Claude cloud | results/wake-aligned-0.7-half-step |
 | [022. Does the wake behind the slim pins move, and is that the miss?](022-wake-behind-the-slim-pins.md) | New mesh, size 1.4, 20 passes | Claude cloud | results/wake-aligned-1.4 |
 | [024. Which mesh gives the pins an answer that stops moving?](024-a-pin-mesh-that-converges.md) | Steady, size 2, 3.847 L/min, no turbulence model. About 5.5 h | Claude cloud | results/aligned-steady-size2-high-laminar |
 

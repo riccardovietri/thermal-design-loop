@@ -202,5 +202,31 @@
     317.960322845
    ]
   }
+ },
+ "long_run": {
+  "status": "finished, every check met once pass 1 is left out of the Courant check, as decided before the result. No verdict of 022 by itself",
+  "asked_by": "Riccardo, 2027-01-02",
+  "command": "uv run python validation/level3_diamond_pins_transient.py --run --mesh 0.7 --model laminar --aligned --co 0.5 --passes 80",
+  "start": "copy of the full-step case at its checkpoint after pass 1, maxCo set to 0.5, same split over the cores",
+  "pass_1": "full time step (Courant target 1) and the push to one side",
+  "passes_at_half_step": "2 to 80",
+  "started_utc": "2027-01-02T02:10:52Z",
+  "ended_utc": "2027-01-02T12:37:18Z",
+  "seconds": 37586,
+  "interruptions": 0,
+  "results": "validation/level3_diamond_pins_transient.json, key aligned_laminar_q3.847_mesh0.7_co0.5",
+  "checks": {
+   "drift_r_th": 0.0005791256309196635,
+   "drift_dp": 1.4726238031226302e-06,
+   "flat_r_th": 7.79425160513103e-05,
+   "flat_dp": 2.4124581334827866e-06,
+   "heat_balance": 0.00039848426451949415,
+   "residual": 4.99997470256e-09,
+   "peak_courant_whole_series": 1.01553961433,
+   "peak_courant_after_pass_1": 0.511169207852,
+   "peak_courant_in_window": 0.505199442322
+  },
+  "settled_by_the_script": false,
+  "settled_with_the_decision_of_2027_01_01": true
  }
 }
