@@ -1,0 +1,69 @@
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+sst {
+  "0.5": {
+    "r_k_per_w": 0.00818728759166613,
+    "error": 0.07727468311396457,
+    "against_steady": 0.0012377601821251805,
+    "dp_pa": 2151.346194338466,
+    "settled": true
+  },
+  "wake": "does not matter"
+}
+sst on the mesh of 024 {
+  "0.7": {
+    "r_k_per_w": 0.007865994642314411,
+    "error": 0.03499929504136978,
+    "against_steady": -0.08823310276459728,
+    "dp_pa": 2174.246346567097,
+    "settled": false
+  },
+  "wake": "not settled"
+}
+laminar {
+  "0.5": {
+    "r_k_per_w": 0.008225337279703935,
+    "error": 0.08228122101367563,
+    "against_steady": 0.0012847319343303187,
+    "dp_pa": 2145.6952807629336,
+    "settled": true
+  },
+  "1": {
+    "r_k_per_w": 0.008003162824174976,
+    "error": 0.05304774002302315,
+    "against_steady": -0.013392448078011654,
+    "dp_pa": 2127.9621148048714,
+    "settled": false
+  },
+  "wake": "not settled"
+}
+laminar on the mesh of 024 {
+  "0.7": {
+    "r_k_per_w": 0.007802133643118437,
+    "error": 0.026596531989268035,
+    "against_steady": -0.09486140828366807,
+    "dp_pa": 2175.8973169977253,
+    "settled": false
+  },
+  "1": {
+    "r_k_per_w": 0.007652347636828952,
+    "error": 0.006887846951177945,
+    "against_steady": -0.11748310421552,
+    "dp_pa": 2162.6928264916723,
+    "settled": true
+  },
+  "wake": "not settled"
+}
+this run, with the interface: {
+  "steady_start_k_per_kw": 15.027001328707172,
+  "mean_k_per_kw": 15.026764773538552,
+  "measured_k_per_kw": 16.06,
+  "error": -0.06433594187182112,
+  "checks": {
+    "settled, all checks of 022": true,
+    "drift": true,
+    "flat": true,
+    "heat balance": true,
+    "residual": true,
+    "time step": true
+  }
+}
