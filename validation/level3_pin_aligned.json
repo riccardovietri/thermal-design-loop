@@ -230,6 +230,82 @@
      ],
      "wall_term": true
     }
+   },
+   "2": {
+    "r_th_k_per_w": 0.01377558163850721,
+    "dpdx_pa_per_m": 3960.7659440299994,
+    "n_cells": 1689600,
+    "iterations": 8000,
+    "seconds": 19627.451025345,
+    "max_final_residual_used": 4.09408047656e-09,
+    "flat_last_10pct": {
+     "r_th": 1.0184324961137747e-06,
+     "dp": 6.311906552980417e-11
+    },
+    "energy_balance_error": -5.698544551790974e-07,
+    "re_d_max": 210.8707798185047,
+    "mesh_quality": {
+     "fluid": {
+      "cells": 1300992.0,
+      "max_non_orthogonality": 14.036244262,
+      "max_skewness": 0.622574643606,
+      "max_aspect_ratio": 74.6329368608,
+      "mesh_ok": true
+     },
+     "solid": {
+      "cells": 388608.0,
+      "max_non_orthogonality": 21.2608996354,
+      "max_skewness": 0.62480003247,
+      "max_aspect_ratio": 3857.35864814,
+      "mesh_ok": false
+     }
+    },
+    "residuals": {
+     "Ux_fluid": 3.05041784226e-13,
+     "Uy_fluid": 2.90002401577e-12,
+     "Uz_fluid": 9.27322870343e-12,
+     "h_fluid": 2.14149020698e-09,
+     "p_rgh_fluid": 4.09408047656e-09,
+     "h_solid": 1.6809951138e-09
+    },
+    "solved_with": {
+     "pins_mm": {
+      "x": 1.0,
+      "y": 4.0,
+      "gap": 0.5,
+      "h_fin": 4.0
+     },
+     "side_m": 0.075,
+     "base_m": 0.002,
+     "copper_w_mk": 380.0,
+     "heat_w": 1000.0,
+     "inlet_c": 26.0,
+     "flow_lpm": 0.962,
+     "water": {
+      "rho": 994.6,
+      "cp": 4179.0,
+      "mu": 0.0007412,
+      "k": 0.6196
+     },
+     "mesh": {
+      "size": 2,
+      "n_fluid_z": 88,
+      "n_base": 8,
+      "fluid_z": 25.0,
+      "plan": {
+       "wall": 0.008,
+       "wall_growth": 1.12,
+       "tip": 0.015,
+       "tip_growth": 1.2,
+       "copper_rows": 4
+      }
+     },
+     "iterations": [
+      3500,
+      4500
+     ],
+     "wall_term": true
+    }
    }
   }
  },
