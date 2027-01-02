@@ -23,7 +23,7 @@ runs:
   - {cmd: uv run python validation/level3_channel_heat.py --run, branch: results/channel-heat, cores: 4, hours: 0.2, done: 2027-01-02}
 elsewhere:
   - {job: "Find a published value, write the rule, then check the heat transfer of the plain channel. About 2 to 3 h", where: Claude cloud, branch: results/channel-heat, state: in}
-  - {job: "Second round: does the heat transfer stop rising when omega is set by its exact wall law in every cell next to the wall? About 2 h", where: Claude cloud, branch: results/channel-heat-2, state: running,
+  - {job: "Second round: does the heat transfer stop rising when omega is set by its exact wall law in every cell next to the wall? About 2 h", where: Claude cloud, branch: results/channel-heat-2, state: ready,
      inputs: [validation/level3_channel_heat.py, validation/level3_channel_heat.json, validation/level3_channel_sst.py]}
 ---
 
