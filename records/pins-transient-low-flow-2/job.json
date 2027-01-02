@@ -1,0 +1,9 @@
+{
+  "state": "failed",
+  "cmd": "uv run python validation/level3_diamond_pins_transient.py --run --mesh 0.7 --model laminar --aligned --flow 0.962 --passes 40 --start small-step",
+  "code": 1,
+  "commit": "8c91b145d5481672b42a05f5fa3cf3a94b0b30c8",
+  "started": "2027-01-02 04:00 UTC",
+  "ended": "2027-01-02 04:37 UTC",
+  "cores": 4
+}
