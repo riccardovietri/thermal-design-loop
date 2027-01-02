@@ -461,7 +461,8 @@ def _aligned_diamond_plan(params: dict, full_pitch: bool, with_pins: bool, facto
 
 def _aligned_square_plan(params: dict, full_pitch: bool, with_pins: bool, factor: float, sizes: dict) -> dict:
     """Square pins with a flat side to the flow, half pin A on y = 0 at x = 0 and half pin B on y = S_T / 2 at x = S_L. Lines through every side of every pin and through
-    the middle between two sides cut the cell into rectangles, so all corners are square. From every side the cells grow towards the middle, in the water and in the copper."""
+    the middle between two sides cut the cell into rectangles, so all corners are square. From every side the cells grow towards the middle, in the water and in the copper.
+    sizes may hold 'across', 'front', 'along_pin' and 'behind', each with its own wall and wall_growth: across the slots, and along the flow ahead of a pin, beside it and behind it."""
     import gmsh
     geo = gmsh.model.geo
     a, top, s_l = params["side"] / 2, params["s_t"] / 2, params["s_l"]
@@ -480,8 +481,11 @@ def _aligned_square_plan(params: dict, full_pitch: bool, with_pins: bool, factor
         if (p, q) not in ln:
             ln[p, q] = geo.addLine(pt[p], pt[q])
             length = xs[q[0]] - xs[p[0]] + ys[q[1]] - ys[p[1]]
-            n, growth = graded(length, sizes["wall"], sizes["wall_growth"], factor)
-            side_first = (p[0] % 2 == 1) if p[1] == q[1] else p[1] == 1
+            flat = p[1] == q[1]
+            part = "across" if not flat else "along_pin" if p[0] in (1, 2, 5, 6) else "behind" if p[0] in (3, 7) else "front"
+            own = {**sizes, **sizes.get(part, {})}
+            n, growth = graded(length, own["wall"], own["wall_growth"], factor)
+            side_first = (p[0] % 2 == 1) if flat else p[1] == 1
             transfinite[ln[p, q]] = (n + 1, growth if side_first else 1 / growth)
         return ln[p, q]
 

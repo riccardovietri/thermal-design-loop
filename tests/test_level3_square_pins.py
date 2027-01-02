@@ -18,9 +18,10 @@ def test_the_mesh_has_the_shape_of_the_pins(tmp_path, mode):
 
 def test_every_direction_is_refined_by_the_same_factor():
     n = {f: lp.graded(0.1, v.PLAN["wall"], v.PLAN["wall_growth"], f)[0] for f in v.SIZES}
-    assert n == {1: 10, 1.4: 14, 2: 20}  # so 20 cells across a slot of 0.2 mm on the coarsest mesh
+    across = {f: lp.graded(0.1, v.PLAN["across"]["wall"], v.PLAN["across"]["wall_growth"], f)[0] for f in v.SIZES}
+    assert n == {1: 14, 1.4: 20, 2: 28} and across == {1: 17, 1.4: 24, 2: 34}  # so 34 cells across a slot of 0.2 mm on the coarsest mesh
     for f in v.SIZES:
-        assert v.LAYERS[f]["n_fluid_z"] == pytest.approx(30 * f) and v.LAYERS[f]["n_base"] == pytest.approx(10 * f)
+        assert v.LAYERS[f]["n_fluid_z"] == pytest.approx(40 * f) and v.LAYERS[f]["n_base"] == pytest.approx(10 * f)
 
 
 def test_first_cells_at_all_walls_are_within_a_factor_of_two():
@@ -73,3 +74,27 @@ def test_no_verdict_when_the_mesh_does_not_settle():
     d = v.point(420)[2]
     rows = {f"{s:g}": row(d * e, n=64000 * s**3) for s, e in zip(v.SIZES, (1.0, 1.02, 1.04))}
     assert v.judge(420, rows)["verdict"] == "no answer"
+
+
+def test_cells_can_be_added_in_one_direction_alone(tmp_path):
+    # size 1 of the first mesh: 10 cells on every line of 0.1 mm, 12 blocks of water, so 1,200. 20 cells instead of 10, by hand:
+    n = {k: lp.write_mesh(tmp_path / "m.msh", v.PINS, 1, "p0", layers=v.layers(1, plan))["n_cells"] for k, plan in v.TRIES.items() if not k.startswith(("first", "growth"))}
+    # across doubles all 12; ahead of the pins and behind them are 4 blocks each, beside them 4
+    assert n == {"as it was": 1200, "20 cells across": 2400, "20 cells front": 1600, "20 cells behind": 1600, "20 cells along_pin": 1600}
+
+
+def test_one_of_the_nine_runs_alone_and_leaves_the_others(tmp_path, monkeypatch):
+    done, kept = [], v.OUT.read_text()
+    monkeypatch.setattr(v, "SOLVES", tmp_path / "solves")
+    monkeypatch.setattr(v, "solve", lambda flow, size: done.append((flow, size)) or {**row(8.0), "solved_with": v.inputs(flow, size)})
+    assert v.main(["--run", "--flow", "264", "--size", "1.4"]) == 0
+    assert done == [(264, 1.4)] and [f.name for f in (tmp_path / "solves").iterdir()] == ["g264_1.4.json"]
+    assert v.main(["--run", "--size", "1.4"]) == 0  # the saved one is not solved again
+    assert done == [(264, 1.4), (420, 1.4), (183, 1.4)]
+    assert v.OUT.read_text() == kept  # machines that run at the same time do not write the same file
+
+
+def test_a_saved_solve_with_other_inputs_does_not_count(tmp_path, monkeypatch):
+    monkeypatch.setattr(v, "SOLVES", tmp_path)
+    v.solve_file(420, 1).write_text(v.json.dumps({**row(8.0), "solved_with": {**v.inputs(420, 1), "copper_w_mk": 400.0}}))
+    assert v.solved(420, 1) is None

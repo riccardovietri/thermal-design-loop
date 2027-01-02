@@ -17,8 +17,8 @@ plan:
   hand: Textbook correlations for staggered pins (Nusselt number 0.9 Re^0.4 Pr^0.36, from memory) and a fin efficiency of 0.8 give 4 to 5 K at 420 kg/m²s, against 8.4 measured, and a cooling that grows with flow to the power 0.4 to 0.5. The
     measured one grows almost in proportion to the flow. So the model probably cools too well, and it is unlikely to be within 15% at all three flows. Heat lost to the room, largest at low flow, could bend the measurement that way
   flow: Reynolds number 140, 90 and 60 on the pin width and the speed between the pins, with the water at 16.6 mm. Below 200, so steady laminar, half a pin to each side. At the outlet it is at most 180 at these points
-  mesh: Three sizes, 1, 1.4 and 2, all directions by exactly the same factor. Rows that follow the pins, in water and copper, every corner square. 20 cells across the slot on size 1. First cells there 5 µm at the pins and 6.5 µm at floor and
-    lid, 29 µm in the copper under the floor. About 64,000, 176,000 and 512,000 cells
+  mesh: Three sizes, 1, 1.4 and 2, all directions by the same factor. Rows that follow the pins, in water and copper, every corner square. 34 cells across the slot on size 1. First cells there 2.5 µm at the pins and 4.2 µm at floor and
+    lid, 29 µm in the copper under the floor. About 190,000, 538,000 and 1,523,000 cells. Changed on 2027-01-01, after the first mesh missed the slice
   known: The same solver and schemes give the straight fins and a laminar channel, and the slim pins on such rows are within 1% of finite elements on a thin slice (024). The pins here get their own slice first
 elsewhere:
   - {job: "Second round: a finer mesh that passes the thin slice, then one short solve for the time. No full solve. About 2 h", where: Claude cloud, branch: results/square-pins-setup, state: running,
@@ -66,6 +66,35 @@ Siu-Ho (2007), master's thesis, University of Hawaii, [record](https://scholarsp
   about 3 hours. A finer set costs more: three sizes that start at today's size 2 have 8 times the cells, which is a day or more.
 - Next, before any 3D: change the plan mesh, test it on the slice (2 minutes for all three sizes), and write the new sizes here with a dated note. The 2% stays, and so does the 15% of the rule.
 - 2027-01-01: Riccardo gave the go-ahead for the finer mesh. The steps are below. The full set is still not started.
+- 2027-01-01: **A finer mesh passes the thin slice, and nothing in 3D was solved before this note.** Everything is saved in `validation/level3_square_pins.json` (`--slice`, `--tries`).
+  - **The finite elements were not finished.** Their pressure gradient kept rising: 275,507, 276,409 and 276,964 Pa/m with 13, 18 and 25 cells. The pressure jumps at the sharp corners of the pins, and even cells settle slowly there. With the
+    triangles split nine times at the corners only, it is 278,224, 278,660 and 278,692 Pa/m on three base meshes. The last one is the new reference, 1.2% above the old one. Heat transfer is 23,459 W/m²K, 0.1% below the old one.
+  - **Where cells were missing: across the slot, and at the pin walls.** Size 1, one change at a time, against the new reference:
+
+    | Plan mesh, size 1 | Cells | Heat transfer | Pressure gradient |
+    |---|---|---|---|
+    | As it was | 1,200 | +1.7% | +6.9% |
+    | 20 cells instead of 10 on every line across the slot | 2,400 | +1.4% | +2.2% |
+    | The same ahead of the pins | 1,600 | +1.6% | +7.6% |
+    | The same behind the pins | 1,600 | +1.8% | +7.2% |
+    | The same beside the pins, along the flow | 1,600 | +0.7% | +8.2% |
+    | First cell 2.5 instead of 5 µm, 10 cells | 1,200 | +4.2% | +3.4% |
+    | Growth 1.05 instead of 1.15, so 14 cells | 2,352 | +0.4% | +5.1% |
+
+  - **The new sizes.** First cell 2.5 µm at the pins, growth 1.1 across the slot and 1.15 along the flow. Eleven combinations were tried after the six above (not saved), and
+    eight pass. This one was taken because it has the fewest cells of those that grow by no more than 1.15 anywhere and are also within 2% of the old reference (+0.8%). So the pass does not come from the new reference. Over the height 40 layers instead of 30, so that the first cells at floor and lid stay within a factor of 2 of those at the pins.
+
+    | Size | Cells in the slice | Cells in 3D | Heat transfer | Pressure gradient |
+    |---|---|---|---|---|
+    | 1 | 2,856 | 190,400 | +0.4% | -0.3% |
+    | 1.4 | 5,760 | 537,600 | +0.2% | -1.2% |
+    | 2 | 11,424 | 1,523,200 | +0.1% | -1.4% |
+
+    All settled, residuals below 2e-9 and flat to 6e-8. Size 1 passes its 2%, and so do the other two.
+  - **Size 1 is good on pressure partly by luck.** Too few cells in the slot read the pressure too high, and too few at the corners read it too low. On size 1 the two nearly cancel. The steps are -0.9% and -0.2%, observed order 4.6, band 0.2%.
+    For heat transfer they are -0.3% and -0.03%, order 6.0, band 0.04%. Both orders are far above the 2 that the scheme can have, so the bands are too narrow: the pressure on size 2 is 1.4% off, not 0.2%.
+  - **This can spoil the full set.** The rule asks for an order between 0.5 and 2.1 for temperature and pressure drop in 3D. If the 3D solves behave like the slice, the order is above 2.1 and the rule gives no answer, whatever the temperature is.
+    Floor and lid can change the order in 3D, and that is not known before the solves. The rule is not changed. Riccardo should decide on this before the nine solves are paid for.
 
 ## Cloud job
 The first round is done: rule, data, script and the slice that failed are on `results/square-pins-setup`. Work on that branch, and start with `git switch results/square-pins-setup`. Everything needed is there. Do not look for the thesis.
