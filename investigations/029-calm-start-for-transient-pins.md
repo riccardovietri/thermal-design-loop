@@ -2,8 +2,10 @@
 title: Why do transient pin solves heat up by themselves at the start?
 question: Four transient solves of the slim pins crashed within their first 61 steps. Which start avoids it without changing what is averaged?
 could_change: Whether the lower flows (028) and finer meshes can be solved in time at all, and how every later transient run starts
-status: idea
-needs: One cloud session of about an hour
+status: answered
+answered: 2027-01-01
+decision: 028 and later transient pin runs start with a first time step of 0.1 us
+answer: A first time step of 0.1 us instead of 1 us. It is the first start in the order of the rule that is calm at both flows
 rule_set: 2027-01-01
 rule: >-
   One pass each at 2.446 and 0.962 L/min, size 0.7 of the mesh of 024, no turbulence model, with three starts in this order: as now, a first time step of 0.1 us, and no push to one side. A start is calm if the pass ends and, in its second
@@ -15,7 +17,7 @@ plan:
   mesh: As in 028, 156,672 cells
   known: The start as now crashed at both flows on step 20 and step 25, so the first two tests have to repeat that
 elsewhere:
-  - {job: "Six tests of one pass each, to find a start that does not crash. About 1 h", where: Claude cloud, branch: results/pin-start, state: running,
+  - {job: "Six tests of one pass each, to find a start that does not crash. About 1 h", where: Claude cloud, branch: results/pin-start, state: in,
      cmd: uv run python validation/pin_start_check.py --run, results: [validation/pin_start_check.json], inputs: [], hours: 1, docker: true}
 ---
 
@@ -35,3 +37,15 @@ Every transient run starts from the steady flow, with a push to one side in a sm
 - 2027-01-01: Sent by Riccardo, started at 18:58 in the cloud. It is the first job that uses `investigations/job.py`.
 - **If no start is calm,** the next idea comes from the session that ran the lowest flow: cap the time step until the push has died down, then go on from that calm state. There the step grew to 63 us, three times what the highest flow settles
   at, but the heating had begun at 6 us. It is not part of this test and needs a dated plan first.
+- 2027-01-01: **The answer is the small first step.** One pass each, 51 minutes in the cloud, `validation/pin_start_check.json`:
+
+  | Start | 2.446 L/min | 0.962 L/min |
+  |---|---|---|
+  | as now, first step 1 us | crashed on step 19 | crashed on step 30 |
+  | first step 0.1 us | calm, water never hotter than the copper | calm in the second half, but the hottest water passed 900 K before that |
+  | no push | crashed on step 9 | calm |
+
+  By the rule 028 uses the small first step at both flows (`--start small-step`).
+- **The push is not the only cause.** Without it the middle flow crashed even sooner, with a first step of 1 us. So the jump from the steady solve to a first step that is too long is enough by itself.
+- **What is left over at the lowest flow.** The false heat begins near step 19 at a step of 3 us, peaks at 929 K and warms the hottest spot of the copper by up to 17 K or more for a moment. In the second half of the pass the hottest water is 0.79 K below the hottest copper, the
+  same as without a push. The copper keeps its real heat capacity, so heat left in it fades in about a second (estimate). The average of 028 leaves out the first 20 of 40 passes, 1.3 s, and its drift check would show what stays. If that check is missed there, this is the first suspect. Why the heat appears is still not known.

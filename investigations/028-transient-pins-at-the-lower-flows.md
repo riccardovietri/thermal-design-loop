@@ -3,7 +3,7 @@ title: Does the transient model also match the slim pins at the lower flows?
 question: At the highest flow the transient solve brings the slim copper pins from 12% too warm to about 1%. In steady flow they already read 6.6% too cold at the lowest flow. Does the transient solve push them further off there?
 could_change: Whether the slim copper plate can pass at all, and whether every pin plate should be solved this way
 status: idea
-needs: A start that does not crash (029). Then both runs again
+needs: Both runs again, with the start that 029 found
 rule_set: 2027-01-01
 rule: >-
   One whole pin, size 0.7 of the mesh of 024, no turbulence model, started, averaged and checked like 022, at 0.962 and at 2.446 L/min. With the interface of 1.2 K/kW each has to land within 10% of its measurement, 16.06 and
@@ -15,16 +15,18 @@ plan:
   mesh: Size 0.7 of the aligned mesh, 156,672 cells, the coarsest one in use. Good enough to see a fall of 4%, because it is 2.3% from size 1 at the highest flow
   known: The same script, mesh and start ran at 3.847 L/min, on the Mac and in the cloud
 elsewhere:
-  - {job: "Slim copper pins, transient, 0.962 L/min, 40 passes (2.6 s of flow). About 3 h", where: Claude cloud, branch: results/pins-transient-low-flow, state: stopped,
-     cmd: "uv run python validation/level3_diamond_pins_transient.py --run --mesh 0.7 --model laminar --aligned --flow 0.962 --passes 40", results: [validation/level3_diamond_pins_transient.json], inputs: [], hours: 3, docker: true}
-  - {job: "Slim copper pins, transient, 2.446 L/min, 80 passes (2.0 s of flow). About 5.5 h", where: Claude cloud, branch: results/pins-transient-mid-flow, state: stopped,
-     cmd: "uv run python validation/level3_diamond_pins_transient.py --run --mesh 0.7 --model laminar --aligned --flow 2.446 --passes 80", results: [validation/level3_diamond_pins_transient.json], inputs: [], hours: 5.5, docker: true}
+  - {job: "The lowest flow with the old start, crashed on step 25", where: Claude cloud, branch: results/pins-transient-low-flow, state: stopped}
+  - {job: "The middle flow with the old start, crashed on step 20", where: Claude cloud, branch: results/pins-transient-mid-flow, state: stopped}
+  - {job: "Slim copper pins, transient, 0.962 L/min, 40 passes (2.6 s of flow). About 3 h", where: Claude cloud, branch: results/pins-transient-low-flow-2, state: running,
+     cmd: "uv run python validation/level3_diamond_pins_transient.py --run --mesh 0.7 --model laminar --aligned --flow 0.962 --passes 40 --start small-step", results: [validation/level3_diamond_pins_transient.json], inputs: [], hours: 3, docker: true}
+  - {job: "Slim copper pins, transient, 2.446 L/min, 80 passes (2.0 s of flow). About 5.5 h", where: Claude cloud, branch: results/pins-transient-mid-flow-2, state: ready,
+     cmd: "uv run python validation/level3_diamond_pins_transient.py --run --mesh 0.7 --model laminar --aligned --flow 2.446 --passes 80 --start small-step", results: [validation/level3_diamond_pins_transient.json], inputs: [], hours: 5.5, docker: true}
 ---
 
 The comparison with the nine plates asks for every reading within 10%. 022 looks at the highest flow only, so it cannot pass the plate by itself.
 
 ## Cloud job
-Not before 029 is answered. Then one session per flow, with the command at the top of this file through `uv run python -m investigations.job <branch>`. If only the drift check is missed, the same with twice the passes, once.
+One session per flow, with the command at the top of this file through `uv run python -m investigations.job <branch>`. If only the drift check is missed, the same with twice the passes, once.
 
 ## Notes
 - 2027-01-02: **The run at the lowest flow crashed on step 25, at 0.8% of the first pass. No result, no verdict for this flow.** Cloud, commit 6dfea2c, nothing changed, not started again. Its steady start was good: 13.83 K/kW, or 15.03 with the
@@ -40,3 +42,4 @@ Not before 029 is answered. Then one session per flow, with the command at the t
   Record: branch `results/pins-transient-mid-flow`, `records/pins-transient-mid-flow/`.
 - 2027-01-01: Both runs crashed in the same way, so they wait for 029. They should not have been sent with this start: it had already crashed twice in 022.
 - 2027-01-01: **Riccardo agreed to run both flows again once 029 has found a start,** in the cloud environment Thermal-Lab. The agent on the Mac starts them as one-time cloud tasks, the lowest flow first. Only the start changes (`--start`). The rule, the mesh, the averaging and the limits stay. A five-minute check showed that OpenFOAM repeats the saved numbers there.
+- 2027-01-01: 029 found a start that is calm at both flows, a first step of 0.1 us. The lowest flow goes again with it, in the cloud. The middle flow follows once the first passes of the lowest one are in. New branches, `-2` at the end, because the old ones hold the records of the crashes.
