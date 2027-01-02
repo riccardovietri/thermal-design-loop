@@ -2,8 +2,8 @@
 title: Why do transient pin solves heat up by themselves at the start?
 question: Four transient solves of the slim pins crashed within their first 61 steps. Which start avoids it without changing what is averaged?
 could_change: Whether the lower flows (028) and finer meshes can be solved in time at all, and how every later transient run starts
-status: waiting
-needs: Riccardo's go-ahead for two tests in the cloud, about 2.5 and 3.5 h side by side. Both runs of 028 failed with the start found in the first round
+status: idea
+needs: The second round, which runs in the cloud
 rule_set: 2027-01-01
 rule: >-
   One pass each at 2.446 and 0.962 L/min, size 0.7 of the mesh of 024, no turbulence model, with three starts in this order: as now, a first time step of 0.1 us, and no push to one side. A start is calm if the pass ends and, in its second
@@ -17,6 +17,12 @@ plan:
 elsewhere:
   - {job: "Six tests of one pass each, to find a start that does not crash. About 1 h", where: Claude cloud, branch: results/pin-start, state: in,
      cmd: uv run python validation/pin_start_check.py --run, results: [validation/pin_start_check.json], inputs: [], hours: 1, docker: true}
+  - {job: "Second round, the crash at the start, 2.446 L/min, two starts, each with and without the bounded form", where: Claude cloud, branch: results/pin-heat-start, state: running,
+     cmd: uv run python validation/pin_heat_check.py --run start start-push, results: [validation/pin_heat_check.json], inputs: [], hours: 1, docker: true}
+  - {job: "Second round, the slow failure at 0.962 L/min: as now, without the bounded form, three solves per step", where: Claude cloud, branch: results/pin-heat-late-1, state: running,
+     cmd: uv run python validation/pin_heat_check.py --run late-1, results: [validation/pin_heat_check.json], inputs: [], hours: 1.5, docker: true}
+  - {job: "Second round, the slow failure at 0.962 L/min: as now, copper capped, water not capped, short step", where: Claude cloud, branch: results/pin-heat-late-2, state: running,
+     cmd: uv run python validation/pin_heat_check.py --run late-2, results: [validation/pin_heat_check.json], inputs: [], hours: 1.5, docker: true}
 ---
 
 Every transient run starts from the steady flow, with a push to one side in a small box behind the pin. The push sets the speed of the water in that box, close to the wall, and does not conserve mass.
@@ -55,8 +61,16 @@ Every transient run starts from the steady flow, with a push to one side in a sm
   stayed at 0.054 m/s and the mean water temperature at 311.58 K. The hottest copper left its normal range (317.9 K) at 0.376 s, in pass 6, and the swings then grew until the crash at 0.532 s. The time step was 94 us throughout.
 - **What the failures share is the temperature solve, not the flow.** At the middle flow the water ran away when the step had grown past 14 us. Water and copper are solved once each per time step, one after the other. That exchange is the suspect, not proven.
 - **The saved runs at the highest flow show no sign of it.** Every step in the logs on the Mac was read: size 1 without a model over all 80 passes at 14.6 us, size 0.7 without a model to pass 49 and with SST to pass 40, both at 21 us. After the start the copper stays between 313.7 and 318.0 K and its hottest point only falls.
-- **Proposed second round, not agreed and not started.** Two tests at 0.962 L/min, size 0.7, 12 passes each, because that is past the crash in pass 9. One change each, on one cloud machine each:
-  1. Water and copper solved three times per step instead of once. About 2 to 2.5 h (estimate).
-  2. The time step held at 20 us or less, which the highest flow has survived for 49 passes. About 3.5 h (estimate).
-
-  A test passes if the copper stays within 0.5 K of its range in pass 1. If only the first passes, the exchange is the cause. If only the second does, the step is too long for this method at low flow. The middle flow then needs the same change, tried from three fresh starts, because its start can go either way.
+- 2027-01-01, 21:20: **There are two faults, not one.** Riccardo gave the go-ahead to look for the cause in the cloud.
+  - **The crash near the start comes with lost mass in one cell.** In the last steps of the middle flow the mass error that the solver prints is 3.2e-7 of all the water, and its sum over the cells equals its total. So it sits in one cell. The solver pins the pressure
+    in one cell, the first one of the first core, and what the pressure solve leaves over ends up there. That cell depends on the split over the cores, which would explain why two equal runs differ. In the runs that go well the error is down to 1e-12 by step 30 and stays there.
+  - **Our settings turn that lost mass into heat.** The energy equation uses the form `bounded`, which takes `h div(phi)` out. That is right in a steady solve. In a transient one the density already carries the mass error, so it is taken out twice. By hand, a loss of 89% of the
+    mass of a cell in one step heats it 12 times per step, which is the rate in the log. The transient example cases of OpenFOAM do not use this form. The size of the pinned cell in the cloud is not known, so this is a fit and not yet a proof.
+  - **The slow failure at the lowest flow is another one.** Its mass error was 1e-12. A copy of the temperature equations in Python on the real mesh showed no growth, neither for the copper alone nor with the water in a frozen flow. So the first idea, the copper setting that
+    is not capped, is not supported, and the copy leaves something out.
+  - **022 is not touched.** In its settled runs the mass error is 1e-12 from step 30 on and the jitter from step to step is flat over all passes.
+- **Second round, written before it runs.** `validation/pin_heat_check.py`. Inside a group every test starts from the same steady flow on the same core split and changes one thing. Each step prints the largest jump in temperature from step to step, so growth shows long before a crash.
+  - `start` and `start-push`, 2.446 L/min, one pass: as now, and without `bounded`. If the first crashes and the second ends with no water hotter than the copper, `bounded` is the cause. If both crash, it is not.
+  - `late-1` and `late-2`, 0.962 L/min, four passes: as now, without `bounded`, water and copper solved three times per step, copper capped, water not capped, and a step of 21 us for one pass. The test as now has to show growth of more than 0.1% per step in its second half, or the group says nothing.
+    The change that takes the growth away points to the cause.
+  - Nothing here is a result about cooling. A setting that changes goes into 028 as a dated line before 028 runs again, and the full steady and transient checks stay as they are.
