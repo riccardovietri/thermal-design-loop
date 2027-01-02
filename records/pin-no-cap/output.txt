@@ -1,0 +1,25 @@
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+Thin slice of water, 3.847 L/min, off from finite elements (6355 W/m2K, 25040 Pa/m):
+  old      size 0.5   1089 cells: heat transfer +38.1%, pressure gradient +5.9%
+  old      size 1     4097 cells: heat transfer +12.9%, pressure gradient +1.7%
+  old      size 1.4   7849 cells: heat transfer +8.2%, pressure gradient +0.9%
+  old      size 2    15867 cells: heat transfer +4.3%, pressure gradient +0.2%
+  aligned  size 0.5    864 cells: heat transfer +3.4%, pressure gradient +4.5%
+  aligned  size 1     3168 cells: heat transfer -0.8%, pressure gradient +1.6%
+  aligned  size 1.4   6120 cells: heat transfer -1.0%, pressure gradient +1.1%
+  aligned  size 2    12672 cells: heat transfer -1.1%, pressure gradient +0.6%
+runs/level3/pins/aligned/no_cap_q3.847_1: r_th_k_per_w 0.00733589, dp_pa 2098.88, dpdx_pa_per_m 27985.1, 930 s
+runs/level3/pins/aligned/no_cap_q0.962_1: r_th_k_per_w 0.0137955, dp_pa 296.444, dpdx_pa_per_m 3952.58, 987 s
+laminar    3.847 L/min, size 1  : plate 7.318 K/kW, with interface 8.52 against 7.60 measured (+12.1%), 28117 Pa/m, 211200 cells
+laminar    3.847 L/min, size 1.4: plate 7.313 K/kW, with interface 8.51 against 7.60 measured (+12.0%), 27952 Pa/m, 587520 cells
+laminar    0.962 L/min, size 1  : plate 13.803 K/kW, with interface 15.00 against 16.06 measured (-6.6%), 3959 Pa/m, 211200 cells
+laminar    0.962 L/min, size 1.4: plate 13.784 K/kW, with interface 14.98 against 16.06 measured (-6.7%), 3963 Pa/m, 587520 cells
+sst        3.847 L/min, size 1  : plate 7.318 K/kW, with interface 8.52 against 7.60 measured (+12.1%), 28117 Pa/m, 211200 cells, largest y+ 0.99, eddy viscosity 3.6e-05 times the water's (switched itself off, so this says nothing about turbulence)
+sst        3.847 L/min, size 1.4: plate 7.313 K/kW, with interface 8.51 against 7.60 measured (+12.0%), 27952 Pa/m, 587520 cells, largest y+ 0.77, eddy viscosity 1.5e-05 times the water's (switched itself off, so this says nothing about turbulence)
+sst        0.962 L/min, size 1  : plate 13.803 K/kW, with interface 15.00 against 16.06 measured (-6.6%), 3959 Pa/m, 211200 cells, largest y+ 0.47, eddy viscosity 4.9e-07 times the water's (switched itself off, so this says nothing about turbulence)
+sst        0.962 L/min, size 1.4: plate 13.784 K/kW, with interface 14.98 against 16.06 measured (-6.7%), 3963 Pa/m, 587520 cells, largest y+ 0.36, eddy viscosity 1.4e-07 times the water's (switched itself off, so this says nothing about turbulence)
+sst_strong 3.847 L/min, size 1  : plate 7.318 K/kW, with interface 8.52 against 7.60 measured (+12.1%), 28117 Pa/m, 211200 cells, largest y+ 0.99, eddy viscosity 3.6e-05 times the water's (switched itself off, so this says nothing about turbulence)
+whole      3.847 L/min, size 1  : plate 6.865 K/kW, with interface 8.07 against 7.60 measured (+6.1%), 28445 Pa/m, 422400 cells, missed: residual 0.00049 (limit 1e-08), flat 0.025 (limit 0.001), energy 0.019 (limit 0.01)
+whole_sst  3.847 L/min, size 1  : plate 6.822 K/kW, with interface 8.02 against 7.60 measured (+5.6%), 28494 Pa/m, 422400 cells, largest y+ 1.09, eddy viscosity 4e-05 times the water's (switched itself off, so this says nothing about turbulence), missed: residual 0.00051 (limit 1e-06), flat 0.022 (limit 0.001), energy 0.015 (limit 0.01), y+ 1.1 (limit 1)
+no_cap     3.847 L/min, size 1  : plate 7.336 K/kW, with interface 8.54 against 7.60 measured (+12.3%), 27985 Pa/m, 211200 cells
+no_cap     0.962 L/min, size 1  : plate 13.796 K/kW, with interface 15.00 against 16.06 measured (-6.6%), 3953 Pa/m, 211200 cells
