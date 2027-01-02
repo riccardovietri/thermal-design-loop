@@ -78,3 +78,7 @@ Written on 2027-01-02 before any solve. Script: `validation/level3_wide_pins_ali
 - **Shape, looked at before any solve:** all cells of the water are four-sided, 27 degrees off square at most, with a skewness of at most 1.25. `checkMesh` passes on the slices and on a whole pin of size 1, in the water and in the copper.
 - **Finite elements:** 4, 6, 9 and 13 cells across a slot. The finest is the reference.
 - **What counts as settled:** residual below 1e-8 and flat to 0.1% over the last tenth, the limits that are used everywhere else.
+- **Try 1 misses, and the cells are not the cause.** With 1.0 mm slots at 0.962 L/min the heat transfer is 9.1% above the finite elements on size 1 and 9.1% on size 1.4, so refining does not help. The suspect is a solver setting that every pin
+  solve has used. Diffusion between cells that lean needs a correction, and it was capped (`limited corrected 0.5`). Beside a leaning wall the temperature changes much faster across the row than along it, so the cap is reached on every size.
+- **Two single tests, size 1, same cells, without the cap:** 0.3% above the finite elements in heat transfer and 1.7% in pressure gradient. On the slim pins at 3.847 L/min the heat transfer goes from 0.8% below to 0.4% above.
+- **Try 2, written before its three sizes are solved on both plates:** the cells of try 1, with the full correction in the water (`corrected`). Nothing else changes, and the limits stay. The other pin scripts keep the cap.

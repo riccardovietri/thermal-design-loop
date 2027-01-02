@@ -28,7 +28,7 @@ def test_first_cells_at_all_walls_are_within_a_factor_of_two():
 
 def case(values, n=(1000, 2000, 4000), reference=1.0, **bad):
     fe = {f"{c}": {"h_w_m2k": reference, "dpdx_pa_per_m": reference} for c in v.CELLS}
-    return {"finite_elements": fe, "aligned": {f"{s:g}": {"h_w_m2k": x, "dpdx_pa_per_m": x, "n_cells": k, **OK, **bad} for s, x, k in zip(v.SIZES, values, n)}}
+    return {"finite_elements": fe, "aligned_full": {f"{s:g}": {"h_w_m2k": x, "dpdx_pa_per_m": x, "n_cells": k, **OK, **bad} for s, x, k in zip(v.SIZES, values, n)}}
 
 
 # One cell thick, so twice the cells is a step of sqrt(2). Errors of 1.6, 0.8 and 0.4% then shrink with order 2, and equal steps have order 0.
@@ -63,3 +63,16 @@ def test_the_cost_grows_with_cells_and_with_shorter_steps():
 def test_the_timing_run_starts_calm_and_on_the_coarsest_size():
     cfg = v.cost_settings(v.PLATES[0])
     assert cfg["dt0"] == 1e-7 and cfg["mesh"] == 1 and cfg["aligned"]["plan"] == v.PLAN and cfg["flow_lpm"] == 3.802
+
+
+def test_the_full_correction_changes_the_water_and_nothing_else(tmp_path):
+    plate = v.PLATES[0]
+    case = v.prepare(v.wide.pins(plate), "p0", 1, 1, case=tmp_path / "c", cell=v.wide.cell(plate, 0.962), layers={"plan": v.PLAN})
+    before = {f: f.read_text() for f in (case / "system").rglob("*") if f.is_file()}
+    v.full_correction(case / "system")
+    changed = [f for f, text in before.items() if f.read_text() != text]
+    assert changed == [case / "system/fluid/fvSchemes"]
+    text = changed[0].read_text()
+    assert "laplacianSchemes { default Gauss linear corrected; }" in text and "snGradSchemes { default corrected; }" in text
+    with pytest.raises(ValueError):
+        v.full_correction(case / "system")

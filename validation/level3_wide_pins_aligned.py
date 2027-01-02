@@ -2,7 +2,7 @@
 
     uv run python validation/level3_wide_pins_aligned.py           # what the saved numbers say (seconds, no solver)
     uv run python validation/level3_wide_pins_aligned.py --look    # shape of the cells, no solve (Docker, a minute)
-    uv run python validation/level3_wide_pins_aligned.py --slice   # thin slice of water, both meshes against finite elements (Docker, 4 cores)
+    uv run python validation/level3_wide_pins_aligned.py --slice low  # thin slice of water against finite elements, lowest flow (Docker, 4 cores, half an hour)
     uv run python validation/level3_wide_pins_aligned.py --cost    # 200 steps in time of one whole pin on the coarsest size, for hours and memory (Docker, 4 cores)
 
 Same slice as validation/level3_pin_aligned.py: water only, an even heat flux on the pin walls, slip floor and lid. These pins lean 27 degrees and not 14, and the water between them is faster.
@@ -32,6 +32,10 @@ SIZES, OLD_SIZES, CELLS = (1, 1.4, 2), (0.5, 1, 1.4, 2), (4, 6, 9, 13)
 PLAN = {"wall": 0.005, "wall_growth": 1.2}
 Z_RATIO = 37.0  # largest over smallest layer: 8 um at the floor and the lid at size 1
 LAYERS = {1: {"n_fluid_z": 48, "n_base": 4}, 1.4: {"n_fluid_z": 67, "n_base": 6}, 2: {"n_fluid_z": 96, "n_base": 8}}
+# Try 1 is the mesh with the solver settings of every pin solve so far, try 2 the same mesh with the full diffusion correction in the water. "old" is the mesh of the earlier wide pin solves.
+MESHES = {"old": OLD_SIZES, "aligned": SIZES, "aligned_full": SIZES}
+BEST = "aligned_full"
+N_ITER = {2: 6000}  # others 4,000. Whether that was enough is checked for each solve
 LIMIT, SETTLED = 0.02, {"residual": 1e-8, "flat": 1e-3}
 STEPS, WARM, PASSES, CORES = 200, 2500, 80, 4
 KEYS = ("h_w_m2k", "dpdx_pa_per_m")
@@ -49,6 +53,16 @@ def folder(plate: str) -> str:
     return f"gap{wide.pins(plate)['gap']:g}"
 
 
+def full_correction(system: Path) -> None:
+    """Diffusion between two cells needs a correction where the line between their centres is not square to the face. The usual setting caps it at the size of the uncorrected part.
+    Beside a wall that leans against the rows the cap is reached at every size, so the error does not shrink with the cells."""
+    file = system / "fluid/fvSchemes"
+    text = file.read_text()
+    if text.count("limited corrected 0.5") != 2:
+        raise ValueError("the schemes of the water have changed")
+    file.write_text(text.replace("limited corrected 0.5", "corrected"))
+
+
 def finite_elements(plate: str, flow: float, cells: int) -> dict:
     from level2.planforms import pin_long_diamond
     from level2.planview import run_design
@@ -61,11 +75,13 @@ def finite_elements(plate: str, flow: float, cells: int) -> dict:
 
 def volumes(plate: str, flow: float, mesh: str, size: float) -> dict:
     case = ROOT / "slice" / f"{folder(plate)}_q{flow:g}_{mesh}{size:g}"
-    want = {"cell": asdict(wide.cell(plate, flow)), "plan": PLAN if mesh == "aligned" else lp.PLAN}
+    aligned, full = mesh != "old", mesh == "aligned_full"
+    want = {"cell": asdict(wide.cell(plate, flow)), "plan": PLAN if aligned else lp.PLAN, **({"full_correction": True} if full else {})}
     stamp = case / "asked.json"
     if not ((case / "results.json").exists() and stamp.exists() and json.loads(stamp.read_text()) == want):
-        kw = {"layers": {"plan": PLAN}} if mesh == "aligned" else {}
-        prepare(wide.pins(plate), "p0", size, 6000 if size < 2 else 12000, case=case, cell=wide.cell(plate, flow), **kw)
+        prepare(wide.pins(plate), "p0", size, N_ITER.get(size, 4000), case=case, cell=wide.cell(plate, flow), **({"layers": {"plan": PLAN}} if aligned else {}))
+        if full:
+            full_correction(case / "system")
         run(case)
         stamp.write_text(json.dumps(want))
     r = json.loads((case / "results.json").read_text())
@@ -80,15 +96,17 @@ def one(job: tuple) -> dict:
         return {"failed": repr(e)[:300]}
 
 
-def slice_study(saved: dict) -> None:
-    jobs = [(m, p, q, s) for i in (0, 1) for p in PLATES for q in (flows(p)[i],)
-            for m, sizes in (("aligned", SIZES), ("finite_elements", CELLS), ("old", OLD_SIZES)) for s in sorted(sizes, reverse=True)]
-    saved["slice"] = {"plan": PLAN}
+def slice_study(saved: dict, which: str) -> None:
+    """Solved cases in runs/ are read again, the rest is solved."""
+    i = ("low", "high").index(which)
+    jobs = [(m, p, flows(p)[i], s) for m, sizes in {**MESHES, "finite_elements": CELLS}.items() for s in sizes for p in PLATES]
+    jobs.sort(key=lambda j: (j[3] != 2, j[0] == "finite_elements"))  # the long ones first
+    part = saved.setdefault("slice", {"plan": PLAN})
     with ProcessPoolExecutor(CORES, mp_context=get_context("spawn")) as pool:
         futures = {pool.submit(one, j): j for j in jobs}
         for done in as_completed(futures):
             m, p, q, s = futures[done]
-            saved["slice"].setdefault(p, {}).setdefault(f"{q:g}", {}).setdefault(m, {})[f"{s:g}"] = done.result()
+            part.setdefault(p, {}).setdefault(f"{q:g}", {}).setdefault(m, {})[f"{s:g}"] = done.result()
             print(m, p, q, s, {k: v for k, v in done.result().items() if k in (*KEYS, "failed")}, flush=True)
             save(saved)
 
@@ -98,10 +116,10 @@ def solved(row: dict) -> bool:
             and max(row["flat_last_10pct"].values()) < SETTLED["flat"])
 
 
-def judge(case: dict, mesh: str = "aligned", sizes: tuple = SIZES) -> dict:
+def judge(case: dict, mesh: str = BEST) -> dict:
     """The rule of step 3 for one plate at one flow: the coarsest size within 2% of the finest finite elements in both numbers, order between 0.5 and 2.1 over the three sizes."""
     fe = [case["finite_elements"].get(f"{c}", {"failed": "missing"}) for c in CELLS]
-    rows = [case[mesh].get(f"{s:g}", {"failed": "missing"}) for s in sizes]
+    rows = [case[mesh].get(f"{s:g}", {"failed": "missing"}) for s in MESHES[mesh]]
     if sum("failed" not in r for r in fe) < 3 or "failed" in fe[-1]:
         return {"verdict": "no answer, the finite elements did not settle"}
     if not all(map(solved, rows)):
@@ -136,7 +154,7 @@ def look(saved: dict) -> None:
 def cost_settings(plate: str, size: float = 1) -> dict:
     """As validation/level3_wide_pins_transient.py on the mesh above, with the calm start of 029."""
     cfg = wt.settings(wide.pins(plate)["gap"], 1, 1.0, PASSES)
-    return json.loads(json.dumps({**cfg, "mesh": size, "aligned": layers(size), "dt0": 1e-7, "steady_iter": WARM}))
+    return json.loads(json.dumps({**cfg, "mesh": size, "aligned": layers(size), "dt0": 1e-7, "steady_iter": WARM, "full_correction": True}))
 
 
 def cost(saved: dict, plate: str) -> None:
@@ -146,6 +164,8 @@ def cost(saved: dict, plate: str) -> None:
         if case.exists():
             case.rename(case.with_name(f"{case.name}.previous-{wt.time.time_ns()}"))
         wt.prepare(case, cfg)
+        for system in ("system", "system.transient"):
+            full_correction(case / system)
         control = case / "system.transient/controlDict"
         text = control.read_text()
         for old, new in ((r"^stopAt .*", "stopAt nextWrite;"), (r"^writeControl    adjustable;", "writeControl timeStep;"), (r"^writeInterval .*", f"writeInterval {STEPS};")):
@@ -199,15 +219,17 @@ def show(saved: dict) -> None:
         for flow, case in sorted(saved.get("slice", {}).get(plate, {}).items()):
             best = case["finite_elements"][f"{CELLS[-1]}"]
             print(f"{plate}, {flow} L/min, thin slice against finite elements: " + str({k: best.get(k) for k in (*KEYS, "failed") if k in best}))
-            for mesh, sizes in (("old", OLD_SIZES), ("aligned", SIZES)):
-                v = judge(case, mesh, sizes)
+            for mesh, sizes in MESHES.items():
+                if mesh not in case:
+                    continue
+                v = judge(case, mesh)
                 for i, s in enumerate(sizes):
                     row = case[mesh].get(f"{s:g}", {"failed": "missing"})
                     if "off" in v:
-                        print(f"  {mesh:8s} size {s:<3g} {row['n_cells']:6d} cells: heat transfer {v['off'][KEYS[0]][i]:+.2%}, pressure gradient {v['off'][KEYS[1]][i]:+.2%}")
+                        print(f"  {mesh:12s} size {s:<3g} {row['n_cells']:6d} cells: heat transfer {v['off'][KEYS[0]][i]:+.2%}, pressure gradient {v['off'][KEYS[1]][i]:+.2%}")
                     elif not solved(row):
-                        print(f"  {mesh:8s} size {s:<3g} did not settle: " + (row.get("failed") or f"residual {row['max_final_residual_used']:.1e}, still moving by {max(row['flat_last_10pct'].values()):.1e}"))
-                print(f"  {mesh:8s} {v['verdict']}" + (", order " + " and ".join("none" if x is None else f"{x:.2f}" for x in v["order"].values()) if "order" in v else ""))
+                        print(f"  {mesh:12s} size {s:<3g} did not settle: " + (row.get("failed") or f"residual {row['max_final_residual_used']:.1e}, still moving by {max(row['flat_last_10pct'].values()):.1e}"))
+                print(f"  {mesh:12s} {v['verdict']}" + (", order " + " and ".join("none" if x is None else f"{x:.2f}" for x in v["order"].values()) if "order" in v else ""))
         if row := saved.get("cost", {}).get(plate):
             print(f"{plate}: {row['steps']} steps, {1e6 * row['step_s']:.1f} us and {row['seconds_per_step']:.2f} s each, warm-up {row['warm_up_h']:.2f} h, {row['memory_gb']:.1f} GB")
             for s, e in row.get("estimate", {}).items():
@@ -216,7 +238,8 @@ def show(saved: dict) -> None:
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    for a in ("look", "slice", "cost"):
+    ap.add_argument("--slice", choices=("low", "high"), help="at the lowest or the highest measured flow")
+    for a in ("look", "cost"):
         ap.add_argument(f"--{a}", action="store_true")
     ap.add_argument("--plate", choices=PLATES, default=PLATES[0], help="with --cost")
     a = ap.parse_args()
@@ -224,7 +247,7 @@ def main() -> int:
     if a.look:
         look(saved)
     if a.slice:
-        slice_study(saved)
+        slice_study(saved, a.slice)
     if a.cost:
         cost(saved, a.plate)
         row = saved["cost"][a.plate]
