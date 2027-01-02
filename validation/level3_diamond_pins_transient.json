@@ -265,6 +265,10 @@
       "solid": 1.6336472790968097
     },
     "max_co": 1.01553961433,
+    "max_co_after_start": {
+      "from_s": 0.016011274438728403,
+      "max_co": 0.511169207852
+    },
     "max_final_residual_used": 4.99997470256e-09,
     "mean_dt_s": 1.0660501981608968e-05,
     "mesh_quality": {

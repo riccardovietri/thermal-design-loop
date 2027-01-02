@@ -3,7 +3,7 @@
 For whoever picks this up next, person or agent. It is rewritten, not added to, so it only says what is true now. The findings are in [investigations](../../investigations/README.md) and the choices in
 [DECISIONS.md](DECISIONS.md). If this page disagrees with them, they are right.
 
-**Last written: 2027-01-02, 04:25.** Branch `feat/pin-mesh-sst`. No pull request yet. `main` and the page wait for a review by Riccardo.
+**Last written: 2027-01-02, 05:10.** Branch `feat/pin-mesh-sst`. No pull request yet. `main` and the page wait for a review by Riccardo.
 
 **Where this stops (Riccardo, 2 January):** once the slim pins (022) and the square pins (020) have their verdicts, no new pin runs start. What is running finishes. 013, 018 and 027 are put aside.
 
@@ -27,9 +27,10 @@ For whoever picks this up next, person or agent. It is rewritten, not added to, 
 | In time, old mesh, 40 passes (cloud) | 8.00 | +5.3% | just missed |
 | In time, new mesh, size 0.7, 80 passes | 7.80 | +2.7% | just missed, drift 0.144% with a limit of 0.1% |
 | The same with k-omega SST, which switches itself off | 7.87 | +3.5% | no |
+| **In time, new mesh, size 0.7, half the time step, 80 passes** | **7.69** | **+1.2%** | **yes, all checks met** |
 | **In time, new mesh, size 1, 80 passes** | **7.65** | **+0.7%** | **yes, all checks met** |
 
-Solved in time, the wake swings and cools the pins better. That looks like most of the miss. It is not a verdict (022): size 0.7 has to settle too before half the time step, which is in, can be compared with it, and a finer mesh may read lower still.
+Solved in time, the wake swings and cools the pins better. That looks like most of the miss. It is not a verdict (022): size 0.7 has to settle at the full step too. At pass 100 it is still falling toward the half-step result and will probably miss its drift check at 160. A finer mesh may read lower still.
 Water properties and inlet turbulence are ruled out (023).
 
 ## Cloud runs
@@ -50,7 +51,7 @@ Water properties and inlet turbulence are ruled out (023).
 | `results/pins-transient-low-flow-3`, `results/pins-transient-mid-flow-3` | The slim pins in time at the two lower flows (028), with the fix | Started by the agent on the Mac on 1 January, just before midnight. About 3 and 5.5 hours. Merge them by row. Both are in and merged: -6.4% and +4.9%, all checks met. 028 is answered |
 | `results/wide-pins-rows` | A mesh with rows along the slots for the wide pins, checked on a thin slice (013) | In and merged. Six meshes, none meets the whole rule: the coarsest size is within 2%, the order of the heat transfer is out of range. Riccardo decides whether it is good enough. It found that a cap in the water solve shifts all pin solves, now 030 |
 | `results/channel-heat-2` | Second round of the turbulent channel: how omega is set at the wall (025) | In and merged. The drift had one cause, omega in the second cell from the wall, and it is gone with the fix. By the rule no verdict, because one laminar mesh had not settled. Nothing waits for it |
-| `results/wake-aligned-0.7-half-step` | One pin in time, new mesh, size 0.7, half the time step, 80 passes | **In, and settled** (022): 7.69 K/kW with the interface, +1.2%. Pass 1 used the full step. The script prints "not settled" until it leaves out the first 16 ms, as decided on 1 January. That change and its test are still to be made |
+| `results/wake-aligned-0.7-half-step` | One pin in time, new mesh, size 0.7, half the time step, 80 passes | **In, and settled** (022): 7.69 K/kW with the interface, +1.2%. Pass 1 used the full step. The first 16 ms are left out of the time step check, as decided on 1 January, and the script does that now |
 
 **Sent by Riccardo on 1 January, about 18:35, each on its own branch:** 005, 018 and 025 are in, each on its branch, to be reviewed before a merge (the notes in the files say what they found). Both runs of 028 crashed within minutes, at the start, like two runs of 022 before. 029 found a first time step
 of 0.1 us calm at both flows, one test each. 028 ran again with it and both flows failed (`results/pins-transient-low-flow-2`, `results/pins-transient-mid-flow-2`). 029 has since found both causes and a fix, and 028 runs a third time with it. 020 stopped because the thesis was not in the repository. With its data here it went on, set its rule, and stopped again because its coarsest mesh

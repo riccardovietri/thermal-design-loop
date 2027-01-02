@@ -91,3 +91,25 @@ def test_the_verdict_names_a_missed_check():
     bad = t.verdict({**row, "drift": {"r_th": 0.5, "dp": 0}}, 3.847)
     assert not bad["checks"]["drift"] and not bad["checks"]["settled, all checks of 022"] and bad["measured_k_per_kw"] == 7.6
     assert bad["error"] == pytest.approx(bad["mean_k_per_kw"] / 7.6 - 1)
+
+
+def test_only_the_first_pass_may_be_left_out_of_the_time_step_check():
+    """Decided on 1 January 2027, before the run was in: its first 16 ms used the normal step."""
+    row = json.loads(t.OUT.read_text())["aligned_laminar_q3.847_mesh0.7_co0.5"]
+    assert t.wt.settled(row) and row["max_co"] > 1
+    assert not t.wt.settled({k: v for k, v in row.items() if k != "max_co_after_start"})
+    for late in ({"from_s": 0.0321, "max_co": 0.51}, {"from_s": 0.016, "max_co": 0.76}):
+        assert not t.wt.settled({**row, "max_co_after_start": late})
+
+
+def test_the_plate_needs_both_meshes_and_both_time_steps():
+    saved = json.loads(t.OUT.read_text())
+    names = [t.name(3.847, "laminar", m, co, True) for m, co in ((1, 1), (0.7, 1), (0.7, 0.5))]
+    good = saved[names[0]]
+    rows = {n: {**good, "r_th_k_per_w": r} for n, r in zip(names, (0.00640, 0.00655, 0.00645))}
+    assert t.plate_rule(rows, "laminar")["verdict"] == "pass"
+    assert t.plate_rule(rows, "sst")["not solved"]
+    for n, change in ((names[1], {"r_th_k_per_w": 0.00662}), (names[2], {"r_th_k_per_w": 0.00675}), (names[1], {"drift": {"r_th": 0.0014, "dp": 0}})):
+        assert t.plate_rule({**rows, n: {**rows[n], **change}}, "laminar")["verdict"] == "no verdict"
+    far = {n: {**r, "r_th_k_per_w": 0.0075} for n, r in rows.items()}
+    assert t.plate_rule(far, "laminar")["verdict"] == "fail"

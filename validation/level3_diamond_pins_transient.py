@@ -23,6 +23,7 @@ from validation import level3_diamond_pins as steady, level3_diamond_pins_sst as
 OUT = Path(__file__).with_suffix(".json")
 ROOT = study.RUNS / "slim_transient"
 MODELS = {"sst": "kOmegaSST", "laminar": None}
+AGREE, PASS = 0.03, 0.10  # the two meshes and the two time steps, and the plate against its measurement
 MOVED = 0.01  # the wake matters if the mean plate resistance changes by more than this against the steady cell on the same mesh
 WARM = {0.5: 2000, 0.7: 2000, 1: 2500, 1.4: 3500, 2: 5000}
 # How a run starts. "push" is the start of 022. The others are from investigation 029, because that one crashed at the lower flows. The means leave out the first half of a run either way.
@@ -114,7 +115,7 @@ def verdict(row: dict, flow_lpm: float) -> dict:
     """One run against its measurement, with every check of 022 by name. True means that the check is met."""
     limit, r = wt.wide.LIMITS, 1e3 * (row["r_th_k_per_w"] + steady.INTERFACE)
     checks = {"settled, all checks of 022": wt.settled(row), "drift": max(row["drift"].values()) < limit["flat"], "flat": max(row["flat_last_10pct"].values()) < limit["flat"],
-              "heat balance": row["energy_balance_error"] < 0.01, "residual": row["max_final_residual_used"] < 1e-8, "time step": row["max_co"] < 1.5 * row["solved_with"]["max_co"]}
+              "heat balance": row["energy_balance_error"] < 0.01, "residual": row["max_final_residual_used"] < 1e-8, "time step": wt.peak_co(row) < 1.5 * row["solved_with"]["max_co"]}
     return {"steady_start_k_per_kw": 1e3 * (row["steady_start_k_per_w"] + steady.INTERFACE), "mean_k_per_kw": r, "measured_k_per_kw": steady.MEASURED[flow_lpm],
             "error": r / steady.MEASURED[flow_lpm] - 1, "checks": checks}
 
@@ -142,6 +143,21 @@ def judge(saved: dict, model: str = "sst", aligned: bool = False) -> dict:
     return out
 
 
+def plate_rule(saved: dict, model: str) -> dict:
+    """The last part of the rule of 022 on the mesh of 024: sizes 0.7 and 1 and both time steps settled and within 3% of each other without the interface, then within 10% of the measurement with it.
+    The rule lets k-omega SST decide. Without a model this is the control."""
+    flow = max(steady.MEASURED)
+    runs = {"size 1": (1, 1), "size 0.7": (0.7, 1), "size 0.7, half the time step": (0.7, 0.5)}
+    rows = {k: saved.get(name(flow, model, mesh, co, True)) for k, (mesh, co) in runs.items()}
+    missing = [k for k, r in rows.items() if not r]
+    if missing:
+        return {"verdict": "no verdict", "not solved": missing}
+    fine, coarse, half = (r["r_th_k_per_w"] for r in rows.values())
+    out = {"error": (fine + steady.INTERFACE) / (1e-3 * steady.MEASURED[flow]) - 1, "mesh": coarse / fine - 1, "time step": half / coarse - 1, "not settled": [k for k, r in rows.items() if not wt.settled(r)]}
+    close = max(abs(out["mesh"]), abs(out["time step"])) <= AGREE
+    return {**out, "verdict": "no verdict" if out["not settled"] or not close else "pass" if abs(out["error"]) <= PASS else "fail"}
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--run", action="store_true")
@@ -164,6 +180,7 @@ def main() -> int:
     for model in MODELS:
         print(model, json.dumps(judge(saved, model), indent=2))
         print(model, "on the mesh of 024", json.dumps(judge(saved, model, True), indent=2))
+        print(model, "rule of 022 for the plate" + ("" if model == "sst" else " (the control)"), json.dumps(plate_rule(saved, model), indent=2))
     if a.run:
         print("this run, with the interface:", json.dumps(verdict(row, a.flow), indent=2))
     return 0

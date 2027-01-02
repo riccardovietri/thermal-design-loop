@@ -16,7 +16,7 @@ The interface between heater and plate, 1.2 K/kW as stated by the authors, is in
 
 | Pin plate | Flow | Quick 2D model | 3D model | How sure |
 |---|---|---|---|---|
-| Slim, copper | highest | +14.7% | **+0.7%** | Good. Settled on a mesh that was checked against a second method. Two other runs are at +1.2 and +2.7%, neither finished to the full standard |
+| Slim, copper | highest | +14.7% | **+0.7%** | Good. Settled on a mesh that was checked against a second method. On a coarser mesh, half the time step gives +1.2%, settled, and the full step +2.7%, still falling |
 | Slim, copper | lowest | -9.3% | **-6.4%** | Good. Solved in time, all checks met. The wake does not swing at this flow, and three steady meshes lie within 0.2% of each other |
 | Slim, copper | middle | +3.7% | **+4.9%** | Good. Solved in time, all checks met, one mesh. The wake does not swing here either |
 | Wide, copper | highest | +38.9% | +1.9% | Weak, old mesh |
@@ -67,8 +67,7 @@ Both labs point the same way: **a model of one pin with even heat reads too cool
 |---|---|---|
 | Square pins from another lab, with sensors in the copper (020) | Whether the model holds outside one paper. It is heading for a miss. The finest mesh is missing at all three flows | Running |
 | Slim pins with the turbulence model, settled (022) | The formal verdict only. The rule lets that run decide, and it has not settled. The model is switched off in it | For Riccardo to decide |
-| Slim pins, half the time step (022) | The +0.7%. At pass 60 of 80 it reads +1.2% and is nearly flat | Running |
-| Slim pins, size 0.7 for twice as long (022) | Whether the second mesh settles | Running on the Mac |
+| Slim pins, size 0.7 for twice as long (022) | Whether the second mesh settles. It is still falling at pass 100, toward the half-step result, so it may miss its check again | Running on the Mac |
 | Wide pins on a good mesh (013) | All the wide rows | Put aside |
 
 ## Where the numbers come from

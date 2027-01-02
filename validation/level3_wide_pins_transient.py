@@ -172,9 +172,20 @@ def current(saved, cfg):
     return row if row and row.get("solved_with") == cfg else None
 
 
+ROUGH_START_S = 0.0161  # one pass at 3.85 L/min
+
+
+def peak_co(row):
+    """Largest Courant number that counts. A run whose first pass used a longer step to get past a rough start may leave that pass out, and nothing more, if it is before the mean (Riccardo, 2027-01-01, investigation 022)."""
+    late = row.get("max_co_after_start")
+    if late and 0 < late["from_s"] <= min(ROUGH_START_S, row["window_s"][0]):
+        return late["max_co"]
+    return row["max_co"]
+
+
 def settled(row):
     return (all(0 < row[k] < math.inf for k in ("r_th_k_per_w", "dpdx_pa_per_m", "mean_dt_s"))
-            and 0 < row["max_co"] < 1.5 * row["solved_with"]["max_co"]
+            and 0 < peak_co(row) < 1.5 * row["solved_with"]["max_co"]
             and all(abs(row[metric].get(k, math.inf)) < wide.LIMITS["flat"]
                     for metric in ("drift", "flat_last_10pct") for k in ("r_th", "dp"))
             and wide.settled(wide.gates([row])))

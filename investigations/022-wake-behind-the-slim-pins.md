@@ -186,3 +186,20 @@ two pin widths apart to the side (Rasouli et al. 2018), and these stand closer. 
   The last line is missed by pass 1 only. By the decision of 1 January, 18:40, the line above it counts. The script does not know that yet and prints "not settled". The change with its test is still to be made.
 - **Against the full step on the same mesh it is 1.7% lower** (6.491 and 6.602), with a limit of 3%. That does not count until the full step has settled, which is what the 160 passes are for. The faults of 029 do not show in this run: no water hotter than the
   copper after pass 1, mass error below 1e-12, no growing jitter. Still no verdict here. Record and table: `records/wake-aligned-0.7-half-step/`.
+- 2027-01-02, 05:10: **The script now knows the decision of 1 January, 18:40.** The largest Courant number after the first pass is saved next to the one of the whole run, and only a first pass of up to 16 ms before the mean may be left out. With it the half step counts as settled.
+  The script also prints the last part of the rule in one place: both meshes and both time steps settled and within 3%, then within 10% of the measurement. Today it says no verdict, because the full step on size 0.7 has not settled.
+- **Seen while it runs, not a result: the full step on size 0.7 does not level off, and will probably miss the drift check at 160 passes too.** Mean of single passes, K/kW without the interface:
+
+  | Pass | Size 0.7, full step | Size 0.7, half step | Size 1, full step |
+  |---|---|---|---|
+  | 20 | 6.704 | 6.714 | 6.576 |
+  | 40 | 6.613 | 6.503 | 6.460 |
+  | 60 | 6.603 | 6.490 | 6.452 |
+  | 80 | 6.591 | 6.489 | 6.451 |
+  | 90 | 6.580 | | |
+  | 100 | 6.567 | | |
+
+  The half step and size 1 are flat from about pass 55. The full step on size 0.7 was nearly flat around pass 50 and then began to fall again, by now 0.0013 a pass and a little faster each time. It looks as if it sat in a flow that does not last and is on its way to the one the half step found.
+  **Written at pass 100:** if that is so, it ends near 6.49, the three runs lie within about 1% of each other, and the mean over passes 80 to 160 still misses 0.1%, because the fall is inside it. If it stops well above 6.49, the time step matters on this mesh.
+  160 is the longest length the script offers, and a longer run is not started without Riccardo.
+- **On the cost of settling SST.** The rule can also be read so that the half step is asked for with SST as well. Then the 14 hours named at 04:25 are a lower bound.
