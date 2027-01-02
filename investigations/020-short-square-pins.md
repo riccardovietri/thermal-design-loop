@@ -5,7 +5,7 @@ could_change: Whether the pin misses come from the model or from the inputs of o
 status: idea
 needs: A rule, the points read off figures 3.1 and 3.2 of the thesis, and a timing run in 3D
 elsewhere:
-  - {job: "Read the data off the figures, write the rule, build the mesh and time one short solve. No full solve yet. About 2 to 3 h", where: Claude cloud, branch: results/square-pins-setup, state: ready}
+  - {job: "Read the data off the figures, write the rule, build the mesh and time one short solve. No full solve yet. About 2 to 3 h", where: Claude cloud, branch: results/square-pins-setup, state: stopped}
 ---
 
 Siu-Ho (2007), master's thesis, University of Hawaii, [record](https://scholarspace.manoa.hawaii.edu/items/545b8e62-40f1-47dc-a9fb-8640f85f570e). Published in part as Qu and Siu-Ho (2008), J. Heat Transfer 130.
@@ -18,6 +18,10 @@ Siu-Ho (2007), master's thesis, University of Hawaii, [record](https://scholarsp
 
 ## Notes
 - 2026-12-31: The thesis was read for its geometry, conditions and errors. The data are plotted, not tabulated.
+- 2027-01-02: **The cloud job stopped at step 1, with nothing read off and nothing solved.** The university's repository answers a download from the cloud with a bot check, for the PDF and for its text. It was not
+  worked around. OpenAlex lists no open copy of the two 2008 papers. So there are no points from figures 3.1 and 3.2, no rule, no mesh and no time estimate. The rule has to come before the first solve, so steps 2 to 4 wait.
+  The abstract was readable: six maximum mass velocities at each of the two inlet temperatures, 183 to 420 kg/m²s, Reynolds numbers 45.9 to 179.6. That is below the 200 in `docs/CFD.md`, so steady laminar flow is enough.
+  To go on, the job needs the PDF, or the pages with the two figures and the plate's dimensions, from a normal browser.
 
 ## Cloud job
 1. Read the points off figures 3.1 and 3.2 of the thesis, with the error of the reading. Save them as data with the source.
