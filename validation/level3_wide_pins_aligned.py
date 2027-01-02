@@ -27,17 +27,20 @@ from validation import level3_wide_pins as wide, level3_wide_pins_transient as w
 OUT = Path(__file__).with_suffix(".json")
 ROOT = RUNS / "wide_aligned"
 PLATES = ("wide pins, wide slots, copper", "wide pins, copper")
-SIZES, OLD_SIZES, CELLS = (1, 1.4, 2), (0.5, 1, 1.4, 2), (4, 6, 9, 13)
+SIZES, EVEN_SIZES, OLD_SIZES, CELLS = (1, 1.4, 2), (1, 1.5, 2), (0.5, 1, 1.4, 2), (4, 6, 9, 13)
 # Sizes in mm at size 1, in place of those in level3.pins.ALIGNED. 5 um at the pins, because the water in the 0.5 mm slots is 1.4 times as fast as between the slim pins.
 PLAN = {"wall": 0.005, "wall_growth": 1.2}
-# Tries 3 and 4 refine one direction each: more cells across the slot, or more cells along the wall. Try 5 does both. Each was written down before it was solved.
-PLANS = {"aligned": PLAN, "aligned_full": PLAN, "across": {**PLAN, "wall_growth": 1.12}, "along": {**PLAN, "tip_growth": 1.1}, "both": {**PLAN, "wall_growth": 1.12, "tip_growth": 1.1}}
+# Tries 3 and 4 refine one direction each: more cells across the slot, or more cells along the wall. Try 5 does both. Try 6 is try 5 with
+# even numbers of cells along every line on size 1, so that sizes 1, 1.5 and 2 refine every direction by exactly the same factor. Each was written down before it was solved.
+PLANS = {"aligned": PLAN, "aligned_full": PLAN, "across": {**PLAN, "wall_growth": 1.12}, "along": {**PLAN, "tip_growth": 1.1}, "both": {**PLAN, "wall_growth": 1.12, "tip_growth": 1.1},
+         "even": {**PLAN, "wall_growth": 1.12, "tip": 0.013, "tip_growth": 1.095}}
 Z_RATIO = 37.0  # largest over smallest layer: 8 um at the floor and the lid at size 1
-LAYERS = {1: {"n_fluid_z": 48, "n_base": 4}, 1.4: {"n_fluid_z": 67, "n_base": 6}, 2: {"n_fluid_z": 96, "n_base": 8}}
+LAYERS = {1: {"n_fluid_z": 48, "n_base": 4}, 1.4: {"n_fluid_z": 67, "n_base": 6}, 1.5: {"n_fluid_z": 72, "n_base": 6}, 2: {"n_fluid_z": 96, "n_base": 8}}
 # Try 1 is the mesh with the solver settings of every pin solve so far, try 2 the same mesh with the full diffusion correction in the water. "old" is the mesh of the earlier wide pin solves.
-MESHES = {"old": OLD_SIZES, "aligned": SIZES, "aligned_full": SIZES, "across": SIZES, "along": SIZES, "both": SIZES}
+MESHES = {"old": OLD_SIZES, "aligned": SIZES, "aligned_full": SIZES, "across": SIZES, "along": SIZES, "both": SIZES, "even": EVEN_SIZES}
 BEST = "aligned_full"
 N_ITER = {2: 6000}  # others 4,000. Whether that was enough is checked for each solve
+LONGER = {("gap1", "both", 2): 9000, ("gap1", "even", 2): 9000, ("gap0.5", "even", 2): 9000}  # the first one missed the residual limit at 6,000 (1.2e-8 against 1e-8). The limit stays
 LIMIT, SETTLED = 0.02, {"residual": 1e-8, "flat": 1e-3}
 STEPS, WARM, PASSES, CORES = 200, 2500, 80, 4
 KEYS = ("h_w_m2k", "dpdx_pa_per_m")
@@ -79,9 +82,11 @@ def volumes(plate: str, flow: float, mesh: str, size: float) -> dict:
     case = ROOT / "slice" / f"{folder(plate)}_q{flow:g}_{mesh}{size:g}"
     aligned, full = mesh in PLANS, mesh in PLANS and mesh != "aligned"
     want = {"cell": asdict(wide.cell(plate, flow)), "plan": PLANS[mesh] if aligned else lp.PLAN, **({"full_correction": True} if full else {})}
+    longer = LONGER.get((folder(plate), mesh, size))
+    want |= {"iterations": longer} if longer else {}
     stamp = case / "asked.json"
     if not ((case / "results.json").exists() and stamp.exists() and json.loads(stamp.read_text()) == want):
-        prepare(wide.pins(plate), "p0", size, N_ITER.get(size, 4000), case=case, cell=wide.cell(plate, flow), **({"layers": {"plan": PLANS[mesh]}} if aligned else {}))
+        prepare(wide.pins(plate), "p0", size, longer or N_ITER.get(size, 4000), case=case, cell=wide.cell(plate, flow), **({"layers": {"plan": PLANS[mesh]}} if aligned else {}))
         if full:
             full_correction(case / "system")
         run(case)

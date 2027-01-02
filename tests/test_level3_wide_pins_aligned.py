@@ -76,3 +76,10 @@ def test_the_full_correction_changes_the_water_and_nothing_else(tmp_path):
     assert "laplacianSchemes { default Gauss linear corrected; }" in text and "snGradSchemes { default corrected; }" in text
     with pytest.raises(ValueError):
         v.full_correction(case / "system")
+
+
+@pytest.mark.parametrize("plate", v.PLATES)
+def test_the_last_try_refines_every_direction_by_the_same_factor(tmp_path, plate):
+    n = [lp.write_mesh(tmp_path / f"{s}.msh", v.wide.pins(plate), s, "p0", layers={"plan": v.PLANS["even"]})["n_cells"] for s in v.EVEN_SIZES]
+    assert n[1] == 1.5**2 * n[0] and n[2] == 4 * n[0]
+    assert [v.LAYERS[s]["n_fluid_z"] / s for s in v.EVEN_SIZES] == [48] * 3 and [v.LAYERS[s]["n_base"] / s for s in v.EVEN_SIZES] == [4] * 3

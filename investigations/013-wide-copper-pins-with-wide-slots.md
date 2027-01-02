@@ -106,3 +106,9 @@ Written on 2027-01-02 before any solve. Script: `validation/level3_wide_pins_ali
   More cells along the wall bring the coarsest size within 2% on both plates. What is still missed is the order of the heat transfer.
 - **Try 5, written before it is solved: both refinements together.** If the two effects simply add up, the 0.5 mm slots end at about +0.6, +0.35 and +0.2% in heat transfer with an order near 2, and would pass. The 1.0 mm slots would end at about +0.24, +0.29 and
   +0.30%. That changes by less than 0.1% in all, so its order says little, and it may well miss.
+- **Try 5, 0.5 mm slots, does not pass:** heat transfer +0.63, +0.35 and +0.22% with an order of 2.6, pressure gradient +1.8, +1.1 and +0.6% with an order of 1.6. With 1.0 mm slots, size 2 ended at a residual of 1.2e-8 against a limit of 1e-8, so it gets 9,000
+  iterations instead of 6,000. The limit stays.
+- **A fault in the three sizes of tries 1 to 5:** numbers of cells are whole, so the directions were not refined by the same factor, which step 2 asks for. With 0.5 mm slots the cells along the wall go 11, 15, 22 in one part and 18, 25, 36 in the other. Those are
+  factors from 1.36 to 1.47, and the order is sensitive to that.
+- **Try 6, the last one, written before it is solved.** The cells of try 5, with 13 µm at the corners and a growth of 1.095 along the wall, so that every line has an even number of cells on size 1. The sizes are 1, 1.5 and 2, so every direction is refined by exactly 1.5 and
+  then 1.33, 1.41 on average. In height that is 48, 72 and 96 layers in the slots and 4, 6 and 8 in the base. Expected: about the same errors as try 5 and a cleaner order. If it misses, the job stops here by step 5.
