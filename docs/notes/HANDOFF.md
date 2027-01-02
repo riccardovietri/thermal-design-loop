@@ -3,7 +3,7 @@
 For whoever picks this up next, person or agent. It is rewritten, not added to, so it only says what is true now. The findings are in [investigations](../../investigations/README.md) and the choices in
 [DECISIONS.md](DECISIONS.md). If this page disagrees with them, they are right.
 
-**Last written: 2027-01-01, 16:25.** Branch `feat/pin-mesh-sst`. No pull request yet. `main` and the page wait for a review by Riccardo.
+**Last written: 2027-01-01, 16:30.** Branch `feat/pin-mesh-sst`. No pull request yet. `main` and the page wait for a review by Riccardo.
 
 ## Where each part stands
 | Part | State | What is left |
@@ -35,9 +35,9 @@ Water properties and inlet turbulence are ruled out (023).
 | `results/water`, `results/inlet-turbulence` | Water that changes with temperature, turbulence at the inlet | In, both without effect |
 | `results/wake-full`, `results/wake-full-40` | One pin in time, old mesh | In, saved here |
 | `results/row-full` | A whole row, old mesh | Crashed, no result. The record of the crash was pushed on 1 January. Not to be repeated (021) |
-| `results/wake-aligned-1.4` | One pin in time, new mesh, size 1.4, 20 passes | Sent to a Claude cloud session on 1 January, 14:46. 17 to 20 hours. Brings a table pass by pass |
+| `results/wake-aligned-1.4` | One pin in time, new mesh, size 1.4, 20 passes | **Crashed on step 5**, right after the push to one side. No result, no branch (022). A short test on a copy waits for Riccardo |
 | `results/aligned-steady-small` | Four steady solves for 024: size 1.4 at 0.96 L/min, and the whole pin at size 1 at 3.85 L/min, each with and without SST | Sent by Riccardo to Antigravity cloud on 1 January, before 16:19. About 5 hours. Check and merge the rows before the Mac reaches them, then it skips them |
-| `results/wake-aligned-0.7-half-step` | One pin in time, new mesh, size 0.7, half the time step, 80 passes | Sent to another one at the same time. 8 to 9 hours. Brings a table pass by pass |
+| `results/wake-aligned-0.7-half-step` | One pin in time, new mesh, size 0.7, half the time step, 80 passes | **Crashed on step 61**, the water at the wall ran hot. No result, no branch (022). A short test at the full step on the same machine waits for Riccardo |
 
 ## Running
 One whole pin in time, 3.85 L/min, on Riccardo's Mac, in this order:
@@ -48,7 +48,7 @@ One whole pin in time, 3.85 L/min, on Riccardo's Mac, in this order:
     $R --mesh 1 --model sst --passes 20                   # 5 hours
 
 - The whole list runs from one queue script on the Mac, `~/.thermal-night/handoff/chain7.sh`. It replaces chain6. Never start a second copy. It saves size 1 first. After this list it goes on with the steady meshes of 024.
-- Half the time step is no longer solved here. It runs in the cloud to 80 passes.
+- Half the time step is not solved here. It crashed in the cloud, and 022 gets no verdict without it. Do not start it again before the cause is known.
 - Before starting anything: `docker ps`. A solve goes on in its container when the command that started it is stopped. Wait for it, then give the same command again. It carries on from the last pass, or only reads the result.
 - One four-core solve at a time. The Mac has to be plugged in.
 - The case folders are in `runs/`, which is not in git. If they are gone, the solve starts from zero (about 5 hours for 20 passes).
