@@ -91,6 +91,7 @@ td.n { white-space: nowrap; }
   <p><b>The answer is thin, tall, straight fins: 0.21 mm gaps, 0.20 mm fins, 4.00 mm tall.</b> Going from 1 to 5 kPa buys about 6 °C. Going on to 20 kPa buys only about 1 °C more, so there is little reason to push harder.</p>
   <figure><img src="img/pick_flow.png" alt="Two cross-sections of the picked fins. Left, the coolant speed in narrow gaps, fastest in the middle of each gap. Right, the temperature, warmest at the heated face below and coolest in the coolant near the top of the gaps.">
     <figcaption>The picked fins seen along the flow, solved with 2D CFD at 1 kW of even heat. The interface material would sit below the copper and is not shown.</figcaption></figure>
+  <p><b>Can it be made? Yes, but it sits at the edge of what I allowed.</b> The fins are 20 times as tall as they are thick, and both that ratio and the height are at my limits. A copper plate with 0.20 mm fins, 0.20 mm gaps and 4 mm height has been built and tested [4]. Fins of 0.30 mm are easier to make, and the best plate with them runs about 0.5 °C hotter. I'd ask a shop to quote that one first.</p>
 
   <h2 id="hotspot">2. Where does it get hot?</h2>
   <p>The curve above assumes the heat is spread evenly. Real chips concentrate it. Here are the same fins and the same 1 kW, with the heat in four different places.</p>
@@ -115,6 +116,8 @@ td.n { white-space: nowrap; }
     <figcaption>Water between slim copper pins, 4 mm long and 1 mm wide, at the highest flow tested, 3.85 L/min. A snapshot of a solve over time. One pin is solved and repeated, and the slow warming of the water along the plate is left out.</figcaption></figure>
   <figure><img src="img/pin_flow.png" alt="Four maps of the same pins at mid height. On the left, the steady solve, where a cold stream runs between the pins without mixing and the pins are hotter. On the right, the solve over time, where the streams bend, mix with the warm water, and the pins are cooler.">
     <figcaption>The same pins seen from above, at mid height. Top: speed. Bottom: temperature. The right side is one moment of a solve that covers 1.3 seconds of flow.</figcaption></figure>
+  <figure><video src="img/pin_flow.mp4" autoplay loop muted playsinline controls aria-label="The water between the slim pins at mid height, moving. The streams behind each pin swing from side to side and carry cold water to the warm copper." style="display:block;width:100%;height:auto"></video>
+    <figcaption>The same pins in motion, slowed down about 300 times. The clip repeats.</figcaption></figure>
   <p><b>Behind each pin the water swings from side to side and mixes.</b> A steady solve holds it still, keeps a cold stream in the middle of every gap, and reads 12% too hot. Solved over time, the same pins read 1 to 2% too hot. At the lowest and the middle flow they read 6% too cool and 5% too hot.</p>
   <p>That is one plate. On pins from a second lab [3] the same approach reads 32 to 64% too cool, so <b>pins are not settled</b>.</p>
 
@@ -188,6 +191,7 @@ td.n { white-space: nowrap; }
     <li>I. Pinkus et al., <a href="https://doi.org/10.1016/j.ijheatmasstransfer.2025.128080">Int. J. Heat Mass Transfer 256, 128080</a>, 2026. Eight of its twelve plates are used. The four printed aluminum ones are left out, because the authors report rough surfaces and poor dimensions.</li>
     <li>Radmard et al., <a href="https://par.nsf.gov/servlets/purl/10435668">J. Electron. Packag. 145, 021001</a>, 2023.</li>
     <li>A. Siu-Ho, <a href="https://scholarspace.manoa.hawaii.edu/items/545b8e62-40f1-47dc-a9fb-8640f85f570e">Multiphase micro-pin-fin heat sink: pressure drop and heat transfer</a>, MSc thesis, University of Hawaii, 2007.</li>
+    <li>A. Ortega et al., ASME InterPACK2022-97421, 2022. The same plate is tested again in Martinez et al., <a href="https://par.nsf.gov/servlets/purl/10537555">J. Electron. Packag. 146, 041118</a>, 2024.</li>
   </ol>
   <p class="small">Points were read off the published plots and are listed, with every input, in the <a href="https://github.com/riccardovietri/thermal-design-loop/blob/main/validation/measured_plates_data.json">data file</a>. Sources for the problem and the targets are in the assumptions register, rows N1 to N16.</p>
 </article>

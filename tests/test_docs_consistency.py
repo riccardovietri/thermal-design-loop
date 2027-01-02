@@ -478,6 +478,8 @@ def with_block() -> list:
 RANGE = r" \| [+]?{N} to [+]?{N}%"
 ROW = r" \| {N} / {N} / {N} \| {N} \| \**{N} / {N}\** \| \**{N} / {N}\**$"
 I = "docs/index.html"
+BUILT_MM = [0.2, 0.2, 4]  # Ortega et al. (2022), InterPACK2022-97421: fin, channel and height of a skived copper plate (docs/literature.md)
+MOVIE = {"step_s": 2e-4, "fps": 16}  # validation/flow_pictures.py, movie: a cut every 0.2 ms, 16 pictures a second
 PINKUS_TURBULENT = 600  # Pinkus et al. (2026), section 2.2: "an early transition to turbulence at Re > 600", with the pin-fin equivalent diameter
 PLATE_CLAIMS = [
     ("plate table, first study's fins", {I: 1}, r"^First study's fins, side to side" + ROW, plate_row("earlier")),
@@ -487,6 +489,12 @@ PLATE_CLAIMS = [
     ("plate, fins in the flat range", {I: 1}, r"Those gaps run from {N} to {N} mm", lambda c, g: plate_flat(c)[1]),
     ("plate, thicker fins", {I: 1}, r"at {N} mm, which is easier to make, the best fins inside {N} kPa read {N} mK/W instead of {N}\.", lambda c, g: [
         g[0], c["plate"]["problem"]["fin_dp_pa"] / 1e3, thicker(c, g[0]), plate(c, "side", "even", "centre")]),
+    ("plate, at the limits for making it", {I: 1, "README.md": 1}, r"(?:The fins are|fins) {N} times as tall as they are thick", lambda c, g: [
+        plate_fins(c, "side")[2] / plate_fins(c, "side")[1]]),
+    ("plate, one that was built", {I: 1}, r"A copper plate with {N} mm fins, {N} mm gaps and {N} mm height has been built", lambda c, g: BUILT_MM),
+    ("plate, what easier fins cost", {I: 1, "README.md": 1}, r"Fins of {N} mm are easier to make(?:, and the best plate with them runs| and run) about {N} °C hotter", lambda c, g: [
+        g[0], c["plate"]["problem"]["heat_load_w"] * (next(t for t in c["plate"]["thickness"] if abs(t["fins"]["fin_m"] * 1e3 - 0.30) < 1e-9)["cases"]["even"]["hottest"]
+                                                      - c["plate"]["plates"]["side"]["cases"]["even"]["hottest"])]),
     ("plate, judged on the design case", {I: 1}, r"With the allowance the pick reads {N} mK/W against {N} and {N}\.",
      lambda c, g: [plate(c, "side", "even", "judged")] + [c["plate"]["targets"][k] * 1e3 for k in ("must", "want")]),
     ("plate, chip-size heater", {I: 1}, r"it reads {N} as calculated and {N} with the allowance\. The yardstick there is {N},",
@@ -559,6 +567,8 @@ PLATE_CLAIMS = [
     ("slim pins, the time solved", {I: 1}, r"one moment of a solve that covers {N} seconds of flow", lambda c, g: [slim()["aligned_laminar_q3.847_mesh1_co1"]["end_s"]]),
     ("slim pins, steady and over time", {I: 1}, r"reads {N}% too hot\. Solved over time, the same pins read {N} to {N}% too hot", lambda c, g: [
         slim()["aligned_laminar_q3.847_mesh1_co1"]["steady"], min(r["error"] for r in slim().values()), max(r["error"] for r in slim().values())]),
+    ("slim pins, the moving picture", {I: 1, "README.md": 1}, r"slowed down about {N} times", lambda c, g: [round(1 / (MOVIE["step_s"] * MOVIE["fps"]), -2)]),
+    ("slim pins, steady in the README", {"README.md": 1}, r"A steady solve freezes this swing and reads {N}% too hot", lambda c, g: [slim()["aligned_laminar_q3.847_mesh1_co1"]["steady"]]),
     ("slim pins, the two lower flows", {I: 2}, r"{N}% too cool and {N}% too hot", lambda c, g: [-max(slim(0.962).values(), key=lambda r: abs(r["error"]))["error"],
                                                                                               max(slim(2.446).values(), key=lambda r: abs(r["error"]))["error"]]),
     ("slim pins, the settled solves", {I: 1}, r"two settled solves on two meshes read {N} and {N}% too hot", lambda c, g: sorted(r["error"] for r in slim().values() if r["settled"])),
@@ -865,7 +875,7 @@ NOT_RESULTS = [
     (r"\[\d+(?:, \d+)*\]", "citation numbers"),
     (r"issues? #?\d+|#\d+", "issue numbers"),
     (r"\b(?:19|20)\d\d\b", "years"),
-    (r"128080|021001|Transfer 256|Packag\. 145", "article numbers"),
+    (r"128080|021001|Transfer 256|Packag\. 145|Packag\. 146, 041118", "article numbers"),
     (r"PG\d+|\d+% propylene glycol", "coolant name"),
     (r"15 ms|under 20 milliseconds|about five seconds|about 70 minutes", "timings, machine dependent"),
     (r"most of the 60 mm plate", "plate length (requirements file), in a scope statement"),
@@ -944,6 +954,8 @@ def _wrong(c, metal) -> bool:
 
 # Verdicts given in words: the sentence has to be there, and the results have to say the same.
 VERDICTS = [
+    (I, "both that ratio and the height are at my limits", lambda c: (f := c["plate"]["plates"]["side"]["fins"])["height_m"] == c["plate"]["limits"]["max_height_m"] and abs(
+        f["height_m"] / min(f["fin_m"], f["gap_m"]) - c["plate"]["limits"]["max_aspect"]) < 1e-9),
     (I, "It was not a blind test.", lambda c: True),
     (I, "Two of the nine passed.", lambda c: len(c["measured"]) == 9 and _passed(c) == {"straight, copper", "straight, copper-tungsten"}),
     (I, "The same shapes in copper-tungsten gave the same verdicts, and a ninth plate with split flow missed too.", lambda c: "split flow, copper" not in _passed(c) and all(
@@ -1105,6 +1117,8 @@ MUTATIONS = [
     ("case study, judged value", "docs/index.html", "the pick reads 18.5 mK/W", "the pick reads 15.4 mK/W"),
     ("case study, target", "docs/index.html", "heater is 22 mK/W at most", "heater is 25 mK/W at most"),
     ("case study, heater change", "docs/index.html", "adds 12.2 mK/W", "adds 11.2 mK/W"),
+    ("case study, the fins against the limit", "docs/index.html", "fins are 20 times as tall", "fins are 10 times as tall"),
+    ("case study, what easier fins cost", "docs/index.html", "runs about 0.5 °C hotter", "runs about 0.1 °C hotter"),
     ("README, the pick", "README.md", "0.20 mm fins, 4.00 mm tall", "0.25 mm fins, 4.00 mm tall"),
     ("README new unchecked number", "README.md", "has not been built or measured.", "has not been built or measured at 23.8 mK/W."),
 ]

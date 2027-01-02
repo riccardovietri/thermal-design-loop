@@ -3,7 +3,7 @@
 For whoever picks this up next, person or agent. It is rewritten, not added to, so it only says what is true now. The findings are in [investigations](../../investigations/README.md) and the choices in
 [DECISIONS.md](DECISIONS.md). If this page disagrees with them, they are right.
 
-**Last written: 2027-01-02, 11:00.** Branch `docs/presentation`, which starts from `feat/pin-mesh-sst`. No pull request yet. `main` and the page wait for a review by Riccardo.
+**Last written: 2027-01-02, 11:50.** Branch `docs/presentation`, which starts from `feat/pin-mesh-sst`. No pull request yet. `main` and the page wait for a review by Riccardo.
 
 **Where this stops (Riccardo, 2 January):** the slim pins (022) are closed without a verdict and the square pins (020) missed, so no new pin runs start. What is running finishes. 013, 018 and 027 are put aside. 019, 021, 023 and 024 are closed as well.
 
@@ -68,7 +68,7 @@ Nothing on the Mac. Its queue ended on 2 January at 08:20. In the cloud: size 1.
 
 - Before starting anything: `docker ps`. A solve goes on in its container when the command that started it is stopped. Wait for it, then give the same command again. It carries on from the last pass, or only reads the result.
 - One four-core solve at a time. The Mac has to be plugged in.
-- The case folders are in `runs/`, which is not in git. A copy of the slim-pin cases with their flow fields is on the Mac in `~/.thermal-night/fields/`. The flow pictures are made from it.
+- The case folders are in `runs/`, which is not in git. A copy of the slim-pin cases with their flow fields is on the Mac in `~/.thermal-night/fields/`. The flow pictures are made from it. The moving picture comes from `~/.thermal-night/movie/` (note in 022).
 
 ## Next, in this order
 1. Riccardo reviews the branch `docs/presentation`: the README, `docs/index.html`, `docs/pins.md` and the flow pictures (`validation/flow_pictures.py`).

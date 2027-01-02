@@ -32,6 +32,10 @@ On pins from a second lab the same 3D approach reads 32 to 64% too cool. [What w
 
 *3D flow between the slim copper pins at the highest flow tested, solved over time. One pin is solved and repeated.*
 
+![The water between the same pins moving, with the streams behind each pin swinging from side to side](docs/img/pin_flow.gif)
+
+*The same pins from above, slowed down about 300 times. A steady solve freezes this swing and reads 12% too hot.*
+
 *Measurements: [Pinkus et al. 2026](https://doi.org/10.1016/j.ijheatmasstransfer.2025.128080). The ninth plate, with split flow, is from
 [Radmard et al. 2023](https://par.nsf.gov/servlets/purl/10435668). The second lab's pins are from
 [Siu-Ho 2007](https://scholarspace.manoa.hawaii.edu/items/545b8e62-40f1-47dc-a9fb-8640f85f570e).*
@@ -39,6 +43,7 @@ On pins from a second lab the same 3D approach reads 32 to 64% too cool. [What w
 ## Limits
 
 - The picked plate has not been built or measured.
+- It sits at the edge of the limits I set: fins 20 times as tall as they are thick. Fins of 0.30 mm are easier to make and run about 0.5 °C hotter.
 - The straight fins that passed have 0.5 mm gaps and ran on water. The pick has 0.21 mm gaps and uses glycol.
 - On [published tests of channels 0.19 mm wide](investigations/007-fins-as-fine-as-the-pick.md), the predicted heat transfer was 16% too low on average. Real channels that fine cool better than predicted, so the miss is on the safe side.
 - The quick 1D model reads low on the measured plate closest to the pick, which has nearly the same fins and also ran on glycol. Its base thickness is not published, so this is a
