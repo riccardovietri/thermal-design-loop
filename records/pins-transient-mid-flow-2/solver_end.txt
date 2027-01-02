@@ -1,0 +1,202 @@
+runs/level3/pins/slim_transient/aligned_laminar_q2.446_mesh0.7_co1_small-step/log.solver
+
+DICPCG:  Solving for h, Initial residual = 0.000158862372065, Final residual = 9.90976495571e-13, No Iterations 73
+Min/max T:314.333483144 689.051868132
+ExecutionTime = 14.34 s  ClockTime = 15 s
+
+    min/max/integ(fluid_to_solid) = -1897921049.9, 206812.527753, -1.11396280832
+    min/max/integ(solid_to_fluid) = -269681.405279, 1895958220.05, 1.10555762183
+    min/max/integ(bottom) = 177777.777778, 177777.777778, 1.63299655567
+Region: fluid Courant Number mean: 0.0825598826468 max: 1.05445089493
+Region: solid Diffusion Number mean: 12.7374776062 max: 6197.05109416
+deltaT = 1.7786251677e-05
+Time = 0.000174612221326
+
+diagonal:  Solving for rho, Initial residual = 0, Final residual = 0, No Iterations 0
+DILUPBiCGStab:  Solving for Ux, Initial residual = 0.00062062253925, Final residual = 1.77181922527e-13, No Iterations 5
+DILUPBiCGStab:  Solving for Uy, Initial residual = 0.00163725022354, Final residual = 2.1719437439e-15, No Iterations 6
+DILUPBiCGStab:  Solving for Uz, Initial residual = 0.00265274439606, Final residual = 4.66628659114e-13, No Iterations 5
+Pressure gradient source: uncorrected Ubar = 0.240708870228, pressure gradient = 17242.6390829
+L3MON bulkT 312.271655511 flow 8.23697676674e-07 sink 1.63299655567 maxUy 0.376993293969
+DILUPBiCGStab:  Solving for h, Initial residual = 0.00280462784364, Final residual = 4.60629761775e-14, No Iterations 4
+Min/max T:310.800500729 108856.065332
+
+Solving for fluid region fluid
+GAMG:  Solving for p_rgh, Initial residual = 0.0755317482187, Final residual = 0.00042936281169, No Iterations 6
+Pressure gradient source: uncorrected Ubar = 0.240709559451, pressure gradient = 17178.5735169
+diagonal:  Solving for rho, Initial residual = 0, Final residual = 0, No Iterations 0
+time step continuity errors (fluid): sum local = 3.60744218527e-07, global = -3.24158100296e-07, cumulative = -2.15557531985e-06
+GAMGPCG:  Solving for p_rgh, Initial residual = 0.0648272650695, Final residual = 4.92240327925e-09, No Iterations 41
+Pressure gradient source: uncorrected Ubar = 0.240710760509, pressure gradient = 17066.9313112
+diagonal:  Solving for rho, Initial residual = 0, Final residual = 0, No Iterations 0
+time step continuity errors (fluid): sum local = 3.24158518969e-07, global = -3.24158100294e-07, cumulative = -2.47973342014e-06
+
+Solving for solid region solid
+DICPCG:  Solving for h, Initial residual = 0.00146986587551, Final residual = 9.96196065516e-13, No Iterations 71
+Min/max T:314.333260605 4227.368847
+ExecutionTime = 14.69 s  ClockTime = 15 s
+
+    min/max/integ(fluid_to_solid) = -19956443762.2, 452921.6692, -28.451537839
+    min/max/integ(solid_to_fluid) = -2481749.94128, 19936064086.6, 28.3627578698
+    min/max/integ(bottom) = 177777.777778, 177777.777778, 1.63299655567
+Region: fluid Courant Number mean: 0.0782694113952 max: 1.02584730212
+Region: solid Diffusion Number mean: 12.0766134518 max: 5875.52676589
+deltaT = 1.73422121067e-05
+Time = 0.000191954433433
+
+diagonal:  Solving for rho, Initial residual = 0, Final residual = 0, No Iterations 0
+DILUPBiCGStab:  Solving for Ux, Initial residual = 0.000577790869169, Final residual = 1.64562453631e-13, No Iterations 5
+DILUPBiCGStab:  Solving for Uy, Initial residual = 0.00155411724668, Final residual = 3.42643760553e-13, No Iterations 5
+DILUPBiCGStab:  Solving for Uz, Initial residual = 0.0024492150765, Final residual = 4.42879891768e-13, No Iterations 5
+Pressure gradient source: uncorrected Ubar = 0.240708647365, pressure gradient = 17096.8817042
+L3MON bulkT 312.264365112 flow 8.23697676674e-07 sink 1.63299655567 maxUy 0.376813981297
+DILUPBiCGStab:  Solving for h, Initial residual = 0.0160143912654, Final residual = 3.83573312699e-14, No Iterations 4
+Min/max T:292.659431853 1267873.12668
+
+Solving for fluid region fluid
+GAMG:  Solving for p_rgh, Initial residual = 0.0715245546712, Final residual = 0.00038525439064, No Iterations 6
+Pressure gradient source: uncorrected Ubar = 0.240709274787, pressure gradient = 17036.9641982
+diagonal:  Solving for rho, Initial residual = 0, Final residual = 0, No Iterations 0
+time step continuity errors (fluid): sum local = 3.51007074743e-07, global = -3.20183693367e-07, cumulative = -2.79991711351e-06
+GAMGPCG:  Solving for p_rgh, Initial residual = 0.063842520384, Final residual = 4.87460897475e-09, No Iterations 42
+Pressure gradient source: uncorrected Ubar = 0.240710389101, pressure gradient = 16930.5494111
+diagonal:  Solving for rho, Initial residual = 0, Final residual = 0, No Iterations 0
+time step continuity errors (fluid): sum local = 3.20184083428e-07, global = -3.20183693368e-07, cumulative = -3.12010080688e-06
+
+Solving for solid region solid
+DICPCG:  Solving for h, Initial residual = 0.0162860759963, Final residual = 9.83719235037e-13, No Iterations 72
+Min/max T:314.333198338 45967.1681843
+ExecutionTime = 15.04 s  ClockTime = 16 s
+
+    min/max/integ(fluid_to_solid) = -233061276330, 4125068.99323, -350.523242474
+    min/max/integ(solid_to_fluid) = -26133782.7067, 232823692037, 349.507406245
+    min/max/integ(bottom) = 177777.777778, 177777.777778, 1.63299655567
+Region: fluid Courant Number mean: 0.0763095517643 max: 1.01003258127
+Region: solid Diffusion Number mean: 11.7751168607 max: 5728.84232513
+deltaT = 1.7175345461e-05
+Time = 0.000209129778894
+
+diagonal:  Solving for rho, Initial residual = 0, Final residual = 0, No Iterations 0
+DILUPBiCGStab:  Solving for Ux, Initial residual = 0.000550465825393, Final residual = 1.65198010794e-13, No Iterations 5
+DILUPBiCGStab:  Solving for Uy, Initial residual = 0.00151019799146, Final residual = 3.22112082074e-13, No Iterations 5
+DILUPBiCGStab:  Solving for Uz, Initial residual = 0.00232097758836, Final residual = 4.34250615262e-13, No Iterations 5
+Pressure gradient source: uncorrected Ubar = 0.240708485395, pressure gradient = 16976.4737413
+L3MON bulkT 312.111128546 flow 8.23697676674e-07 sink 1.63299655567 maxUy 0.373523416678
+DILUPBiCGStab:  Solving for h, Initial residual = 0.0230177058122, Final residual = 2.82895232586e-14, No Iterations 4
+Min/max T:96.6002524924 15823018.8774
+
+Solving for fluid region fluid
+GAMG:  Solving for p_rgh, Initial residual = 0.0704470538965, Final residual = 0.00035594778782, No Iterations 6
+Pressure gradient source: uncorrected Ubar = 0.240709058489, pressure gradient = 16921.1345187
+diagonal:  Solving for rho, Initial residual = 0, Final residual = 0, No Iterations 0
+time step continuity errors (fluid): sum local = 3.45849971417e-07, global = -3.18230938508e-07, cumulative = -3.43833174539e-06
+GAMGPCG:  Solving for p_rgh, Initial residual = 0.0633774516769, Final residual = 4.77891793841e-09, No Iterations 41
+Pressure gradient source: uncorrected Ubar = 0.240710191436, pressure gradient = 16811.7347056
+diagonal:  Solving for rho, Initial residual = 0, Final residual = 0, No Iterations 0
+time step continuity errors (fluid): sum local = 3.18231309918e-07, global = -3.18230938508e-07, cumulative = -3.75656268389e-06
+
+Solving for solid region solid
+DICPCG:  Solving for h, Initial residual = 0.169040173216, Final residual = 9.83790051646e-13, No Iterations 71
+Min/max T:312.365935503 570046.92031
+ExecutionTime = 15.39 s  ClockTime = 16 s
+
+    min/max/integ(fluid_to_solid) = -2.90928863013e+12, 37575397.0173, -4401.93668802
+    min/max/integ(solid_to_fluid) = -299439012.588, 2.90631457234e+12, 4389.33654573
+    min/max/integ(bottom) = 177777.777778, 177777.777778, 1.63299655567
+Region: fluid Courant Number mean: 0.0755697974488 max: 1.00269337989
+Region: solid Diffusion Number mean: 11.6618167672 max: 5673.71944365
+deltaT = 1.71282251717e-05
+Time = 0.000226258004066
+
+diagonal:  Solving for rho, Initial residual = 0, Final residual = 0, No Iterations 0
+DILUPBiCGStab:  Solving for Ux, Initial residual = 0.000531022889974, Final residual = 1.71119993753e-13, No Iterations 5
+DILUPBiCGStab:  Solving for Uy, Initial residual = 0.00147850240513, Final residual = 4.86647741637e-13, No Iterations 5
+DILUPBiCGStab:  Solving for Uz, Initial residual = 0.00223372654859, Final residual = 4.18085973819e-13, No Iterations 5
+Pressure gradient source: uncorrected Ubar = 0.240708362689, pressure gradient = 16869.7115587
+L3MON bulkT 309.341467647 flow 8.23697676674e-07 sink 1.63299655567 maxUy 0.367660122663
+DILUPBiCGStab:  Solving for h, Initial residual = 0.0239709595658, Final residual = 2.56626792716e-14, No Iterations 4
+Min/max T:-1326.68493303 195268505.167
+
+Solving for fluid region fluid
+GAMG:  Solving for p_rgh, Initial residual = 0.0688825738379, Final residual = 0.000369502389312, No Iterations 6
+Pressure gradient source: uncorrected Ubar = 0.240708889264, pressure gradient = 16818.6849643
+diagonal:  Solving for rho, Initial residual = 0, Final residual = 0, No Iterations 0
+time step continuity errors (fluid): sum local = 3.44473997282e-07, global = -3.16205201631e-07, cumulative = -4.07276788552e-06
+GAMGPCG:  Solving for p_rgh, Initial residual = 0.0632639122715, Final residual = 4.45840311083e-09, No Iterations 40
+Pressure gradient source: uncorrected Ubar = 0.240710019092, pressure gradient = 16709.2014341
+diagonal:  Solving for rho, Initial residual = 0, Final residual = 0, No Iterations 0
+time step continuity errors (fluid): sum local = 3.16205543356e-07, global = -3.16205201635e-07, cumulative = -4.38897308716e-06
+
+Solving for solid region solid
+DICPCG:  Solving for h, Initial residual = 0.557045541438, Final residual = 6.2974258059e-13, No Iterations 68
+Min/max T:287.724291324 7031485.27274
+ExecutionTime = 15.73 s  ClockTime = 16 s
+
+    min/max/integ(fluid_to_solid) = -3.59035487174e+13, 287768218.308, -54579.4180489
+    min/max/integ(solid_to_fluid) = -3498031405.12, 3.58667458573e+13, 54423.2933493
+    min/max/integ(bottom) = 177777.777778, 177777.777778, 1.63299655567
+Region: fluid Courant Number mean: 0.0753577938774 max: 0.99561921178
+Region: solid Diffusion Number mean: 11.6298227569 max: 5658.15368386
+deltaT = 1.71990517403e-05
+Time = 0.000243457055806
+
+diagonal:  Solving for rho, Initial residual = 0, Final residual = 0, No Iterations 0
+DILUPBiCGStab:  Solving for Ux, Initial residual = 0.000518228925116, Final residual = 1.80359366905e-13, No Iterations 5
+DILUPBiCGStab:  Solving for Uy, Initial residual = 0.00146204281927, Final residual = 1.63456702924e-13, No Iterations 5
+DILUPBiCGStab:  Solving for Uz, Initial residual = 0.00218285345566, Final residual = 3.9895503762e-13, No Iterations 5
+Pressure gradient source: uncorrected Ubar = 0.240708254906, pressure gradient = 16777.4384874
+L3MON bulkT 264.485193311 flow 8.23697676674e-07 sink 1.63299655567 maxUy 0.362188888381
+DILUPBiCGStab:  Solving for h, Initial residual = 0.024067580509, Final residual = 2.329903626e-14, No Iterations 4
+[0] 
+[0] 
+[0] --> FOAM FATAL ERROR: (openfoam-2406)
+[0] Negative initial temperature T0: -1326.68493303
+[0] 
+[0] [1] 
+[1] 
+[1] --> FOAM FATAL ERROR: (openfoam-2406)
+[1] Negative initial temperature T0: -681.698830384
+[1] 
+[1]     From Foam::scalar Foam::species::thermo<Thermo, Type>::T(Foam::scalar, Foam::scalar, Foam::scalar, Foam::scalar (Foam::species::thermo<Thermo, Type>::*)(Foam::scalar, Foam::scalar) const, Foam::scalar (Foam::species::thermo<Thermo, Type>::*)(Foam::scalar, Foam::scalar) const, Foam::scalar (Foam::species::thermo<Thermo, Type>::*)(Foam::scalar) const) const [with Thermo = Foam::hConstThermo<Foam::rhoConst<Foam::specie> >; Type = Foam::sensibleEnthalpy; Foam::scalar = double; Foam::species::thermo<Thermo, Type> = Foam::species::thermo<Foam::hConstThermo<Foam::rhoConst<Foam::specie> >, Foam::sensibleEnthalpy>]
+[1]     in file ./src/thermophysicalModels/specie/lnInclude/thermoI.H at line 57.
+[1] 
+FOAM parallel run aborting
+[1] 
+    From Foam::scalar Foam::species::thermo<Thermo, Type>::T(Foam::scalar, Foam::scalar, Foam::scalar, Foam::scalar (Foam::species::thermo<Thermo, Type>::*)(Foam::scalar, Foam::scalar) const, Foam::scalar (Foam::species::thermo<Thermo, Type>::*)(Foam::scalar, Foam::scalar) const, Foam::scalar (Foam::species::thermo<Thermo, Type>::*)(Foam::scalar) const) const [with Thermo = Foam::hConstThermo<Foam::rhoConst<Foam::specie> >; Type = Foam::sensibleEnthalpy; Foam::scalar = double; Foam::species::thermo<Thermo, Type> = Foam::species::thermo<Foam::hConstThermo<Foam::rhoConst<Foam::specie> >, Foam::sensibleEnthalpy>]
+[0]     in file ./src/thermophysicalModels/specie/lnInclude/thermoI.H at line 57.
+[0] 
+FOAM parallel run aborting
+[1] [stack trace]
+[1] =============
+[0] 
+[0] [stack trace][1] #1  
+Foam::error::simpleExit(int, bool)[0] =============
+[0] #1  Foam::error::simpleExit(int, bool) in  in /usr/lib/openfoam/openfoam2406/platforms/linux64GccDPInt32Opt/lib/libOpenFOAM.so
+/usr/lib/openfoam/openfoam2406/platforms/linux64GccDPInt32Opt/lib/libOpenFOAM.so
+[1] #2  ?[0] #2  ? in /usr/lib/openfoam/openfoam2406/platforms/linux64GccDPInt32Opt/lib/libreactionThermophysicalModels.so
+[0] #3  ? in /usr/lib/openfoam/openfoam2406/platforms/linux64GccDPInt32Opt/lib/libreactionThermophysicalModels.so
+[1] #3  ? in /usr/lib/openfoam/openfoam2406/platforms/linux64GccDPInt32Opt/lib/libreactionThermophysicalModels.so
+[0] #4  ? in /usr/lib/openfoam/openfoam2406/platforms/linux64GccDPInt32Opt/lib/libreactionThermophysicalModels.so
+[1] #4  ? in /usr/lib/openfoam/openfoam2406/platforms/linux64GccDPInt32Opt/lib/libreactionThermophysicalModels.so
+[1]  in /usr/lib/openfoam/openfoam2406/platforms/linux64GccDPInt32Opt/lib/libreactionThermophysicalModels.so
+#5  [0] #5  ?? in /usr/lib/openfoam/openfoam2406/platforms/linux64GccDPInt32Opt/lib/libreactionThermophysicalModels.so
+[0] #6   in /usr/lib/openfoam/openfoam2406/platforms/linux64GccDPInt32Opt/lib/libreactionThermophysicalModels.so
+[1] #6  ?? in /usr/lib/openfoam/openfoam2406/platforms/linux64GccDPInt32Opt/bin/chtMultiRegionFoam
+[1] #7  ? in /lib/x86_64-linux-gnu/libc.so.6
+[1] #8  __libc_start_main in /usr/lib/openfoam/openfoam2406/platforms/linux64GccDPInt32Opt/bin/chtMultiRegionFoam
+[0] #7  ? in /lib/x86_64-linux-gnu/libc.so.6
+[0] #8  __libc_start_main in /lib/x86_64-linux-gnu/libc.so.6
+[1] #9  ? in /lib/x86_64-linux-gnu/libc.so.6
+[0] #9   in /usr/lib/openfoam/openfoam2406/platforms/linux64GccDPInt32Opt/bin/chtMultiRegionFoam
+[1] =============
+?[4fb05cee18d4:00617] [[45950,0],0] ORTE_ERROR_LOG: Out of resource in file ../../../orte/util/show_help.c at line 507
+--------------------------------------------------------------------------
+MPI_ABORT was invoked on rank 0 in communicator MPI_COMM_WORLD
+with errorcode 1.
+
+NOTE: invoking MPI_ABORT causes Open MPI to kill all MPI processes.
+You may or may not see output from other processes, depending on
+exactly when Open MPI kills them.
+--------------------------------------------------------------------------
+ in /usr/lib/openfoam/openfoam2406/platforms/linux64GccDPInt32Opt/bin/chtMultiRegionFoam
+[0] =============
