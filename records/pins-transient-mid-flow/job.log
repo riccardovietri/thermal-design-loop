@@ -1,0 +1,18 @@
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+Traceback (most recent call last):
+  File "/home/user/thermal-design-loop/validation/level3_diamond_pins_transient.py", line 111, in <module>
+    raise SystemExit(main())
+                     ~~~~^^
+  File "/home/user/thermal-design-loop/validation/level3_diamond_pins_transient.py", line 100, in main
+    row = solve(a.flow, a.model, a.mesh, a.co, a.passes, a.aligned)
+  File "/home/user/thermal-design-loop/validation/level3_diamond_pins_transient.py", line 52, in solve
+    wt.launch(case)
+    ~~~~~~~~~^^^^^^
+  File "/home/user/thermal-design-loop/validation/level3_wide_pins_transient.py", line 124, in launch
+    subprocess.run(cmd, check=True)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/subprocess.py", line 578, in run
+    raise CalledProcessError(retcode, process.args,
+                             output=stdout, stderr=stderr)
+subprocess.CalledProcessError: Command '['docker', 'run', '--pull=never', '--rm', '--cpus', '4', '--shm-size', '1g', '--user', '1000:1000', '-e', 'HOME=/tmp', '-v', '/home/user/thermal-design-loop/runs/level3/pins/slim_transient/aligned_laminar_q2.446_mesh0.7_co1:/case', '-w', '/case', 'opencfd/openfoam-default:2406@sha256:dd5aa20630a55722663bf83ba0cb74870cba130081303e32e3865007fa2aa35a', '-c', 'bash /case/Allrun']' returned non-zero exit status 1.
+DRIVER EXIT 1
