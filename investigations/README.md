@@ -32,7 +32,6 @@ Started by Riccardo in the cloud. The result comes in as a branch.
 
 | Question | Job | Where | Branch |
 |---|---|---|---|
-| [020. Does the pin model hold on a test that needs no interface value?](020-short-square-pins.md) | Write the rule from the saved data, build the mesh and time one short solve. No full solve yet. About 2 h | Claude cloud | results/square-pins-setup |
 | [022. Does the wake behind the slim pins move, and is that the miss?](022-wake-behind-the-slim-pins.md) | New mesh, size 0.7, half the time step, 80 passes | Claude cloud | results/wake-aligned-0.7-half-step |
 | [022. Does the wake behind the slim pins move, and is that the miss?](022-wake-behind-the-slim-pins.md) | New mesh, size 1.4, 20 passes | Claude cloud | results/wake-aligned-1.4 |
 | [024. Which mesh gives the pins an answer that stops moving?](024-a-pin-mesh-that-converges.md) | Steady, size 1.4 at 0.96 L/min, and the whole pin at size 1 at 3.85 L/min, each with and without SST | Antigravity cloud | results/aligned-steady-small |

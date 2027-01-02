@@ -5,7 +5,7 @@ could_change: Whether the pin misses come from the model or from the inputs of o
 status: idea
 needs: A rule and a timing run in 3D. The measured points are in validation/square_pins_data.json
 elsewhere:
-  - {job: "Write the rule from the saved data, build the mesh and time one short solve. No full solve yet. About 2 h", where: Claude cloud, branch: results/square-pins-setup, state: running,
+  - {job: "Write the rule from the saved data, build the mesh and time one short solve. No full solve yet. About 2 h", where: Claude cloud, branch: results/square-pins-setup, state: stopped,
      inputs: [validation/square_pins_data.json]}
 ---
 
@@ -33,3 +33,5 @@ Siu-Ho (2007), master's thesis, University of Hawaii, [record](https://scholarsp
 2. Write the rule and the plan (`docs/CFD.md`) into this file and commit them before any solve: which flows, which temperature is compared, the limit, the meshes.
 3. Build the mesh with rows of cells that follow the pins, as in 024, and check a thin slice of water against a second method.
 4. Time one short solve on the coarsest mesh. Report how long the full set would take. Do not start it, Riccardo decides.
+- 2027-01-01: **The job stopped at its mesh check, as its rule asks. Nothing was solved in 3D.** On a thin slice of water the coarsest mesh reads the pressure gradient 8.1% too high, with a limit of 2%. Size 1.4 is at 3.3% and size 2 at 0.7%. Heat
+  transfer is within 1.6% on all three. The rule, the mesh and the table are on `results/square-pins-setup`, not merged. Next is a finer mesh in plan, tested on the slice (2 minutes), then the timing run.
