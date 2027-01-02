@@ -21,7 +21,7 @@ plan:
     lid, 29 µm in the copper under the floor. About 64,000, 176,000 and 512,000 cells
   known: The same solver and schemes give the straight fins and a laminar channel, and the slim pins on such rows are within 1% of finite elements on a thin slice (024). The pins here get their own slice first
 elsewhere:
-  - {job: "Write the rule from the saved data, build the mesh and time one short solve. No full solve yet. About 2 h", where: Claude cloud, branch: results/square-pins-setup, state: stopped,
+  - {job: "Second round: a finer mesh that passes the thin slice, then one short solve for the time. No full solve. About 2 h", where: Claude cloud, branch: results/square-pins-setup, state: running,
      inputs: [validation/square_pins_data.json]}
 ---
 
@@ -65,9 +65,16 @@ Siu-Ho (2007), master's thesis, University of Hawaii, [record](https://scholarsp
 - 2027-01-02: **The time is an estimate from other solves, not a timing.** The slim pins on rows took about 0.85 µs per cell and iteration on the Mac with 4 cores (024). With guessed 3,000, 4,500 and 7,000 iterations, the three sizes at three flows are
   about 3 hours. A finer set costs more: three sizes that start at today's size 2 have 8 times the cells, which is a day or more.
 - Next, before any 3D: change the plan mesh, test it on the slice (2 minutes for all three sizes), and write the new sizes here with a dated note. The 2% stays, and so does the 15% of the rule.
+- 2027-01-01: Riccardo gave the go-ahead for the finer mesh. The steps are below. The full set is still not started.
 
 ## Cloud job
-1. Read `validation/square_pins_data.json`. It holds everything this job needs from the thesis. Do not look for the PDF. If a number is missing, name it in one line and go on.
-2. Write the rule and the plan (`docs/CFD.md`) into this file and commit them before any solve: which flows, which temperature is compared, the limit, the meshes.
-3. Build the mesh with rows of cells that follow the pins, as in 024, and check a thin slice of water against a second method.
-4. Time one short solve on the coarsest mesh. Report how long the full set would take. Do not start it, Riccardo decides.
+The first round is done: rule, data, script and the slice that failed are on `results/square-pins-setup`. Work on that branch, and start with `git switch results/square-pins-setup`. Everything needed is there. Do not look for the thesis.
+1. Start Docker with `uv run python -c "from investigations.job import ready_docker; ready_docker()"`.
+2. Find where cells are missing. On the slice at 420 kg/m²s, change one thing at a time in the plan mesh of size 1: cells across the slot, cells along the flow in front of and behind a pin, first cell, growth. Six tries are enough.
+   Solve the finite elements once more on a finer mesh than 13 cells, because their pressure still rose by 0.3% per step.
+3. Choose three sizes, all directions by the same factor of about 1.4. The coarsest has to be within 2% in heat transfer and pressure gradient. Show all three, with order and band, because errors of opposite sign can cancel on one size.
+   Write sizes, cell counts and the slice table here with a dated note, and commit, **before any 3D solve.** The 2%, the 15% and everything else in the rule stay.
+4. If nothing passes, commit what was tried, say what the best one misses by, and stop. No 3D then.
+5. If it passes: the short solve on the coarsest size (`--time`), for the time only. Its temperature is not an answer.
+6. Give `--run` the options `--flow` and `--size`, so that each of the nine solves can run alone on its own machine, and test that. Write down the hours and memory of each of the nine, from the timing. Start none of them.
+7. Run the tests, commit and push. Change no file that the other pin scripts use in a way that changes their cases.

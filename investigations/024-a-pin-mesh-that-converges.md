@@ -24,6 +24,14 @@ runs:
     restarts: true
 elsewhere:
   - {job: "Steady, size 1.4 at 0.96 L/min, and the whole pin at size 1 at 3.85 L/min, each with and without SST", where: Antigravity cloud, branch: results/aligned-steady-small, state: running}
+  - {job: "Steady, size 2, 3.847 L/min, no turbulence model. About 5.5 h", where: Claude cloud, branch: results/aligned-steady-size2-high-laminar, state: running,
+     cmd: uv run python validation/level3_pin_aligned.py --run laminar --size 2 --flow 3.847, results: [validation/level3_pin_aligned.json], inputs: [], hours: 5.5, docker: true}
+  - {job: "Steady, size 2, 3.847 L/min, k-omega SST. About 4 h", where: Claude cloud, branch: results/aligned-steady-size2-high-sst, state: running,
+     cmd: uv run python validation/level3_pin_aligned.py --run sst --size 2 --flow 3.847, results: [validation/level3_pin_aligned.json], inputs: [], hours: 4, docker: true}
+  - {job: "Steady, size 2, 0.962 L/min, no turbulence model. About 5.5 h", where: Claude cloud, branch: results/aligned-steady-size2-low-laminar, state: running,
+     cmd: uv run python validation/level3_pin_aligned.py --run laminar --size 2 --flow 0.962, results: [validation/level3_pin_aligned.json], inputs: [], hours: 5.5, docker: true}
+  - {job: "Steady, size 2, 0.962 L/min, k-omega SST. About 4 h", where: Claude cloud, branch: results/aligned-steady-size2-low-sst, state: running,
+     cmd: uv run python validation/level3_pin_aligned.py --run sst --size 2 --flow 0.962, results: [validation/level3_pin_aligned.json], inputs: [], hours: 4, docker: true}
 ---
 
 | Step | Solves | Time on 4 cores |
@@ -80,3 +88,5 @@ Other candidates are the sharp tips of the diamonds and a wake that grows longer
 - 2026-12-31: Size 1.4 with SST: 7.313 K/kW, the same as without a model. Largest y+ 0.77, eddy viscosity 0.00002 times the water's, so it switches itself off again. The low flow on size 1 is next, and the pin solved in time (022) after it.
 - 2026-12-31: Size 1, laminar, 0.962 L/min: 13.80 K/kW, or 15.00 with the interface against 16.06 measured (-6.6%). The old full mesh gave -7.0%, so at low flow the mesh hardly mattered.
 - 2026-12-31: Size 1 with SST, 0.962 L/min: 13.80 K/kW, the same as without a model.
+- 2027-01-01: **The four solves of size 2 move from the Mac to the cloud,** one machine each, so that they run side by side: both flows, each with and without SST. Same script, same settings, same limits. They were next in the Mac's queue, where
+  they would have taken about 10 hours one after the other. In the cloud each takes about 1.8 times as long, judged from size 1.4 in 022. They complete the three sizes of the rule, so the error band follows from them.
