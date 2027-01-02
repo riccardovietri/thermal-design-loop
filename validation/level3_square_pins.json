@@ -1,0 +1,90 @@
+{
+ "slice": {
+  "mass_velocity": 420,
+  "finite_elements": {
+   "6": {
+    "dpdx_pa_per_m": 273959.70749277895,
+    "h_w_m2k": 23539.91689884412,
+    "energy_balance_error": 0.00024336147736137015
+   },
+   "9": {
+    "dpdx_pa_per_m": 274610.1852919692,
+    "h_w_m2k": 23501.26257994754,
+    "energy_balance_error": -0.00035122816845523097
+   },
+   "13": {
+    "dpdx_pa_per_m": 275506.59766199056,
+    "h_w_m2k": 23488.19796554413,
+    "energy_balance_error": -0.00012332235150747106
+   }
+  },
+  "rows": {
+   "1": {
+    "dpdx_pa_per_m": 297928.792455,
+    "h_w_m2k": 23854.537905283523,
+    "n_cells": 1200,
+    "iterations": 6000,
+    "seconds": 40.75810335699998,
+    "max_final_residual_used": 1.10394971676e-11,
+    "flat_last_10pct": {
+     "h": 1.4310952423102208e-10,
+     "dpdx": 3.3565372703492358e-12
+    },
+    "energy_balance_error": -4.440892098500626e-16,
+    "mesh_quality": {
+     "fluid": {
+      "cells": 1200.0,
+      "max_non_orthogonality": 0.0,
+      "max_skewness": 2.09681273117e-09,
+      "max_aspect_ratio": 10.000000158,
+      "mesh_ok": true
+     }
+    }
+   },
+   "1.4": {
+    "dpdx_pa_per_m": 284640.629576,
+    "h_w_m2k": 23523.139167438425,
+    "n_cells": 2352,
+    "iterations": 6000,
+    "seconds": 67.44241901799995,
+    "max_final_residual_used": 1.67256985074e-11,
+    "flat_last_10pct": {
+     "h": 0.0,
+     "dpdx": 7.026268455945228e-12
+    },
+    "energy_balance_error": -4.440892098500626e-16,
+    "mesh_quality": {
+     "fluid": {
+      "cells": 2352.0,
+      "max_non_orthogonality": 0.0,
+      "max_skewness": 8.83770404939e-14,
+      "max_aspect_ratio": 14.0000002134,
+      "mesh_ok": true
+     }
+    }
+   },
+   "2": {
+    "dpdx_pa_per_m": 277556.317406,
+    "h_w_m2k": 23476.245083740927,
+    "n_cells": 4800,
+    "iterations": 6000,
+    "seconds": 118.46732709799994,
+    "max_final_residual_used": 3.02941188663e-11,
+    "flat_last_10pct": {
+     "h": 4.694655775239198e-11,
+     "dpdx": 2.882294403150354e-11
+    },
+    "energy_balance_error": -4.440892098500626e-16,
+    "mesh_quality": {
+     "fluid": {
+      "cells": 4800.0,
+      "max_non_orthogonality": 0.0,
+      "max_skewness": 1.43922577482e-10,
+      "max_aspect_ratio": 20.000000168,
+      "mesh_ok": true
+     }
+    }
+   }
+  }
+ }
+}
