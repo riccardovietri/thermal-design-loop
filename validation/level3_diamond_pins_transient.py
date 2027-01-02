@@ -10,6 +10,7 @@ one side. Same solver, averaging and checks as the wide pins (validation/level3_
 """
 import argparse
 import json
+import math
 import re
 import sys
 from dataclasses import asdict, replace
@@ -87,11 +88,33 @@ def name(flow_lpm: float, model: str, mesh: float, co: float, aligned: bool = Fa
     return f"{'aligned_' if aligned else ''}{model}_q{flow_lpm:g}_mesh{mesh:g}_co{co:g}" + ("" if start == "push" else f"_{start}")
 
 
+def differs(old, new, where: str = "") -> list[str]:
+    """Settings that are not the same. Rounding between machines is, and so is an option added later that is off."""
+    if isinstance(old, dict) and isinstance(new, dict):
+        return [d for k in sorted({*old, *new}) for d in differs(old.get(k), new.get(k), f"{where}.{k}".lstrip("."))]
+    if isinstance(old, list) and isinstance(new, list) and len(old) == len(new):
+        return [d for i, (a, b) in enumerate(zip(old, new)) for d in differs(a, b, f"{where}[{i}]")]
+    if all(isinstance(v, (int, float)) and not isinstance(v, bool) for v in (old, new)):
+        return [] if math.isclose(old, new, rel_tol=1e-9) else [where]
+    return [] if old == new or (old in (None, False) and new in (None, False)) else [where]
+
+
+def same_case(case: Path, cfg: dict) -> dict:
+    """The setup of a case that is carried on. Its mesh and files are kept, so only the length may change, and only to a longer one."""
+    setup = json.loads((case / "setup.json").read_text())
+    old = setup["solved_with"]
+    if changed := [d for d in differs(old, cfg) if d != "end_time"]:
+        raise ValueError(f"{case.name} was built with other settings ({', '.join(changed)}). Move the folder away to solve it again")
+    if cfg["end_time"] < old["end_time"] and not math.isclose(cfg["end_time"], old["end_time"]):
+        raise ValueError(f"{case.name} already covers {old['end_time']:g} s, more than the {cfg['end_time']:g} s asked for")
+    return setup
+
+
 def solve(flow_lpm: float, model: str, mesh: float, co: float, passes: int, aligned: bool = False, start: str = "push") -> dict:
     cfg = json.loads(json.dumps(settings(flow_lpm, model, mesh, co, passes, aligned, start)))
     case = ROOT / name(flow_lpm, model, mesh, co, aligned, start)
     if (case / "transient.started").exists():  # go on from the last complete checkpoint, or to a longer time
-        wt.save(case / "setup.json", {**json.loads((case / "setup.json").read_text()), "solved_with": cfg})
+        wt.save(case / "setup.json", {**same_case(case, cfg), "solved_with": cfg})
         wt.clean(case, cfg)
         wt.resume(case, cfg)
     else:
@@ -154,7 +177,8 @@ def plate_rule(saved: dict, model: str) -> dict:
         return {"verdict": "no verdict", "not solved": missing}
     fine, coarse, half = (r["r_th_k_per_w"] for r in rows.values())
     out = {"error": (fine + steady.INTERFACE) / (1e-3 * steady.MEASURED[flow]) - 1, "mesh": coarse / fine - 1, "time step": half / coarse - 1, "not settled": [k for k, r in rows.items() if not wt.settled(r)]}
-    close = max(abs(out["mesh"]), abs(out["time step"])) <= AGREE
+    halved = rows["size 0.7, half the time step"]["mean_dt_s"] <= 0.6 * rows["size 0.7"]["mean_dt_s"]  # as on the wide pins
+    close = max(abs(out["mesh"]), abs(out["time step"])) <= AGREE and halved
     return {**out, "verdict": "no verdict" if out["not settled"] or not close else "pass" if abs(out["error"]) <= PASS else "fail"}
 
 

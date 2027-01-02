@@ -226,3 +226,14 @@ two pin widths apart to the side (Rasouli et al. 2018), and these stand closer. 
   What is there: two settled runs, +0.7% (size 1) and +1.2% (size 0.7, half the time step), meshes 1.5% apart and time steps 0.9% apart, with a limit of 3%. Size 1.4 in the cloud finishes on Sunday, is compared and noted here, and does not reopen the question.
 - 2027-01-02, 11:45: **One more pass for a moving picture, agreed with Riccardo.** A copy of the settled size 1 run went on for 16 ms on the Mac and saved cuts every 0.2 ms (`surfaces` with cutting planes at 2.5, 4.0 and 4.6 mm, in water and copper). The saved result was not touched.
   The flow comes back to almost the same picture after 10 ms, so the wakes swing about 100 times a second. The clip is `docs/img/pin_flow.mp4`, drawn by `validation/flow_pictures.py --movie`.
+- 2027-01-02, 13:30, **unfinished readings, not results: size 1.4 is halfway and still follows size 1.** Cloud, 10 of 20 passes, each size against the steady flow it started from, on its own mesh:
+
+  | Pass | Size 0.7 | Size 1 | Size 1.4 |
+  |---|---|---|---|
+  | 6 | -2.9% | -3.6% | -3.7% |
+  | 8 | -4.5% | -5.3% | -5.5% |
+  | 10 | -5.6% | -6.6% | -6.8% |
+
+  At pass 10 the step from size 1 to 1.4 is 0.2 points, and from 0.7 to 1 it is 1.0. Size 1.4 began with a smaller first time step than the other two.
+- 2027-01-02, 13:50: **Two gaps in the script closed, found by the review of pull request 53. No number changes.** The rule for the plate did not check that the half time step is really smaller. It is, 10.7 against 21.2 µs, and now the script asks for it.
+  A case that was carried on could be labeled with new settings while it kept its old mesh. Now it stops. The saved runs were compared with today's settings: only rounding between machines and one later option that is off.

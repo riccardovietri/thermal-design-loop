@@ -106,10 +106,26 @@ def test_the_plate_needs_both_meshes_and_both_time_steps():
     saved = json.loads(t.OUT.read_text())
     names = [t.name(3.847, "laminar", m, co, True) for m, co in ((1, 1), (0.7, 1), (0.7, 0.5))]
     good = saved[names[0]]
-    rows = {n: {**good, "r_th_k_per_w": r} for n, r in zip(names, (0.00640, 0.00655, 0.00645))}
+    rows = {n: {**good, "r_th_k_per_w": r, "mean_dt_s": dt} for n, r, dt in zip(names, (0.00640, 0.00655, 0.00645), (1.4e-5, 2.1e-5, 1.05e-5))}
     assert t.plate_rule(rows, "laminar")["verdict"] == "pass"
     assert t.plate_rule(rows, "sst")["not solved"]
-    for n, change in ((names[1], {"r_th_k_per_w": 0.00662}), (names[2], {"r_th_k_per_w": 0.00675}), (names[1], {"drift": {"r_th": 0.0014, "dp": 0}})):
+    for n, change in ((names[1], {"r_th_k_per_w": 0.00662}), (names[2], {"r_th_k_per_w": 0.00675}), (names[1], {"drift": {"r_th": 0.0014, "dp": 0}}),
+                      (names[2], {"mean_dt_s": 1.3e-5})):  # the last one: a time step that was not really halved
         assert t.plate_rule({**rows, n: {**rows[n], **change}}, "laminar")["verdict"] == "no verdict"
     far = {n: {**r, "r_th_k_per_w": 0.0075} for n, r in rows.items()}
     assert t.plate_rule(far, "laminar")["verdict"] == "fail"
+
+
+def test_a_case_is_only_carried_on_with_the_settings_it_was_built_with(tmp_path):
+    cfg = json.loads(json.dumps(t.settings(3.847, "laminar", 0.7, 1, 40, True)))
+    old = json.loads(json.dumps(cfg))
+    old["cell"]["mu"] *= 1 + 1e-12  # another machine
+    del old["cell"]["square"]  # an option that came later and is off
+    (tmp_path / "setup.json").write_text(json.dumps({"mesh": "kept", "solved_with": old}))
+    assert t.same_case(tmp_path, cfg)["mesh"] == "kept"
+    assert t.same_case(tmp_path, {**cfg, "end_time": 2 * cfg["end_time"]})
+    for other in ({**cfg, "max_co": 0.5}, {**cfg, "cell": {**cfg["cell"], "mu": 1.01 * cfg["cell"]["mu"]}}, {**cfg, "aligned": {**cfg["aligned"], "n_base": 8}}):
+        with pytest.raises(ValueError, match="other settings"):
+            t.same_case(tmp_path, other)
+    with pytest.raises(ValueError, match="already covers"):
+        t.same_case(tmp_path, {**cfg, "end_time": 0.5 * cfg["end_time"]})
