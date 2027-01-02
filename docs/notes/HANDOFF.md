@@ -3,7 +3,7 @@
 For whoever picks this up next, person or agent. It is rewritten, not added to, so it only says what is true now. The findings are in [investigations](../../investigations/README.md) and the choices in
 [DECISIONS.md](DECISIONS.md). If this page disagrees with them, they are right.
 
-**Last written: 2027-01-02, 01:25.** Branch `feat/pin-mesh-sst`. No pull request yet. `main` and the page wait for a review by Riccardo.
+**Last written: 2027-01-02, 01:45.** Branch `feat/pin-mesh-sst`. No pull request yet. `main` and the page wait for a review by Riccardo.
 
 **Where this stops (Riccardo, 2 January):** once the slim pins (022) and the square pins (020) have their verdicts, no new pin runs start. What is running finishes. 013, 018 and 027 are put aside.
 
@@ -42,7 +42,7 @@ Water properties and inlet turbulence are ruled out (023).
 | `results/aligned-steady-small` | Four steady solves for 024 from Antigravity: size 1.4 at 0.96 L/min, and the whole pin at size 1 at 3.85 L/min, each with and without SST | In and merged. Low flow moves by 0.14% from size 1. The whole pin does not settle in steady flow at the highest flow, because its wake is free to swing |
 | `results/aligned-steady-size2-{high,low}-{laminar,sst}` | The four steady solves of size 2 for 024, one machine each. Moved here from the Mac's queue | Started by the agent on the Mac on 1 January at 19:46 as one-time cloud tasks. 4 to 5.5 hours each. Each branch adds one row to `validation/level3_pin_aligned.json`, so merge them by row. Low flow without a model is in and merged |
 | `results/square-pins-setup` | Second round of 020: a finer mesh that passes the thin slice | In and merged |
-| `results/square-pins-420`, `-264`, `-183` | The nine solves of 020, three sizes at one flow on each branch | Started on 2 January, about 01:00. About 2.5 hours each. Every solve writes its own file, so they merge without conflict |
+| `results/square-pins-420`, `-264`, `-183` | The nine solves of 020, three sizes at one flow on each branch | Started on 2 January, two at 00:53 and 183 at 01:25. About 2.5 hours each. Every solve writes its own file, so they merge without conflict |
 | `results/pin-no-cap` | The steady slim pin without the cap in the water, both flows (030) | In and merged. The cap moves the plate by 0.05 and 0.24%, so nothing is repeated |
 | `results/pins-transient-low-flow-2`, `results/pins-transient-mid-flow-2` | The slim pins in time at the two lower flows (028), with the start of 029 | **Both failed, no result.** 029 found the two faults behind it |
 | `results/pin-heat-start`, `results/pin-heat-late-1`, `results/pin-heat-late-2` | One change at a time to find why the temperatures run away (029) | All in and merged. Two causes: the setting `bounded` at the start, and a wall temperature that is one solve old at long time steps |
@@ -57,6 +57,8 @@ of 0.1 us calm at both flows, one test each. 028 ran again with it and both flow
 fails the check on a thin slice. The second round for a finer mesh runs in the cloud. The numbers of 018 were checked and hold, its advice to change the gap does not follow yet. Riccardo agreed on 1 January that the agent on the Mac tries to start the next cloud job itself, the two runs of 028 after 029.
 
 **New cloud runs start with one command,** `uv run python -m investigations.job <branch>`, and `--prompt` prints the message for the session. It is tested with a small command in place of a solver. 029 and the four solves of size 2 are the first to use it. The agent on the Mac may start sessions for jobs that are already on the board without asking (Riccardo, 1 January). It asks before a new question or a run over 6 hours.
+
+**The cloud runs about ten sessions at once.** One more is turned away with "Too many tasks at once" and tried again every six minutes, so the newest run of a task is the one to look at (seen on 2 January with 183 and 025).
 
 ## Running
 One whole pin in time, 3.85 L/min, on Riccardo's Mac, in this order:
