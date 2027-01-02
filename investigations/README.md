@@ -41,7 +41,6 @@ Started by Riccardo in the cloud. The result comes in as a branch.
 
 | Question | Job | Where | Branch |
 |---|---|---|---|
-| [013. Do the wide copper pins with 1.0 mm slots agree in 3D?](013-wide-copper-pins-with-wide-slots.md) | A mesh with rows along the slots for the wide pins, checked on a thin slice, then a few steps in time for the hours. No full solve. About 2 h | Claude cloud | results/wide-pins-rows |
 | [020. Does the pin model hold on a test that needs no interface value?](020-short-square-pins.md) | Second round: a finer mesh that passes the thin slice, then one short solve for the time. No full solve. About 2 h | Claude cloud | results/square-pins-setup |
 | [022. Does the wake behind the slim pins move, and is that the miss?](022-wake-behind-the-slim-pins.md) | New mesh, size 0.7, half the time step, 80 passes | Claude cloud | results/wake-aligned-0.7-half-step |
 | [022. Does the wake behind the slim pins move, and is that the miss?](022-wake-behind-the-slim-pins.md) | New mesh, size 1.4, 20 passes | Claude cloud | results/wake-aligned-1.4 |
