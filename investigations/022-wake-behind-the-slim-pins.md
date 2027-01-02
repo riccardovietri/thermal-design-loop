@@ -112,3 +112,17 @@ two pin widths apart to the side (Rasouli et al. 2018), and these stand closer. 
   may move the water by more than 0.75 of a cell, the same limit as before. All other checks stay. Those 16 ms are not in the average, which covers the last 0.64 s. It goes into the script with a test when the run is in, because the
   queue on the Mac is using that script.
 - 2027-01-01, 18:40: This question covers the highest flow only. The two lower flows are 028.
+- 2027-01-01, 20:06: **Size 1 has settled: 7.65 K/kW with the interface against 7.60 measured (+0.7%).** New mesh, no turbulence model, 3.85 L/min, 80 passes, which is 1.28 s of flow. The mean covers the last 0.64 s. Plate alone 6.452 K/kW,
+  11.7% below the steady flow it started from (7.311), so the moving wake is worth 0.86 K/kW. That is close to the 0.9 written down before the first solve.
+
+  | Check | Value | Limit |
+  |---|---|---|
+  | Drift, resistance and pressure drop | 0.037% and 0.002% | 0.1% |
+  | Flatness over the last tenth | 0.005% and 0.001% | 0.1% |
+  | Heat balance | 0.02% | 1% |
+  | Residual | 5.0e-9 | 1e-8 |
+  | Peak Courant number | 1.02 | 1.5 |
+
+  After 40 passes it read 6.493 and had not settled, so the second half took off another 0.6%.
+- **Still no verdict.** Size 0.7 has to settle as well: its 40 passes read 6.644 and were still falling, and size 1 is 2.9% below that, just inside the limit of 3%. Its 80 passes run on the Mac now. Half the time step is at work in the cloud.
+  The finer mesh reads lower, so size 1.4 could still move the answer. A fall as large as the last one would leave it about 2% below the measurement, far inside the 10%.

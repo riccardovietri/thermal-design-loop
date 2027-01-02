@@ -3,7 +3,7 @@
 For whoever picks this up next, person or agent. It is rewritten, not added to, so it only says what is true now. The findings are in [investigations](../../investigations/README.md) and the choices in
 [DECISIONS.md](DECISIONS.md). If this page disagrees with them, they are right.
 
-**Last written: 2027-01-01, 19:30.** Branch `feat/pin-mesh-sst`. No pull request yet. `main` and the page wait for a review by Riccardo.
+**Last written: 2027-01-01, 20:10.** Branch `feat/pin-mesh-sst`. No pull request yet. `main` and the page wait for a review by Riccardo.
 
 ## Where each part stands
 | Part | State | What is left |
@@ -23,10 +23,9 @@ For whoever picks this up next, person or agent. It is rewritten, not added to, 
 | In time, old mesh, 40 passes (cloud) | 8.00 | +5.3% | just missed |
 | In time, new mesh, size 0.7, 40 passes | 7.84 | +3.2% | no |
 | The same with k-omega SST, which switches itself off | 7.87 | +3.5% | no |
-| In time, new mesh, size 1, 40 passes | 7.69 | +1.2% | no |
-| The same at pass 56 of 80, one reading | 7.65 | +0.7% | running |
+| **In time, new mesh, size 1, 80 passes** | **7.65** | **+0.7%** | **yes, all checks met** |
 
-Solved in time, the wake swings and cools the pins better. That looks like most of the miss. It is not a verdict (022): the means have to settle, half the time step is missing, and a finer mesh may read lower still.
+Solved in time, the wake swings and cools the pins better. That looks like most of the miss. It is not a verdict (022): size 0.7 has to settle too, half the time step is missing, and a finer mesh may read lower still.
 Water properties and inlet turbulence are ruled out (023).
 
 ## Cloud runs
@@ -51,8 +50,7 @@ fails the check on a thin slice. The second round for a finer mesh runs in the c
 One whole pin in time, 3.85 L/min, on Riccardo's Mac, in this order:
 
     R="uv run python validation/level3_diamond_pins_transient.py --run --aligned"
-    $R --mesh 1 --model laminar --passes 80               # running, at pass 65 at 16:19, about 20:00
-    $R --mesh 0.7 --model laminar --passes 80             # 40 are saved, 2 hours more
+    $R --mesh 0.7 --model laminar --passes 80             # running since 20:06, from pass 40, about 22:20
     $R --mesh 1 --model sst --passes 20                   # 5 hours
 
 - The whole list runs from one queue script on the Mac, `~/.thermal-night/handoff/chain7.sh`. At its next restart `chain8.sh` takes over, which is the same list without the size 2 solves that moved to the cloud. Never start a second copy. It saves size 1 first. After this list it goes on with the steady meshes of 024.
