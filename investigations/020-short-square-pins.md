@@ -4,6 +4,8 @@ question: Every pin comparison so far leans on one paper and its stated interfac
 could_change: Whether the pin misses come from the model or from the inputs of one test
 status: idea
 needs: A rule, the points read off figures 3.1 and 3.2 of the thesis, and a timing run in 3D
+elsewhere:
+  - {job: "Read the data off the figures, write the rule, build the mesh and time one short solve. No full solve yet. About 2 to 3 h", where: Claude cloud, branch: results/square-pins-setup, state: ready}
 ---
 
 Siu-Ho (2007), master's thesis, University of Hawaii, [record](https://scholarspace.manoa.hawaii.edu/items/545b8e62-40f1-47dc-a9fb-8640f85f570e). Published in part as Qu and Siu-Ho (2008), J. Heat Transfer 130.
@@ -16,3 +18,9 @@ Siu-Ho (2007), master's thesis, University of Hawaii, [record](https://scholarsp
 
 ## Notes
 - 2026-12-31: The thesis was read for its geometry, conditions and errors. The data are plotted, not tabulated.
+
+## Cloud job
+1. Read the points off figures 3.1 and 3.2 of the thesis, with the error of the reading. Save them as data with the source.
+2. Write the rule and the plan (`docs/CFD.md`) into this file and commit them before any solve: which flows, which temperature is compared, the limit, the meshes.
+3. Build the mesh with rows of cells that follow the pins, as in 024, and check a thin slice of water against a second method.
+4. Time one short solve on the coarsest mesh. Report how long the full set would take. Do not start it, Riccardo decides.

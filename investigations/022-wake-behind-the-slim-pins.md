@@ -108,3 +108,7 @@ two pin widths apart to the side (Rasouli et al. 2018), and these stand closer. 
   checkpoint the run goes on with `maxCo` 0.5 on the same core split, to the end of pass 80. So 79 passes are at half the step. The mean is taken over passes 40 to 80, as always, so pass 1 is not in it. No limit changes.
   One check will be missed whatever happens: the script wants the peak Courant number of the whole series below 0.75, and pass 1 ran at 1. It is reported as missed, with the peak of the half-step part beside it. Whether that counts is
   for Riccardo. About 11 hours in the cloud. A table goes to the branch every 10 passes, marked UNFINISHED. It is not a result.
+- 2027-01-01, 18:40, **decided before any result of this run is in** (Riccardo): the check on the size of the time step leaves out the first 16 ms of the half-step run, which used the normal step to get past the rough start. From there on no step
+  may move the water by more than 0.75 of a cell, the same limit as before. All other checks stay. Those 16 ms are not in the average, which covers the last 0.64 s. It goes into the script with a test when the run is in, because the
+  queue on the Mac is using that script.
+- 2027-01-01, 18:40: This question covers the highest flow only. The two lower flows are 028.

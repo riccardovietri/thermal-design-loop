@@ -339,3 +339,10 @@ def test_clones_follow_their_branch_and_keep_results(tmp_path, monkeypatch):
         night.checkout("feat/a")
     monkeypatch.setattr(night, "online", lambda: False)
     assert night.checkout("feat/a") == (path, second)
+
+
+def test_a_ready_job_is_on_the_board_and_says_what_to_do():
+    job = {"job": "a job", "where": "cloud", "branch": "results/j", "state": "ready"}
+    steps = item(elsewhere=[job], notes="\n## Cloud job\n1. Do it.\n")
+    assert board.errors(steps) == [] and "Ready for a cloud session" in board.render([steps]) and "Running elsewhere" not in board.render([steps])
+    assert any("Cloud job" in e for e in board.errors({**steps, "notes": "nothing"}))

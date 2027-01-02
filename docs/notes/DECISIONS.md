@@ -166,3 +166,7 @@ Format: date — decision — why — alternatives rejected.
   queue because the rule asks for it. Rejected: dropping it.
 - 2027-01-01 — **Half the time step is solved in the cloud to 80 passes, and no longer on the Mac to 40** (Riccardo, 022). Why: with the full time step, 40 passes still drifted by 0.68% with a limit of 0.1%, so 40 would probably have ended without
   a verdict. Size 1.4 in time goes to the cloud as well, to see whether a finer mesh still reads lower. Rejected: solving all 80 on the Mac, and taking the old mesh to 80 passes, because that mesh is retired.
+- 2027-01-01 — **The time step check of the half-step run starts after its first 16 ms** (Riccardo, 022). Why: those 16 ms used the normal step to get past a start that crashed, and they are not in the average. The limit stays at 0.75 of a cell
+  per step, and it was decided before any result was in. Rejected: another run of about 11 hours with a gentler start, which has not been tried on this size.
+- 2027-01-01 — **Work for cloud sessions is listed on the board as ready, with its steps in the investigation** (Riccardo). Why: open questions sat in the table without saying what a session could start on. First ones: 005, 018, 020, 025 and the
+  new 028. Rejected: prompts that live only in a chat.

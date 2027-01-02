@@ -1,0 +1,31 @@
+---
+title: Does the transient model also match the slim pins at the lower flows?
+question: At the highest flow the transient solve brings the slim copper pins from 12% too warm to about 1%. In steady flow they already read 6.6% too cold at the lowest flow. Does the transient solve push them further off there?
+could_change: Whether the slim copper plate can pass at all, and whether every pin plate should be solved this way
+status: idea
+needs: Two cloud sessions, one per flow. The steps are below
+rule_set: 2027-01-01
+rule: >-
+  One whole pin, size 0.7 of the mesh of 024, no turbulence model, started, averaged and checked like 022, at 0.962 and at 2.446 L/min. With the interface of 1.2 K/kW each has to land within 10% of its measurement, 16.06 and
+  9.51 K/kW. A missed check means no verdict for that flow. It is one mesh, so a hit does not pass the plate. It earns the same solve on size 1. A miss at either flow means that the plate stays failed, whatever 022 says.
+plan:
+  decides: Whether size 1 is solved at these flows after 022, or the transient model is dropped as the answer for this plate
+  hand: At 0.962 L/min the steady plate reads 13.80 K/kW without the interface. It leaves the 10% band if it falls by another 0.55, or 4%. At the highest flow it fell by 12%. At 2.446 L/min the old mesh read 3.2% too warm, so there is room for a fall of about 14%
+  flow: Reynolds number 211 and about 480 on the pin width. No turbulence model, because k-omega SST switches itself off here (024)
+  mesh: Size 0.7 of the aligned mesh, 156,672 cells, the coarsest one in use. Good enough to see a fall of 4%, because it is 2.3% from size 1 at the highest flow
+  known: The same script, mesh and start ran at 3.847 L/min, on the Mac and in the cloud
+elsewhere:
+  - {job: "Slim copper pins, transient, 0.962 L/min, 40 passes (2.6 s of flow). About 3 h", where: Claude cloud, branch: results/pins-transient-low-flow, state: ready}
+  - {job: "Slim copper pins, transient, 2.446 L/min, 80 passes (2.0 s of flow). About 5.5 h", where: Claude cloud, branch: results/pins-transient-mid-flow, state: ready}
+---
+
+The comparison with the nine plates asks for every reading within 10%. 022 looks at the highest flow only, so it cannot pass the plate by itself.
+
+## Cloud job
+One flow per session, four cores, nothing else running on that machine.
+
+- Lowest flow: `uv run python validation/level3_diamond_pins_transient.py --run --mesh 0.7 --model laminar --aligned --flow 0.962 --passes 40`
+- Middle flow: `uv run python validation/level3_diamond_pins_transient.py --run --mesh 0.7 --model laminar --aligned --flow 2.446 --passes 80`
+
+Change no code, settings or limits. If the solve crashes, stop and report it. If only the drift check is missed, give the same command with twice the passes, once. Push the results JSON and a note here to the branch of that flow. Say what the
+steady start read, what the average reads with the interface, the error, and every check that was missed.

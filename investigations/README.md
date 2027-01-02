@@ -26,6 +26,19 @@ Worked on at night, one at a time.
 | [024. Which mesh gives the pins an answer that stops moving?](024-a-pin-mesh-that-converges.md) | Every 3D pin number in this project, and whether 021, 022 and 023 can tell their causes apart | active | 7 h |
 | [022. Does the wake behind the slim pins move, and is that the miss?](022-wake-behind-the-slim-pins.md) | Why the slim pins fail at the highest flow, and how every pin plate has to be solved from now on | queued | 7 h |
 
+## Ready for a cloud session
+
+Not started. One session per row, all can run at once. The steps are under "Cloud job" in the file.
+
+| Question | Job | Where | Branch |
+|---|---|---|---|
+| [005. Why does the split-flow plate miss its measurement?](005-split-flow-plate.md) | Write the rule, then add developing flow to the split-flow model and compare. No 3D solve. About 1 to 2 h | Claude or Antigravity cloud | results/split-flow-developing |
+| [018. Do cutting tolerances or a few blocked channels change the pick?](018-tolerances-and-blocked-channels.md) | Find real tolerances for cut fins, write the rule, then compute what they do to the picked plate. About 1 to 2 h | Claude or Antigravity cloud | results/cutting-tolerances |
+| [020. Does the pin model hold on a test that needs no interface value?](020-short-square-pins.md) | Read the data off the figures, write the rule, build the mesh and time one short solve. No full solve yet. About 2 to 3 h | Claude cloud | results/square-pins-setup |
+| [025. Does the turbulence setup carry heat correctly, and not only friction?](025-heat-in-the-turbulence-setup.md) | Find a published value, write the rule, then check the heat transfer of the plain channel. About 2 to 3 h | Claude cloud | results/channel-heat |
+| [028. Does the transient model also match the slim pins at the lower flows?](028-transient-pins-at-the-lower-flows.md) | Slim copper pins, transient, 0.962 L/min, 40 passes (2.6 s of flow). About 3 h | Claude cloud | results/pins-transient-low-flow |
+| [028. Does the transient model also match the slim pins at the lower flows?](028-transient-pins-at-the-lower-flows.md) | Slim copper pins, transient, 2.446 L/min, 80 passes (2.0 s of flow). About 5.5 h | Claude cloud | results/pins-transient-mid-flow |
+
 ## Running elsewhere
 
 Started by Riccardo in the cloud. The result comes in as a branch.
@@ -50,6 +63,7 @@ An idea has no pass rule or script yet. A blocked one needs something we do not 
 | [019. Is one pin and no turbulence model enough at high flow?](019-turbulence-and-wake-length-in-pins.md) | Whether the results of 001, 002 and 013 can be trusted at the highest flow | idea | The mesh of 024 first, then 021, 022 and 023, which test one cause each |
 | [020. Does the pin model hold on a test that needs no interface value?](020-short-square-pins.md) | Whether the pin misses come from the model or from the inputs of one test | idea | A rule, the points read off figures 3.1 and 3.2 of the thesis, and a timing run in 3D |
 | [025. Does the turbulence setup carry heat correctly, and not only friction?](025-heat-in-the-turbulence-setup.md) | Every heat number from a solve in which the turbulence model stays on, which today means the wide pins and any faster flow | idea | A published heat transfer value for a turbulent channel at a Prandtl number near 6 that was read, then a rule. The solves take minutes on the mesh of validation/level3_channel_sst.py |
+| [028. Does the transient model also match the slim pins at the lower flows?](028-transient-pins-at-the-lower-flows.md) | Whether the slim copper plate can pass at all, and whether every pin plate should be solved this way | idea | Two cloud sessions, one per flow. The steps are below |
 | [008. Is the heat spreading under a small chip right?](008-heat-spreading-from-a-small-chip.md) | The hot-spot numbers, which are marked as indicative | blocked | A measured plate with a heater smaller than its fins and every dimension given |
 | [013. Do the wide copper pins with 1.0 mm slots agree in 3D?](013-wide-copper-pins-with-wide-slots.md) | Whether 3D holds for the worst plate of the nine | blocked | The answer to 019. The Reynolds number is about 1,400 and these runs have no turbulence model, so 45 more hours would likely repeat the problem of 001 |
 | [021. Do the slim copper pins agree when a whole row is solved from inlet to outlet?](021-slim-pins-as-a-whole-row.md) | Whether pins can be sized with this model, and how 001, 002 and 013 should be solved | blocked | The mesh of 024. The branch feat/pin-mesh-sst holds the scripts and results |

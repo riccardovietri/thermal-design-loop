@@ -14,7 +14,7 @@ BOARD = HERE / "README.md"
 STATUS = ("active", "queued", "waiting", "idea", "blocked", "answered")  # waiting: on Riccardo. blocked: on something nobody here controls
 RUNS_AT_NIGHT = ("active", "queued")
 NIGHT_HOURS = 8
-ELSEWHERE = ("running", "in", "stopped")  # "in": the result has arrived, here or on its branch
+ELSEWHERE = ("ready", "running", "in", "stopped")  # "ready": a cloud session can start it, steps in the file. "in": the result has arrived, here or on its branch
 DECISIONS = HERE.parent / "docs" / "notes" / "DECISIONS.md"
 LOGGED_FROM = "2026-12-31"  # answers from this day on have to be in the decision log as well
 PLAN = ("decides", "hand", "flow", "mesh", "known")  # what has to be thought through before a run is queued, docs/CFD.md
@@ -35,7 +35,7 @@ def load(folder: Path = HERE) -> list[dict]:
         head = re.match(r"---\n(.*?)\n---\n", path.read_text(), re.S)
         if not head:
             raise ValueError(f"{path.name}: no YAML block at the top")
-        items.append({**yaml.safe_load(head[1]), "id": path.name.split("-")[0], "file": path.name})
+        items.append({**yaml.safe_load(head[1]), "id": path.name.split("-")[0], "file": path.name, "notes": path.read_text()[head.end() - 1:]})
     return items
 
 
@@ -66,6 +66,8 @@ def errors(item: dict) -> list[str]:
         out += [f"a job elsewhere has no {k}" for k in ("job", "where", "branch") if not job.get(k)]
         if job.get("state") not in ELSEWHERE:
             out.append(f"the state of a job elsewhere must be one of {', '.join(ELSEWHERE)}")
+        if job.get("state") == "ready" and "\n## Cloud job\n" not in item.get("notes", "\n## Cloud job\n"):
+            out.append("a job is ready but the file has no section \"Cloud job\" with its steps")
     cmds = [(r.get("branch"), r.get("cmd")) for r in item.get("runs") or []]
     if len(set(cmds)) < len(cmds):
         out.append("the same run is listed twice")
@@ -114,10 +116,11 @@ def render(items: list[dict]) -> str:
     out += table("Waiting on Riccardo", "Nobody else can settle these.", [("Question", link), ("What is needed", get("needs"))], ("waiting",))
     out += table("Running or queued", "Worked on at night, one at a time.",
                  [("Question", link), ("What it could change", get("could_change")), ("Status", get("status")), ("Solving left", _hours)], RUNS_AT_NIGHT)
-    jobs = [(i, j) for i in items for j in i.get("elsewhere") or [] if j["state"] == "running"]
-    if jobs:
-        out += ["\n## Running elsewhere\n", "Started by Riccardo in the cloud. The result comes in as a branch.\n", "| Question | Job | Where | Branch |", "|---|---|---|---|",
-                *(f"| {link(i)} | {j['job']} | {j['where']} | {j['branch']} |" for i, j in jobs)]
+    for title, note, state in (("Ready for a cloud session", "Not started. One session per row, all can run at once. The steps are under \"Cloud job\" in the file.", "ready"),
+                               ("Running elsewhere", "Started by Riccardo in the cloud. The result comes in as a branch.", "running")):
+        jobs = [(i, j) for i in items for j in i.get("elsewhere") or [] if j["state"] == state]
+        if jobs:
+            out += [f"\n## {title}\n", note + "\n", "| Question | Job | Where | Branch |", "|---|---|---|---|", *(f"| {link(i)} | {j['job']} | {j['where']} | {j['branch']} |" for i, j in jobs)]
     out += table("Not started", "An idea has no pass rule or script yet. A blocked one needs something we do not have.",
                  [("Question", link), ("What it could change", get("could_change")), ("Status", get("status")), ("Needs", get("needs"))], ("idea", "blocked"))
     out += table("Answered", "The decision is what the project did about the answer.",
