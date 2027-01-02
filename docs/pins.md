@@ -1,0 +1,63 @@
+# Pin fins: does the model agree with measurement?
+
+**Draft, 2 January 2027. Not reviewed by Riccardo. Open points are marked.**
+
+**Short answer.** The quick 2D model does not: it reads pins up to 39% too warm at the highest flow. The 3D model does much better. All nine readings we have from it are within 10% of the measurement, on five pin plates.
+One of those plates, the slim copper pins, is solved well enough to rely on at the highest flow. The others are promising and not proven. We know the two main reasons for the miss of the quick model.
+
+The choice of straight fins for the 1 kW plate does not rest on any of this.
+
+## Each design
+
+Error in thermal resistance, predicted against measured. Plus means that we predict too warm.
+The interface between heater and plate, 1.2 K/kW as stated by the authors, is included. Nothing was fitted. The measurement itself carries about 7%.
+
+| Pin plate | Flow | Quick 2D model | 3D model | How sure |
+|---|---|---|---|---|
+| Slim, copper | highest | +14.7% | **+0.7%** | Good. Settled on a mesh that was checked against a second method. Two other runs are at +1.2 and +2.7%, neither finished to the full standard |
+| Slim, copper | lowest | -9.3% | -6.6% | Good for steady flow. The run in time is going |
+| Wide, copper | highest | +38.9% | +1.9% | Weak, old mesh |
+| Wide, copper | lowest | -1.4% | -6.7% | Fair, old mesh |
+| Wide, copper-tungsten | highest | +30.0% | +4.6% | Weak, old mesh |
+| Wide, copper-tungsten | lowest | -4.1% | -5.9% | Fair, old mesh |
+| Wide with wide slots, copper | highest | +39.3% | +7.0% | Weak, old mesh, not settled. Could end above 10% |
+| Wide with wide slots, copper | lowest | +20.7% | -0.8% | Fair, old mesh |
+| Wide with wide slots, copper-tungsten | lowest | +21.5% | +5.1% | Fair, old mesh. Highest flow not solved in 3D |
+| Slim, copper-tungsten | all | -11.7 to +4.3% | not solved | |
+| Square pins, second lab | three flows | not solved | **running** | See below |
+
+"Old mesh" means cells that carry 10 to 12% too much heat from the wide pins into the water on a thin slice. That flatters pins, so those plates may read a few percent warmer on a good mesh.
+
+No pin plate has a formal pass yet. The rules were set before the solves and ask for more than being within 10%: a second mesh, half the time step, and a drift below 0.1%.
+
+## Why the quick model misses
+
+1. **It sees the pins from above only.** It has no floor, no lid and no height. This is most of the miss on the wide pins: about +39% in 2D becomes about +9 to +11% in steady 3D. Those steady solves never fully settle, so read them as a rough split.
+2. **It holds the wake still.** Behind each pin the flow swings from side to side and carries heat away. A steady solve cannot show that. This is most of the miss on the slim pins: +12% in steady 3D becomes +0.7% when the flow is solved in time.
+
+## Why 3D still reads low at the lowest flow
+
+Four of the five readings at the lowest flow are too cool, three of them by about 6%. The likely reason is in the test and not in the pins. The heater is a copper block 104 mm tall, which spreads heat toward the cold inlet, and we assume even heat.
+A separate calculation puts that at about 7% for the slim pins at the lowest flow and about 1% at the highest. It was worked out after the measurements were seen, so it explains and does not count as a pass (027).
+
+## What we ruled out
+
+- **The turbulence model.** Between the slim pins it switches itself off (024).
+- **Water properties that change with temperature, and turbulence at the inlet.** Both tested, no effect (023).
+- **The heater, sensors and interface as the main cause.** The straight copper plate was measured on the same rig and agrees within 7.4% at all 19 flows (027).
+
+## What is still open
+
+| Question | What could change here | State |
+|---|---|---|
+| A cap in the water solve (030) | All slim pin numbers, by about 1% judging from a thin slice | Running |
+| Square pins from another lab, with sensors in the copper (020) | Whether the model holds outside one paper. A hand estimate gives 4 to 5 K against 8.4 K measured, so a miss is likely | Running |
+| Slim pins in time at the two lower flows (028) | The lowest-flow row, and a new one in the middle | Running |
+| Slim pins, half the time step (022) | The +0.7%. At pass 50 of 80 it reads +1.2% | Running |
+| Slim pins, size 0.7 for twice as long (022) | Whether the second mesh settles | After the cap check |
+| Wide pins on a good mesh (013) | All the wide rows | Put aside |
+
+## Where the numbers come from
+
+Measurements: Pinkus et al. (2026), Int. J. Heat Mass Transfer 256, 128080, read off figure 12A. Heater 75 x 75 mm, 1 kW, water at 26 °C. All pins are diamonds 4 mm long and 4 mm tall, 1 mm wide (slim) or 2 mm wide (wide), with slots of 0.5 or 1.0 mm.
+The square pins are from Siu-Ho (2007). Each number in brackets is a file in [investigations](../investigations/README.md) with the rule, the solves and the checks.

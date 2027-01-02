@@ -3,9 +3,11 @@
 For whoever picks this up next, person or agent. It is rewritten, not added to, so it only says what is true now. The findings are in [investigations](../../investigations/README.md) and the choices in
 [DECISIONS.md](DECISIONS.md). If this page disagrees with them, they are right.
 
-**Last written: 2027-01-02, 01:00.** Branch `feat/pin-mesh-sst`. No pull request yet. `main` and the page wait for a review by Riccardo.
+**Last written: 2027-01-02, 01:15.** Branch `feat/pin-mesh-sst`. No pull request yet. `main` and the page wait for a review by Riccardo.
 
 **Where this stops (Riccardo, 2 January):** once the slim pins (022) and the square pins (020) have their verdicts, no new pin runs start. What is running finishes. 013, 018 and 027 are put aside.
+
+**The pin answer in one page:** [docs/pins.md](../pins.md), a draft that Riccardo has not reviewed. Update its rows when 020, 022, 028 or 030 come in.
 
 ## Where each part stands
 | Part | State | What is left |
