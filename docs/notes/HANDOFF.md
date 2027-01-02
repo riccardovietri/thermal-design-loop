@@ -3,7 +3,7 @@
 For whoever picks this up next, person or agent. It is rewritten, not added to, so it only says what is true now. The findings are in [investigations](../../investigations/README.md) and the choices in
 [DECISIONS.md](DECISIONS.md). If this page disagrees with them, they are right.
 
-**Last written: 2027-01-02, 03:30.** Branch `feat/pin-mesh-sst`. No pull request yet. `main` and the page wait for a review by Riccardo.
+**Last written: 2027-01-02, 04:25.** Branch `feat/pin-mesh-sst`. No pull request yet. `main` and the page wait for a review by Riccardo.
 
 **Where this stops (Riccardo, 2 January):** once the slim pins (022) and the square pins (020) have their verdicts, no new pin runs start. What is running finishes. 013, 018 and 027 are put aside.
 
@@ -47,7 +47,7 @@ Water properties and inlet turbulence are ruled out (023).
 | `results/pins-transient-low-flow-2`, `results/pins-transient-mid-flow-2` | The slim pins in time at the two lower flows (028), with the start of 029 | **Both failed, no result.** 029 found the two faults behind it |
 | `results/pin-heat-start`, `results/pin-heat-late-1`, `results/pin-heat-late-2` | One change at a time to find why the temperatures run away (029) | All in and merged. Two causes: the setting `bounded` at the start, and a wall temperature that is one solve old at long time steps |
 | `results/pin-wall-alone`, `results/pin-wall-both-flows` | Third round of 029: the fix, alone and as the whole setting at both flows | In and merged. It holds, 029 is answered |
-| `results/pins-transient-low-flow-3`, `results/pins-transient-mid-flow-3` | The slim pins in time at the two lower flows (028), with the fix | Started by the agent on the Mac on 1 January, just before midnight. About 3 and 5.5 hours. Merge them by row. The lowest flow is in and merged: -6.4%, all checks met |
+| `results/pins-transient-low-flow-3`, `results/pins-transient-mid-flow-3` | The slim pins in time at the two lower flows (028), with the fix | Started by the agent on the Mac on 1 January, just before midnight. About 3 and 5.5 hours. Merge them by row. Both are in and merged: -6.4% and +4.9%, all checks met. 028 is answered |
 | `results/wide-pins-rows` | A mesh with rows along the slots for the wide pins, checked on a thin slice (013) | In and merged. Six meshes, none meets the whole rule: the coarsest size is within 2%, the order of the heat transfer is out of range. Riccardo decides whether it is good enough. It found that a cap in the water solve shifts all pin solves, now 030 |
 | `results/channel-heat-2` | Second round of the turbulent channel: how omega is set at the wall (025) | In and merged. The drift had one cause, omega in the second cell from the wall, and it is gone with the fix. By the rule no verdict, because one laminar mesh had not settled. Nothing waits for it |
 | `results/wake-aligned-0.7-half-step` | One pin in time, new mesh, size 0.7, half the time step, 80 passes | **Crashed on step 61**, the water at the wall ran hot. No result. Two short tests in the cloud did not crash: the full step, and half the step from a calm checkpoint on the same core split, 733 steps. The step alone is not the cause, the rough start is the main suspect (022). The record is in `records/`. The 80 passes started in the cloud on 2 January (UTC) from the calm checkpoint after pass 1, which used the full step. About 11 hours, a table every 10 passes, marked UNFINISHED |
@@ -65,8 +65,8 @@ One whole pin in time, 3.85 L/min, on Riccardo's Mac, in this order:
 
     R="uv run python validation/level3_diamond_pins_transient.py --run --aligned"
     $R --mesh 0.7 --model laminar --passes 80             # done at 22:38, drift just missed
-    $R --mesh 1 --model sst --passes 20                   # running since 22:38, about 5.5 hours
-    $R --mesh 0.7 --model laminar --passes 160            # next, about 5 hours
+    $R --mesh 1 --model sst --passes 20                   # done at 03:45, not settled, follows the run without a model
+    $R --mesh 0.7 --model laminar --passes 160            # running since 03:45, until about 08:30
 
 - The whole list runs from one queue script on the Mac, `~/.thermal-night/handoff/chain9.sh`. Never start a second copy. It saves size 1 first. After this list it goes on with the steady meshes of 024.
 - Half the time step is not solved here. It crashed in the cloud, and 022 gets no verdict without it. Do not start it again before the cause is known.
@@ -88,4 +88,6 @@ One whole pin in time, 3.85 L/min, on Riccardo's Mac, in this order:
 - `level3/pins.py` still has the 2 mm base fixed in one place and hides a solver crash behind `|| true` in the steady runs. Fix both when nothing is running.
 
 ## Waiting on Riccardo
+The rule of 022 lets the run with k-omega SST decide, and neither SST run has settled. Either the settled runs without a model decide, because SST is switched off, or SST goes on for about 14 hours and more. Without one of the two, 022 ends without a verdict.
+
 The heater block as a second column beside the nine plates (027), issue 22 (009), the package default (015) and the letter to the authors (017).

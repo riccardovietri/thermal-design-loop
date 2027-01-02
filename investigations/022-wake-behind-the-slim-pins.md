@@ -157,3 +157,17 @@ two pin widths apart to the side (Rasouli et al. 2018), and these stand closer. 
   | 5 | -1.8% | -2.5% | -2.7% |
 
   The wake starts to swing in the same pass on all three. The gap from size 1 to 1.4 is 0.2 points at pass 5, and from 0.7 to 1 it is 0.7. So far nothing says that a finer mesh ends somewhere else, but most of the fall is still to come.
+- 2027-01-02, 04:25: **Size 1 with k-omega SST, 20 passes, in, not settled, as expected.** New mesh, 3.85 L/min, mean over passes 10 to 20: 7.84 K/kW with the interface against 7.60 measured (+3.1%), 6.636 for the plate alone.
+
+  | Check | Read | Limit |
+  |---|---|---|
+  | Drift, resistance and pressure drop | **1.95%** and **0.38%** | 0.1% |
+  | Flatness over the last tenth | **0.36%** and 0.07% | 0.1% |
+  | Heat balance | **3.5%** | 1% |
+  | Residual | 5.0e-9 | 1e-8 |
+  | Peak Courant number | 1.02 | 1.5 |
+
+- **It follows the run without a model pass by pass.** Over passes 10 to 20 it is 0.6% lower, and never more than 0.75% in any pass. The run without a model read 7.88 over the same passes and ended at 7.65 after 80. The turbulence model is off: its eddy viscosity is at most 0.06% of the water's at the end, and 0.003% on average.
+- **A gap in the verdict, for Riccardo.** By the letter of the rule the run with k-omega SST decides and the one without a model is the control. Neither SST run has settled (size 0.7 after 40 passes, size 1 after 20). So 022 cannot pass by the letter, even if half the time step and the 160 passes come in clean.
+  Taking size 1 with SST to 80 passes would be about 14 hours on the Mac, plus a few hours for size 0.7. The other way is to let the settled runs without a model decide, because the model is off. That is a change of the rule after results were seen, so it is not made here and would have to be stated next to the verdict.
+- 2027-01-02, 03:45: Size 0.7 went on from pass 80 towards 160 on the Mac. It was at pass 90 at 04:21.

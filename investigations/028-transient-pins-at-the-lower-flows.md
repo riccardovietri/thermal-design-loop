@@ -2,8 +2,10 @@
 title: Does the transient model also match the slim pins at the lower flows?
 question: At the highest flow the transient solve brings the slim copper pins from 12% too warm to about 1%. In steady flow they already read 6.6% too cold at the lowest flow. Does the transient solve push them further off there?
 could_change: Whether the slim copper plate can pass at all, and whether every pin plate should be solved this way
-status: idea
-needs: The run at 2.446 L/min, in the cloud since 1 January, just before midnight
+status: answered
+answered: 2027-01-02
+answer: Yes, within 10% at both flows on size 0.7, -6.4% at the lowest and +4.9% at the middle one. The wake does not swing at either, so the steady solve gives the same answer there
+decision: Steady solves are enough for this plate at the two lower flows. Size 1 is not solved there, because Riccardo stopped new pin runs. One mesh does not pass the plate
 rule_set: 2027-01-01
 rule: >-
   One whole pin, size 0.7 of the mesh of 024, no turbulence model, started, averaged and checked like 022, at 0.962 and at 2.446 L/min. With the interface of 1.2 K/kW each has to land within 10% of its measurement, 16.06 and
@@ -23,7 +25,7 @@ elsewhere:
      cmd: "uv run python validation/level3_diamond_pins_transient.py --run --mesh 0.7 --model laminar --aligned --flow 2.446 --passes 80 --start small-step", results: [validation/level3_diamond_pins_transient.json], inputs: [], hours: 5.5, docker: true}
   - {job: "Slim copper pins, transient, 0.962 L/min, 40 passes (2.6 s of flow), with the two changes of 029", where: Claude cloud, branch: results/pins-transient-low-flow-3, state: in,
      cmd: "uv run python validation/level3_diamond_pins_transient.py --run --mesh 0.7 --model laminar --aligned --flow 0.962 --passes 40 --start stable", results: [validation/level3_diamond_pins_transient.json], inputs: [], hours: 3, docker: true}
-  - {job: "Slim copper pins, transient, 2.446 L/min, 80 passes (2.0 s of flow), with the two changes of 029", where: Claude cloud, branch: results/pins-transient-mid-flow-3, state: running,
+  - {job: "Slim copper pins, transient, 2.446 L/min, 80 passes (2.0 s of flow), with the two changes of 029", where: Claude cloud, branch: results/pins-transient-mid-flow-3, state: in,
      cmd: "uv run python validation/level3_diamond_pins_transient.py --run --mesh 0.7 --model laminar --aligned --flow 2.446 --passes 80 --start stable", results: [validation/level3_diamond_pins_transient.json], inputs: [], hours: 5.5, docker: true}
 ---
 
@@ -70,3 +72,15 @@ One session per flow, with the command at the top of this file through `uv run p
 
 - **The wake does not swing at this flow.** The run in time ends at 13.8268 K/kW without the interface, and the steady flow it started from reads 13.8270. So steady solves are enough here, and the 6% that is missing comes neither from the wake nor from the mesh (024). The heater block of 027 is the explanation that is left.
   The fix of 029 held for the whole run. By the stop of 2 January the same solve on size 1 is not done.
+- 2027-01-02, 04:25: **The middle flow is in and meets its rule: 9.97 K/kW with the interface against 9.51 measured (+4.9%).** Cloud, 80 passes (2.0 s of flow), 57,409 steps in 4.3 hours, size 0.7. Every check is met.
+
+  | Check | Read | Limit |
+  |---|---|---|
+  | Drift, resistance and pressure drop | 0.00003% and below | 0.1% |
+  | Flatness over the last tenth | below 0.00001% | 0.1% |
+  | Heat balance | 0.00003% | 1% |
+  | Residual | 5.0e-9 | 1e-8 |
+  | Peak Courant number | 1.10 | 1.5 |
+
+- **The wake does not swing here either,** at a Reynolds number of 488. In time the plate ends at 8.773 K/kW without the interface, and the steady start reads 8.777. So it starts to swing somewhere between 2.45 and 3.85 L/min, Reynolds numbers 488 and 750, and only there does a steady solve mislead.
+- **The heater block of 027 does not help at this flow.** It adds about 2% here, which would make +4.9% about +7%. It closes the gap at the lowest flow (+8%) and hardly matters at the highest (+1%). So it cannot be the whole story of this plate, though all three stay within 10% with it or without.
