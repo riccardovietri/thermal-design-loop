@@ -5,7 +5,7 @@ could_change: Whether split flow can be compared with side-to-side flow at all
 status: idea
 needs: A model with developing flow for this plate, and a rule before it is solved
 elsewhere:
-  - {job: "Write the rule, then add developing flow to the split-flow model and compare. No 3D solve. About 1 to 2 h", where: Claude or Antigravity cloud, branch: results/split-flow-developing, state: ready}
+  - {job: "Write the rule, then add developing flow to the split-flow model and compare. No 3D solve. About 1 to 2 h", where: Claude or Antigravity cloud, branch: results/split-flow-developing, state: running}
 ---
 
 The base thickness is in doubt too: the paper's table says 0.7 mm and its text 0.07 mm (ASSUMPTIONS C6).

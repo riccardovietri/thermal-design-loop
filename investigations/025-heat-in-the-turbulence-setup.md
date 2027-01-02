@@ -5,7 +5,7 @@ could_change: Every heat number from a solve in which the turbulence model stays
 status: idea
 needs: A published heat transfer value for a turbulent channel at a Prandtl number near 6 that was read, then a rule. The solves take minutes on the mesh of validation/level3_channel_sst.py
 elsewhere:
-  - {job: "Find a published value, write the rule, then check the heat transfer of the plain channel. About 2 to 3 h", where: Claude cloud, branch: results/channel-heat, state: ready}
+  - {job: "Find a published value, write the rule, then check the heat transfer of the plain channel. About 2 to 3 h", where: Claude cloud, branch: results/channel-heat, state: running}
 ---
 
 Why it matters: OpenFOAM uses a turbulent Prandtl number of 1.0 when none is given, and we give none. The usual value is 0.85. In a test by Antigravity that alone raises the heat transfer by 6 to 7% at Reynolds numbers of 2,857 and 10,000.

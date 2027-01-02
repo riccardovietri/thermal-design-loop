@@ -3,7 +3,7 @@
 For whoever picks this up next, person or agent. It is rewritten, not added to, so it only says what is true now. The findings are in [investigations](../../investigations/README.md) and the choices in
 [DECISIONS.md](DECISIONS.md). If this page disagrees with them, they are right.
 
-**Last written: 2027-01-01, 18:40.** Branch `feat/pin-mesh-sst`. No pull request yet. `main` and the page wait for a review by Riccardo.
+**Last written: 2027-01-01, 18:50.** Branch `feat/pin-mesh-sst`. No pull request yet. `main` and the page wait for a review by Riccardo.
 
 ## Where each part stands
 | Part | State | What is left |
@@ -39,7 +39,10 @@ Water properties and inlet turbulence are ruled out (023).
 | `results/aligned-steady-small` | Four steady solves for 024: size 1.4 at 0.96 L/min, and the whole pin at size 1 at 3.85 L/min, each with and without SST | Sent by Riccardo to Antigravity cloud on 1 January, before 16:19. About 5 hours. Check and merge the rows before the Mac reaches them, then it skips them |
 | `results/wake-aligned-0.7-half-step` | One pin in time, new mesh, size 0.7, half the time step, 80 passes | **Crashed on step 61**, the water at the wall ran hot. No result. Two short tests in the cloud did not crash: the full step, and half the step from a calm checkpoint on the same core split, 733 steps. The step alone is not the cause, the rough start is the main suspect (022). The record is in `records/`. The 80 passes started in the cloud on 2 January (UTC) from the calm checkpoint after pass 1, which used the full step. About 11 hours, a table every 10 passes, marked UNFINISHED |
 
-**Not started, ready for cloud sessions:** six jobs on the [board](../../investigations/README.md), with the steps in each file (005, 018, 020, 025, and 028 twice). They need nothing from the Mac.
+**Sent by Riccardo on 1 January, about 18:35, each on its own branch:** 005, 018, 025, and 028 twice. 028 at 2.446 L/min started at 18:40 and should be in at about 00:10. Only 020 stopped, because the thesis was not in the
+repository. Its data are here now (`validation/square_pins_data.json`) and it is ready to go on.
+
+**New cloud runs start with one command,** `uv run python -m investigations.job <branch>`, and `--prompt` prints the message for the session. It is tested with a small command in place of a solver. No real cloud solve has used it yet.
 
 ## Running
 One whole pin in time, 3.85 L/min, on Riccardo's Mac, in this order:

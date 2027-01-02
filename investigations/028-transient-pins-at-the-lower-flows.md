@@ -15,8 +15,10 @@ plan:
   mesh: Size 0.7 of the aligned mesh, 156,672 cells, the coarsest one in use. Good enough to see a fall of 4%, because it is 2.3% from size 1 at the highest flow
   known: The same script, mesh and start ran at 3.847 L/min, on the Mac and in the cloud
 elsewhere:
-  - {job: "Slim copper pins, transient, 0.962 L/min, 40 passes (2.6 s of flow). About 3 h", where: Claude cloud, branch: results/pins-transient-low-flow, state: ready}
-  - {job: "Slim copper pins, transient, 2.446 L/min, 80 passes (2.0 s of flow). About 5.5 h", where: Claude cloud, branch: results/pins-transient-mid-flow, state: ready}
+  - {job: "Slim copper pins, transient, 0.962 L/min, 40 passes (2.6 s of flow). About 3 h", where: Claude cloud, branch: results/pins-transient-low-flow, state: running,
+     cmd: "uv run python validation/level3_diamond_pins_transient.py --run --mesh 0.7 --model laminar --aligned --flow 0.962 --passes 40", results: [validation/level3_diamond_pins_transient.json], inputs: [], hours: 3, docker: true}
+  - {job: "Slim copper pins, transient, 2.446 L/min, 80 passes (2.0 s of flow). About 5.5 h", where: Claude cloud, branch: results/pins-transient-mid-flow, state: running,
+     cmd: "uv run python validation/level3_diamond_pins_transient.py --run --mesh 0.7 --model laminar --aligned --flow 2.446 --passes 80", results: [validation/level3_diamond_pins_transient.json], inputs: [], hours: 5.5, docker: true}
 ---
 
 The comparison with the nine plates asks for every reading within 10%. 022 looks at the highest flow only, so it cannot pass the plate by itself.

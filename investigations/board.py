@@ -66,8 +66,14 @@ def errors(item: dict) -> list[str]:
         out += [f"a job elsewhere has no {k}" for k in ("job", "where", "branch") if not job.get(k)]
         if job.get("state") not in ELSEWHERE:
             out.append(f"the state of a job elsewhere must be one of {', '.join(ELSEWHERE)}")
-        if job.get("state") == "ready" and "\n## Cloud job\n" not in item.get("notes", "\n## Cloud job\n"):
-            out.append("a job is ready but the file has no section \"Cloud job\" with its steps")
+        if job.get("state") == "ready":  # a cloud session sees this repository and nothing else
+            if job.get("cmd"):
+                out += [f"a ready job with a cmd has no {k}" for k in ("results", "hours") if not job.get(k)]
+            elif "\n## Cloud job\n" not in item.get("notes", "\n## Cloud job\n"):
+                out.append("a job is ready but has no cmd, and the file has no section \"Cloud job\" with its steps")
+            if "inputs" not in job:
+                out.append("a ready job must list its inputs, the files it reads that are not code. [] if there are none")
+            out += [f"a ready job needs {f}, which is not in the repository" for f in job.get("inputs") or [] if not (HERE.parent / f).exists()]
     cmds = [(r.get("branch"), r.get("cmd")) for r in item.get("runs") or []]
     if len(set(cmds)) < len(cmds):
         out.append("the same run is listed twice")

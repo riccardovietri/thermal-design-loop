@@ -5,7 +5,7 @@ could_change: The tolerance to ask a shop for, and whether wider gaps are the sa
 status: idea
 needs: Typical tolerances for skived or cut fins from a source that was read, and a rule. Minutes of computing with the models in the repo
 elsewhere:
-  - {job: "Find real tolerances for cut fins, write the rule, then compute what they do to the picked plate. About 1 to 2 h", where: Claude or Antigravity cloud, branch: results/cutting-tolerances, state: ready}
+  - {job: "Find real tolerances for cut fins, write the rule, then compute what they do to the picked plate. About 1 to 2 h", where: Claude or Antigravity cloud, branch: results/cutting-tolerances, state: running}
 ---
 
 Uneven flow between channels belongs here too. Both reviews of 2026-12-30 ranked this or uneven flow among the most useful next steps.
