@@ -3,7 +3,7 @@ title: Why do transient pin solves heat up by themselves at the start?
 question: Four transient solves of the slim pins crashed within their first 61 steps. Which start avoids it without changing what is averaged?
 could_change: Whether the lower flows (028) and finer meshes can be solved in time at all, and how every later transient run starts
 status: waiting
-needs: Riccardo's go-ahead for a second round of six short tests, about 1 h in the cloud. The start found in the first round crashed when it was used again
+needs: Riccardo's go-ahead for two tests in the cloud, about 2.5 and 3.5 h side by side. Both runs of 028 failed with the start found in the first round
 rule_set: 2027-01-01
 rule: >-
   One pass each at 2.446 and 0.962 L/min, size 0.7 of the mesh of 024, no turbulence model, with three starts in this order: as now, a first time step of 0.1 us, and no push to one side. A start is calm if the pass ends and, in its second
@@ -51,8 +51,12 @@ Every transient run starts from the steady flow, with a push to one side in a sm
   record are the same except for the end time. Both runs made their own steady solve first. Their side velocity agrees to 11 digits on step 1 and is 0.51 against 0.30 m/s on step 2, then 8.5 against 0.5 m/s on step 4. So the same start can go either way,
   and one calm test did not show that it holds. That was the weak point of the rule: it asked for one test per flow.
 - In the crashed run the water had cooled to 317.3 K again by step 26. It then ran away once the time step had grown past about 14 us, to 689 K on step 31 and 195 million K on step 35. Why two equal runs differ is not known. A different split over the four cores is a suspect, not checked.
-- **Proposed second round, not agreed and not started.** At 2.446 L/min, one pass each, size 0.7, three fresh runs per start, each with its own steady solve. All three have to be calm by the check above. Three calm runs make a start likely, not certain.
-  1. No push and a first step of 0.1 us. The first round never tried the two together: without the push, its first step was 1 us.
-  2. The push and a first step of 0.1 us, with water and copper solved three times per step instead of once.
+- 2027-01-01, 20:40: **The lowest flow failed as well, and there the start was not the trouble.** With the small first step it ran 5,661 steps, into pass 9 of 40, and stopped on "Negative initial temperature". The flow was calm to the end: the largest side velocity
+  stayed at 0.054 m/s and the mean water temperature at 311.58 K. The hottest copper left its normal range (317.9 K) at 0.376 s, in pass 6, and the swings then grew until the crash at 0.532 s. The time step was 94 us throughout.
+- **What the failures share is the temperature solve, not the flow.** At the middle flow the water ran away when the step had grown past 14 us. Water and copper are solved once each per time step, one after the other. That exchange is the suspect, not proven.
+- **The saved runs at the highest flow show no sign of it.** Every step in the logs on the Mac was read: size 1 without a model over all 80 passes at 14.6 us, size 0.7 without a model to pass 49 and with SST to pass 40, both at 21 us. After the start the copper stays between 313.7 and 318.0 K and its hottest point only falls.
+- **Proposed second round, not agreed and not started.** Two tests at 0.962 L/min, size 0.7, 12 passes each, because that is past the crash in pass 9. One change each, on one cloud machine each:
+  1. Water and copper solved three times per step instead of once. About 2 to 2.5 h (estimate).
+  2. The time step held at 20 us or less, which the highest flow has survived for 49 passes. About 3.5 h (estimate).
 
-  The first is preferred if both are calm, because it changes no equation setting. Without a push the wake may start to swing late, so the side velocity has to be read as well. About 10 minutes each, 1 h in all.
+  A test passes if the copper stays within 0.5 K of its range in pass 1. If only the first passes, the exchange is the cause. If only the second does, the step is too long for this method at low flow. The middle flow then needs the same change, tried from three fresh starts, because its start can go either way.

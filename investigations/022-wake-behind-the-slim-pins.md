@@ -126,3 +126,4 @@ two pin widths apart to the side (Rasouli et al. 2018), and these stand closer. 
   After 40 passes it read 6.493 and had not settled, so the second half took off another 0.6%.
 - **Still no verdict.** Size 0.7 has to settle as well: its 40 passes read 6.644 and were still falling, and size 1 is 2.9% below that, just inside the limit of 3%. Its 80 passes run on the Mac now. Half the time step is at work in the cloud.
   The finer mesh reads lower, so size 1.4 could still move the answer. A fall as large as the last one would leave it about 2% below the measurement, far inside the 10%.
+- 2027-01-01, 20:45: **The copper temperature of the size 1 run was read step by step, because the lowest flow of 028 failed there.** Over all 80 passes the hottest copper only falls, from 317.91 to 317.62 K, and after the start no water is hotter than it. So the settled result of size 1 does not carry that fault. Size 0.7 is clean up to pass 49.
