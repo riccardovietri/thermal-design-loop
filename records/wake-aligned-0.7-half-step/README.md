@@ -1,15 +1,40 @@
 # Half the time step on the new mesh
 
-**Status: the 80 passes are RUNNING, started again from a calm checkpoint. UNFINISHED, no result.**
+**Status: FINISHED, 80 of 80 passes. Every check is met once pass 1 is left out of the Courant check, as Riccardo decided before the result. The script still prints "not settled", because that decision is not in its code yet.**
 
-One slim copper pin in time, aligned mesh, size 0.7, no turbulence model, 3.847 L/min (investigation 022). Cloud, commit `7f8e8c4`, code and limits unchanged.
+One slim copper pin in time, aligned mesh, size 0.7, no turbulence model, 3.847 L/min (investigation 022). Cloud, commit `7f8e8c4`, code and limits unchanged, 10.4 hours without an interruption.
 
-- **Pass 1 used the full time step** (Courant target 1) and the push to one side. Passes 2 to 80 use half the step (target 0.5), from the checkpoint at the end of pass 1, on the same split over the cores.
+- **Pass 1 used the full time step** (Courant target 1) and the push to one side. Passes 2 to 80 used half the step (target 0.5), from the checkpoint at the end of pass 1, on the same split over the cores.
 - The mean is taken over passes 40 to 80, so pass 1 is not in it.
-- The script checks the peak Courant number of the whole series against 0.75. Pass 1 ran at 1, so this check will be missed whatever the rest does. The limit stays and the miss is reported.
-- `passes_UNFINISHED.csv` comes every 10 passes: one row per pass with the mean resistance without the interface, the difference to this run's own steady start, and the heat into the water over the heat applied. No number in it may be quoted.
 
-The rest of this page is about the first attempt, which crashed, and the two short tests.
+| Result, mean over passes 40 to 80 | |
+|---|---|
+| Resistance without the interface | 6.491 K/kW |
+| With the stated interface of 1.2 K/kW | 7.691 K/kW, 1.2% above the 7.60 measured |
+| Against this run's own steady start (7.318) | -11.3% |
+| Pressure drop over the plate | 2.18 kPa |
+| Mean time step in the window | 10.66 us |
+
+| Check | Read | Limit | |
+|---|---|---|---|
+| Drift, resistance | 0.058% | 0.1% | met |
+| Drift, pressure drop | 0.0001% | 0.1% | met |
+| Flatness over the last tenth, resistance | 0.008% | 0.1% | met |
+| Flatness over the last tenth, pressure drop | 0.0002% | 0.1% | met |
+| Heat balance | 0.04% | 1% | met |
+| Worst final residual | 5.0e-9 | 1e-8 | met |
+| Peak Courant number, whole run with pass 1 | **1.02** | 0.75 | **missed**, by pass 1 only |
+| Peak Courant number after pass 1 | 0.51 | 0.75 | met. This is the one that counts (022, 2027-01-01, 18:40) |
+
+- **The first line of the log after the restart prints a Courant number of 1.00.** The solver works it out with the last step of pass 1 before it shortens the step. The step it then took was 10.9 us, or 0.50.
+- **`checkMesh`:** the water passes. The copper misses the one check on long cells, as on every run on this mesh, and the script lets that one through (022, 024).
+- **Neither fault of 029 shows here.** After pass 1 no water is hotter than the hottest copper, the mass error stays below 1e-12, and the jitter of the copper temperature from step to step stays level from pass 31 to pass 80 (4e-5 K).
+
+**What it does not say.** This is one of the runs that 022 needs and no verdict. The full step on the same mesh reads 6.602 after 80 passes, so half the step is 1.7% lower, with a limit of 3%. That comparison does not count yet, because the
+full step missed its drift check (0.144%) and goes on to 160 passes. The steady starts of the two runs also differ by 0.3% (7.318 and 7.294), because the mesh was split over the cores in another way.
+
+The rest of this page is about the first attempt, which crashed, and the two short tests. Investigation 029 has since found two faults behind such crashes, one of them a setting for steady solves that turns
+the mass error of the first steps into heat. In this crash the mass error also sat in one cell (its sum over the cells equals its total), which fits. 029 tested it at a lower flow and not on this run.
 
 # First attempt: CRASHED, no result
 
@@ -55,6 +80,7 @@ Asked for by Riccardo on 2027-01-02. **Also a test, not a result.** The full ste
 - On the same split the run repeats itself. Steps 1 to 673 of the full step came out the same to every logged digit. So the differences between runs come from the split and not from chance in the solver.
 
 ## Files
+- `passes.csv`: the finished run, one row per pass: mean resistance without the interface, the difference to its steady start, and the heat into the water over the heat applied. The single passes are readings, the result is the mean above.
 - `run.json`: the commands, times, mesh, and what was and was not the same.
 - `steps.csv`: each time step of the crash, and of the two tests the first 100 and then every tenth. Time step, side velocity, temperatures (K) and heat into the water (W).
 - `solver_end.txt`: the last steps of the crash and the exact error.

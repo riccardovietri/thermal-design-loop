@@ -30,7 +30,7 @@ runs:
 elsewhere:
   - {job: "One whole pin in time, full mesh, no turbulence model", where: Claude cloud, branch: results/wake-full, state: in}
   - {job: "The same run taken to 40 passes", where: Claude cloud, branch: results/wake-full-40, state: in}
-  - {job: "New mesh, size 0.7, half the time step, 80 passes", where: Claude cloud, branch: results/wake-aligned-0.7-half-step, state: running}
+  - {job: "New mesh, size 0.7, half the time step, 80 passes", where: Claude cloud, branch: results/wake-aligned-0.7-half-step, state: in}
   - {job: "New mesh, size 1.4, 20 passes", where: Claude cloud, branch: results/wake-aligned-1.4, state: running}
 ---
 
@@ -171,3 +171,18 @@ two pin widths apart to the side (Rasouli et al. 2018), and these stand closer. 
 - **A gap in the verdict, for Riccardo.** By the letter of the rule the run with k-omega SST decides and the one without a model is the control. Neither SST run has settled (size 0.7 after 40 passes, size 1 after 20). So 022 cannot pass by the letter, even if half the time step and the 160 passes come in clean.
   Taking size 1 with SST to 80 passes would be about 14 hours on the Mac, plus a few hours for size 0.7. The other way is to let the settled runs without a model decide, because the model is off. That is a change of the rule after results were seen, so it is not made here and would have to be stated next to the verdict.
 - 2027-01-02, 03:45: Size 0.7 went on from pass 80 towards 160 on the Mac. It was at pass 90 at 04:21.
+- 2027-01-02, 12:38 UTC: **Half the time step is in and settled.** New mesh, size 0.7, no turbulence model, 3.85 L/min, 80 passes in the cloud, mean over passes 40 to 80: 7.69 K/kW with the interface against 7.60 measured (+1.2%), 6.491 for the plate alone, 11.3% below its steady start.
+  Pass 1 used the full step and the push, passes 2 to 80 half the step from that checkpoint.
+
+  | Check | Read | Limit |
+  |---|---|---|
+  | Drift, resistance and pressure drop | 0.058% and 0.0001% | 0.1% |
+  | Flatness over the last tenth | 0.008% and 0.0002% | 0.1% |
+  | Heat balance | 0.04% | 1% |
+  | Residual | 5.0e-9 | 1e-8 |
+  | Peak Courant number after the first 16 ms | 0.51 | 0.75 |
+  | The same over the whole run | **1.02** | 0.75 |
+
+  The last line is missed by pass 1 only. By the decision of 1 January, 18:40, the line above it counts. The script does not know that yet and prints "not settled". The change with its test is still to be made.
+- **Against the full step on the same mesh it is 1.7% lower** (6.491 and 6.602), with a limit of 3%. That does not count until the full step has settled, which is what the 160 passes are for. The faults of 029 do not show in this run: no water hotter than the
+  copper after pass 1, mass error below 1e-12, no growing jitter. Still no verdict here. Record and table: `records/wake-aligned-0.7-half-step/`.
