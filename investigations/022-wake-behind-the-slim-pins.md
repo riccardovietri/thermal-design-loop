@@ -147,3 +147,13 @@ two pin widths apart to the side (Rasouli et al. 2018), and these stand closer. 
   The half step in the cloud has 80 passes on the same mesh and may miss the same check.
 - 2027-01-02: **Riccardo stops new pin runs once 022 and 020 have their verdicts.** The 160 passes at size 0.7 still belong to this verdict and wait for 030. If 030 says the runs have to be repeated without the cap, that is over 6 hours of solving, so Riccardo is asked first.
 - 2027-01-02, 01:25: 030 is in. The cap moves the steady slim plate by 0.24% at this flow, so nothing here has to be repeated for it. **Size 0.7 goes on to 160 passes** on the Mac, after the run with k-omega SST, as Riccardo approved. The rule and the limits stay. It is the last length the script offers.
+- 2027-01-02, 03:15, **unfinished readings, not results: the finer mesh, size 1.4, follows size 1.** Cloud, 5 of 20 passes, about 1.9 hours a pass, so the end is Sunday morning. Each size is compared with the steady flow it started from, on its own mesh:
+
+  | Pass | Size 0.7 | Size 1 | Size 1.4 |
+  |---|---|---|---|
+  | 1 | -0.2% | -0.2% | -0.3% |
+  | 3 | -0.4% | -0.5% | -0.5% |
+  | 4 | -0.9% | -1.3% | -1.4% |
+  | 5 | -1.8% | -2.5% | -2.7% |
+
+  The wake starts to swing in the same pass on all three. The gap from size 1 to 1.4 is 0.2 points at pass 5, and from 0.7 to 1 it is 0.7. So far nothing says that a finer mesh ends somewhere else, but most of the fall is still to come.
