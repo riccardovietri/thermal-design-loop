@@ -355,3 +355,11 @@ def test_a_ready_job_needs_its_inputs_in_the_repository():
     assert any("not in the repository" in e for e in board.errors(item(elsewhere=[{**job, "inputs": ["papers/thesis.pdf"]}])))
     assert board.errors(item(elsewhere=[{**job, "inputs": ["validation/square_pins_data.json"]}])) == []
     assert any("no results" in e for e in board.errors(item(elsewhere=[{**job, "inputs": [], "results": []}])))
+
+
+def test_what_a_job_will_write_is_not_a_missing_result(tmp_path):
+    (tmp_path / "investigations").mkdir()
+    (tmp_path / "investigations" / "001-t.md").write_text("  - {job: J, results: [validation/later.json], hours: 1}\n")
+    assert board.not_saved(tmp_path / "investigations") == []
+    (tmp_path / "investigations" / "001-t.md").write_text("results: [validation/later.json]\nThe number is in validation/later.json.\n")
+    assert len(board.not_saved(tmp_path / "investigations")) == 1

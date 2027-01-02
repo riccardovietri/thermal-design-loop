@@ -3,7 +3,7 @@ title: Does the transient model also match the slim pins at the lower flows?
 question: At the highest flow the transient solve brings the slim copper pins from 12% too warm to about 1%. In steady flow they already read 6.6% too cold at the lowest flow. Does the transient solve push them further off there?
 could_change: Whether the slim copper plate can pass at all, and whether every pin plate should be solved this way
 status: idea
-needs: Two cloud sessions, one per flow. The steps are below
+needs: A start that does not crash (029). Then both runs again
 rule_set: 2027-01-01
 rule: >-
   One whole pin, size 0.7 of the mesh of 024, no turbulence model, started, averaged and checked like 022, at 0.962 and at 2.446 L/min. With the interface of 1.2 K/kW each has to land within 10% of its measurement, 16.06 and
@@ -15,22 +15,16 @@ plan:
   mesh: Size 0.7 of the aligned mesh, 156,672 cells, the coarsest one in use. Good enough to see a fall of 4%, because it is 2.3% from size 1 at the highest flow
   known: The same script, mesh and start ran at 3.847 L/min, on the Mac and in the cloud
 elsewhere:
-  - {job: "Slim copper pins, transient, 0.962 L/min, 40 passes (2.6 s of flow). About 3 h", where: Claude cloud, branch: results/pins-transient-low-flow, state: running,
+  - {job: "Slim copper pins, transient, 0.962 L/min, 40 passes (2.6 s of flow). About 3 h", where: Claude cloud, branch: results/pins-transient-low-flow, state: stopped,
      cmd: "uv run python validation/level3_diamond_pins_transient.py --run --mesh 0.7 --model laminar --aligned --flow 0.962 --passes 40", results: [validation/level3_diamond_pins_transient.json], inputs: [], hours: 3, docker: true}
-  - {job: "Slim copper pins, transient, 2.446 L/min, 80 passes (2.0 s of flow). About 5.5 h", where: Claude cloud, branch: results/pins-transient-mid-flow, state: running,
+  - {job: "Slim copper pins, transient, 2.446 L/min, 80 passes (2.0 s of flow). About 5.5 h", where: Claude cloud, branch: results/pins-transient-mid-flow, state: stopped,
      cmd: "uv run python validation/level3_diamond_pins_transient.py --run --mesh 0.7 --model laminar --aligned --flow 2.446 --passes 80", results: [validation/level3_diamond_pins_transient.json], inputs: [], hours: 5.5, docker: true}
 ---
 
 The comparison with the nine plates asks for every reading within 10%. 022 looks at the highest flow only, so it cannot pass the plate by itself.
 
 ## Cloud job
-One flow per session, four cores, nothing else running on that machine.
-
-- Lowest flow: `uv run python validation/level3_diamond_pins_transient.py --run --mesh 0.7 --model laminar --aligned --flow 0.962 --passes 40`
-- Middle flow: `uv run python validation/level3_diamond_pins_transient.py --run --mesh 0.7 --model laminar --aligned --flow 2.446 --passes 80`
-
-Change no code, settings or limits. If the solve crashes, stop and report it. If only the drift check is missed, give the same command with twice the passes, once. Push the results JSON and a note here to the branch of that flow. Say what the
-steady start read, what the average reads with the interface, the error, and every check that was missed.
+Not before 029 is answered. Then one session per flow, with the command at the top of this file through `uv run python -m investigations.job <branch>`. If only the drift check is missed, the same with twice the passes, once.
 
 ## Notes
 - 2027-01-02: **The run at the lowest flow crashed on step 25, at 0.8% of the first pass. No result, no verdict for this flow.** Cloud, commit 6dfea2c, nothing changed, not started again. Its steady start was good: 13.83 K/kW, or 15.03 with the
@@ -44,3 +38,4 @@ steady start read, what the average reads with the interface, the error, and eve
   The half-step crash of 022 looked the same, and this one ran at the full step. So a small step is not needed for it. That fits the rough start as the trouble, and it is one run, so it is not proven.
 - 2027-01-02: **For Riccardo:** the lowest flow uses the same start and may crash as well. Size 1.4 of 022 got past the start with a first time step of 0.1 us. Trying that here changes a setting, so it waits for a decision.
   Record: branch `results/pins-transient-mid-flow`, `records/pins-transient-mid-flow/`.
+- 2027-01-01: Both runs crashed in the same way, so they wait for 029. They should not have been sent with this start: it had already crashed twice in 022.

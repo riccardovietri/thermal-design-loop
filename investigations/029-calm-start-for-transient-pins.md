@@ -1,0 +1,34 @@
+---
+title: Why do transient pin solves heat up by themselves at the start?
+question: Four transient solves of the slim pins crashed within their first 61 steps. Which start avoids it without changing what is averaged?
+could_change: Whether the lower flows (028) and finer meshes can be solved in time at all, and how every later transient run starts
+status: idea
+needs: One cloud session of about an hour
+rule_set: 2027-01-01
+rule: >-
+  One pass each at 2.446 and 0.962 L/min, size 0.7 of the mesh of 024, no turbulence model, with three starts in this order: as now, a first time step of 0.1 us, and no push to one side. A start is calm if the pass ends and, in its second
+  half, no water is more than 0.1 K hotter than the hottest copper. The first start in that order that is calm at both flows is used for 028. If none is, 028 waits and the cause has to be found first.
+plan:
+  decides: The start for 028. Nothing is read off these tests about cooling, one pass is far too short for that
+  hand: Heat enters through the copper, so water hotter than the hottest copper, 318 K, cannot be real
+  flow: As in 028
+  mesh: As in 028, 156,672 cells
+  known: The start as now crashed at both flows on step 20 and step 25, so the first two tests have to repeat that
+elsewhere:
+  - {job: "Six tests of one pass each, to find a start that does not crash. About 1 h", where: Claude cloud, branch: results/pin-start, state: ready,
+     cmd: uv run python validation/pin_start_check.py --run, results: [validation/pin_start_check.json], inputs: [], hours: 1, docker: true}
+---
+
+Every transient run starts from the steady flow, with a push to one side in a small box behind the pin. The push sets the speed of the water in that box, close to the wall, and does not conserve mass.
+
+| Run | Flow, L/min | Size | Stopped on step |
+|---|---|---|---|
+| 022, cloud | 3.847 | 1.4 | 5 |
+| 028, cloud | 2.446 | 0.7 | 20 |
+| 028, cloud | 0.962 | 0.7 | 25 |
+| 022, half the time step, cloud | 3.847 | 0.7 | 61 |
+
+- 2027-01-01: **The runs that survive have the same false heat, and it dies out.** Read from the Mac logs at 3.847 L/min: right after the push the hottest water is at 322.8 K on size 0.7 and at 329.5 K on size 1, while the hottest copper is at
+  317.9 K. After 21 and 29 steps the water is colder than the copper again and stays so, as far as the first 2,570 steps were read. The means of 022 leave out the first half of a run, so this does not touch them.
+- **Not proven yet:** that the push is the cause. The tests with a smaller first step and without the push are there to tell.
+- Without a push the wake may need longer to begin swinging. The test prints the side velocity at the end of the pass, and 028 keeps its own check that the mean has settled.

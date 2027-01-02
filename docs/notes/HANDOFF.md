@@ -3,7 +3,7 @@
 For whoever picks this up next, person or agent. It is rewritten, not added to, so it only says what is true now. The findings are in [investigations](../../investigations/README.md) and the choices in
 [DECISIONS.md](DECISIONS.md). If this page disagrees with them, they are right.
 
-**Last written: 2027-01-01, 18:50.** Branch `feat/pin-mesh-sst`. No pull request yet. `main` and the page wait for a review by Riccardo.
+**Last written: 2027-01-01, 19:05.** Branch `feat/pin-mesh-sst`. No pull request yet. `main` and the page wait for a review by Riccardo.
 
 ## Where each part stands
 | Part | State | What is left |
@@ -35,12 +35,12 @@ Water properties and inlet turbulence are ruled out (023).
 | `results/water`, `results/inlet-turbulence` | Water that changes with temperature, turbulence at the inlet | In, both without effect |
 | `results/wake-full`, `results/wake-full-40` | One pin in time, old mesh | In, saved here |
 | `results/row-full` | A whole row, old mesh | Crashed, no result. The record of the crash was pushed on 1 January. Not to be repeated (021) |
-| `results/wake-aligned-1.4` | One pin in time, new mesh, size 1.4, 20 passes | Crashed once on step 5. Started again on 1 January, 17:36, with a first time step of 0.1 us (022). About 23 hours, a table every 5 passes. The code change is on that branch |
+| `results/wake-aligned-1.4` | One pin in time, new mesh, size 1.4, 20 passes | Crashed once on step 5. Started again on 1 January, 17:36, with a first time step of 0.1 us (022). It got past the start. At 18:49 it was at pass 0.3, with about 36 hours left by its own pace. A table every 5 passes. The code change is on that branch |
 | `results/aligned-steady-small` | Four steady solves for 024: size 1.4 at 0.96 L/min, and the whole pin at size 1 at 3.85 L/min, each with and without SST | Sent by Riccardo to Antigravity cloud on 1 January, before 16:19. About 5 hours. Check and merge the rows before the Mac reaches them, then it skips them |
 | `results/wake-aligned-0.7-half-step` | One pin in time, new mesh, size 0.7, half the time step, 80 passes | **Crashed on step 61**, the water at the wall ran hot. No result. Two short tests in the cloud did not crash: the full step, and half the step from a calm checkpoint on the same core split, 733 steps. The step alone is not the cause, the rough start is the main suspect (022). The record is in `records/`. The 80 passes started in the cloud on 2 January (UTC) from the calm checkpoint after pass 1, which used the full step. About 11 hours, a table every 10 passes, marked UNFINISHED |
 
-**Sent by Riccardo on 1 January, about 18:35, each on its own branch:** 005, 018, 025, and 028 twice. 028 at 2.446 L/min started at 18:40 and should be in at about 00:10. Only 020 stopped, because the thesis was not in the
-repository. Its data are here now (`validation/square_pins_data.json`) and it is ready to go on.
+**Sent by Riccardo on 1 January, about 18:35, each on its own branch:** 005, 018 and 025 are at work. Both runs of 028 crashed within minutes, at the start, like two runs of 022 before. 029 tests three starts in about an hour and is
+ready. 028 waits for it. 020 stopped because the thesis was not in the repository. Its data are here now (`validation/square_pins_data.json`) and it is ready to go on.
 
 **New cloud runs start with one command,** `uv run python -m investigations.job <branch>`, and `--prompt` prints the message for the session. It is tested with a small command in place of a solver. No real cloud solve has used it yet.
 

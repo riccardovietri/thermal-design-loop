@@ -87,9 +87,9 @@ def unlogged(items: list[dict], log: str) -> list[str]:
 
 
 def not_saved(folder: Path = HERE) -> list[str]:
-    """Results that a file cites and the repository does not hold."""
+    """Results that a file cites and the repository does not hold. What a job elsewhere will write (`results: [...]`) is not cited yet."""
     return [f"{f.name}: cites {name}, which is not saved here" for f in sorted(folder.glob("[0-9]*.md"))
-            for name in sorted(set(re.findall(r"validation/\w+\.json", f.read_text()))) if not (folder.parent / name).exists()]
+            for name in sorted(set(re.findall(r"validation/\w+\.json", re.sub(r"\bresults: \[[^]]*\]", "", f.read_text())))) if not (folder.parent / name).exists()]
 
 
 def unlisted(items: list[dict], branches: list[str]) -> list[str]:
