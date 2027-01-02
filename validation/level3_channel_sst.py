@@ -31,9 +31,9 @@ HALF_M, RHO, MU, CP, K = 0.25e-3, 996.3, 0.8347e-3, 4180.0, 0.6112  # half a slo
 FIRST_WALL_UNITS, GROWTH, MESHES, N_ITER = 1.0, 1.15, (1, 1.4, 2, 2.8, 4), {4: 24000}  # iterations, 8000 on the others
 
 
-def cells(re: float, mesh: float) -> tuple[int, float]:
+def cells(re: float, mesh: float, re_tau: float | None = None) -> tuple[int, float]:
     """Number of cells from wall to centre and the last over the first, for a first cell of one wall unit at mesh 1. Finer meshes keep the ratio."""
-    first = FIRST_WALL_UNITS / KNOWN[re]
+    first = FIRST_WALL_UNITS / (re_tau or KNOWN[re])
     n = math.ceil(math.log(1 + (GROWTH - 1) / first) / math.log(GROWTH))
     return max(round(n * mesh), 8), GROWTH ** (n - 1)
 
@@ -43,9 +43,9 @@ def cell(re: float) -> lp.PinCell:
     return lp.PinCell(f"channel_re{re}", HALF_M, 2 * HALF_M, lx / 2, 1.0, 0.0, 1.0, 1.0, 1.0, re * MU / RHO / HALF_M, RHO, CP, MU, K, 380.0)
 
 
-def write_mesh(path: Path, re: float, mesh: float) -> dict:
+def write_mesh(path: Path, re: float, mesh: float, re_tau: float | None = None) -> dict:
     import gmsh
-    n, ratio = cells(re, mesh)
+    n, ratio = cells(re, mesh, re_tau)
     lx, h = 0.05, HALF_M * 1e3
     gmsh.initialize()
     try:
@@ -72,16 +72,21 @@ def write_mesh(path: Path, re: float, mesh: float) -> dict:
     return {"fluid_area_mm2": lx * h, "pin_perimeter_mm": lx, "n_cells": 3 * n}
 
 
+def wall_for_symmetry(case: Path) -> None:
+    """The heated wall takes the place of one symmetry plane of a pin cell."""
+    d = case / "system/fluid/createPatchDict"
+    text = d.read_text()
+    at = text.index("    {\n        name symLo;")
+    d.write_text(text[:at] + text[text.index("    }\n", at) + 6:])
+
+
 def solve(re: float, mesh: float) -> dict:
     case = RUNS / "channel" / f"re{re}_mesh{mesh:g}"
     shutil.rmtree(case, ignore_errors=True)
     n_iter = N_ITER.get(mesh, 8000)
     c, m = cell(re), write_mesh(case / "mesh.msh", re, mesh)
     lp.write_pin_case(case, c, m, "p0", n_iter, turbulence="kOmegaSST")
-    d = case / "system/fluid/createPatchDict"  # the wall takes the place of one symmetry plane of a pin cell
-    text = d.read_text()
-    at = text.index("    {\n        name symLo;")
-    d.write_text(text[:at] + text[text.index("    }\n", at) + 6:])
+    wall_for_symmetry(case)
     (case / "Allrun").write_text(lp.allrun(["fluid"], 1))
     lp.run_docker(case)
     log = parse_solver_log((case / "log.solver").read_text())
