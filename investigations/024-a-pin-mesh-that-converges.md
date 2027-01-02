@@ -30,7 +30,7 @@ elsewhere:
      cmd: uv run python validation/level3_pin_aligned.py --run sst --size 2 --flow 3.847, results: [validation/level3_pin_aligned.json], inputs: [], hours: 4, docker: true}
   - {job: "Steady, size 2, 0.962 L/min, no turbulence model. About 5.5 h", where: Claude cloud, branch: results/aligned-steady-size2-low-laminar, state: in,
      cmd: uv run python validation/level3_pin_aligned.py --run laminar --size 2 --flow 0.962, results: [validation/level3_pin_aligned.json], inputs: [], hours: 5.5, docker: true}
-  - {job: "Steady, size 2, 0.962 L/min, k-omega SST. About 4 h", where: Claude cloud, branch: results/aligned-steady-size2-low-sst, state: running,
+  - {job: "Steady, size 2, 0.962 L/min, k-omega SST. About 4 h", where: Claude cloud, branch: results/aligned-steady-size2-low-sst, state: in,
      cmd: uv run python validation/level3_pin_aligned.py --run sst --size 2 --flow 0.962, results: [validation/level3_pin_aligned.json], inputs: [], hours: 4, docker: true}
 ---
 
@@ -104,3 +104,4 @@ Other candidates are the sharp tips of the diamonds and a wake that grows longer
   In plain words, the mesh is not why this flow reads 7% too cool. Whether a change this small needs an exception, as in 020, is for Riccardo, and nothing waits for it. The three other solves of size 2 are still going.
 - 2027-01-02, 02:10: **Size 2 at the highest flow with SST is in: 7.312 K/kW, or 8.51 with the interface (+12.0%).** All solver checks are met, largest y+ 0.59, and SST switches itself off again. Over the three sizes the resistance goes 7.318, 7.313, 7.312, a last step of 0.02%, at order 2.8 with a limit of 2.1.
   The pressure drop meets the rule: last step 0.31%, order 2.09, error band 0.4%. So the same as at the lowest flow: by the letter the order of the resistance is missed, and its error band at order 2 would be 0.03%. The steady answer at the highest flow does not depend on the mesh any more, and it is 12% too warm because it holds the wake still (022).
+- 2027-01-02, 02:40: **Size 2 at the lowest flow with SST is in, and it is the same as without a model:** 13.776 K/kW. SST switches itself off. One of the four is left, the highest flow without a model, and with SST that one already reads 7.312.
