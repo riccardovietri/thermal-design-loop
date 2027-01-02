@@ -94,3 +94,15 @@ Written on 2027-01-02 before any solve. Script: `validation/level3_wide_pins_ali
   Try 2 misses by a little: 2.3% in pressure gradient with 0.5 mm slots, where the limit is 2%, and an order of the heat transfer that is out of range on both plates. The limits stay.
 - **Tries 3 and 4, written before they are solved.** Both keep the full correction and refine one direction, to see which one carries the error. Try 3: cells across the slot grow by 1.12 instead of 1.2. Try 4: cells along the wall grow by 1.1 instead of 1.2.
   Three sizes and both plates each. What they show decides tries 5 and 6, which are the last ones.
+- **Tries 3 and 4, lowest flow, neither passes.** Off from the finite elements on sizes 1, 1.4 and 2:
+
+  | | Heat transfer | Order | Pressure gradient | Order |
+  |---|---|---|---|---|
+  | 1.0 mm slots, try 3 (across) | +0.36, +0.32, +0.31% | 7.0 | +1.5, +0.9, +0.5% | 1.6 |
+  | 1.0 mm slots, try 4 (along) | +0.14, +0.08, +0.15% | none, it swings | +1.4, +0.8, +0.5% | 1.5 |
+  | 0.5 mm slots, try 3 (across) | +0.81, +0.41, +0.25% | 2.7 | +2.4, +1.4, +0.8% | 1.8 |
+  | 0.5 mm slots, try 4 (along) | +0.90, +0.37, +0.18% | 3.2 | +1.7, +1.0, +0.6% | 1.3 |
+
+  More cells along the wall bring the coarsest size within 2% on both plates. What is still missed is the order of the heat transfer.
+- **Try 5, written before it is solved: both refinements together.** If the two effects simply add up, the 0.5 mm slots end at about +0.6, +0.35 and +0.2% in heat transfer with an order near 2, and would pass. The 1.0 mm slots would end at about +0.24, +0.29 and
+  +0.30%. That changes by less than 0.1% in all, so its order says little, and it may well miss.

@@ -30,12 +30,12 @@ PLATES = ("wide pins, wide slots, copper", "wide pins, copper")
 SIZES, OLD_SIZES, CELLS = (1, 1.4, 2), (0.5, 1, 1.4, 2), (4, 6, 9, 13)
 # Sizes in mm at size 1, in place of those in level3.pins.ALIGNED. 5 um at the pins, because the water in the 0.5 mm slots is 1.4 times as fast as between the slim pins.
 PLAN = {"wall": 0.005, "wall_growth": 1.2}
-# Tries 3 and 4 refine one direction each: more cells across the slot, or more cells along the wall. Written down before they were solved.
-PLANS = {"aligned": PLAN, "aligned_full": PLAN, "across": {**PLAN, "wall_growth": 1.12}, "along": {**PLAN, "tip_growth": 1.1}}
+# Tries 3 and 4 refine one direction each: more cells across the slot, or more cells along the wall. Try 5 does both. Each was written down before it was solved.
+PLANS = {"aligned": PLAN, "aligned_full": PLAN, "across": {**PLAN, "wall_growth": 1.12}, "along": {**PLAN, "tip_growth": 1.1}, "both": {**PLAN, "wall_growth": 1.12, "tip_growth": 1.1}}
 Z_RATIO = 37.0  # largest over smallest layer: 8 um at the floor and the lid at size 1
 LAYERS = {1: {"n_fluid_z": 48, "n_base": 4}, 1.4: {"n_fluid_z": 67, "n_base": 6}, 2: {"n_fluid_z": 96, "n_base": 8}}
 # Try 1 is the mesh with the solver settings of every pin solve so far, try 2 the same mesh with the full diffusion correction in the water. "old" is the mesh of the earlier wide pin solves.
-MESHES = {"old": OLD_SIZES, "aligned": SIZES, "aligned_full": SIZES, "across": SIZES, "along": SIZES}
+MESHES = {"old": OLD_SIZES, "aligned": SIZES, "aligned_full": SIZES, "across": SIZES, "along": SIZES, "both": SIZES}
 BEST = "aligned_full"
 N_ITER = {2: 6000}  # others 4,000. Whether that was enough is checked for each solve
 LIMIT, SETTLED = 0.02, {"residual": 1e-8, "flat": 1e-3}
