@@ -25,6 +25,7 @@ ROOT = study.RUNS / "slim_transient"
 MODELS = {"sst": "kOmegaSST", "laminar": None}
 MOVED = 0.01  # the wake matters if the mean plate resistance changes by more than this against the steady cell on the same mesh
 WARM = {0.5: 2000, 0.7: 2000, 1: 2500, 1.4: 3500, 2: 5000}
+FIRST_STEP = {1.4: 1e-7}  # s, 1e-6 for every other size. Size 1.4 crashed on step 5 with 1e-6, right after the push to one side (investigation 022)
 
 
 def settings(flow_lpm: float, model: str, mesh: float, co: float = 1.0, passes: int = 20, aligned: bool = False) -> dict:
@@ -32,7 +33,7 @@ def settings(flow_lpm: float, model: str, mesh: float, co: float = 1.0, passes: 
     transit = cell.period_m * cell.porosity / cell.u_superficial
     return {**steady.solved_with(flow_lpm, 1), "plate": f"slim_{model}", "cell": asdict(cell), "pass_s": transit, "mesh": mesh, "iterations": None, "turbulence": MODELS[model],
             "layers": lp.Z_CELLS, "grading": lp.GRADING, "image": foam.IMAGE, "cores": 4, "steady_iter": WARM[mesh], "kick": 0.2, "smoke": False,
-            "max_co": co, "dt0": 1e-6, "write_interval": transit, "end_time": passes * transit,
+            "max_co": co, "dt0": FIRST_STEP.get(mesh, 1e-6), "write_interval": transit, "end_time": passes * transit,
             **({"aligned": new.layers(mesh), "plan": lp.ALIGNED} if aligned else {})}
 
 

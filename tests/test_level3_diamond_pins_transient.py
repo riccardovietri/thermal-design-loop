@@ -64,3 +64,12 @@ def test_long_cells_are_the_only_excuse_for_a_failed_mesh_check():
     long = " ***High aspect ratio cells found, Max aspect ratio: 1873.9, number of cells 32\n"
     assert t.wt.only_long_cells(long + "Failed 1 mesh checks.")
     assert not t.wt.only_long_cells(long + "Failed 2 mesh checks.") and not t.wt.only_long_cells("Failed 1 mesh checks.")
+
+
+def test_only_size_1_4_starts_with_a_smaller_first_step(tmp_path):
+    """With 1 us it crashed on step 5, right after the push. The saved solves of the other sizes started with 1 us."""
+    assert {m: t.settings(3.847, "laminar", m, aligned=True)["dt0"] for m in (0.7, 1, 1.4, 2)} == {0.7: 1e-6, 1: 1e-6, 1.4: 1e-7, 2: 1e-6}
+    assert all(t.settings(3.847, row["solved_with"]["plate"].removeprefix("slim_"), row["solved_with"]["mesh"])["dt0"] == row["solved_with"]["dt0"]
+               for name, row in json.loads(t.OUT.read_text()).items() if "mesh1.4" not in name)
+    small, usual = (t.settings(3.847, "laminar", m, aligned=True) for m in (1.4, 1))
+    assert {k for k in small if small[k] != usual[k]} == {"mesh", "steady_iter", "dt0", "aligned"}  # push, limits and averaging stay

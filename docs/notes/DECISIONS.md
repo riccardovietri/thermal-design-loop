@@ -164,3 +164,5 @@ Format: date — decision — why — alternatives rejected.
   measurement can be luck. Rejected: 80 passes first, which only makes the mean of one mesh more exact.
 - 2027-01-01 — **Both new-mesh sizes go to 80 passes before SST on size 1** (022). Why: SST switches itself off in time as well, so it repeats the run without a model, and the drift check is what both runs miss. SST on size 1 stays in the
   queue because the rule asks for it. Rejected: dropping it.
+- 2027-01-02 — **Size 1.4 of the new pin mesh starts in time with a first step of 0.1 us instead of 1 us** (Riccardo, 022). Why: with 1 us it crashed on step 5, right after the push to one side. A copy with 0.1 us ran 222 steps and calmed
+  down. Push, limits and the other sizes stay as they are, because their saved solves started with 1 us. Rejected: a weaker push, which was not needed.
