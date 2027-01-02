@@ -23,7 +23,7 @@ runs:
     hours: 7
     restarts: true
 elsewhere:
-  - {job: "Steady, size 1.4 at 0.96 L/min, and the whole pin at size 1 at 3.85 L/min, each with and without SST", where: Antigravity cloud, branch: results/aligned-steady-small, state: running}
+  - {job: "Steady, size 1.4 at 0.96 L/min, and the whole pin at size 1 at 3.85 L/min, each with and without SST", where: Antigravity cloud, branch: results/aligned-steady-small, state: in}
   - {job: "Steady, size 2, 3.847 L/min, no turbulence model. About 5.5 h", where: Claude cloud, branch: results/aligned-steady-size2-high-laminar, state: running,
      cmd: uv run python validation/level3_pin_aligned.py --run laminar --size 2 --flow 3.847, results: [validation/level3_pin_aligned.json], inputs: [], hours: 5.5, docker: true}
   - {job: "Steady, size 2, 3.847 L/min, k-omega SST. About 4 h", where: Claude cloud, branch: results/aligned-steady-size2-high-sst, state: running,
@@ -90,3 +90,9 @@ Other candidates are the sharp tips of the diamonds and a wake that grows longer
 - 2026-12-31: Size 1 with SST, 0.962 L/min: 13.80 K/kW, the same as without a model.
 - 2027-01-01: **The four solves of size 2 move from the Mac to the cloud,** one machine each, so that they run side by side: both flows, each with and without SST. Same script, same settings, same limits. They were next in the Mac's queue, where
   they would have taken about 10 hours one after the other. In the cloud each takes about 1.8 times as long, judged from size 1.4 in 022. They complete the three sizes of the rule, so the error band follows from them.
+- 2027-01-01, 20:05: **Four solves from Antigravity are in and merged.** Same settings as here, and only new rows were added.
+  - Low flow, size 1.4: 13.784 K/kW, with and without SST, against 13.803 at size 1. That is 0.14% lower. All solver checks are met. With the interface 14.98 against 16.06 measured (-6.7%).
+    SST switches itself off.
+  - **A whole pin at 3.85 L/min does not settle in steady flow,** with or without SST: 6.87 and 6.82 K/kW at the end, still moving by 2.5 and 2.2% over the last tenth, residuals near 5e-4, heat balance off by 1.9 and 1.5%. These are snapshots and not results.
+    Half a pin on the same mesh settles at 7.318. So the mirror plane in the middle of the pin is what holds the steady flow still, and the solve in time (022) shows the swing it suppresses.
+  - For the rule this means that half a pin and a whole pin cannot be compared in steady flow at the highest flow. That part is missed there and stays missed. Size 2 still gives the error band of the steady half pin.
