@@ -1,7 +1,20 @@
-# Half the time step on the new mesh: CRASHED, no result
+# Half the time step on the new mesh
+
+**Status: the 80 passes are RUNNING, started again from a calm checkpoint. UNFINISHED, no result.**
+
+One slim copper pin in time, aligned mesh, size 0.7, no turbulence model, 3.847 L/min (investigation 022). Cloud, commit `7f8e8c4`, code and limits unchanged.
+
+- **Pass 1 used the full time step** (Courant target 1) and the push to one side. Passes 2 to 80 use half the step (target 0.5), from the checkpoint at the end of pass 1, on the same split over the cores.
+- The mean is taken over passes 40 to 80, so pass 1 is not in it.
+- The script checks the peak Courant number of the whole series against 0.75. Pass 1 ran at 1, so this check will be missed whatever the rest does. The limit stays and the miss is reported.
+- `passes_UNFINISHED.csv` comes every 10 passes: one row per pass with the mean resistance without the interface, the difference to this run's own steady start, and the heat into the water over the heat applied. No number in it may be quoted.
+
+The rest of this page is about the first attempt, which crashed, and the two short tests.
+
+# First attempt: CRASHED, no result
 
 One slim copper pin in time, aligned mesh, size 0.7, no turbulence model, 3.847 L/min (investigation 022). Cloud, commit `7f8e8c4`, code and settings unchanged.
-There is no `passes.csv` and no results JSON, because not one of the 80 passes was finished. Nothing here settles anything, and no resistance from it may be quoted.
+The first attempt left no table and no results JSON, because not one of its 80 passes was finished. It settles nothing, and no resistance from it may be quoted.
 
 | | Half step (`--co 0.5 --passes 80`) | Test at the full step (`--co 1`) |
 |---|---|---|

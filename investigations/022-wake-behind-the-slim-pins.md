@@ -25,7 +25,7 @@ runs:
 elsewhere:
   - {job: "One whole pin in time, full mesh, no turbulence model", where: Claude cloud, branch: results/wake-full, state: in}
   - {job: "The same run taken to 40 passes", where: Claude cloud, branch: results/wake-full-40, state: in}
-  - {job: "New mesh, size 0.7, half the time step, 80 passes", where: Claude cloud, branch: results/wake-aligned-0.7-half-step, state: stopped}
+  - {job: "New mesh, size 0.7, half the time step, 80 passes", where: Claude cloud, branch: results/wake-aligned-0.7-half-step, state: running}
   - {job: "New mesh, size 1.4, 20 passes", where: Claude cloud, branch: results/wake-aligned-1.4, state: running}
 ---
 
@@ -104,3 +104,7 @@ two pin widths apart to the side (Rasouli et al. 2018), and these stand closer. 
   without a crash. Hottest water 317.15 K and hottest copper 317.96 K throughout, largest side velocity 0.20 m/s. So the small step alone is not the cause. By the reading written at 17:15 on 1 January, the rough start was the trouble and
   the 80 passes can start from a calm checkpoint. One gap stays: the crashed run had another core split, and that one was not tried from a calm start. On the same split the full step repeats to every logged digit, so the split is what
   makes runs differ. The 80 passes are not started and wait for Riccardo. Same record. Still no verdict here.
+- 2027-01-02, **written before the solve: the 80 passes at half the time step start from a calm checkpoint** (Riccardo). Size 0.7, no model, commit 7f8e8c4. Pass 1 is the one of the test, at the full step and with the push. From its
+  checkpoint the run goes on with `maxCo` 0.5 on the same core split, to the end of pass 80. So 79 passes are at half the step. The mean is taken over passes 40 to 80, as always, so pass 1 is not in it. No limit changes.
+  One check will be missed whatever happens: the script wants the peak Courant number of the whole series below 0.75, and pass 1 ran at 1. It is reported as missed, with the peak of the half-step part beside it. Whether that counts is
+  for Riccardo. About 11 hours in the cloud. A table goes to the branch every 10 passes, marked UNFINISHED. It is not a result.
