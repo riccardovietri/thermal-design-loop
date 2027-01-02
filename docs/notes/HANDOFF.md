@@ -37,7 +37,7 @@ Water properties and inlet turbulence are ruled out (023).
 | `results/row-full` | A whole row, old mesh | Crashed, no result. The record of the crash was pushed on 1 January. Not to be repeated (021) |
 | `results/wake-aligned-1.4` | One pin in time, new mesh, size 1.4, 20 passes | **Crashed on step 5**, right after the push to one side. No result, no branch (022). A short test on a copy waits for Riccardo |
 | `results/aligned-steady-small` | Four steady solves for 024: size 1.4 at 0.96 L/min, and the whole pin at size 1 at 3.85 L/min, each with and without SST | Sent by Riccardo to Antigravity cloud on 1 January, before 16:19. About 5 hours. Check and merge the rows before the Mac reaches them, then it skips them |
-| `results/wake-aligned-0.7-half-step` | One pin in time, new mesh, size 0.7, half the time step, 80 passes | **Crashed on step 61**, the water at the wall ran hot. No result, no branch (022). A short test at the full step on the same machine waits for Riccardo |
+| `results/wake-aligned-0.7-half-step` | One pin in time, new mesh, size 0.7, half the time step, 80 passes | **Crashed on step 61**, the water at the wall ran hot. No result. A short test at the full step in the cloud did not crash. The step is the main suspect, not proven (022). The record of both is on the branch |
 
 ## Running
 One whole pin in time, 3.85 L/min, on Riccardo's Mac, in this order:
