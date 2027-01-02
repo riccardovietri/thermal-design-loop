@@ -15,7 +15,7 @@ The interface between heater and plate, 1.2 K/kW as stated by the authors, is in
 | Pin plate | Flow | Quick 2D model | 3D model | How sure |
 |---|---|---|---|---|
 | Slim, copper | highest | +14.7% | **+0.7%** | Good. Settled on a mesh that was checked against a second method. Two other runs are at +1.2 and +2.7%, neither finished to the full standard |
-| Slim, copper | lowest | -9.3% | -6.8% | Good for steady flow: three meshes lie within 0.2% of each other. The run in time is going |
+| Slim, copper | lowest | -9.3% | **-6.4%** | Good. Solved in time, all checks met. The wake does not swing at this flow, and three steady meshes lie within 0.2% of each other |
 | Wide, copper | highest | +38.9% | +1.9% | Weak, old mesh |
 | Wide, copper | lowest | -1.4% | -6.7% | Fair, old mesh |
 | Wide, copper-tungsten | highest | +30.0% | +4.6% | Weak, old mesh |
@@ -38,6 +38,7 @@ No pin plate has a formal pass yet. The rules were set before the solves and ask
 ## Why 3D still reads low at the lowest flow
 
 Four of the five readings at the lowest flow are too cool, three of them by about 6%. The likely reason is in the test and not in the pins. The heater is a copper block 104 mm tall, which spreads heat toward the cold inlet, and we assume even heat.
+For the slim pins it is not the mesh and not the wake, both were tested there (024, 028).
 A separate calculation puts that at about 7% for the slim pins at the lowest flow and about 1% at the highest. It was worked out after the measurements were seen, so it explains and does not count as a pass (027).
 
 ## What we ruled out
@@ -52,8 +53,8 @@ A separate calculation puts that at about 7% for the slim pins at the lowest flo
 | Question | What could change here | State |
 |---|---|---|
 | Square pins from another lab, with sensors in the copper (020) | Whether the model holds outside one paper. A hand estimate gives 4 to 5 K against 8.4 K measured, so a miss is likely | Running |
-| Slim pins in time at the two lower flows (028) | The lowest-flow row, and a new one in the middle | Running |
-| Slim pins, half the time step (022) | The +0.7%. At pass 50 of 80 it reads +1.2% | Running |
+| Slim pins in time at the middle flow (028) | A new row | Running. The lowest flow is in |
+| Slim pins, half the time step (022) | The +0.7%. At pass 60 of 80 it reads +1.2% and is nearly flat | Running |
 | Slim pins, size 0.7 for twice as long (022) | Whether the second mesh settles | Next on the Mac |
 | Wide pins on a good mesh (013) | All the wide rows | Put aside |
 

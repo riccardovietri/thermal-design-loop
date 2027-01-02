@@ -3,7 +3,7 @@ title: Does the transient model also match the slim pins at the lower flows?
 question: At the highest flow the transient solve brings the slim copper pins from 12% too warm to about 1%. In steady flow they already read 6.6% too cold at the lowest flow. Does the transient solve push them further off there?
 could_change: Whether the slim copper plate can pass at all, and whether every pin plate should be solved this way
 status: idea
-needs: The two runs that started in the cloud on 1 January, just before midnight
+needs: The run at 2.446 L/min, in the cloud since 1 January, just before midnight
 rule_set: 2027-01-01
 rule: >-
   One whole pin, size 0.7 of the mesh of 024, no turbulence model, started, averaged and checked like 022, at 0.962 and at 2.446 L/min. With the interface of 1.2 K/kW each has to land within 10% of its measurement, 16.06 and
@@ -21,7 +21,7 @@ elsewhere:
      cmd: "uv run python validation/level3_diamond_pins_transient.py --run --mesh 0.7 --model laminar --aligned --flow 0.962 --passes 40 --start small-step", results: [validation/level3_diamond_pins_transient.json], inputs: [], hours: 3, docker: true}
   - {job: "Slim copper pins, transient, 2.446 L/min, 80 passes (2.0 s of flow). Crashed on step 36", where: Claude cloud, branch: results/pins-transient-mid-flow-2, state: stopped,
      cmd: "uv run python validation/level3_diamond_pins_transient.py --run --mesh 0.7 --model laminar --aligned --flow 2.446 --passes 80 --start small-step", results: [validation/level3_diamond_pins_transient.json], inputs: [], hours: 5.5, docker: true}
-  - {job: "Slim copper pins, transient, 0.962 L/min, 40 passes (2.6 s of flow), with the two changes of 029", where: Claude cloud, branch: results/pins-transient-low-flow-3, state: running,
+  - {job: "Slim copper pins, transient, 0.962 L/min, 40 passes (2.6 s of flow), with the two changes of 029", where: Claude cloud, branch: results/pins-transient-low-flow-3, state: in,
      cmd: "uv run python validation/level3_diamond_pins_transient.py --run --mesh 0.7 --model laminar --aligned --flow 0.962 --passes 40 --start stable", results: [validation/level3_diamond_pins_transient.json], inputs: [], hours: 3, docker: true}
   - {job: "Slim copper pins, transient, 2.446 L/min, 80 passes (2.0 s of flow), with the two changes of 029", where: Claude cloud, branch: results/pins-transient-mid-flow-3, state: running,
      cmd: "uv run python validation/level3_diamond_pins_transient.py --run --mesh 0.7 --model laminar --aligned --flow 2.446 --passes 80 --start stable", results: [validation/level3_diamond_pins_transient.json], inputs: [], hours: 5.5, docker: true}
@@ -58,3 +58,15 @@ One session per flow, with the command at the top of this file through `uv run p
   Neither changes what a settled solve converges to. The mesh, the rule, the averaging and the limits stay. It runs only if the third round of 029 holds.
 - 2027-01-01, 23:50: The third round of 029 held at both flows, so both start now in the cloud with `--start stable`, as Riccardo agreed. Branches end in `-3`. Both write one row each to the same file, so merge them by row.
 - 2027-01-02: **Riccardo stops new pin runs once 022 and 020 have their verdicts.** The two runs that are going finish and are judged by the rule. They are not repeated, also if only the drift check is missed.
+- 2027-01-02, 02:10: **The lowest flow is in and meets its rule: 15.03 K/kW with the interface against 16.06 measured (-6.4%).** Cloud, 40 passes (2.6 s of flow), 27,118 steps in 2 hours, size 0.7. Every check is met, most by a wide margin.
+
+  | Check | Read | Limit |
+  |---|---|---|
+  | Drift, resistance and pressure drop | 0.00001% and 0.001% | 0.1% |
+  | Flatness over the last tenth | below 0.0002% | 0.1% |
+  | Heat balance | 0.00001% | 1% |
+  | Residual | 5.0e-9 | 1e-8 |
+  | Peak Courant number | 1.01 | 1.5 |
+
+- **The wake does not swing at this flow.** The run in time ends at 13.8268 K/kW without the interface, and the steady flow it started from reads 13.8270. So steady solves are enough here, and the 6% that is missing comes neither from the wake nor from the mesh (024). The heater block of 027 is the explanation that is left.
+  The fix of 029 held for the whole run. By the stop of 2 January the same solve on size 1 is not done.
