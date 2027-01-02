@@ -17,6 +17,7 @@ Nobody else can settle these.
 | [017. Does the model get the pressure drop of the measured plates right?](017-pressure-drop-of-the-measured-plates.md) | The measured data from the authors of Pinkus et al. (2026), who offer it on request. |
 | [025. Does the turbulence setup carry heat correctly, and not only friction?](025-heat-in-the-turbulence-setup.md) | The answer of the second round. Until then no heat number from a turbulent solve is quoted |
 | [027. Does the copper block under the measured plates change what we compare with?](027-the-heater-block-under-the-plates.md) | A choice. Recommended is to add the block as a second column beside the comparison of the nine plates, marked as worked out after the measurements were seen, and to leave every verdict as it is |
+| [030. Does a cap in the water solve shift the 3D results of the pins?](030-capped-correction-in-the-water.md) | A go-ahead for two short steady solves in the cloud, about 2 hours each (estimate) |
 
 ## Running or queued
 
@@ -48,7 +49,6 @@ Started by Riccardo in the cloud. The result comes in as a branch.
 | [024. Which mesh gives the pins an answer that stops moving?](024-a-pin-mesh-that-converges.md) | Steady, size 2, 3.847 L/min, k-omega SST. About 4 h | Claude cloud | results/aligned-steady-size2-high-sst |
 | [024. Which mesh gives the pins an answer that stops moving?](024-a-pin-mesh-that-converges.md) | Steady, size 2, 0.962 L/min, no turbulence model. About 5.5 h | Claude cloud | results/aligned-steady-size2-low-laminar |
 | [024. Which mesh gives the pins an answer that stops moving?](024-a-pin-mesh-that-converges.md) | Steady, size 2, 0.962 L/min, k-omega SST. About 4 h | Claude cloud | results/aligned-steady-size2-low-sst |
-| [029. Why do transient pin solves heat up by themselves at the start?](029-calm-start-for-transient-pins.md) | Third round, the wall temperature worked out again after every step, 0.962 L/min, against the method as now | Claude cloud | results/pin-wall-alone |
 | [029. Why do transient pin solves heat up by themselves at the start?](029-calm-start-for-transient-pins.md) | Third round, the whole setting for 028 with its own start, 0.962 L/min for 4 passes and 2.446 L/min for 1 | Claude cloud | results/pin-wall-both-flows |
 
 ## Not started

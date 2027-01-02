@@ -3,7 +3,7 @@
 For whoever picks this up next, person or agent. It is rewritten, not added to, so it only says what is true now. The findings are in [investigations](../../investigations/README.md) and the choices in
 [DECISIONS.md](DECISIONS.md). If this page disagrees with them, they are right.
 
-**Last written: 2027-01-01, 22:45.** Branch `feat/pin-mesh-sst`. No pull request yet. `main` and the page wait for a review by Riccardo.
+**Last written: 2027-01-01, 23:45.** Branch `feat/pin-mesh-sst`. No pull request yet. `main` and the page wait for a review by Riccardo.
 
 ## Where each part stands
 | Part | State | What is left |
@@ -40,8 +40,8 @@ Water properties and inlet turbulence are ruled out (023).
 | `results/square-pins-setup` | Second round of 020: a finer mesh that passes the thin slice, then one short solve for the time | Started the same way at 19:46. About 2 hours. It changes `level3/pins.py`, which the Mac's queue uses, so merge it only when nothing on the Mac is about to start |
 | `results/pins-transient-low-flow-2`, `results/pins-transient-mid-flow-2` | The slim pins in time at the two lower flows (028), with the start of 029 | **Both failed, no result.** The middle flow on step 36, the lowest in pass 9 of 40, where the copper temperature ran away in a calm flow. 029 is open again: two faults, see its notes |
 | `results/pin-heat-start`, `results/pin-heat-late-1`, `results/pin-heat-late-2` | One change at a time to find why the temperatures run away (029) | All in and merged. Two causes: the setting `bounded` at the start, and a wall temperature that is one solve old at long time steps |
-| `results/pin-wall-alone`, `results/pin-wall-both-flows` | Third round of 029: the fix, alone and as the whole setting at both flows | Started by the agent on the Mac on 1 January at about 22:50. About 1 hour each. Both write `validation/pin_heat_check.json`, so merge them by entry. If they hold, 028 runs both flows with `--start stable` |
-| `results/wide-pins-rows` | A mesh with rows along the slots for the wide pins, checked on a thin slice (013) | Starts at 20:30. About 2 hours |
+| `results/pin-wall-alone`, `results/pin-wall-both-flows` | Third round of 029: the fix, alone and as the whole setting at both flows | The first is in and merged, and confirms the cause. The second started on 1 January at 22:54, about 1 hour. Both write `validation/pin_heat_check.json`, so merge them by entry. If they hold, 028 runs both flows with `--start stable` |
+| `results/wide-pins-rows` | A mesh with rows along the slots for the wide pins, checked on a thin slice (013) | In and merged. Six meshes, none meets the whole rule: the coarsest size is within 2%, the order of the heat transfer is out of range. Riccardo decides whether it is good enough. It found that a cap in the water solve shifts all pin solves, now 030 |
 | `results/channel-heat-2` | Second round of the turbulent channel: how omega is set at the wall (025) | **Not started.** The steps are written. It waits for Riccardo |
 | `results/wake-aligned-0.7-half-step` | One pin in time, new mesh, size 0.7, half the time step, 80 passes | **Crashed on step 61**, the water at the wall ran hot. No result. Two short tests in the cloud did not crash: the full step, and half the step from a calm checkpoint on the same core split, 733 steps. The step alone is not the cause, the rough start is the main suspect (022). The record is in `records/`. The 80 passes started in the cloud on 2 January (UTC) from the calm checkpoint after pass 1, which used the full step. About 11 hours, a table every 10 passes, marked UNFINISHED |
 
