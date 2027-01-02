@@ -15,7 +15,7 @@ The interface between heater and plate, 1.2 K/kW as stated by the authors, is in
 | Pin plate | Flow | Quick 2D model | 3D model | How sure |
 |---|---|---|---|---|
 | Slim, copper | highest | +14.7% | **+0.7%** | Good. Settled on a mesh that was checked against a second method. Two other runs are at +1.2 and +2.7%, neither finished to the full standard |
-| Slim, copper | lowest | -9.3% | -6.6% | Good for steady flow. The run in time is going |
+| Slim, copper | lowest | -9.3% | -6.8% | Good for steady flow: three meshes lie within 0.2% of each other. The run in time is going |
 | Wide, copper | highest | +38.9% | +1.9% | Weak, old mesh |
 | Wide, copper | lowest | -1.4% | -6.7% | Fair, old mesh |
 | Wide, copper-tungsten | highest | +30.0% | +4.6% | Weak, old mesh |

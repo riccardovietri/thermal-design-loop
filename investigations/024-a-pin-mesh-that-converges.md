@@ -28,7 +28,7 @@ elsewhere:
      cmd: uv run python validation/level3_pin_aligned.py --run laminar --size 2 --flow 3.847, results: [validation/level3_pin_aligned.json], inputs: [], hours: 5.5, docker: true}
   - {job: "Steady, size 2, 3.847 L/min, k-omega SST. About 4 h", where: Claude cloud, branch: results/aligned-steady-size2-high-sst, state: running,
      cmd: uv run python validation/level3_pin_aligned.py --run sst --size 2 --flow 3.847, results: [validation/level3_pin_aligned.json], inputs: [], hours: 4, docker: true}
-  - {job: "Steady, size 2, 0.962 L/min, no turbulence model. About 5.5 h", where: Claude cloud, branch: results/aligned-steady-size2-low-laminar, state: running,
+  - {job: "Steady, size 2, 0.962 L/min, no turbulence model. About 5.5 h", where: Claude cloud, branch: results/aligned-steady-size2-low-laminar, state: in,
      cmd: uv run python validation/level3_pin_aligned.py --run laminar --size 2 --flow 0.962, results: [validation/level3_pin_aligned.json], inputs: [], hours: 5.5, docker: true}
   - {job: "Steady, size 2, 0.962 L/min, k-omega SST. About 4 h", where: Claude cloud, branch: results/aligned-steady-size2-low-sst, state: running,
      cmd: uv run python validation/level3_pin_aligned.py --run sst --size 2 --flow 0.962, results: [validation/level3_pin_aligned.json], inputs: [], hours: 4, docker: true}
@@ -98,3 +98,7 @@ Other candidates are the sharp tips of the diamonds and a wake that grows longer
   - For the rule this means that half a pin and a whole pin cannot be compared in steady flow at the highest flow. That part is missed there and stays missed. Size 2 still gives the error band of the steady half pin.
 - 2027-01-02: **The last 1% of the thin slice probably comes from a solver setting** (found in the cloud job of 013). The correction for cells that lean is capped in the water (`limited corrected 0.5`). On size 1 at 3.847 L/min the heat transfer goes from 0.8% below the finite
   elements to 0.4% above without the cap. On the wide pins, which lean twice as much, the cap costs 9% and does not shrink with the cells. So three sizes can agree with each other and still share this error. Not tried in 3D, and no running solve was changed.
+- 2027-01-02, 01:20: **Size 2 at the lowest flow is in (cloud, no turbulence model, 5.5 h): 13.776 K/kW, or 14.98 with the interface against 16.06 measured (-6.8%).** All solver checks are met: residual 4.1e-9, flat to 1e-6, heat balance within 1e-6.
+  Over sizes 1, 1.4 and 2 the resistance goes 13.803, 13.784, 13.776, so the last step is 0.06%. The pressure drop goes up by 0.09% and down by 0.06%.
+  **By the letter the rule is missed here:** the order of the resistance is 2.5 with a limit of 2.1, and the pressure drop swings, so it has no order. The limits stay. Worked out at order 2, the error band of the resistance would be 0.07%, far below the 3% of the rule.
+  In plain words, the mesh is not why this flow reads 7% too cool. Whether a change this small needs an exception, as in 020, is for Riccardo, and nothing waits for it. The three other solves of size 2 are still going.

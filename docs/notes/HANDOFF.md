@@ -3,7 +3,7 @@
 For whoever picks this up next, person or agent. It is rewritten, not added to, so it only says what is true now. The findings are in [investigations](../../investigations/README.md) and the choices in
 [DECISIONS.md](DECISIONS.md). If this page disagrees with them, they are right.
 
-**Last written: 2027-01-02, 01:15.** Branch `feat/pin-mesh-sst`. No pull request yet. `main` and the page wait for a review by Riccardo.
+**Last written: 2027-01-02, 01:20.** Branch `feat/pin-mesh-sst`. No pull request yet. `main` and the page wait for a review by Riccardo.
 
 **Where this stops (Riccardo, 2 January):** once the slim pins (022) and the square pins (020) have their verdicts, no new pin runs start. What is running finishes. 013, 018 and 027 are put aside.
 
@@ -40,7 +40,7 @@ Water properties and inlet turbulence are ruled out (023).
 | `results/row-full` | A whole row, old mesh | Crashed, no result. The record of the crash was pushed on 1 January. Not to be repeated (021) |
 | `results/wake-aligned-1.4` | One pin in time, new mesh, size 1.4, 20 passes | Crashed once on step 5. Started again on 1 January, 17:36, with a first time step of 0.1 us (022). It got past the start. At 18:49 it was at pass 0.3, with about 36 hours left by its own pace. A table every 5 passes. The code change is on that branch |
 | `results/aligned-steady-small` | Four steady solves for 024 from Antigravity: size 1.4 at 0.96 L/min, and the whole pin at size 1 at 3.85 L/min, each with and without SST | In and merged. Low flow moves by 0.14% from size 1. The whole pin does not settle in steady flow at the highest flow, because its wake is free to swing |
-| `results/aligned-steady-size2-{high,low}-{laminar,sst}` | The four steady solves of size 2 for 024, one machine each. Moved here from the Mac's queue | Started by the agent on the Mac on 1 January at 19:46 as one-time cloud tasks. 4 to 5.5 hours each. Each branch adds one row to `validation/level3_pin_aligned.json`, so merge them by row |
+| `results/aligned-steady-size2-{high,low}-{laminar,sst}` | The four steady solves of size 2 for 024, one machine each. Moved here from the Mac's queue | Started by the agent on the Mac on 1 January at 19:46 as one-time cloud tasks. 4 to 5.5 hours each. Each branch adds one row to `validation/level3_pin_aligned.json`, so merge them by row. Low flow without a model is in and merged |
 | `results/square-pins-setup` | Second round of 020: a finer mesh that passes the thin slice | In and merged |
 | `results/square-pins-420`, `-264`, `-183` | The nine solves of 020, three sizes at one flow on each branch | Started on 2 January, about 01:00. About 2.5 hours each. Every solve writes its own file, so they merge without conflict |
 | `results/pin-no-cap` | The steady slim pin without the cap in the water, both flows (030) | Started on 2 January at 00:47, under 1 hour. Decides whether 022 and 028 have to be repeated |
