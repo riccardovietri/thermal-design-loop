@@ -1,4 +1,6 @@
 """Heat in the plain channel (investigation 025): the hand calculation against exact and published values, and the rule. No solver runs here."""
+import json
+
 import numpy as np
 import pytest
 
@@ -39,3 +41,15 @@ def test_a_missed_check_gives_no_verdict(change):
 
 def test_steps_that_do_not_shrink_give_no_verdict():
     assert v.judge_one(rows((100.0, 100.5, 101.0, 101.5, 102.0)), 102.0, 0.05, True)["verdict"] == "no verdict"
+
+
+def test_the_saved_result_has_no_verdict_because_the_last_mesh_step_is_too_large():
+    """The numbers quoted in investigation 025."""
+    out = v.judge(json.loads(v.OUT.read_text()))
+    assert out["unset"] == out["0.85"] == "no verdict"
+    for name, by in out["cases"].items():
+        for c in by.values():
+            assert [k for k, ok in c["checks"].items() if not ok] == ([] if name == "laminar_pr7" else ["last mesh step"])
+    errors = {(n, p): 100 * c["errors"][-1] for n, by in out["cases"].items() for p, c in by.items()}
+    assert errors["re9044_pr7", "unset"] == pytest.approx(-1.35, abs=0.01) and errors["re9044_pr7", "0.85"] == pytest.approx(4.94, abs=0.01)
+    assert errors["re20395_pr7", "unset"] == pytest.approx(-1.70, abs=0.01) and errors["re20395_pr7", "0.85"] == pytest.approx(4.91, abs=0.01)

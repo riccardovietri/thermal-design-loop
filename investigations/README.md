@@ -15,6 +15,7 @@ Nobody else can settle these.
 | [009. Should the old selection rule still be fixed?](009-old-selection-rule.md) | Close issue 22 or ask for a fix. Closing is recommended, because new work picks the lowest resistance inside the pressure limit |
 | [015. Should thermal-mcp-server keep its invented package resistance?](015-package-resistance-defaults.md) | A choice. Recommended is to use the estimate from the chip area as a band and drop the invented value. Not urgent, because the docs call it a placeholder |
 | [017. Does the model get the pressure drop of the measured plates right?](017-pressure-drop-of-the-measured-plates.md) | The measured data from the authors of Pinkus et al. (2026), who offer it on request. |
+| [025. Does the turbulence setup carry heat correctly, and not only friction?](025-heat-in-the-turbulence-setup.md) | How to go on, from Riccardo. The mesh check was missed, so there is no verdict. Either find out why the eddy viscosity at the wall keeps rising as the cells get thinner (the first suspect is how omega is set in the first cell), or write a new rule with finer meshes. Until then no heat number from a turbulent solve is quoted |
 | [027. Does the copper block under the measured plates change what we compare with?](027-the-heater-block-under-the-plates.md) | A choice. Recommended is to add the block as a second column beside the comparison of the nine plates, marked as worked out after the measurements were seen, and to leave every verdict as it is |
 
 ## Running or queued
@@ -24,7 +25,6 @@ Worked on at night, one at a time.
 | Question | What it could change | Status | Solving left |
 |---|---|---|---|
 | [024. Which mesh gives the pins an answer that stops moving?](024-a-pin-mesh-that-converges.md) | Every 3D pin number in this project, and whether 021, 022 and 023 can tell their causes apart | active | 7 h |
-| [025. Does the turbulence setup carry heat correctly, and not only friction?](025-heat-in-the-turbulence-setup.md) | Every heat number from a solve in which the turbulence model stays on, which today means the wide pins and any faster flow | active | 1 h |
 | [022. Does the wake behind the slim pins move, and is that the miss?](022-wake-behind-the-slim-pins.md) | Why the slim pins fail at the highest flow, and how every pin plate has to be solved from now on | queued | 7 h |
 
 ## Ready for a cloud session
@@ -48,7 +48,6 @@ Started by Riccardo in the cloud. The result comes in as a branch.
 | [022. Does the wake behind the slim pins move, and is that the miss?](022-wake-behind-the-slim-pins.md) | New mesh, size 0.7, half the time step, 80 passes | Claude cloud | results/wake-aligned-0.7-half-step |
 | [022. Does the wake behind the slim pins move, and is that the miss?](022-wake-behind-the-slim-pins.md) | New mesh, size 1.4, 20 passes | Claude cloud | results/wake-aligned-1.4 |
 | [024. Which mesh gives the pins an answer that stops moving?](024-a-pin-mesh-that-converges.md) | Steady, size 1.4 at 0.96 L/min, and the whole pin at size 1 at 3.85 L/min, each with and without SST | Antigravity cloud | results/aligned-steady-small |
-| [025. Does the turbulence setup carry heat correctly, and not only friction?](025-heat-in-the-turbulence-setup.md) | Find a published value, write the rule, then check the heat transfer of the plain channel. About 2 to 3 h | Claude cloud | results/channel-heat |
 
 ## Not started
 

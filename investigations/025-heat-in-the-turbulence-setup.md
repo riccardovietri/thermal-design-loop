@@ -2,7 +2,10 @@
 title: Does the turbulence setup carry heat correctly, and not only friction?
 question: The k-omega SST setup reproduces the friction of a plain channel. Nobody checked its heat transfer. Is that right for water?
 could_change: Every heat number from a solve in which the turbulence model stays on, which today means the wide pins and any faster flow
-status: active
+status: waiting
+needs: >-
+  How to go on, from Riccardo. The mesh check was missed, so there is no verdict. Either find out why the eddy viscosity at the wall keeps rising as the cells get thinner (the first suspect is how omega is set in the first cell), or write a new
+  rule with finer meshes. Until then no heat number from a turbulent solve is quoted
 rule_set: 2027-01-02
 rule: >-
   The k-omega SST setup of the pins, in a channel with even heat flux on both walls, against the direct simulation of Alcántara-Ávila and Hoyas (2021) at Prandtl 7: Nu 132.04 at a Reynolds number of 9,044 and 265.82 at 20,395
@@ -19,9 +22,9 @@ plan:
   mesh: 31 to 124 cells from wall to center at 9,044 and about 20% more at 20,395. First cell 1 wall unit thick on the coarsest and about a quarter on the finest, so y+ 0.5 to 0.12. The layer where heat only conducts is 3 wall units thick at Prandtl 7
   known: The same case reproduces published friction within 1.2% at 10,000 and the laminar answer at 170 (validation/level3_channel_sst.py)
 runs:
-  - {cmd: uv run python validation/level3_channel_heat.py --run, branch: results/channel-heat, cores: 4, hours: 1}
+  - {cmd: uv run python validation/level3_channel_heat.py --run, branch: results/channel-heat, cores: 4, hours: 0.2, done: 2027-01-02}
 elsewhere:
-  - {job: "Find a published value, write the rule, then check the heat transfer of the plain channel. About 2 to 3 h", where: Claude cloud, branch: results/channel-heat, state: running}
+  - {job: "Find a published value, write the rule, then check the heat transfer of the plain channel. About 2 to 3 h", where: Claude cloud, branch: results/channel-heat, state: in}
 ---
 
 Why it matters: OpenFOAM uses a turbulent Prandtl number of 1.0 when none is given, and we give none. The usual value is 0.85. In a test by Antigravity that alone raises the heat transfer by 6 to 7% at Reynolds numbers of 2,857 and 10,000.
@@ -40,6 +43,28 @@ On the slim pins none of this counts, because the model switches itself off ther
   The header says Re 10,200. Its own speed profile gives 9,044, and that is what is solved.
   No file exists at the Prandtl number of our water, 5.7. 7 and 4 lie on either side of it.
 - 2027-01-02: Rule, plan and script committed before the first solve. The hour is a guess from the friction case, which takes minutes.
+
+- 2027-01-02: **No verdict, for 1.0 and for 0.85.** All 40 solves ended and settled (11 minutes on four cores). One check was missed in all turbulent cases: the last mesh step in Nu is 1.2 to 1.5%, with a limit of 1%. The limit stays, and no
+  finer mesh was added. Error of Nu against the direct simulation, from the coarsest mesh to the finest (`validation/level3_channel_heat.json`):
+
+  | Case | Turbulent Prandtl number | Error on the five meshes, % | Observed order | Error band |
+  |---|---|---|---|---|
+  | Re 9,044, Pr 7 | 1.0, unstated | -8.7, -6.5, -4.3, -2.7, -1.3 | 0.60 | 7.3% |
+  | Re 9,044, Pr 7 | 0.85 | -3.1, -0.7, +1.7, +3.4, +4.9 | 0.59 | 7.8% |
+  | Re 20,395, Pr 7 | 1.0, unstated | -8.5, -6.3, -4.4, -2.9, -1.7 | 0.56 | 7.1% |
+  | Re 20,395, Pr 7 | 0.85 | -2.6, -0.2, +1.9, +3.5, +4.9 | 0.54 | 7.7% |
+  | Re 9,045, Pr 4, reported only | 1.0, unstated | -7.1, -5.0, -3.0, -1.6, -0.4 | 0.66 | 5.7% |
+  | Re 9,045, Pr 4, reported only | 0.85 | -0.7, +1.6, +3.9, +5.5, +6.8 | 0.65 | 6.1% |
+  | Re 170, laminar | both | -0.56, -0.30, -0.14, -0.07, -0.03 | 2.0 | 0.04% |
+
+  The finest meshes are within 5% for both values, but that is no pass. The numbers are still rising, and the error band is wider than the limit. It also means that 1.0 looking closer on the finest mesh says nothing about which value is right.
+  0.85 gives 6.3 to 7.2% more heat transfer than 1.0 on the finest mesh, as the hand calculation said (7%).
+- 2027-01-02: What the other checks say. The largest y+ on the three judged meshes is 0.25, 0.18 and 0.13 at Re 9,044, so a y+ below 1 is far from enough here. Integrating the heat equation over the solved speed and eddy viscosity agrees with OpenFOAM
+  within 0.2%, and the laminar case converges at order 2 to the exact value. So the heat equation, the heated wall and the way 0.85 is passed on are right. The heat balance closes, but the solve imposes both sides, so it proves little.
+- 2027-01-02: Where the drift comes from, read from the saved fields without a new solve. At a distance of 3 wall units the eddy viscosity rises from 0.0070 to 0.0081 of the water's own in the last refinement, and by 2.2 times from the coarsest mesh to
+  the finest. Taking only the region inside 30 wall units from the finest mesh gives almost all of the last step in Nu (130.05 of 130.09, from 128.59). Friction drifts with it, from -3.3 to +1.6%, at order 0.76. The friction check of
+  `validation/level3_channel_sst.py` passes while its numbers still rise in the same way. Suspect, not tested: omega is fixed in the first cell at the textbook value, and the second cell already sits at 1.5 times that value on every mesh.
+- 2027-01-02: Not covered: Reynolds numbers near those of the wide pins (about 1,400), where a channel is not turbulent, and the missing term for repeating pins named at the top.
 
 ## Cloud job
 1. Find a published heat transfer value for a turbulent channel at a Prandtl number near 6, from a source that was read. Name it.
