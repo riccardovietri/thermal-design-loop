@@ -3,7 +3,7 @@
 For whoever picks this up next, person or agent. It is rewritten, not added to, so it only says what is true now. The findings are in [investigations](../../investigations/README.md) and the choices in
 [DECISIONS.md](DECISIONS.md). If this page disagrees with them, they are right.
 
-**Last written: 2027-01-02, 08:30.** Branch `feat/pin-mesh-sst`. No pull request yet. `main` and the page wait for a review by Riccardo.
+**Last written: 2027-01-02, 09:25.** Branch `feat/pin-mesh-sst`. No pull request yet. `main` and the page wait for a review by Riccardo.
 
 **Where this stops (Riccardo, 2 January):** once the slim pins (022) and the square pins (020) have their verdicts, no new pin runs start. What is running finishes. 013, 018 and 027 are put aside.
 
@@ -41,7 +41,7 @@ Water properties and inlet turbulence are ruled out (023).
 | `results/row-full` | A whole row, old mesh | Crashed, no result. The record of the crash was pushed on 1 January. Not to be repeated (021) |
 | `results/wake-aligned-1.4` | One pin in time, new mesh, size 1.4, 20 passes | Crashed once on step 5. Started again on 1 January, 17:36, with a first time step of 0.1 us (022). It got past the start. At 18:49 it was at pass 0.3, with about 36 hours left by its own pace. A table every 5 passes. The code change is on that branch |
 | `results/aligned-steady-small` | Four steady solves for 024 from Antigravity: size 1.4 at 0.96 L/min, and the whole pin at size 1 at 3.85 L/min, each with and without SST | In and merged. Low flow moves by 0.14% from size 1. The whole pin does not settle in steady flow at the highest flow, because its wake is free to swing |
-| `results/aligned-steady-size2-{high,low}-{laminar,sst}` | The four steady solves of size 2 for 024, one machine each. Moved here from the Mac's queue | Started by the agent on the Mac on 1 January at 19:46 as one-time cloud tasks. 4 to 5.5 hours each. Each branch adds one row to `validation/level3_pin_aligned.json`, so merge them by row. All are in and merged except the high flow without a model |
+| `results/aligned-steady-size2-{high,low}-{laminar,sst}` | The four steady solves of size 2 for 024, one machine each. Moved here from the Mac's queue | Started by the agent on the Mac on 1 January at 19:46 as one-time cloud tasks. 4 to 5.5 hours each. Each branch adds one row to `validation/level3_pin_aligned.json`, so merge them by row. All are in and merged except the high flow without a model. That one died when its machine restarted and is not repeated (024) |
 | `results/square-pins-setup` | Second round of 020: a finer mesh that passes the thin slice | In and merged |
 | `results/square-pins-420`, `-264`, `-183` | The nine solves of 020, three sizes at one flow on each branch | Started on 2 January, two at 00:53 and 183 at 01:25. About 2.5 hours each. Every solve writes its own file, so they merge without conflict. All nine are in and merged: 32, 50 and 64% too cool at 420, 264 and 183. A miss at 420, formally no answer at the other two. 020 is answered. `validation/square_pins_block.py` shows that heat along the copper block is probably most of it |
 | `results/pin-no-cap` | The steady slim pin without the cap in the water, both flows (030) | In and merged. The cap moves the plate by 0.05 and 0.24%, so nothing is repeated |
@@ -59,10 +59,12 @@ fails the check on a thin slice. The second round for a finer mesh runs in the c
 
 **New cloud runs start with one command,** `uv run python -m investigations.job <branch>`, and `--prompt` prints the message for the session. It is tested with a small command in place of a solver. 029 and the four solves of size 2 are the first to use it. The agent on the Mac may start sessions for jobs that are already on the board without asking (Riccardo, 1 January). It asks before a new question or a run over 6 hours.
 
+**A cloud job that dies pushes nothing.** So look at the sessions themselves (`list_runs`, then `get_run_log`) when a job is an hour late, and not only at the branches.
+
 **The cloud runs about ten sessions at once.** One more is turned away with "Too many tasks at once" and tried again every six minutes, so the newest run of a task is the one to look at (seen on 2 January with 183 and 025).
 
 ## Running
-Nothing on the Mac. Its queue ended on 2 January at 08:20. In the cloud: size 1.4 of the slim pin in time (`results/wake-aligned-1.4`, until Sunday morning) and the last steady mesh of 024 (`results/aligned-steady-size2-high-laminar`).
+Nothing on the Mac. Its queue ended on 2 January at 08:20. In the cloud: size 1.4 of the slim pin in time (`results/wake-aligned-1.4`, pass 8 of 20 at 09:09, until about 07:00 on Sunday). It is the only run left.
 
 - Before starting anything: `docker ps`. A solve goes on in its container when the command that started it is stopped. Wait for it, then give the same command again. It carries on from the last pass, or only reads the result.
 - One four-core solve at a time. The Mac has to be plugged in.
@@ -71,7 +73,7 @@ Nothing on the Mac. Its queue ended on 2 January at 08:20. In the cloud: size 1.
 ## Next, in this order
 1. Riccardo decides on 022: close it without a verdict, or solve further (the note of 2 January, 08:30).
 2. Riccardo reviews the wording for the page, [page-pins-draft.md](page-pins-draft.md). Nothing on the page or in the README has been changed.
-3. When size 1.4 is in, compare it with sizes 0.7 and 1 pass by pass (022). When the last row of 024 is in, merge it.
+3. When size 1.4 is in, compare it with sizes 0.7 and 1 pass by pass (022).
 4. Open a pull request for this branch with a list of what changes for readers.
 
 ## Traps

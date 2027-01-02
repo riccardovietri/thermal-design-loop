@@ -80,6 +80,23 @@ def test_a_running_job_says_so_and_a_stopped_worker_goes_on(place, capsys):
     assert "stopped from outside" in capsys.readouterr().out
 
 
+@pytest.mark.parametrize("needs_docker", [True, False])
+def test_docker_is_started_again_before_a_lost_solve_goes_on(place, monkeypatch, needs_docker):
+    """A cloud machine that restarts comes back without Docker. The steady solve of size 2 was lost that way on 1 January 2027."""
+    root, folder, job = place("pass")
+    folder.mkdir(parents=True)
+    runner.write(folder, state="running", cmd=job["cmd"], hours=1, began=time.time(), started="", commit="", pushed=False)
+    calls = []
+    monkeypatch.setattr(runner, "docker_on", lambda: calls.append("docker"))
+
+    def start(*args, again=False):
+        calls.append("start")
+        runner.write(folder, state="finished", code=0, ended="", pushed=True)
+    monkeypatch.setattr(runner, "start", start)
+    assert runner.follow(root, folder, {**job, "docker": needs_docker}, 1, every=0.1) == runner.FINISHED
+    assert calls == (["docker", "start"] if needs_docker else ["start"])
+
+
 def test_a_push_that_failed_is_tried_again(place, capsys):
     root, folder, job = place('open("out.json", "w").write("7")')
     url = subprocess.run(["git", "remote", "get-url", "origin"], cwd=root, capture_output=True, text=True).stdout.strip()

@@ -34,7 +34,6 @@ Started by Riccardo in the cloud. The result comes in as a branch.
 | Question | Job | Where | Branch |
 |---|---|---|---|
 | [022. Does the wake behind the slim pins move, and is that the miss?](022-wake-behind-the-slim-pins.md) | New mesh, size 1.4, 20 passes | Claude cloud | results/wake-aligned-1.4 |
-| [024. Which mesh gives the pins an answer that stops moving?](024-a-pin-mesh-that-converges.md) | Steady, size 2, 3.847 L/min, no turbulence model. About 5.5 h | Claude cloud | results/aligned-steady-size2-high-laminar |
 
 ## Not started
 

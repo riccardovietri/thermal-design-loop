@@ -61,9 +61,8 @@ def containers() -> list[str]:
     return must("docker", "ps", "-q").split()
 
 
-def ready_docker() -> None:
-    """Start Docker where nobody else does (a cloud machine), fetch the pinned OpenFOAM and check that it repeats the saved 3D numbers."""
-    from level3.foam import IMAGE
+def docker_on() -> None:
+    """Start Docker where nobody else does, which is a cloud machine, also after it has restarted in the middle of a job."""
     if sh("docker", "info").returncode:
         if sys.platform != "linux":
             raise SystemExit("Docker does not answer")
@@ -74,6 +73,12 @@ def ready_docker() -> None:
                 break
         else:
             raise SystemExit("Docker did not start within a minute")
+
+
+def ready_docker() -> None:
+    """Docker, the pinned OpenFOAM, and a check that it repeats the saved 3D numbers."""
+    from level3.foam import IMAGE
+    docker_on()
     if containers():
         raise SystemExit("a container is already running here. One solve at a time")
     must("docker", "pull", IMAGE)
@@ -198,6 +203,8 @@ def follow(root: Path, folder: Path, job: dict, minutes: float, every: float = 6
                 print(f"THE RUNNER ITSELF FAILED, twice. Report this:\n{tail(folder / 'worker.txt', 40)}")
                 return FAILED
             print("the worker was stopped from outside, giving the same command again. It goes on from its last checkpoint", flush=True)
+            if job.get("docker"):
+                docker_on()
             start(root, folder, job, again=True)
             restarted = True
         if time.time() - said >= every:

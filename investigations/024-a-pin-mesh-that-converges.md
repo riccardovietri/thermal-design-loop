@@ -24,7 +24,7 @@ runs:
     restarts: true
 elsewhere:
   - {job: "Steady, size 1.4 at 0.96 L/min, and the whole pin at size 1 at 3.85 L/min, each with and without SST", where: Antigravity cloud, branch: results/aligned-steady-small, state: in}
-  - {job: "Steady, size 2, 3.847 L/min, no turbulence model. About 5.5 h", where: Claude cloud, branch: results/aligned-steady-size2-high-laminar, state: running,
+  - {job: "Steady, size 2, 3.847 L/min, no turbulence model. About 5.5 h", where: Claude cloud, branch: results/aligned-steady-size2-high-laminar, state: stopped,
      cmd: uv run python validation/level3_pin_aligned.py --run laminar --size 2 --flow 3.847, results: [validation/level3_pin_aligned.json], inputs: [], hours: 5.5, docker: true}
   - {job: "Steady, size 2, 3.847 L/min, k-omega SST. About 4 h", where: Claude cloud, branch: results/aligned-steady-size2-high-sst, state: in,
      cmd: uv run python validation/level3_pin_aligned.py --run sst --size 2 --flow 3.847, results: [validation/level3_pin_aligned.json], inputs: [], hours: 4, docker: true}
@@ -105,3 +105,6 @@ Other candidates are the sharp tips of the diamonds and a wake that grows longer
 - 2027-01-02, 02:10: **Size 2 at the highest flow with SST is in: 7.312 K/kW, or 8.51 with the interface (+12.0%).** All solver checks are met, largest y+ 0.59, and SST switches itself off again. Over the three sizes the resistance goes 7.318, 7.313, 7.312, a last step of 0.02%, at order 2.8 with a limit of 2.1.
   The pressure drop meets the rule: last step 0.31%, order 2.09, error band 0.4%. So the same as at the lowest flow: by the letter the order of the resistance is missed, and its error band at order 2 would be 0.03%. The steady answer at the highest flow does not depend on the mesh any more, and it is 12% too warm because it holds the wake still (022).
 - 2027-01-02, 02:40: **Size 2 at the lowest flow with SST is in, and it is the same as without a model:** 13.776 K/kW. SST switches itself off. One of the four is left, the highest flow without a model, and with SST that one already reads 7.312.
+- 2027-01-02, 09:20: **The last steady solve, size 2 at the highest flow without a model, stopped halfway and gave no result.** Its cloud machine restarted on 1 January at 23:04, at step 4,045 of 8,000. Docker was off afterwards and the runner did not start it again, so the job ended. The session reported it at 23:07.
+  It was seen here only ten hours later, because the watch looks for pushed branches and a job that dies pushes nothing. The runner now starts Docker again before it goes on (`investigations/job.py`, with a test).
+- It is not repeated. With k-omega SST the same solve is in (7.312 K/kW), and on sizes 1 and 1.4 the two differ by less than 0.01%, because SST switches itself off. It would cost 5.5 hours and no new pin runs start (decision of 2 January).
