@@ -30,10 +30,12 @@ PLATES = ("wide pins, wide slots, copper", "wide pins, copper")
 SIZES, OLD_SIZES, CELLS = (1, 1.4, 2), (0.5, 1, 1.4, 2), (4, 6, 9, 13)
 # Sizes in mm at size 1, in place of those in level3.pins.ALIGNED. 5 um at the pins, because the water in the 0.5 mm slots is 1.4 times as fast as between the slim pins.
 PLAN = {"wall": 0.005, "wall_growth": 1.2}
+# Tries 3 and 4 refine one direction each: more cells across the slot, or more cells along the wall. Written down before they were solved.
+PLANS = {"aligned": PLAN, "aligned_full": PLAN, "across": {**PLAN, "wall_growth": 1.12}, "along": {**PLAN, "tip_growth": 1.1}}
 Z_RATIO = 37.0  # largest over smallest layer: 8 um at the floor and the lid at size 1
 LAYERS = {1: {"n_fluid_z": 48, "n_base": 4}, 1.4: {"n_fluid_z": 67, "n_base": 6}, 2: {"n_fluid_z": 96, "n_base": 8}}
 # Try 1 is the mesh with the solver settings of every pin solve so far, try 2 the same mesh with the full diffusion correction in the water. "old" is the mesh of the earlier wide pin solves.
-MESHES = {"old": OLD_SIZES, "aligned": SIZES, "aligned_full": SIZES}
+MESHES = {"old": OLD_SIZES, "aligned": SIZES, "aligned_full": SIZES, "across": SIZES, "along": SIZES}
 BEST = "aligned_full"
 N_ITER = {2: 6000}  # others 4,000. Whether that was enough is checked for each solve
 LIMIT, SETTLED = 0.02, {"residual": 1e-8, "flat": 1e-3}
@@ -75,11 +77,11 @@ def finite_elements(plate: str, flow: float, cells: int) -> dict:
 
 def volumes(plate: str, flow: float, mesh: str, size: float) -> dict:
     case = ROOT / "slice" / f"{folder(plate)}_q{flow:g}_{mesh}{size:g}"
-    aligned, full = mesh != "old", mesh == "aligned_full"
-    want = {"cell": asdict(wide.cell(plate, flow)), "plan": PLAN if aligned else lp.PLAN, **({"full_correction": True} if full else {})}
+    aligned, full = mesh in PLANS, mesh in PLANS and mesh != "aligned"
+    want = {"cell": asdict(wide.cell(plate, flow)), "plan": PLANS[mesh] if aligned else lp.PLAN, **({"full_correction": True} if full else {})}
     stamp = case / "asked.json"
     if not ((case / "results.json").exists() and stamp.exists() and json.loads(stamp.read_text()) == want):
-        prepare(wide.pins(plate), "p0", size, N_ITER.get(size, 4000), case=case, cell=wide.cell(plate, flow), **({"layers": {"plan": PLAN}} if aligned else {}))
+        prepare(wide.pins(plate), "p0", size, N_ITER.get(size, 4000), case=case, cell=wide.cell(plate, flow), **({"layers": {"plan": PLANS[mesh]}} if aligned else {}))
         if full:
             full_correction(case / "system")
         run(case)
@@ -96,12 +98,14 @@ def one(job: tuple) -> dict:
         return {"failed": repr(e)[:300]}
 
 
-def slice_study(saved: dict, which: str) -> None:
+def slice_study(saved: dict, which: str, meshes: list[str]) -> None:
     """Solved cases in runs/ are read again, the rest is solved."""
     i = ("low", "high").index(which)
-    jobs = [(m, p, flows(p)[i], s) for m, sizes in {**MESHES, "finite_elements": CELLS}.items() for s in sizes for p in PLATES]
+    jobs = [(m, p, flows(p)[i], s) for m, sizes in {**{m: MESHES[m] for m in meshes}, "finite_elements": CELLS}.items() for s in sizes for p in PLATES]
     jobs.sort(key=lambda j: (j[3] != 2, j[0] == "finite_elements"))  # the long ones first
-    part = saved.setdefault("slice", {"plan": PLAN})
+    part = saved.setdefault("slice", {})
+    part["plans"] = PLANS
+    jobs = [j for j in jobs if j[0] != "finite_elements" or "h_w_m2k" not in part.get(j[1], {}).get(f"{j[2]:g}", {}).get(j[0], {}).get(f"{j[3]:g}", {})]
     with ProcessPoolExecutor(CORES, mp_context=get_context("spawn")) as pool:
         futures = {pool.submit(one, j): j for j in jobs}
         for done in as_completed(futures):
@@ -241,13 +245,14 @@ def main() -> int:
     ap.add_argument("--slice", choices=("low", "high"), help="at the lowest or the highest measured flow")
     for a in ("look", "cost"):
         ap.add_argument(f"--{a}", action="store_true")
+    ap.add_argument("--meshes", nargs="+", choices=MESHES, default=list(MESHES), help="with --slice")
     ap.add_argument("--plate", choices=PLATES, default=PLATES[0], help="with --cost")
     a = ap.parse_args()
     saved = json.loads(OUT.read_text()) if OUT.exists() else {}
     if a.look:
         look(saved)
     if a.slice:
-        slice_study(saved, a.slice)
+        slice_study(saved, a.slice, a.meshes)
     if a.cost:
         cost(saved, a.plate)
         row = saved["cost"][a.plate]

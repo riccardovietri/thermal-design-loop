@@ -96,9 +96,221 @@
   }
  },
  "slice": {
-  "plan": {
-   "wall": 0.005,
-   "wall_growth": 1.2
+  "wide pins, copper": {
+   "1.105": {
+    "aligned": {
+     "1": {
+      "dpdx_pa_per_m": 10074.9207727,
+      "energy_balance_error": 9.392486788328824e-14,
+      "flat_last_10pct": {
+       "dpdx": 3.97024635390153e-11,
+       "h": 1.1448286763027227e-11
+      },
+      "h_w_m2k": 5721.631397209926,
+      "max_final_residual_used": 2.50739613934e-10,
+      "mesh_quality": {
+       "cells": 3472.0,
+       "max_aspect_ratio": 19.7352247257,
+       "max_non_orthogonality": 26.5650526974,
+       "max_skewness": 1.24440983001,
+       "mesh_ok": true
+      },
+      "n_cells": 3472
+     },
+     "1.4": {
+      "dpdx_pa_per_m": 10016.8531372,
+      "energy_balance_error": 9.459100169806334e-14,
+      "flat_last_10pct": {
+       "dpdx": 7.986544758864511e-11,
+       "h": 0.0
+      },
+      "h_w_m2k": 5689.236895915216,
+      "max_final_residual_used": 4.00767993025e-10,
+      "mesh_quality": {
+       "cells": 7040.0,
+       "max_aspect_ratio": 27.7342198296,
+       "max_non_orthogonality": 26.5650523292,
+       "max_skewness": 1.24600702166,
+       "mesh_ok": true
+      },
+      "n_cells": 7040
+     },
+     "2": {
+      "dpdx_pa_per_m": 9964.60232871,
+      "energy_balance_error": 9.459100169806334e-14,
+      "flat_last_10pct": {
+       "dpdx": 9.935163802765601e-11,
+       "h": 1.1357470519612889e-11
+      },
+      "h_w_m2k": 5679.385358821489,
+      "max_final_residual_used": 6.78389365904e-10,
+      "mesh_quality": {
+       "cells": 13888.0,
+       "max_aspect_ratio": 39.7334603825,
+       "max_non_orthogonality": 26.5650522084,
+       "max_skewness": 1.24720491571,
+       "mesh_ok": true
+      },
+      "n_cells": 13888
+     }
+    },
+    "aligned_full": {
+     "1": {
+      "dpdx_pa_per_m": 9865.59331292,
+      "energy_balance_error": 9.392486788328824e-14,
+      "flat_last_10pct": {
+       "dpdx": 4.865396974196301e-11,
+       "h": 0.0
+      },
+      "h_w_m2k": 5861.821705283062,
+      "max_final_residual_used": 1.91651058555e-10,
+      "mesh_quality": {
+       "cells": 3472.0,
+       "max_aspect_ratio": 19.7352247257,
+       "max_non_orthogonality": 26.5650526974,
+       "max_skewness": 1.24440983001,
+       "mesh_ok": true
+      },
+      "n_cells": 3472
+     },
+     "1.4": {
+      "dpdx_pa_per_m": 9767.69655106,
+      "energy_balance_error": 9.459100169806334e-14,
+      "flat_last_10pct": {
+       "dpdx": 8.599787548746463e-11,
+       "h": 0.0
+      },
+      "h_w_m2k": 5824.406016646115,
+      "max_final_residual_used": 3.42344298173e-10,
+      "mesh_quality": {
+       "cells": 7040.0,
+       "max_aspect_ratio": 27.7342198296,
+       "max_non_orthogonality": 26.5650523292,
+       "max_skewness": 1.24600702166,
+       "mesh_ok": true
+      },
+      "n_cells": 7040
+     },
+     "2": {
+      "dpdx_pa_per_m": 9711.89162219,
+      "energy_balance_error": 9.459100169806334e-14,
+      "flat_last_10pct": {
+       "dpdx": 6.898748239336783e-11,
+       "h": 0.0
+      },
+      "h_w_m2k": 5811.881720339996,
+      "max_final_residual_used": 5.7585483235e-10,
+      "mesh_quality": {
+       "cells": 13888.0,
+       "max_aspect_ratio": 39.7334603825,
+       "max_non_orthogonality": 26.5650522084,
+       "max_skewness": 1.24720491571,
+       "mesh_ok": true
+      },
+      "n_cells": 13888
+     }
+    },
+    "finite_elements": {
+     "13": {
+      "dpdx_pa_per_m": 9643.38386939126,
+      "energy_balance_error": 0.0022863138638646863,
+      "h_w_m2k": 5799.3112743866495,
+      "n_unknowns": 53742
+     },
+     "4": {
+      "dpdx_pa_per_m": 9833.879757356324,
+      "energy_balance_error": -0.0072434468420981,
+      "h_w_m2k": 5888.370696170275,
+      "n_unknowns": 6519
+     },
+     "6": {
+      "dpdx_pa_per_m": 9737.635085805668,
+      "energy_balance_error": 0.0020517724325039843,
+      "h_w_m2k": 5829.788532909499,
+      "n_unknowns": 12881
+     },
+     "9": {
+      "dpdx_pa_per_m": 9659.341377697925,
+      "energy_balance_error": 0.0026056823655136174,
+      "h_w_m2k": 5801.794844829501,
+      "n_unknowns": 26888
+     }
+    },
+    "old": {
+     "0.5": {
+      "dpdx_pa_per_m": 9669.91500931,
+      "energy_balance_error": 9.459100169806334e-14,
+      "flat_last_10pct": {
+       "dpdx": 9.307221660037612e-12,
+       "h": 0.0
+      },
+      "h_w_m2k": 6936.732930759882,
+      "max_final_residual_used": 1.64446453685e-11,
+      "mesh_quality": {
+       "cells": 1158.0,
+       "max_aspect_ratio": 3.63073890753,
+       "max_non_orthogonality": 35.1365345787,
+       "max_skewness": 1.03129849391,
+       "mesh_ok": true
+      },
+      "n_cells": 1158
+     },
+     "1": {
+      "dpdx_pa_per_m": 9868.01700168,
+      "energy_balance_error": 9.370282327836321e-14,
+      "flat_last_10pct": {
+       "dpdx": 1.8240742249986397e-11,
+       "h": 0.0
+      },
+      "h_w_m2k": 6357.187973479266,
+      "max_final_residual_used": 3.29884541771e-11,
+      "mesh_quality": {
+       "cells": 4347.0,
+       "max_aspect_ratio": 8.19642377748,
+       "max_non_orthogonality": 42.5472259936,
+       "max_skewness": 1.05560392028,
+       "mesh_ok": true
+      },
+      "n_cells": 4347
+     },
+     "1.4": {
+      "dpdx_pa_per_m": 9740.97891543,
+      "energy_balance_error": 9.348077867343818e-14,
+      "flat_last_10pct": {
+       "dpdx": 3.6957326088327136e-11,
+       "h": 0.0
+      },
+      "h_w_m2k": 6068.603192628705,
+      "max_final_residual_used": 4.9333372349e-11,
+      "mesh_quality": {
+       "cells": 8401.0,
+       "max_aspect_ratio": 8.98421882662,
+       "max_non_orthogonality": 34.9716473293,
+       "max_skewness": 0.985175688557,
+       "mesh_ok": true
+      },
+      "n_cells": 8401
+     },
+     "2": {
+      "dpdx_pa_per_m": 9712.05210963,
+      "energy_balance_error": 9.237055564881302e-14,
+      "flat_last_10pct": {
+       "dpdx": 3.809708104540732e-11,
+       "h": 0.0
+      },
+      "h_w_m2k": 5929.620091682077,
+      "max_final_residual_used": 7.33614562481e-11,
+      "mesh_quality": {
+       "cells": 16966.0,
+       "max_aspect_ratio": 19.3509703768,
+       "max_non_orthogonality": 51.1658126601,
+       "max_skewness": 1.1942912111,
+       "mesh_ok": true
+      },
+      "n_cells": 16966
+     }
+    }
+   }
   },
   "wide pins, wide slots, copper": {
    "0.962": {
@@ -138,6 +350,80 @@
        "mesh_ok": true
       },
       "n_cells": 9408
+     },
+     "2": {
+      "dpdx_pa_per_m": 1752.45194644,
+      "energy_balance_error": -2.5889290711234025e-12,
+      "flat_last_10pct": {
+       "dpdx": 6.3853391463197795e-09,
+       "h": 1.6495568466723398e-08
+      },
+      "h_w_m2k": 3381.626344021841,
+      "max_final_residual_used": 1.83639696065e-09,
+      "mesh_quality": {
+       "cells": 19040.0,
+       "max_aspect_ratio": 39.8662857666,
+       "max_non_orthogonality": 26.565052229,
+       "max_skewness": 1.24860245735,
+       "mesh_ok": true
+      },
+      "n_cells": 19040
+     }
+    },
+    "aligned_full": {
+     "1": {
+      "dpdx_pa_per_m": 1767.19893419,
+      "energy_balance_error": -2.589928271845565e-12,
+      "flat_last_10pct": {
+       "dpdx": 1.018561901489079e-10,
+       "h": 6.200151503321649e-12
+      },
+      "h_w_m2k": 3100.521635138839,
+      "max_final_residual_used": 5.54366911524e-10,
+      "mesh_quality": {
+       "cells": 4760.0,
+       "max_aspect_ratio": 27.2011902907,
+       "max_non_orthogonality": 26.5650531071,
+       "max_skewness": 1.24720491508,
+       "mesh_ok": true
+      },
+      "n_cells": 4760
+     },
+     "1.4": {
+      "dpdx_pa_per_m": 1754.47222677,
+      "energy_balance_error": -2.58881804882094e-12,
+      "flat_last_10pct": {
+       "dpdx": 2.228590312292056e-09,
+       "h": 1.5108532203100822e-09
+      },
+      "h_w_m2k": 3096.0134862532213,
+      "max_final_residual_used": 9.77736075922e-10,
+      "mesh_quality": {
+       "cells": 9408.0,
+       "max_aspect_ratio": 27.8664771616,
+       "max_non_orthogonality": 26.565052824,
+       "max_skewness": 1.24800351095,
+       "mesh_ok": true
+      },
+      "n_cells": 9408
+     },
+     "2": {
+      "dpdx_pa_per_m": 1747.07907495,
+      "energy_balance_error": -2.5889290711234025e-12,
+      "flat_last_10pct": {
+       "dpdx": 4.3976257857458734e-08,
+       "h": 2.3987948627457456e-08
+      },
+      "h_w_m2k": 3097.6175938798433,
+      "max_final_residual_used": 1.6592978792e-09,
+      "mesh_quality": {
+       "cells": 19040.0,
+       "max_aspect_ratio": 39.8662857666,
+       "max_non_orthogonality": 26.565052229,
+       "max_skewness": 1.24860245735,
+       "mesh_ok": true
+      },
+      "n_cells": 19040
      }
     },
     "finite_elements": {
@@ -185,6 +471,24 @@
       },
       "n_cells": 605
      },
+     "1": {
+      "dpdx_pa_per_m": 1767.00986905,
+      "energy_balance_error": -2.58881804882094e-12,
+      "flat_last_10pct": {
+       "dpdx": 6.225209236987439e-11,
+       "h": 2.0711210524382295e-11
+      },
+      "h_w_m2k": 3451.633424223572,
+      "max_final_residual_used": 8.6717755668e-11,
+      "mesh_quality": {
+       "cells": 2278.0,
+       "max_aspect_ratio": 3.98918446128,
+       "max_non_orthogonality": 39.081830751,
+       "max_skewness": 1.01377269661,
+       "mesh_ok": true
+      },
+      "n_cells": 2278
+     },
      "1.4": {
       "dpdx_pa_per_m": 1773.08268415,
       "energy_balance_error": -2.589928271845565e-12,
@@ -202,6 +506,24 @@
        "mesh_ok": true
       },
       "n_cells": 4408
+     },
+     "2": {
+      "dpdx_pa_per_m": 1741.40346868,
+      "energy_balance_error": -2.589484182635715e-12,
+      "flat_last_10pct": {
+       "dpdx": 9.762246566680233e-11,
+       "h": 6.3651306447809475e-12
+      },
+      "h_w_m2k": 3182.9329681607496,
+      "max_final_residual_used": 2.16962218629e-10,
+      "mesh_quality": {
+       "cells": 8888.0,
+       "max_aspect_ratio": 7.18726411418,
+       "max_non_orthogonality": 33.5345191347,
+       "max_skewness": 0.959592160178,
+       "mesh_ok": true
+      },
+      "n_cells": 8888
      }
     }
    }

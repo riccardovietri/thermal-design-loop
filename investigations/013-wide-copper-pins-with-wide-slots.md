@@ -82,3 +82,15 @@ Written on 2027-01-02 before any solve. Script: `validation/level3_wide_pins_ali
   solve has used. Diffusion between cells that lean needs a correction, and it was capped (`limited corrected 0.5`). Beside a leaning wall the temperature changes much faster across the row than along it, so the cap is reached on every size.
 - **Two single tests, size 1, same cells, without the cap:** 0.3% above the finite elements in heat transfer and 1.7% in pressure gradient. On the slim pins at 3.847 L/min the heat transfer goes from 0.8% below to 0.4% above.
 - **Try 2, written before its three sizes are solved on both plates:** the cells of try 1, with the full correction in the water (`corrected`). Nothing else changes, and the limits stay. The other pin scripts keep the cap.
+- **Tries 1 and 2 on both plates, lowest flow.** Off from the finite elements on sizes 1, 1.4 and 2:
+
+  | | Heat transfer | Order | Pressure gradient | Order |
+  |---|---|---|---|---|
+  | 1.0 mm slots, try 1 (capped) | +9.1, +9.1, +9.3% | 0.0 | +2.0, +0.8, +0.8% | none, it swings |
+  | 1.0 mm slots, try 2 (full) | +0.3, +0.1, +0.2% | none, it swings | +1.7, +1.0, +0.5% | 1.7 |
+  | 0.5 mm slots, try 1 (capped) | -1.3, -1.9, -2.1% | 3.3 | +4.5, +3.9, +3.3% | 0.2 |
+  | 0.5 mm slots, try 2 (full) | +1.1, +0.4, +0.2% | 3.0 | +2.3, +1.3, +0.7% | 1.5 |
+
+  Try 2 misses by a little: 2.3% in pressure gradient with 0.5 mm slots, where the limit is 2%, and an order of the heat transfer that is out of range on both plates. The limits stay.
+- **Tries 3 and 4, written before they are solved.** Both keep the full correction and refine one direction, to see which one carries the error. Try 3: cells across the slot grow by 1.12 instead of 1.2. Try 4: cells along the wall grow by 1.1 instead of 1.2.
+  Three sizes and both plates each. What they show decides tries 5 and 6, which are the last ones.
