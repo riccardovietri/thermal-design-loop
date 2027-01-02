@@ -75,17 +75,20 @@ def _cells(path: Path) -> np.ndarray:
     return np.array([[float(x) for x in ln.strip("() ").split()] for ln in body.strip().splitlines()])
 
 
-def solve(name: str, prt: str, mesh: float) -> dict:
+def solve(name: str, prt: str, mesh: float, folder: str = "channel_heat", change=None, n_iter: int | None = None) -> dict:
+    """change(case, name): edits the case files before the solve, for a later round under a folder of its own. n_iter: instead of N_ITER."""
     re, pr, re_tau, _, _ = CASES[name]
-    case = RUNS / "channel_heat" / f"{name}_prt{prt}_mesh{mesh:g}"
+    case = RUNS / folder / f"{name}_prt{prt}_mesh{mesh:g}"
     shutil.rmtree(case, ignore_errors=True)
-    n_iter = N_ITER.get(mesh, 8000)
+    n_iter = n_iter or N_ITER.get(mesh, 8000)
     c, m = channel(re, pr), sst_mesh(case, re, mesh, re_tau)
     setup = lp.write_pin_case(case, c, m, "p0", n_iter, turbulence="kOmegaSST")
     if PRT[prt]:
         t = case / "constant/fluid/turbulenceProperties"
         t.write_text(t.read_text().replace("printCoeffs on;", f"printCoeffs on; kOmegaSSTCoeffs {{ Prt {PRT[prt]}; }}"))
     sst.wall_for_symmetry(case)
+    if change:
+        change(case, name)
     (case / "Allrun").write_text(lp.allrun(["fluid"], 1) + "postProcess -region fluid -func writeCellCentres -latestTime > log.centres 2>&1\n")
     lp.run_docker(case)
     return read(case, c, m, setup, n_iter)
@@ -151,6 +154,29 @@ def judge(saved: dict) -> dict:
     return out
 
 
+def run(out: Path, cases, meshes, solve_one) -> bool:
+    """Solve and save, four at a time. True if the saved file now holds every case."""
+    saved = json.loads(out.read_text()) if out.exists() else {}
+    jobs = [(n, p, m) for m in meshes for n in cases for p in PRT]
+    with ThreadPoolExecutor(4) as pool:
+        for (n, p, m), row in zip(jobs, pool.map(lambda j: solve_one(*j), jobs)):
+            saved.setdefault(n, {}).setdefault(p, {})[f"{m:g}"] = row
+            out.write_text(json.dumps(saved, indent=1) + "\n")
+            print(n, p, m, f"Nu {row['nu']:.3f}", flush=True)
+    return all(f"{m:g}" in saved.get(n, {}).get(p, {}) for n in CASES for p in PRT for m in MESHES)
+
+
+def report(saved: dict) -> None:
+    v = judge(saved)
+    for name, by in v["cases"].items():
+        for p, c in by.items():
+            band = "none" if c["band"] is None else f"{100 * c['band']:.2f}%"
+            print(f"{name}, turbulent Prandtl number {p}: Nu off by {', '.join(f'{100 * e:+.2f}' for e in c['errors'])}% from the coarsest mesh to the finest, order {c['order'] or 0:.2f}, band {band}, "
+                  f"{c['verdict']}" + ("" if all(c["checks"].values()) else f" (missed: {', '.join(k for k, ok in c['checks'].items() if not ok)})"))
+    for p in PRT:
+        print(f"Turbulent Prandtl number {p}: {v[p]}")
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--run", action="store_true", help="solve again (Docker)")
@@ -164,24 +190,9 @@ def main() -> int:
                 p = hand_profiles(re_tau)
                 print(f"{name}: published {known:.1f}, by hand {nusselt_from_profiles(*p, pr, 1.0):.1f} at a turbulent Prandtl number of 1.0 and {nusselt_from_profiles(*p, pr, 0.85):.1f} at 0.85")
         return 0
-    if a.run:
-        saved = json.loads(OUT.read_text()) if OUT.exists() else {}
-        jobs = [(n, p, m) for m in a.mesh for n in a.case for p in PRT]
-        with ThreadPoolExecutor(4) as pool:
-            for (n, p, m), row in zip(jobs, pool.map(lambda j: solve(*j), jobs)):
-                saved.setdefault(n, {}).setdefault(p, {})[f"{m:g}"] = row
-                OUT.write_text(json.dumps(saved, indent=1) + "\n")
-                print(n, p, m, f"Nu {row['nu']:.3f}", flush=True)
-        if any(f"{m:g}" not in saved.get(n, {}).get(p, {}) for n in CASES for p in PRT for m in MESHES):
-            return 0  # a pilot: nothing to judge yet
-    v = judge(json.loads(OUT.read_text()))
-    for name, by in v["cases"].items():
-        for p, c in by.items():
-            band = "none" if c["band"] is None else f"{100 * c['band']:.2f}%"
-            print(f"{name}, turbulent Prandtl number {p}: Nu off by {', '.join(f'{100 * e:+.2f}' for e in c['errors'])}% from the coarsest mesh to the finest, order {c['order'] or 0:.2f}, band {band}, "
-                  f"{c['verdict']}" + ("" if all(c["checks"].values()) else f" (missed: {', '.join(k for k, ok in c['checks'].items() if not ok)})"))
-    for p in PRT:
-        print(f"Turbulent Prandtl number {p}: {v[p]}")
+    if a.run and not run(OUT, a.case, a.mesh, solve):
+        return 0  # a pilot: nothing to judge yet
+    report(json.loads(OUT.read_text()))
     return 0
 
 
