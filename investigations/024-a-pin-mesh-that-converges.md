@@ -22,6 +22,8 @@ runs:
     cores: 4
     hours: 7
     restarts: true
+elsewhere:
+  - {job: "Steady, size 1.4 at 0.96 L/min, and the whole pin at size 1 at 3.85 L/min, each with and without SST", where: Antigravity cloud, branch: results/aligned-steady-small, state: running}
 ---
 
 | Step | Solves | Time on 4 cores |
