@@ -100,3 +100,7 @@ two pin widths apart to the side (Rasouli et al. 2018), and these stand closer. 
   same state and core split, in minutes. If that stays calm, the rough start was the trouble and the 80 passes can start that way. If it heats up again, the small step itself is, and water and copper have to be solved more than once per step.
 - 2027-01-01, 17:40: Riccardo agreed to both. Size 1.4 started again in the cloud at 17:36 from its steady warm-up, 20 passes, with the smaller first step for this size only. It starts a little differently from sizes 0.7 and 1, which the comparison pass by pass has to say.
   The short test with half the time step from a calm state runs as well. The 80 passes are not started.
+- 2027-01-02: **Half the time step stays calm from a calm start.** The second test on a copy, not a result: one pass at the full step, then on from its checkpoint on the same core split with `maxCo` 0.5. 733 steps of 10.9 us, to 1.5 passes,
+  without a crash. Hottest water 317.15 K and hottest copper 317.96 K throughout, largest side velocity 0.20 m/s. So the small step alone is not the cause. By the reading written at 17:15 on 1 January, the rough start was the trouble and
+  the 80 passes can start from a calm checkpoint. One gap stays: the crashed run had another core split, and that one was not tried from a calm start. On the same split the full step repeats to every logged digit, so the split is what
+  makes runs differ. The 80 passes are not started and wait for Riccardo. Same record. Still no verdict here.

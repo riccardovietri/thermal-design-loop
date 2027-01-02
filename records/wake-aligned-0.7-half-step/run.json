@@ -155,7 +155,8 @@
   "ended_utc": "2027-01-02T01:01:49Z",
   "steps_completed": 673,
   "passes_reached": 0.89,
-  "crashed": false
+  "crashed": false,
+  "note_2": "run again on 2027-01-02 to the end of the first pass, 754 steps, no crash"
  },
  "same_in_both": [
   "commit",
@@ -168,5 +169,38 @@
   "split over the four cores (scotch does not repeat itself)",
   "the cloud container restarted in between, so the processor may differ; the check ran on an Intel Xeon 2.8 GHz, the other one was not noted"
  ],
- "limits": "not judged: no complete pass, so drift, flatness, residuals and heat balance do not apply"
+ "limits": "not judged: no complete pass, so drift, flatness, residuals and heat balance do not apply",
+ "half_step_calm_start": {
+  "status": "ended as planned, a test and not a result",
+  "asked_by": "Riccardo, 2027-01-02",
+  "started_utc": "2027-01-02T01:32:58Z",
+  "ended_utc": "2027-01-02T01:41:29Z",
+  "machine": "Intel Xeon 2.8 GHz, 4 cores, both parts in one go",
+  "how": [
+   "part 1: the full-step case again from its start, same split, end time one pass. 754 steps. Steps 1 to 673 repeat the earlier check to every logged digit",
+   "part 2: a copy of that case from the checkpoint at 0.0160112744387 s with maxCo 0.5, end time 1.5 passes. Uses clean() and resume() of validation/level3_wide_pins_transient.py"
+  ],
+  "same_split": true,
+  "only_setting_changed": "maxCo 1.0 to 0.5 (the end time was set to 1 and 1.5 passes)",
+  "steps_completed": 733,
+  "crashed": false,
+  "ranges": {
+   "dt_us": [
+    10.8576603274,
+    10.9862236142
+   ],
+   "max_side_velocity_m_s": [
+    0.194218467083,
+    0.199679409241
+   ],
+   "water_max_k": [
+    317.152644514,
+    317.153653
+   ],
+   "copper_max_k": [
+    317.959731437,
+    317.960322845
+   ]
+  }
+ }
 }
