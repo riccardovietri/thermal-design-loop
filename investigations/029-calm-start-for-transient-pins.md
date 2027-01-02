@@ -2,10 +2,8 @@
 title: Why do transient pin solves heat up by themselves at the start?
 question: Four transient solves of the slim pins crashed within their first 61 steps. Which start avoids it without changing what is averaged?
 could_change: Whether the lower flows (028) and finer meshes can be solved in time at all, and how every later transient run starts
-status: answered
-answered: 2027-01-01
-decision: 028 and later transient pin runs start with a first time step of 0.1 us
-answer: A first time step of 0.1 us instead of 1 us. It is the first start in the order of the rule that is calm at both flows
+status: waiting
+needs: Riccardo's go-ahead for a second round of six short tests, about 1 h in the cloud. The start found in the first round crashed when it was used again
 rule_set: 2027-01-01
 rule: >-
   One pass each at 2.446 and 0.962 L/min, size 0.7 of the mesh of 024, no turbulence model, with three starts in this order: as now, a first time step of 0.1 us, and no push to one side. A start is calm if the pass ends and, in its second
@@ -49,3 +47,12 @@ Every transient run starts from the steady flow, with a push to one side in a sm
 - **The push is not the only cause.** Without it the middle flow crashed even sooner, with a first step of 1 us. So the jump from the steady solve to a first step that is too long is enough by itself.
 - **What is left over at the lowest flow.** The false heat begins near step 19 at a step of 3 us, peaks at 929 K and warms the hottest spot of the copper by up to 17 K or more for a moment. In the second half of the pass the hottest water is 0.79 K below the hottest copper, the
   same as without a push. The copper keeps its real heat capacity, so heat left in it fades in about a second (estimate). The average of 028 leaves out the first 20 of 40 passes, 1.3 s, and its drift check would show what stays. If that check is missed there, this is the first suspect. Why the heat appears is still not known.
+- 2027-01-01, 20:35: **Opened again. The small first step is not a reliable start.** The long run of 028 at 2.446 L/min used it and crashed on step 36, after 0.24 ms of flow. The test here was calm at the same flow for a whole pass, 752 steps. The settings on
+  record are the same except for the end time. Both runs made their own steady solve first. Their side velocity agrees to 11 digits on step 1 and is 0.51 against 0.30 m/s on step 2, then 8.5 against 0.5 m/s on step 4. So the same start can go either way,
+  and one calm test did not show that it holds. That was the weak point of the rule: it asked for one test per flow.
+- In the crashed run the water had cooled to 317.3 K again by step 26. It then ran away once the time step had grown past about 14 us, to 689 K on step 31 and 195 million K on step 35. Why two equal runs differ is not known. A different split over the four cores is a suspect, not checked.
+- **Proposed second round, not agreed and not started.** At 2.446 L/min, one pass each, size 0.7, three fresh runs per start, each with its own steady solve. All three have to be calm by the check above. Three calm runs make a start likely, not certain.
+  1. No push and a first step of 0.1 us. The first round never tried the two together: without the push, its first step was 1 us.
+  2. The push and a first step of 0.1 us, with water and copper solved three times per step instead of once.
+
+  The first is preferred if both are calm, because it changes no equation setting. Without a push the wake may start to swing late, so the side velocity has to be read as well. About 10 minutes each, 1 h in all.
