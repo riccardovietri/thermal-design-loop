@@ -1,0 +1,4 @@
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+late-1, as now (0.962 L/min): ended after 2739 steps, hottest water 317.12 K, jitter at the end 2.9e-03 K in the water (+0.23% per step) and 1.3e-02 K in the copper (+0.23%), at [1.04506, 0.75472, 4.0] mm, last mass error 1e-12
+late-1, plain (0.962 L/min): ended after 2739 steps, hottest water 317.12 K, jitter at the end 2.9e-03 K in the water (+0.23% per step) and 1.3e-02 K in the copper (+0.23%), at [1.04506, 0.75472, 4.0] mm, last mass error 1e-12
+late-1, three solves (0.962 L/min): CRASHED after 131 steps, hottest water 355.59 K, jitter at the end 6.0e+01 K in the water (+18.47% per step) and 1.4e+02 K in the copper (+18.31%), at [4.07584, -0.0006, 5.89121] mm, last mass error 1e-12
