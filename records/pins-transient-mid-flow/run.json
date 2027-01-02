@@ -1,0 +1,140 @@
+{
+ "investigation": "028",
+ "commit": "6dfea2c8708ad4e3ed55685fb56e61d271e98dfc",
+ "branch": "feat/pin-mesh-sst",
+ "code_changed": false,
+ "command": "uv run python validation/level3_diamond_pins_transient.py --run --mesh 0.7 --model laminar --aligned --flow 2.446 --passes 80",
+ "started_utc": "2027-01-02T02:40:05Z",
+ "outcome": "crashed on step 20, 0.008 of the first pass",
+ "n_cells": 156672,
+ "steady_start_k_per_w": 0.008776746394123859,
+ "steady_start_with_interface_k_per_w": 0.009976746394123858,
+ "steady_error": 0.04907953671123644,
+ "setup": {
+  "solved_with": {
+   "pins_mm": {
+    "x": 1.0,
+    "y": 4.0,
+    "gap": 0.5,
+    "h_fin": 4.0
+   },
+   "side_m": 0.075,
+   "base_m": 0.002,
+   "copper_w_mk": 380.0,
+   "heat_w": 1000.0,
+   "inlet_c": 26.0,
+   "flow_lpm": 2.446,
+   "water": {
+    "rho": 996.0,
+    "cp": 4180.0,
+    "mu": 0.0008154,
+    "k": 0.6128
+   },
+   "mesh": 0.7,
+   "iterations": null,
+   "plate": "slim_laminar",
+   "cell": {
+    "design_id": "pin_long_diamond_x1000_y4000_gap0500_h_fin4000",
+    "d_m": 0.001,
+    "s_t_m": 0.0015153882032022078,
+    "s_l_m": 0.0030307764064044155,
+    "height_m": 0.004,
+    "base_m": 0.002,
+    "footprint_w_m": 0.075,
+    "flow_length_m": 0.075,
+    "heat_load_w": 1000.0,
+    "flow_m3_s": 4.076666666666667e-05,
+    "rho": 996.0070027479868,
+    "cp": 4179.776891476804,
+    "mu": 0.000815436906906018,
+    "k_fluid": 0.6128357926241228,
+    "k_solid": 380.0,
+    "full_pitch": true,
+    "y_m": 0.004,
+    "gap_m": 0.0005
+   },
+   "pass_s": 0.025182082079226557,
+   "turbulence": null,
+   "layers": {
+    "n_fluid_z": 24,
+    "n_base": 4
+   },
+   "grading": {
+    "fluid_z": 4.0,
+    "base_z": 0.25
+   },
+   "image": "opencfd/openfoam-default:2406@sha256:dd5aa20630a55722663bf83ba0cb74870cba130081303e32e3865007fa2aa35a",
+   "cores": 4,
+   "steady_iter": 2000,
+   "kick": 0.2,
+   "smoke": false,
+   "max_co": 1,
+   "dt0": 1e-06,
+   "write_interval": 0.025182082079226557,
+   "end_time": 2.0145665663381247,
+   "aligned": {
+    "n_fluid_z": 31,
+    "n_base": 3,
+    "fluid_z": 25.0,
+    "plan": {}
+   },
+   "plan": {
+    "wall": 0.008,
+    "wall_growth": 1.12,
+    "tip": 0.015,
+    "tip_growth": 1.2,
+    "copper_rows": 4
+   }
+  },
+  "mesh": {
+   "fluid_area_mm2": 5.185605625617661,
+   "pin_area_mm2": 4.000000000000001,
+   "pin_perimeter_mm": 16.492422502470646,
+   "n_plan_cells": 3840,
+   "periodic_nodes_match": true,
+   "lateral_nodes_match": true,
+   "plan_element_types": [
+    "Quadrilateral 4"
+   ],
+   "factor": 0.7,
+   "z_factor": 0.7,
+   "wall_mm": 0.01142857142857143,
+   "core_mm": null,
+   "mode": "conjugate",
+   "full_pitch": true,
+   "patches": [
+    "backRaw",
+    "bottomRaw",
+    "coverRaw",
+    "frontRaw",
+    "hiRaw",
+    "loRaw",
+    "pinTopRaw"
+   ],
+   "element_counts": {
+    "Hexahedron 8": 155856,
+    "Prism 6": 816
+   },
+   "n_cells": 156672,
+   "plan": {
+    "wall": 0.008,
+    "wall_growth": 1.12,
+    "tip": 0.015,
+    "tip_growth": 1.2,
+    "copper_rows": 4
+   },
+   "n_base_layers": 3,
+   "n_fluid_layers": 31
+  },
+  "case": {
+   "ubar_m_s": 0.24070896098814598,
+   "q_cell_w": 1.6329965556653625,
+   "q_wall_w_m2": null,
+   "fluid_area_m2": 5.18560562561766e-06,
+   "regions": [
+    "fluid",
+    "solid"
+   ]
+  }
+ }
+}

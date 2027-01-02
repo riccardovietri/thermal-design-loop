@@ -16,7 +16,7 @@ plan:
   known: The same script, mesh and start ran at 3.847 L/min, on the Mac and in the cloud
 elsewhere:
   - {job: "Slim copper pins, transient, 0.962 L/min, 40 passes (2.6 s of flow). About 3 h", where: Claude cloud, branch: results/pins-transient-low-flow, state: ready}
-  - {job: "Slim copper pins, transient, 2.446 L/min, 80 passes (2.0 s of flow). About 5.5 h", where: Claude cloud, branch: results/pins-transient-mid-flow, state: ready}
+  - {job: "Slim copper pins, transient, 2.446 L/min, 80 passes (2.0 s of flow). About 5.5 h", where: Claude cloud, branch: results/pins-transient-mid-flow, state: stopped}
 ---
 
 The comparison with the nine plates asks for every reading within 10%. 022 looks at the highest flow only, so it cannot pass the plate by itself.
@@ -29,3 +29,12 @@ One flow per session, four cores, nothing else running on that machine.
 
 Change no code, settings or limits. If the solve crashes, stop and report it. If only the drift check is missed, give the same command with twice the passes, once. Push the results JSON and a note here to the branch of that flow. Say what the
 steady start read, what the average reads with the interface, the error, and every check that was missed.
+
+## Notes
+- 2027-01-02: **The middle flow crashed in the cloud on step 20, so there is no result and no verdict for 2.446 L/min.** Commit 6dfea2c, the command above, nothing changed. It stopped at 0.008 of the first pass with "Negative initial
+  temperature", so nothing was averaged and nothing settled. It was not started again, and the 160 passes do not apply, because they are for a missed drift check only.
+- 2027-01-02: The steady flow it started from reads 8.78 K/kW, or 9.98 with the interface, against 9.51 measured (+4.9%). There is no average with the interface. The checks after a run could not be made.
+- 2027-01-02: After the push the side velocity jumps to 3.35 m/s on step 4 and is back at 0.17 m/s by step 12. The hottest water then goes from 319 K on step 15 to 342, 435 and 1,485 K on the next three, with time steps of 15 to 25 us.
+  The half-step crash of 022 looked the same, and this one ran at the full step. So a small step is not needed for it. That fits the rough start as the trouble, and it is one run, so it is not proven.
+- 2027-01-02: **For Riccardo:** the lowest flow uses the same start and may crash as well. Size 1.4 of 022 got past the start with a first time step of 0.1 us. Trying that here changes a setting, so it waits for a decision.
+  Record: branch `results/pins-transient-mid-flow`, `records/pins-transient-mid-flow/`.
