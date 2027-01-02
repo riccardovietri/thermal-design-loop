@@ -203,3 +203,4 @@ two pin widths apart to the side (Rasouli et al. 2018), and these stand closer. 
   **Written at pass 100:** if that is so, it ends near 6.49, the three runs lie within about 1% of each other, and the mean over passes 80 to 160 still misses 0.1%, because the fall is inside it. If it stops well above 6.49, the time step matters on this mesh.
   160 is the longest length the script offers, and a longer run is not started without Riccardo.
 - **On the cost of settling SST.** The rule can also be read so that the half step is asked for with SST as well. Then the 14 hours named at 04:25 are a lower bound.
+- 2027-01-02, 06:50, **seen while it runs, pass 132 of 160:** the fall of the full step on size 0.7 is slowing down. 6.567 at pass 100, 6.546 at 120, 6.539 at 132, now 0.0005 a pass. So it may stop near 6.53 and not at 6.49 as written at pass 100. That would leave it 0.7% above the half step and 1.3% above size 1, inside the 3%.

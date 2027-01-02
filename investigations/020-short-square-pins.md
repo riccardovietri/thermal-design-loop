@@ -27,7 +27,7 @@ elsewhere:
      cmd: uv run python validation/level3_square_pins.py --run --flow 420, results: [validation/square_pins/g420_1.json, validation/square_pins/g420_1.4.json, validation/square_pins/g420_2.json], inputs: [], hours: 2.5, docker: true}
   - {job: "Three mesh sizes at 264 kg/m2s. About 2.3 h", where: Claude cloud, branch: results/square-pins-264, state: in,
      cmd: uv run python validation/level3_square_pins.py --run --flow 264, results: [validation/square_pins/g264_1.json, validation/square_pins/g264_1.4.json, validation/square_pins/g264_2.json], inputs: [], hours: 2.5, docker: true}
-  - {job: "Three mesh sizes at 183 kg/m2s. About 2.3 h", where: Claude cloud, branch: results/square-pins-183, state: running,
+  - {job: "Three mesh sizes at 183 kg/m2s. About 2.3 h", where: Claude cloud, branch: results/square-pins-183, state: in,
      cmd: uv run python validation/level3_square_pins.py --run --flow 183, results: [validation/square_pins/g183_1.json, validation/square_pins/g183_1.4.json, validation/square_pins/g183_2.json], inputs: [], hours: 2.5, docker: true}
 ---
 
@@ -165,3 +165,5 @@ The first round is done: rule, data, script and the slice that failed are on `re
   - The temperature is clean: the steps are 0.21% and 0.09%, and the band at order 2 is 0.12%, with a limit of 3%.
   - **The pressure gradient spoils it.** Its steps are 0.10% and 0.19%, so the second is larger than the first and there is no order and no band. The rule asks for both. The slice showed why this can happen: too few cells in the slot and too few at the corners pull the pressure in opposite directions.
   - **What that means in plain words:** the rule gives no answer, and the temperature is not in doubt. It moves by 0.3% over all three meshes and would have to double. The rule is not changed.
+- 2027-01-02, 06:45: **183 kg/m²s is complete: 64% too cool, and again "no answer" by the letter.** 2.964, 2.965 and 2.965 K on the three sizes, against 8.14 K measured (uncertain by 11.2%). All settled. The temperature has a band of 0.01%. The pressure gradient reads 81,610, 81,817 and 82,003 Pa/m,
+  steps of 0.25% and 0.23%, order 0.3 with a lower limit of 0.5, so it has no band, as at 264. 420 kg/m²s is the last one, due at about 07:20.
