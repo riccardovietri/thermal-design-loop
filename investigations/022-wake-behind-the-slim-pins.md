@@ -22,6 +22,11 @@ runs:
     cores: 4
     hours: 7
     restarts: true
+  - cmd: uv run python validation/level3_diamond_pins_transient.py --run --mesh 0.7 --model laminar --aligned --passes 160
+    branch: feat/pin-mesh-sst
+    cores: 4
+    hours: 5
+    restarts: true
 elsewhere:
   - {job: "One whole pin in time, full mesh, no turbulence model", where: Claude cloud, branch: results/wake-full, state: in}
   - {job: "The same run taken to 40 passes", where: Claude cloud, branch: results/wake-full-40, state: in}
@@ -141,3 +146,4 @@ two pin widths apart to the side (Rasouli et al. 2018), and these stand closer. 
 - **The two mesh sizes differ by 2.3% without the interface** (6.602 on size 0.7, 6.452 on size 1). That is inside the 3% of the rule, and it does not count until size 0.7 has settled. Still no verdict. The next length the script offers is 160 passes, about 5 more hours on the Mac. That run is not in the queue, so it waits for Riccardo.
   The half step in the cloud has 80 passes on the same mesh and may miss the same check.
 - 2027-01-02: **Riccardo stops new pin runs once 022 and 020 have their verdicts.** The 160 passes at size 0.7 still belong to this verdict and wait for 030. If 030 says the runs have to be repeated without the cap, that is over 6 hours of solving, so Riccardo is asked first.
+- 2027-01-02, 01:25: 030 is in. The cap moves the steady slim plate by 0.24% at this flow, so nothing here has to be repeated for it. **Size 0.7 goes on to 160 passes** on the Mac, after the run with k-omega SST, as Riccardo approved. The rule and the limits stay. It is the last length the script offers.

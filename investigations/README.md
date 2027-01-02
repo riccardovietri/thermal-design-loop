@@ -25,7 +25,7 @@ Worked on at night, one at a time.
 | Question | What it could change | Status | Solving left |
 |---|---|---|---|
 | [024. Which mesh gives the pins an answer that stops moving?](024-a-pin-mesh-that-converges.md) | Every 3D pin number in this project, and whether 021, 022 and 023 can tell their causes apart | active | 7 h |
-| [022. Does the wake behind the slim pins move, and is that the miss?](022-wake-behind-the-slim-pins.md) | Why the slim pins fail at the highest flow, and how every pin plate has to be solved from now on | queued | 7 h |
+| [022. Does the wake behind the slim pins move, and is that the miss?](022-wake-behind-the-slim-pins.md) | Why the slim pins fail at the highest flow, and how every pin plate has to be solved from now on | queued | 12 h |
 
 ## Running elsewhere
 
@@ -44,7 +44,6 @@ Started by Riccardo in the cloud. The result comes in as a branch.
 | [025. Does the turbulence setup carry heat correctly, and not only friction?](025-heat-in-the-turbulence-setup.md) | Second round: does the heat transfer stop rising when omega is set by its exact wall law in every cell next to the wall? About 2 h | Claude cloud | results/channel-heat-2 |
 | [028. Does the transient model also match the slim pins at the lower flows?](028-transient-pins-at-the-lower-flows.md) | Slim copper pins, transient, 0.962 L/min, 40 passes (2.6 s of flow), with the two changes of 029 | Claude cloud | results/pins-transient-low-flow-3 |
 | [028. Does the transient model also match the slim pins at the lower flows?](028-transient-pins-at-the-lower-flows.md) | Slim copper pins, transient, 2.446 L/min, 80 passes (2.0 s of flow), with the two changes of 029 | Claude cloud | results/pins-transient-mid-flow-3 |
-| [030. Does a cap in the water solve shift the 3D results of the pins?](030-capped-correction-in-the-water.md) | The steady slim pin without the cap in the water, size 1, both flows | Claude cloud | results/pin-no-cap |
 
 ## Not started
 
@@ -60,7 +59,6 @@ An idea has no pass rule or script yet. A blocked one needs something we do not 
 | [019. Is one pin and no turbulence model enough at high flow?](019-turbulence-and-wake-length-in-pins.md) | Whether the results of 001, 002 and 013 can be trusted at the highest flow | idea | The mesh of 024 first, then 021, 022 and 023, which test one cause each |
 | [020. Does the pin model hold on a test that needs no interface value?](020-short-square-pins.md) | Whether the pin misses come from the model or from the inputs of one test | idea | The three cloud runs that started on 2 January |
 | [028. Does the transient model also match the slim pins at the lower flows?](028-transient-pins-at-the-lower-flows.md) | Whether the slim copper plate can pass at all, and whether every pin plate should be solved this way | idea | The two runs that started in the cloud on 1 January, just before midnight |
-| [030. Does a cap in the water solve shift the 3D results of the pins?](030-capped-correction-in-the-water.md) | Every 3D number of the pins, the settled 7.65 K/kW of 022 included, and the setting for all later pin solves | idea | The cloud run that started on 2 January |
 | [008. Is the heat spreading under a small chip right?](008-heat-spreading-from-a-small-chip.md) | The hot-spot numbers, which are marked as indicative | blocked | A measured plate with a heater smaller than its fins and every dimension given |
 | [013. Do the wide copper pins with 1.0 mm slots agree in 3D?](013-wide-copper-pins-with-wide-slots.md) | Whether 3D holds for the worst plate of the nine | blocked | A new go-ahead. Put aside on 2 January, when Riccardo stopped new pin runs after the verdicts of 022 and 020 |
 | [021. Do the slim copper pins agree when a whole row is solved from inlet to outlet?](021-slim-pins-as-a-whole-row.md) | Whether pins can be sized with this model, and how 001, 002 and 013 should be solved | blocked | The mesh of 024. The branch feat/pin-mesh-sst holds the scripts and results |
@@ -82,3 +80,4 @@ The decision is what the project did about the answer.
 | [011. Do the slim copper pins agree in 3D?](011-slim-copper-pins-in-3d.md) | No. -7.0, +3.2 and +11.2% at three flows. It passed narrowly with +8.8% until the finer mesh of 003 | Pins stay out of the pick. On the 1 kW plate they tie with the best straight fins at the same pressure drop | 2026-12-31 |
 | [012. Do round pins beat straight fins at the same pressure drop?](012-round-pins-against-straight-fins.md) | No. In 3D the three pin designs are 4.3, 8.8 and 1.0% worse than straight fins chosen for the same pressure drop | Straight fins | 2026-12-24 |
 | [029. Why do transient pin solves heat up by themselves at the start?](029-calm-start-for-transient-pins.md) | Two faults. A setting for steady solves turned the mass error of the first steps into heat, and the wall temperature in the copper was one solve old, which makes noise grow at long time steps. With both changed, both lower flows run clean | The lower flows are solved with the start called stable, which carries both changes (028) | 2027-01-01 |
+| [030. Does a cap in the water solve shift the 3D results of the pins?](030-capped-correction-in-the-water.md) | Hardly, on the slim pins. Without the cap the plate reads 0.05% lower at the lowest flow and 0.24% higher at the highest, with a limit of 1%. The wide pins were not solved | The cap stays in the slim pin runs and the shift is stated next to their results. 022 and 028 are not repeated for it, and the 160 passes of 022 go ahead | 2027-01-02 |

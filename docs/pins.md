@@ -44,17 +44,17 @@ A separate calculation puts that at about 7% for the slim pins at the lowest flo
 
 - **The turbulence model.** Between the slim pins it switches itself off (024).
 - **Water properties that change with temperature, and turbulence at the inlet.** Both tested, no effect (023).
+- **A cap in the water solve, for the slim pins.** Without it the plate moves by 0.05% at the lowest flow and 0.24% at the highest (030). On the wide pins it may matter more.
 - **The heater, sensors and interface as the main cause.** The straight copper plate was measured on the same rig and agrees within 7.4% at all 19 flows (027).
 
 ## What is still open
 
 | Question | What could change here | State |
 |---|---|---|
-| A cap in the water solve (030) | All slim pin numbers, by about 1% judging from a thin slice | Running |
 | Square pins from another lab, with sensors in the copper (020) | Whether the model holds outside one paper. A hand estimate gives 4 to 5 K against 8.4 K measured, so a miss is likely | Running |
 | Slim pins in time at the two lower flows (028) | The lowest-flow row, and a new one in the middle | Running |
 | Slim pins, half the time step (022) | The +0.7%. At pass 50 of 80 it reads +1.2% | Running |
-| Slim pins, size 0.7 for twice as long (022) | Whether the second mesh settles | After the cap check |
+| Slim pins, size 0.7 for twice as long (022) | Whether the second mesh settles | Next on the Mac |
 | Wide pins on a good mesh (013) | All the wide rows | Put aside |
 
 ## Where the numbers come from

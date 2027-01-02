@@ -3,11 +3,11 @@
 For whoever picks this up next, person or agent. It is rewritten, not added to, so it only says what is true now. The findings are in [investigations](../../investigations/README.md) and the choices in
 [DECISIONS.md](DECISIONS.md). If this page disagrees with them, they are right.
 
-**Last written: 2027-01-02, 01:20.** Branch `feat/pin-mesh-sst`. No pull request yet. `main` and the page wait for a review by Riccardo.
+**Last written: 2027-01-02, 01:25.** Branch `feat/pin-mesh-sst`. No pull request yet. `main` and the page wait for a review by Riccardo.
 
 **Where this stops (Riccardo, 2 January):** once the slim pins (022) and the square pins (020) have their verdicts, no new pin runs start. What is running finishes. 013, 018 and 027 are put aside.
 
-**The pin answer in one page:** [docs/pins.md](../pins.md), a draft that Riccardo has not reviewed. Update its rows when 020, 022, 028 or 030 come in.
+**The pin answer in one page:** [docs/pins.md](../pins.md), a draft that Riccardo has not reviewed. Update its rows when 020, 022 or 028 come in.
 
 ## Where each part stands
 | Part | State | What is left |
@@ -43,7 +43,7 @@ Water properties and inlet turbulence are ruled out (023).
 | `results/aligned-steady-size2-{high,low}-{laminar,sst}` | The four steady solves of size 2 for 024, one machine each. Moved here from the Mac's queue | Started by the agent on the Mac on 1 January at 19:46 as one-time cloud tasks. 4 to 5.5 hours each. Each branch adds one row to `validation/level3_pin_aligned.json`, so merge them by row. Low flow without a model is in and merged |
 | `results/square-pins-setup` | Second round of 020: a finer mesh that passes the thin slice | In and merged |
 | `results/square-pins-420`, `-264`, `-183` | The nine solves of 020, three sizes at one flow on each branch | Started on 2 January, about 01:00. About 2.5 hours each. Every solve writes its own file, so they merge without conflict |
-| `results/pin-no-cap` | The steady slim pin without the cap in the water, both flows (030) | Started on 2 January at 00:47, under 1 hour. Decides whether 022 and 028 have to be repeated |
+| `results/pin-no-cap` | The steady slim pin without the cap in the water, both flows (030) | In and merged. The cap moves the plate by 0.05 and 0.24%, so nothing is repeated |
 | `results/pins-transient-low-flow-2`, `results/pins-transient-mid-flow-2` | The slim pins in time at the two lower flows (028), with the start of 029 | **Both failed, no result.** 029 found the two faults behind it |
 | `results/pin-heat-start`, `results/pin-heat-late-1`, `results/pin-heat-late-2` | One change at a time to find why the temperatures run away (029) | All in and merged. Two causes: the setting `bounded` at the start, and a wall temperature that is one solve old at long time steps |
 | `results/pin-wall-alone`, `results/pin-wall-both-flows` | Third round of 029: the fix, alone and as the whole setting at both flows | In and merged. It holds, 029 is answered |
@@ -63,9 +63,10 @@ One whole pin in time, 3.85 L/min, on Riccardo's Mac, in this order:
 
     R="uv run python validation/level3_diamond_pins_transient.py --run --aligned"
     $R --mesh 0.7 --model laminar --passes 80             # done at 22:38, drift just missed
-    $R --mesh 1 --model sst --passes 20                   # running since 22:38, about 5 hours
+    $R --mesh 1 --model sst --passes 20                   # running since 22:38, about 5.5 hours
+    $R --mesh 0.7 --model laminar --passes 160            # next, about 5 hours
 
-- The whole list runs from one queue script on the Mac, `~/.thermal-night/handoff/chain7.sh`. At its next restart `chain8.sh` takes over, which is the same list without the size 2 solves that moved to the cloud. Never start a second copy. It saves size 1 first. After this list it goes on with the steady meshes of 024.
+- The whole list runs from one queue script on the Mac, `~/.thermal-night/handoff/chain8.sh`. At its next restart `chain9.sh` takes over, which adds the 160 passes. Never start a second copy. It saves size 1 first. After this list it goes on with the steady meshes of 024.
 - Half the time step is not solved here. It crashed in the cloud, and 022 gets no verdict without it. Do not start it again before the cause is known.
 - Before starting anything: `docker ps`. A solve goes on in its container when the command that started it is stopped. Wait for it, then give the same command again. It carries on from the last pass, or only reads the result.
 - One four-core solve at a time. The Mac has to be plugged in.
@@ -73,7 +74,7 @@ One whole pin in time, 3.85 L/min, on Riccardo's Mac, in this order:
 - The old mesh is done in the cloud (40 passes, `results/wake-full-40`, saved here as well). Nothing else is needed from it.
 
 ## Next, in this order
-1. Judge 022 when the runs above are in. Size 1 has settled, size 0.7 just misses the drift check after 80 passes, and Riccardo approved 160 (about 5 hours on the Mac). It waits for 030, because a shift of 1% or more would mean solving it again anyway. They are 2.3% apart, with a limit of 3%, and the finer one reads lower. Size 1.4 in time shows whether it goes on falling (about a day, or in the cloud).
+1. Judge 022 when the runs above are in. Size 1 has settled, size 0.7 just misses the drift check after 80 passes, and Riccardo approved 160 (about 5 hours on the Mac). 030 is in with 0.24%, so it runs next. They are 2.3% apart, with a limit of 3%, and the finer one reads lower. Size 1.4 in time shows whether it goes on falling (about a day, or in the cloud).
 2. The rest of 024: low flow at size 1.4, then size 2 at both flows, and the whole pin in steady flow. That gives the error band.
 3. Judge 020 when its three branches are in. Then pin runs stop. If 022 and 020 both pass, solve the pins on the 1 kW plate again on the new mesh (026, about 15 minutes). If either misses, leave it and say on the page that pins are not settled.
 4. Open a pull request for this branch with a list of what changes for readers.
