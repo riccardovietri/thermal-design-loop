@@ -140,3 +140,4 @@ two pin widths apart to the side (Rasouli et al. 2018), and these stand closer. 
   The limit stays. After 40 passes the drift was 0.68%, so it is fading.
 - **The two mesh sizes differ by 2.3% without the interface** (6.602 on size 0.7, 6.452 on size 1). That is inside the 3% of the rule, and it does not count until size 0.7 has settled. Still no verdict. The next length the script offers is 160 passes, about 5 more hours on the Mac. That run is not in the queue, so it waits for Riccardo.
   The half step in the cloud has 80 passes on the same mesh and may miss the same check.
+- 2027-01-02: **Riccardo stops new pin runs once 022 and 020 have their verdicts.** The 160 passes at size 0.7 still belong to this verdict and wait for 030. If 030 says the runs have to be repeated without the cap, that is over 6 hours of solving, so Riccardo is asked first.

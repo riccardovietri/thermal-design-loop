@@ -3,15 +3,17 @@
 For whoever picks this up next, person or agent. It is rewritten, not added to, so it only says what is true now. The findings are in [investigations](../../investigations/README.md) and the choices in
 [DECISIONS.md](DECISIONS.md). If this page disagrees with them, they are right.
 
-**Last written: 2027-01-02, 00:50.** Branch `feat/pin-mesh-sst`. No pull request yet. `main` and the page wait for a review by Riccardo.
+**Last written: 2027-01-02, 01:00.** Branch `feat/pin-mesh-sst`. No pull request yet. `main` and the page wait for a review by Riccardo.
+
+**Where this stops (Riccardo, 2 January):** once the slim pins (022) and the square pins (020) have their verdicts, no new pin runs start. What is running finishes. 013, 018 and 027 are put aside.
 
 ## Where each part stands
 | Part | State | What is left |
 |---|---|---|
-| Picking the fins (pressure drop against temperature, the Pareto front) | **Done.** 5,606 shapes, the pick is straight fins, 0.21 mm gaps, 59.7 °C at 1 kW. Nothing is running | The three pin designs on that chart come from the old mesh and have to be solved again (026) |
-| Comparison with nine measured plates | **Done with the quick models.** 2 of 9 pass, both straight fins, within 8%. Six pin plates and the split-flow plate fail | The heater block as a second column waits for Riccardo (027) |
-| Slim pins in 3D against their measurement | **Running.** The only thing being solved now (022) | See below |
-| Other pin plates in 3D | No verdict (001, 002), or not started (013) | Wait for 022, which decides how pins have to be solved |
+| Picking the fins (pressure drop against temperature, the Pareto front) | **Done.** 5,606 shapes, the pick is straight fins, 0.21 mm gaps, 59.7 °C at 1 kW. Nothing is running | The three pin designs on that chart come from the old mesh. They are solved again only if 022 and 020 both pass, otherwise the page says pins are not settled (026) |
+| Comparison with nine measured plates | **Done with the quick models.** 2 of 9 pass, both straight fins, within 8%. Six pin plates and the split-flow plate fail | Nothing now. The heater block as a second column is put aside (027) |
+| Slim pins in 3D against their measurement | **Running** (022). The square pins of another lab run beside them in the cloud (020) | See below |
+| Other pin plates in 3D | No verdict (001, 002), or put aside (013) | Nothing. No new pin runs after 022 and 020 |
 | Fins as fine as the pick | **Done.** Misses by 16%, on the safe side (007) | Nothing |
 | Public page and `main` | Unchanged since 31 December | A pull request, then a review by Riccardo |
 
@@ -71,7 +73,7 @@ One whole pin in time, 3.85 L/min, on Riccardo's Mac, in this order:
 ## Next, in this order
 1. Judge 022 when the runs above are in. Size 1 has settled, size 0.7 just misses the drift check after 80 passes, and Riccardo approved 160 (about 5 hours on the Mac). It waits for 030, because a shift of 1% or more would mean solving it again anyway. They are 2.3% apart, with a limit of 3%, and the finer one reads lower. Size 1.4 in time shows whether it goes on falling (about a day, or in the cloud).
 2. The rest of 024: low flow at size 1.4, then size 2 at both flows, and the whole pin in steady flow. That gives the error band.
-3. Solve the pins on the 1 kW plate again on the new mesh (026). If the wake matters, in time.
+3. Judge 020 when its three branches are in. Then pin runs stop. If 022 and 020 both pass, solve the pins on the 1 kW plate again on the new mesh (026, about 15 minutes). If either misses, leave it and say on the page that pins are not settled.
 4. Open a pull request for this branch with a list of what changes for readers.
 
 ## Traps

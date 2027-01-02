@@ -128,3 +128,4 @@ The first round is done: rule, data, script and the slice that failed are on `re
 7. Run the tests, commit and push. Change no file that the other pin scripts use in a way that changes their cases.
 - 2027-01-02: **Riccardo gave the go-ahead for the nine solves and for one line in the rule.** An order above 2.1 no longer means "no answer": the band is then worked out at order 2, which is wider. The 3% and the 15% stay, and a value that swings still gives no answer. No 3D solve had been made.
   Three cloud sessions, one for each flow. The cap of 030 does not matter here, because every corner of these cells is square.
+- 2027-01-02: **Riccardo stops new pin runs once 022 and 020 have their verdicts.** This is one of the two. A miss is reported as a miss, and is not followed by more solves.

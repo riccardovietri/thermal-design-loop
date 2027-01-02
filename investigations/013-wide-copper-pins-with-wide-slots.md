@@ -3,7 +3,7 @@ title: Do the wide copper pins with 1.0 mm slots agree in 3D?
 question: This is the plate the 2D model misses by up to 39%. The full mesh is still too coarse for it. What does a mesh twice as fine say?
 could_change: Whether 3D holds for the worst plate of the nine
 status: blocked
-needs: The answer to 019. The Reynolds number is about 1,400 and these runs have no turbulence model, so 45 more hours would likely repeat the problem of 001
+needs: A new go-ahead. Put aside on 2 January, when Riccardo stopped new pin runs after the verdicts of 022 and 020
 issue: 46
 rule_set: 2026-12-30
 rule: >-
@@ -130,3 +130,4 @@ Written on 2027-01-02 before any solve. Script: `validation/level3_wide_pins_ali
 - **Highest flow: no comparison.** The finite elements give no steady answer there. Between 6 and 9 cells across a slot the heat transfer still changes by 12% on both plates, and the heat balance is off by up to 13%. So nothing is quoted, and the slices were not solved.
 - **Not known yet:** hours and memory for 80 passes, and y+ at the floor, lid and pins. They need the timing run of step 4. A whole pin of try 6 on size 1 has 1,151,488 cells with 1.0 mm slots and 765,440 with 0.5 mm slots. Try 2 has 571,584 and 434,304, and with 1.0 mm slots
   its size 1 is also within 2% (+0.3% and +1.7%).
+- 2027-01-02: **Riccardo stops new pin runs once 022 and 020 have their verdicts.** So this question is put aside. The six meshes and the finding about the cap stay on record, and no whole wide pin is solved on them.
