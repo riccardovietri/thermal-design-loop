@@ -31,3 +31,9 @@ One flow per session, four cores, nothing else running on that machine.
 
 Change no code, settings or limits. If the solve crashes, stop and report it. If only the drift check is missed, give the same command with twice the passes, once. Push the results JSON and a note here to the branch of that flow. Say what the
 steady start read, what the average reads with the interface, the error, and every check that was missed.
+
+## Notes
+- 2027-01-02: **The run at the lowest flow crashed on step 25, at 0.8% of the first pass. No result, no verdict for this flow.** Cloud, commit 6dfea2c, nothing changed, not started again. Its steady start was good: 13.83 K/kW, or 15.03 with the
+  interface against 16.06 measured (-6.4%), as the hand estimate had it (13.80). After the push to one side the flow had calmed down by step 6. From step 10 the hottest water then rose on every step without limit, from 319 K to 905,618 K on step 23.
+  This looks like the crash at half the time step in 022. The cause is not proven. No pass was finished, so there is no average and drift, residuals and heat balance could not be judged. Record: branch `results/pins-transient-low-flow`,
+  `records/pins-transient-low-flow/`.
