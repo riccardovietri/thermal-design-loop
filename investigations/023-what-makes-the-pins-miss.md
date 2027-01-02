@@ -2,8 +2,10 @@
 title: Which one makes the pins miss, turbulence, the entrance, water that changes with temperature or a moving wake?
 question: The slim pins read 11% high at the highest flow. Four things were left out of that model. How much does each one change the answer when it is switched on alone?
 could_change: Which model every pin plate is solved with, and whether 013 is worth running at all
-status: blocked
-needs: The mesh of 024. The branch feat/pin-mesh-sst holds the scripts and results
+status: answered
+answered: 2027-01-02
+answer: The moving wake. It takes the slim pins from 12% too warm to 1 or 2% at the highest flow. Water that changes with temperature gives 0.6%, turbulence at the inlet nothing. The entrance gives 1.6% the other way, on a coarse mesh
+decision: Pins at high flow have to be solved over time. The effects are not combined in one last solve, because no new pin runs start
 rule_set: 2026-12-31
 rule: >-
   One change at a time, same plate, half-size mesh, 3.85 L/min, interface left out. A cause that moves the plate resistance by less than 1% is out. Those that move it by more are switched on together
@@ -72,3 +74,5 @@ Density and heat capacity stay fixed, so mass flow and heat are the same in both
 - 2026-12-31: Other candidates from the same reading, all by hand and not checked here: water entering faster along the middle than at the sides (up to 0.7 K/kW at the highest flow), narrower slots from burrs (0.2 to 0.35),
   copper of 398 instead of 380 W/mK (0.09). The 0.1 mm gap above the pins goes the other way. The authors' own model, with a turbulence model and the whole plate, reads below the measurement and misses the pressure drop by 37%.
 - 2026-12-31: The next test is the pin solved in time on the mesh of 024 (022). If the wake moves and the mean resistance falls by 0.5 K/kW or more, that is the miss. If it stays still, the flow as modeled is not the reason.
+- 2027-01-02: **The moving wake is the cause** (022), and the question is closed with the stop of new pin runs. By the rule every cause above 1% would be switched on together and solved on the full mesh. That is not done. The entrance (+1.6%, half-size old mesh) is the only other one above 1%.
+  How much turbulence in the real plate adds stays open. k-omega SST switches itself off between these pins, so it cannot show it.

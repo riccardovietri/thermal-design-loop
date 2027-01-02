@@ -2,8 +2,10 @@
 title: Do the slim copper pins agree when a whole row is solved from inlet to outlet?
 question: Every pin model so far repeats one pin, as if the plate were endless. At the highest flow the water needs about 150 mm to settle into that pattern, and the sensor sits at 37.5 mm. Is that the miss?
 could_change: Whether pins can be sized with this model, and how 001, 002 and 013 should be solved
-status: blocked
-needs: The mesh of 024. The branch feat/pin-mesh-sst holds the scripts and results
+status: answered
+answered: 2027-01-02
+answer: Not known, no verdict. On the half-size old mesh the whole row reads -5.4, +2.1 and +7.4%, and only 1.6% above one repeating pin. So the entrance does not explain the miss. The full mesh crashed
+decision: Not solved again. The moving wake explains most of the miss (022), and no new pin runs start
 rule_set: 2026-12-31
 rule: >-
   One row of 24 pins with symmetry on both sides, uniform inlet, k-omega SST down to the wall, 5% turbulence at the inlet, at all three flows. The resistance is the mean temperature of the heated
@@ -41,3 +43,4 @@ The residual limit is 1e-6 and not the 1e-8 of issue 46. A row with an open outl
   above the residual limit, so it is not a result. It is within 1% of one repeating pin on a mesh of that size (8.27), as on the half-size mesh. Nothing was pushed and the state is only on that machine.
 - 2026-12-31: It is not restarted. If a row is still needed after 022, it is solved on the mesh of 024, where the copper cells are at most 21 degrees off square.
 - 2027-01-01: The record of the crashed full-mesh row is now pushed (branch `results/row-full`, `records/2026-12-31-row-full/`). It says the same as the note above: the copper diverged at iteration 6,349 of 7,500 and there is no result.
+- 2027-01-02: Closed with the stop of new pin runs. The full-mesh row would have to start over on the mesh of 024.

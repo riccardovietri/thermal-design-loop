@@ -2,8 +2,10 @@
 title: Does the wake behind the slim pins move, and is that the miss?
 question: Every slim-pin solve so far is steady and mirrors the flow in the middle of each pin. Both keep the wake still. What does the plate read when the wake is free to swing?
 could_change: Why the slim pins fail at the highest flow, and how every pin plate has to be solved from now on
-status: waiting
-needs: Riccardo, to close it without a verdict or to ask for more solving (note of 2 January, 08:30)
+status: answered
+answered: 2027-01-02
+answer: Yes, it moves, and it is most of the miss. By the rule there is no verdict. The steady solve reads 12% too warm at the highest flow. Solved over time the same pins read +0.7 to +2.0% on two meshes, and both settled runs are within 1.2%. The size 0.7 run at the full time step still drifts by 0.45% with a limit of 0.1%, and k-omega SST has settled on neither mesh
+decision: Closed by Riccardo without a verdict, with the numbers shown. No more solving for it
 rule_set: 2026-12-31
 rule: >-
   One whole pin, periodic along the flow and to the side, solved in time at 3.85 L/min from the steady flow with a push to one side. k-omega SST decides and a run without a turbulence model is
@@ -220,3 +222,5 @@ two pin widths apart to the side (Rasouli et al. 2018), and these stand closer. 
   1. Close it as it is, without a verdict, and say so next to the numbers. No more solving.
   2. Go for the formal pass: size 0.7 to 240 passes, about 5 hours, which would probably just meet the drift check. And either SST to the end, 14 hours or more, or a change of the rule so that the runs without a model decide, made after the results.
   Since the square pins missed (020), a pass here would not change what the page says about pins, and 026 stays unsolved either way.
+- 2027-01-02: **Riccardo closes this without a verdict, with the numbers shown and no more solving.** What the rule asks for and does not have: a drift below 0.1% on size 0.7 at the full time step, and a settled k-omega SST run on both meshes.
+  What is there: two settled runs, +0.7% (size 1) and +1.2% (size 0.7, half the time step), meshes 1.5% apart and time steps 0.9% apart, with a limit of 3%. Size 1.4 in the cloud finishes on Sunday, is compared and noted here, and does not reopen the question.

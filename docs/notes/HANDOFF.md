@@ -3,9 +3,9 @@
 For whoever picks this up next, person or agent. It is rewritten, not added to, so it only says what is true now. The findings are in [investigations](../../investigations/README.md) and the choices in
 [DECISIONS.md](DECISIONS.md). If this page disagrees with them, they are right.
 
-**Last written: 2027-01-02, 09:25.** Branch `feat/pin-mesh-sst`. No pull request yet. `main` and the page wait for a review by Riccardo.
+**Last written: 2027-01-02, 10:00.** Branch `feat/pin-mesh-sst`. No pull request yet. `main` and the page wait for a review by Riccardo.
 
-**Where this stops (Riccardo, 2 January):** once the slim pins (022) and the square pins (020) have their verdicts, no new pin runs start. What is running finishes. 013, 018 and 027 are put aside.
+**Where this stops (Riccardo, 2 January):** the slim pins (022) are closed without a verdict and the square pins (020) missed, so no new pin runs start. What is running finishes. 013, 018 and 027 are put aside. 019, 021, 023 and 024 are closed as well.
 
 **The pin answer in one page:** [docs/pins.md](../pins.md), a draft that Riccardo has not reviewed. Update its rows when 020, 022 or 028 come in.
 
@@ -68,13 +68,12 @@ Nothing on the Mac. Its queue ended on 2 January at 08:20. In the cloud: size 1.
 
 - Before starting anything: `docker ps`. A solve goes on in its container when the command that started it is stopped. Wait for it, then give the same command again. It carries on from the last pass, or only reads the result.
 - One four-core solve at a time. The Mac has to be plugged in.
-- The case folders are in `runs/`, which is not in git. If they are gone, a solve starts from zero (about 5 hours for 80 passes of size 0.7).
+- The case folders are in `runs/`, which is not in git. A copy of the slim-pin cases with their flow fields is on the Mac in `~/.thermal-night/fields/`. The flow pictures are made from it.
 
 ## Next, in this order
-1. Riccardo decides on 022: close it without a verdict, or solve further (the note of 2 January, 08:30).
-2. Riccardo reviews the wording for the page, [page-pins-draft.md](page-pins-draft.md). Nothing on the page or in the README has been changed.
-3. When size 1.4 is in, compare it with sizes 0.7 and 1 pass by pass (022).
-4. Open a pull request for this branch with a list of what changes for readers.
+1. Riccardo reviews the branch `docs/presentation`. It starts from this one and holds the new wording for the README and the page, and pictures of the flow.
+2. When size 1.4 is in, compare it with sizes 0.7 and 1 pass by pass and note it in 022. It does not reopen the question.
+3. Open a pull request to `main` after that review. Merging publishes the page.
 
 ## Traps
 - After a merge with the wide-pin branch, the wide-pin results on `results/wide-pins-3d` read as "not solved", because the script changed. They have to be solved again, not copied.
@@ -83,6 +82,6 @@ Nothing on the Mac. Its queue ended on 2 January at 08:20. In the cloud: size 1.
 - `level3/pins.py` still has the 2 mm base fixed in one place and hides a solver crash behind `|| true` in the steady runs. Fix both when nothing is running.
 
 ## Waiting on Riccardo
-022: close it without a verdict, or about 5 hours more for size 0.7, plus 14 hours or more for SST or a change of the rule. The wording for the page on pins.
+The README, the page and the flow pictures on `docs/presentation`.
 
 The heater block as a second column beside the nine plates (027), issue 22 (009), the package default (015) and the letter to the authors (017).

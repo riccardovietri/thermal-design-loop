@@ -2,7 +2,10 @@
 title: Which mesh gives the pins an answer that stops moving?
 question: Each time the slim-pin mesh is refined, the resistance rises by the same 2.5%. Where does that come from, and which mesh ends it?
 could_change: Every 3D pin number in this project, and whether 021, 022 and 023 can tell their causes apart
-status: active
+status: answered
+answered: 2027-01-02
+answer: Size 1 is fine enough. By the letter the rule is missed. Over sizes 1, 1.4 and 2 the steady resistance moves by 0.06% or less in the last step at both flows, but its order lies above the range the rule allows, and a whole pin does not settle in steady flow because its wake swings
+decision: Size 1 of this mesh is the one used for the slim pins. No more meshes, because no new pin runs start
 rule_set: 2026-12-31
 rule: >-
   The measurement is not looked at in this one. Step 1, slim pins at 3.85 L/min, laminar and steady, starting from the full mesh. Refine only the layers along the pin height by 2, then only the plan by 2. The mesh with
@@ -108,3 +111,4 @@ Other candidates are the sharp tips of the diamonds and a wake that grows longer
 - 2027-01-02, 09:20: **The last steady solve, size 2 at the highest flow without a model, stopped halfway and gave no result.** Its cloud machine restarted on 1 January at 23:04, at step 4,045 of 8,000. Docker was off afterwards and the runner did not start it again, so the job ended. The session reported it at 23:07.
   It was seen here only ten hours later, because the watch looks for pushed branches and a job that dies pushes nothing. The runner now starts Docker again before it goes on (`investigations/job.py`, with a test).
 - It is not repeated. With k-omega SST the same solve is in (7.312 K/kW), and on sizes 1 and 1.4 the two differ by less than 0.01%, because SST switches itself off. It would cost 5.5 hours and no new pin runs start (decision of 2 January).
+- 2027-01-02: **Closed with the stop of new pin runs.** The rule is missed by the letter and stays as it was. The mesh is not the reason for any miss of the slim pins larger than a few tenths of a percent in steady flow. In time the spread between sizes 0.7 and 1 is 1.5% (022).
