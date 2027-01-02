@@ -39,3 +39,4 @@ Not before 029 is answered. Then one session per flow, with the command at the t
 - 2027-01-02: **For Riccardo:** the lowest flow uses the same start and may crash as well. Size 1.4 of 022 got past the start with a first time step of 0.1 us. Trying that here changes a setting, so it waits for a decision.
   Record: branch `results/pins-transient-mid-flow`, `records/pins-transient-mid-flow/`.
 - 2027-01-01: Both runs crashed in the same way, so they wait for 029. They should not have been sent with this start: it had already crashed twice in 022.
+- 2027-01-01: **Riccardo agreed to run both flows again once 029 has found a start,** in the cloud environment Thermal-Lab. The agent on the Mac starts them as one-time cloud tasks, the lowest flow first. Only the start changes (`--start`). The rule, the mesh, the averaging and the limits stay. A five-minute check showed that OpenFOAM repeats the saved numbers there.

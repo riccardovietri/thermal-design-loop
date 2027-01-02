@@ -5,7 +5,7 @@ could_change: The tolerance to ask a shop for, and whether wider gaps are the sa
 status: idea
 needs: Typical tolerances for skived or cut fins from a source that was read, and a rule. Minutes of computing with the models in the repo
 elsewhere:
-  - {job: "Find real tolerances for cut fins, write the rule, then compute what they do to the picked plate. About 1 to 2 h", where: Claude or Antigravity cloud, branch: results/cutting-tolerances, state: running}
+  - {job: "Find real tolerances for cut fins, write the rule, then compute what they do to the picked plate. About 1 to 2 h", where: Claude or Antigravity cloud, branch: results/cutting-tolerances, state: in}
 ---
 
 Uneven flow between channels belongs here too. Both reviews of 2026-12-30 ranked this or uneven flow among the most useful next steps.
@@ -17,3 +17,5 @@ Uneven flow between channels belongs here too. Both reviews of 2026-12-30 ranked
 2. Write the rule and the plan into this file and commit them before computing: how much hotter, or how much more pressure, would make a wider gap the safer pick.
 3. With the models in the repo, on the picked plate: gaps a little wider and narrower, a small opening under the lid, and one, two and five percent of the channels blocked, where the other channels take the flow at the same pressure.
 4. Report temperature and pressure for each, and the tolerance to ask a shop for.
+
+- 2027-01-01: **The result is in on its branch, `results/cutting-tolerances`, and not reviewed or merged yet.** With gaps 0.02 mm too narrow the pressure drop of the fins goes from 4.8 to 6.1 to 6.5 kPa, over the 6.0 kPa of its rule. Six blocked channels side by side make the hottest point 3.0 to 5.5 K hotter. It proposes 0.24 mm gaps. That is a change of the pick, so Riccardo decides, after a review.
