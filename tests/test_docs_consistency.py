@@ -479,7 +479,14 @@ RANGE = r" \| [+]?{N} to [+]?{N}%"
 ROW = r" \| {N} / {N} / {N} \| {N} \| \**{N} / {N}\** \| \**{N} / {N}\**$"
 I = "docs/index.html"
 BUILT_MM = [0.2, 0.2, 4]  # Ortega et al. (2022), InterPACK2022-97421: fin, channel and height of a skived copper plate (docs/literature.md)
-MOVIE = {"step_s": 2e-4, "fps": 16}  # validation/flow_pictures.py, movie: a cut every 0.2 ms, 16 pictures a second
+MOVIE = {"step_s": 2e-4, "fps": 16, "frames": 50}  # validation/flow_pictures.py, movie: a cut every 0.2 ms, 16 pictures a second, 50 to a swing
+
+
+def beyond(name: str) -> dict:
+    """The best fins with the limits for making them loosened (validation/beyond_limits.py)."""
+    return _json(ROOT / "validation" / "beyond_limits.json")[name]
+
+
 PINKUS_TURBULENT = 600  # Pinkus et al. (2026), section 2.2: "an early transition to turbulence at Re > 600", with the pin-fin equivalent diameter
 PLATE_CLAIMS = [
     ("plate table, first study's fins", {I: 1}, r"^First study's fins, side to side" + ROW, plate_row("earlier")),
@@ -495,6 +502,8 @@ PLATE_CLAIMS = [
     ("plate, what easier fins cost", {I: 1, "README.md": 1}, r"Fins of {N} mm are easier to make(?:, and the best plate with them runs| and run) about {N} °C hotter", lambda c, g: [
         g[0], c["plate"]["problem"]["heat_load_w"] * (next(t for t in c["plate"]["thickness"] if abs(t["fins"]["fin_m"] * 1e3 - 0.30) < 1e-9)["cases"]["even"]["hottest"]
                                                       - c["plate"]["plates"]["side"]["cases"]["even"]["hottest"])]),
+    ("plate, with the limits doubled", {I: 1, "README.md": 1}, r"both limits doubled(?:\. The|, the) best fins are (?:then )?{N} mm tall(?:, inside the looser limits,)? and run only about {N} °C cooler",
+     lambda c, g: [beyond("both")["height_mm"], beyond("as set")["hottest_c"] - beyond("both")["hottest_c"]]),
     ("plate, judged on the design case", {I: 1}, r"With the allowance the pick reads {N} mK/W against {N} and {N}\.",
      lambda c, g: [plate(c, "side", "even", "judged")] + [c["plate"]["targets"][k] * 1e3 for k in ("must", "want")]),
     ("plate, chip-size heater", {I: 1}, r"it reads {N} as calculated and {N} with the allowance\. The yardstick there is {N},",
@@ -568,6 +577,7 @@ PLATE_CLAIMS = [
     ("slim pins, steady and over time", {I: 1}, r"reads {N}% too hot\. Solved over time, the same pins read {N} to {N}% too hot", lambda c, g: [
         slim()["aligned_laminar_q3.847_mesh1_co1"]["steady"], min(r["error"] for r in slim().values()), max(r["error"] for r in slim().values())]),
     ("slim pins, the moving picture", {I: 1, "README.md": 1}, r"slowed down about {N} times", lambda c, g: [round(1 / (MOVIE["step_s"] * MOVIE["fps"]), -2)]),
+    ("slim pins, one swing", {I: 1}, r"One swing takes about {N} ms", lambda c, g: [1e3 * MOVIE["step_s"] * MOVIE["frames"]]),
     ("slim pins, steady in the README", {"README.md": 1}, r"A steady solve freezes this swing and reads {N}% too hot", lambda c, g: [slim()["aligned_laminar_q3.847_mesh1_co1"]["steady"]]),
     ("slim pins, the two lower flows", {I: 2}, r"{N}% too cool and {N}% too hot", lambda c, g: [-max(slim(0.962).values(), key=lambda r: abs(r["error"]))["error"],
                                                                                               max(slim(2.446).values(), key=lambda r: abs(r["error"]))["error"]]),
@@ -956,6 +966,9 @@ def _wrong(c, metal) -> bool:
 VERDICTS = [
     (I, "both that ratio and the height are at my limits", lambda c: (f := c["plate"]["plates"]["side"]["fins"])["height_m"] == c["plate"]["limits"]["max_height_m"] and abs(
         f["height_m"] / min(f["fin_m"], f["gap_m"]) - c["plate"]["limits"]["max_aspect"]) < 1e-9),
+    (I, "with both limits doubled", lambda c: (b := beyond("both"))["max_height_mm"] == 2e3 * c["plate"]["limits"]["max_height_m"] and b["max_ratio"] == 2 * c["plate"]["limits"]["max_aspect"]),
+    (I, "inside the looser limits", lambda c: (b := beyond("both"))["height_mm"] < b["max_height_mm"] and b["height_mm"] / min(b["fin_mm"], b["gap_mm"]) < b["max_ratio"] and (
+        abs(beyond("as set")["hottest_c"] - c["plate"]["problem"]["inlet_temp_c"] - c["plate"]["problem"]["heat_load_w"] * c["plate"]["plates"]["side"]["cases"]["even"]["hottest"]) < 0.01)),
     (I, "It was not a blind test.", lambda c: True),
     (I, "Two of the nine passed.", lambda c: len(c["measured"]) == 9 and _passed(c) == {"straight, copper", "straight, copper-tungsten"}),
     (I, "The same shapes in copper-tungsten gave the same verdicts, and a ninth plate with split flow missed too.", lambda c: "split flow, copper" not in _passed(c) and all(
@@ -1119,6 +1132,7 @@ MUTATIONS = [
     ("case study, heater change", "docs/index.html", "adds 12.2 mK/W", "adds 11.2 mK/W"),
     ("case study, the fins against the limit", "docs/index.html", "fins are 20 times as tall", "fins are 10 times as tall"),
     ("case study, what easier fins cost", "docs/index.html", "runs about 0.5 °C hotter", "runs about 0.1 °C hotter"),
+    ("case study, past the limits", "docs/index.html", "run only about 0.2 °C cooler", "run only about 1.2 °C cooler"),
     ("README, the pick", "README.md", "0.20 mm fins, 4.00 mm tall", "0.25 mm fins, 4.00 mm tall"),
     ("README new unchecked number", "README.md", "has not been built or measured.", "has not been built or measured at 23.8 mK/W."),
 ]

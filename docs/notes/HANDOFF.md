@@ -3,7 +3,7 @@
 For whoever picks this up next, person or agent. It is rewritten, not added to, so it only says what is true now. The findings are in [investigations](../../investigations/README.md) and the choices in
 [DECISIONS.md](DECISIONS.md). If this page disagrees with them, they are right.
 
-**Last written: 2027-01-02, 11:50.** Branch `docs/presentation`, which starts from `feat/pin-mesh-sst`. No pull request yet. `main` and the page wait for a review by Riccardo.
+**Last written: 2027-01-02, 13:30.** Branch `docs/presentation`, which starts from `feat/pin-mesh-sst`. The pull request to `main` is open for a review by Riccardo. Merging it publishes the page.
 
 **Where this stops (Riccardo, 2 January):** the slim pins (022) are closed without a verdict and the square pins (020) missed, so no new pin runs start. What is running finishes. 013, 018 and 027 are put aside. 019, 021, 023 and 024 are closed as well.
 

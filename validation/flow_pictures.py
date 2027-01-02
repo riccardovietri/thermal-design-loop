@@ -155,50 +155,64 @@ def _bar(fig, im, ax, label: str, **where):
     bar.set_label(label, fontsize=11, color=INK)
 
 
-def movie(case: Path, out: Path, fps: int = 16, shortest: int = 45) -> dict:
-    """The water at mid height, moving. `case` is the transient case carried on for one pass, with cuts saved every 0.2 ms under postProcessing (movieWater, movieCopper)."""
+def movie(case: Path, out: Path, fps: int = 16, shortest: int = 45, loops: int = 4) -> dict:
+    """The water at mid height, moving. `case` is the transient case carried on for one pass, with cuts saved every 0.2 ms under postProcessing (movieWater).
+    The swing is about 1 °C at most, so the lower panel takes the average of each spot away to show it."""
     times = sorted((d.name for d in (case / "postProcessing/movieWater").iterdir()), key=float)
     water = [pv.read(case / "postProcessing/movieWater" / k / "mid.vtp").triangulate() for k in times]
-    copper = [pv.read(case / "postProcessing/movieCopper" / k / "mid.vtp").triangulate() for k in times]
-    temp = np.array([w["T"] for w in water])
+    xy, tri = water[0].points[:, :2] * 1e3, water[0].faces.reshape(-1, 4)[:, 1:]
+    mean = bulk(load(case)[0])
+    temp = np.array([w["T"] for w in water]) - mean
+    wrong = np.flatnonzero((np.abs(temp) > 20).any(axis=0))  # the cut leaves a point at a corner of the cell without a real value
+    if len(wrong) > 2:
+        raise ValueError(f"{len(wrong)} points of the cut have no real temperature")
+    for k in wrong:
+        far = np.linalg.norm(xy - xy[k], axis=1)
+        far[wrong] = np.inf
+        temp[:, k] = temp[:, far.argmin()]
     # The swing does not repeat exactly, so the clip starts and ends where the two pictures are most alike.
     pairs = [(np.abs(temp[i] - temp[j]).mean(), i, j) for i in range(len(times)) for j in range(i + min(shortest, len(times) - 1), len(times))]
     jump, first, last = min(pairs)
-    mean = bulk(load(case)[0])
-    fig, axes = plt.subplots(2, 1, figsize=(10, 7.6), layout="constrained")
+    temp = temp[first:last]
+    change = temp - temp.mean(axis=0)
+    fig, axes = plt.subplots(2, 1, figsize=(10, 9.6), layout="constrained")
     fig.get_layout_engine().set(h_pad=0.06, hspace=0.02)
     drawn = []
-    for ax, title, label, cmap, lo, hi in ((axes[0], "Speed", "Water speed (m/s)", "Blues_r", 0, 0.8),
-                                           (axes[1], "Temperature", "Warmer or colder than\nthe water on average (°C)", "inferno", -1.0, 2.4)):
-        for cut, field in ((water, "speed" if title == "Speed" else "T"), (copper, "T")):
-            if cut is copper and title == "Speed":
-                continue
-            xy, tri = cut[0].points[:, :2] * 1e3, cut[0].faces.reshape(-1, 4)[:, 1:]
-            values = [np.linalg.norm(c["U"], axis=1) if field == "speed" else c["T"] - mean for c in cut]
-            for i in range(-1, 3):
-                for j in range(-2, 3):
-                    im = ax.tripcolor(xy[:, 0] + i * PITCH_X, xy[:, 1] + j * PITCH_Y, tri, values[0], shading="gouraud", cmap=cmap, vmin=lo, vmax=hi, rasterized=True)
-                    drawn.append((im, values))
-        ax.set(xlim=(-2.6, 9.6), ylim=(-2.27, 2.27), aspect="equal", xticks=[], yticks=[])
+    for ax, values, title, label, cmap, lo, hi in (
+            (axes[0], temp, "Water temperature", "Warmer or colder than\nthe water on average (°C)", "inferno", -1.0, 1.25),
+            (axes[1], change, "What the swing changes", "Warmer or colder than\nusual at that spot (°C)", "RdBu_r", -0.5, 0.5)):
+        for i in range(-1, 3):
+            for j in range(-2, 3):
+                im = ax.tripcolor(xy[:, 0] + i * PITCH_X, xy[:, 1] + j * PITCH_Y, tri, values[0], shading="gouraud", cmap=cmap, vmin=lo, vmax=hi, rasterized=True)
+                drawn.append((im, values))
+        ax.set(xlim=(0.6, 7.6), ylim=(-1.52, 1.52), aspect="equal", xticks=[], yticks=[])
         ax.set_facecolor(COPPER)
         for side in ax.spines.values():
             side.set_visible(False)
-        ax.set_title(title, loc="left", fontsize=14, fontweight="bold", color=INK, pad=8)
-        _bar(fig, im, ax, label, shrink=0.95)
-    clock = axes[0].text(1, 1.03, "", transform=axes[0].transAxes, ha="right", fontsize=11.5, color=MUTED)
+        ax.set_title(title, loc="left", fontsize=16, fontweight="bold", color=INK, pad=8)
+        bar = fig.colorbar(im, ax=ax, pad=0.015, shrink=0.95, extend="both")
+        bar.outline.set_visible(False)
+        bar.ax.tick_params(length=0, labelsize=11, labelcolor=MUTED)
+        bar.set_label(label, fontsize=12, color=INK)
+    axes[1].annotate("", (1.9, -1.68), (0.6, -1.68), arrowprops={"arrowstyle": "->", "color": MUTED}, annotation_clip=False)
+    axes[1].text(2.0, -1.68, "Flow", fontsize=12, color=MUTED, va="center")
+    clock = axes[0].text(1, 1.03, "", transform=axes[0].transAxes, ha="right", fontsize=13, color=MUTED)
+    step = float(times[1]) - float(times[0])
     with tempfile.TemporaryDirectory() as tmp:
-        for n, k in enumerate(range(first, last)):
+        for n in range(last - first):
             for im, values in drawn:
-                im.set_array(values[k])
-            clock.set_text(f"{1e3 * (float(times[k]) - float(times[first])):.1f} ms")
+                im.set_array(values[n])
+            clock.set_text(f"{1e3 * n * step:.1f} ms")
             fig.savefig(Path(tmp) / f"{n:03d}.png", dpi=128, facecolor="white")
-        subprocess.run(["ffmpeg", "-v", "error", "-y", "-framerate", str(fps), "-i", f"{tmp}/%03d.png", "-vf", "scale=trunc(iw/2)*2:trunc(ih/2)*2", "-c:v", "libx264",
+        source = ["ffmpeg", "-v", "error", "-y", "-stream_loop", str(loops - 1), "-framerate", str(fps), "-i", f"{tmp}/%03d.png"]
+        subprocess.run([*source, "-vf", "scale=trunc(iw/2)*2:trunc(ih/2)*2", "-c:v", "libx264",
                         "-pix_fmt", "yuv420p", "-crf", "20", "-movflags", "+faststart", str(out / "pin_flow.mp4")], check=True)
         subprocess.run(["ffmpeg", "-v", "error", "-y", "-framerate", str(fps), "-i", f"{tmp}/%03d.png", "-vf",
                         "scale=800:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=160[p];[b][p]paletteuse=dither=bayer:bayer_scale=4", str(out / "pin_flow.gif")], check=True)
     plt.close(fig)
-    step = float(times[1]) - float(times[0])
-    return {"frames": last - first, "covers_ms": round(1e3 * (last - first) * step, 2), "slowed": round(1 / (step * fps)), "jump_at_the_seam_K": round(float(jump), 3)}
+    usual = float(np.abs(np.diff(temp, axis=0)).mean())
+    return {"frames": last - first, "loops": loops, "covers_ms": round(1e3 * (last - first) * step, 2), "slowed": round(1 / (step * fps)),
+            "jump_at_the_seam_K": round(float(jump), 3), "change_between_pictures_K": round(usual, 3), "largest_swing_K": round(float(np.ptp(temp, axis=0).max()), 2)}
 
 
 def stepped_cut(cases: Path, out: Path) -> None:

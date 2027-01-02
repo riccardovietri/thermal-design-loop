@@ -1,0 +1,38 @@
+{
+ "as set": {
+  "max_height_mm": 4.0,
+  "max_ratio": 20,
+  "gap_mm": 0.21,
+  "fin_mm": 0.2,
+  "height_mm": 4.0,
+  "dp_kpa": 4.824,
+  "hottest_c": 59.663
+ },
+ "height only": {
+  "max_height_mm": 8.0,
+  "max_ratio": 20,
+  "gap_mm": 0.21,
+  "fin_mm": 0.2,
+  "height_mm": 4.0,
+  "dp_kpa": 4.824,
+  "hottest_c": 59.663
+ },
+ "ratio only": {
+  "max_height_mm": 4.0,
+  "max_ratio": 30,
+  "gap_mm": 0.2,
+  "fin_mm": 0.15,
+  "height_mm": 4.0,
+  "dp_kpa": 4.751,
+  "hottest_c": 59.647
+ },
+ "both": {
+  "max_height_mm": 8.0,
+  "max_ratio": 40,
+  "gap_mm": 0.19,
+  "fin_mm": 0.2,
+  "height_mm": 5.0,
+  "dp_kpa": 4.88,
+  "hottest_c": 59.505
+ }
+}
