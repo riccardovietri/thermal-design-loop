@@ -3,7 +3,7 @@
 **Draft, 2 January 2027. Not reviewed by Riccardo. Open points are marked.**
 
 **Short answer.** The quick 2D model does not: it reads pins up to 39% too warm at the highest flow. The 3D model does much better. All ten readings we have from it on five pin plates of one lab are within 10% of the measurement.
-One of those plates, the slim copper pins, is within 7% at all three flows, and it is the only one solved on a good mesh. The others are promising and not proven. We know the two main reasons for the miss of the quick model.
+One of those plates, the slim copper pins, is within 7% at all three flows, and it is the only one solved on a good mesh. By the strict rule it has no verdict, because one of the runs at the highest flow still drifts. The others are promising and not proven. We know the two main reasons for the miss of the quick model.
 
 **A second lab does not fit yet.** On its square pins the 3D model reads 32 to 64% too cool, which is a miss by the rule set before. Most of that is probably heat that runs along the copper block of the test, which the model leaves out (see below).
 
@@ -16,7 +16,7 @@ The interface between heater and plate, 1.2 K/kW as stated by the authors, is in
 
 | Pin plate | Flow | Quick 2D model | 3D model | How sure |
 |---|---|---|---|---|
-| Slim, copper | highest | +14.7% | **+0.7%** | Good. Settled on a mesh that was checked against a second method. On a coarser mesh, half the time step gives +1.2%, settled, and the full step +2.7%, still falling |
+| Slim, copper | highest | +14.7% | **+0.7%** | Good. Settled on a mesh that was checked against a second method. On a coarser mesh, half the time step gives +1.2%, settled, and the full step +2.0%, not settled |
 | Slim, copper | lowest | -9.3% | **-6.4%** | Good. Solved in time, all checks met. The wake does not swing at this flow, and three steady meshes lie within 0.2% of each other |
 | Slim, copper | middle | +3.7% | **+4.9%** | Good. Solved in time, all checks met, one mesh. The wake does not swing here either |
 | Wide, copper | highest | +38.9% | +1.9% | Weak, old mesh |
@@ -67,7 +67,8 @@ Both labs point the same way: **a model of one pin with even heat reads too cool
 |---|---|---|
 | The true shape of the copper block under the square pins (020) | How much of the miss is heat in the copper and how much is the pins | Not known, the thesis gives no depth for its slots |
 | Slim pins with the turbulence model, settled (022) | The formal verdict only. The rule lets that run decide, and it has not settled. The model is switched off in it | For Riccardo to decide |
-| Slim pins, size 0.7 for twice as long (022) | Whether the second mesh settles. It is still falling at pass 100, toward the half-step result, so it may miss its check again | Running on the Mac |
+| Slim pins, the coarser mesh at the full time step (022) | The formal verdict only. After 160 passes it drifts by 0.45%, with a limit of 0.1%, and reads +2.0% | For Riccardo: close it, or solve 5 hours more |
+| Slim pins on a finer mesh, size 1.4 (022) | The +0.7%, by a percent or so | Running in the cloud until Sunday |
 | Wide pins on a good mesh (013) | All the wide rows | Put aside |
 
 ## Where the numbers come from

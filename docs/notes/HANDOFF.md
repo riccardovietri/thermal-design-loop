@@ -3,7 +3,7 @@
 For whoever picks this up next, person or agent. It is rewritten, not added to, so it only says what is true now. The findings are in [investigations](../../investigations/README.md) and the choices in
 [DECISIONS.md](DECISIONS.md). If this page disagrees with them, they are right.
 
-**Last written: 2027-01-02, 07:20.** Branch `feat/pin-mesh-sst`. No pull request yet. `main` and the page wait for a review by Riccardo.
+**Last written: 2027-01-02, 08:30.** Branch `feat/pin-mesh-sst`. No pull request yet. `main` and the page wait for a review by Riccardo.
 
 **Where this stops (Riccardo, 2 January):** once the slim pins (022) and the square pins (020) have their verdicts, no new pin runs start. What is running finishes. 013, 018 and 027 are put aside.
 
@@ -14,7 +14,7 @@ For whoever picks this up next, person or agent. It is rewritten, not added to, 
 |---|---|---|
 | Picking the fins (pressure drop against temperature, the Pareto front) | **Done.** 5,606 shapes, the pick is straight fins, 0.21 mm gaps, 59.7 °C at 1 kW. Nothing is running | The three pin designs on that chart come from the old mesh. 020 missed, so they are not solved again, and the page has to say that pins are not settled (026) |
 | Comparison with nine measured plates | **Done with the quick models.** 2 of 9 pass, both straight fins, within 8%. Six pin plates and the split-flow plate fail | Nothing now. The heater block as a second column is put aside (027) |
-| Slim pins in 3D against their measurement | **Running** (022). The square pins of another lab missed (020) | See below |
+| Slim pins in 3D against their measurement | **No verdict** (022), all numbers inside their limits. The square pins of another lab missed (020) | See below |
 | Other pin plates in 3D | No verdict (001, 002), or put aside (013) | Nothing. No new pin runs after 022 and 020 |
 | Fins as fine as the pick | **Done.** Misses by 16%, on the safe side (007) | Nothing |
 | Public page and `main` | Unchanged since 31 December | A pull request, then a review by Riccardo |
@@ -25,12 +25,12 @@ For whoever picks this up next, person or agent. It is rewritten, not added to, 
 |---|---|---|---|
 | Steady, new mesh, with or without k-omega SST | 8.51 | +12% | yes |
 | In time, old mesh, 40 passes (cloud) | 8.00 | +5.3% | just missed |
-| In time, new mesh, size 0.7, 80 passes | 7.80 | +2.7% | just missed, drift 0.144% with a limit of 0.1% |
+| In time, new mesh, size 0.7, 160 passes | 7.75 | +2.0% | missed, drift 0.45% with a limit of 0.1% |
 | The same with k-omega SST, which switches itself off | 7.87 | +3.5% | no |
 | **In time, new mesh, size 0.7, half the time step, 80 passes** | **7.69** | **+1.2%** | **yes, all checks met** |
 | **In time, new mesh, size 1, 80 passes** | **7.65** | **+0.7%** | **yes, all checks met** |
 
-Solved in time, the wake swings and cools the pins better. That looks like most of the miss. It is not a verdict (022): size 0.7 has to settle at the full step too. At pass 100 it is still falling toward the half-step result and will probably miss its drift check at 160. A finer mesh may read lower still.
+Solved in time, the wake swings and cools the pins better. That looks like most of the miss. By the rule it is no verdict (022): size 0.7 at the full step still drifts by 0.45% after 160 passes, and SST has settled on neither mesh. A finer mesh may read about 1% lower still.
 Water properties and inlet turbulence are ruled out (023).
 
 ## Cloud runs
@@ -62,24 +62,16 @@ fails the check on a thin slice. The second round for a finer mesh runs in the c
 **The cloud runs about ten sessions at once.** One more is turned away with "Too many tasks at once" and tried again every six minutes, so the newest run of a task is the one to look at (seen on 2 January with 183 and 025).
 
 ## Running
-One whole pin in time, 3.85 L/min, on Riccardo's Mac, in this order:
+Nothing on the Mac. Its queue ended on 2 January at 08:20. In the cloud: size 1.4 of the slim pin in time (`results/wake-aligned-1.4`, until Sunday morning) and the last steady mesh of 024 (`results/aligned-steady-size2-high-laminar`).
 
-    R="uv run python validation/level3_diamond_pins_transient.py --run --aligned"
-    $R --mesh 0.7 --model laminar --passes 80             # done at 22:38, drift just missed
-    $R --mesh 1 --model sst --passes 20                   # done at 03:45, not settled, follows the run without a model
-    $R --mesh 0.7 --model laminar --passes 160            # running since 03:45, until about 08:30
-
-- The whole list runs from one queue script on the Mac, `~/.thermal-night/handoff/chain9.sh`. Never start a second copy. It saves size 1 first. After this list it goes on with the steady meshes of 024.
-- Half the time step is not solved here. It came in from the cloud on 2 January and is settled. It counts for 022 once the full step on the same mesh has settled.
 - Before starting anything: `docker ps`. A solve goes on in its container when the command that started it is stopped. Wait for it, then give the same command again. It carries on from the last pass, or only reads the result.
 - One four-core solve at a time. The Mac has to be plugged in.
-- The case folders are in `runs/`, which is not in git. If they are gone, the solve starts from zero (about 5 hours for 20 passes).
-- The old mesh is done in the cloud (40 passes, `results/wake-full-40`, saved here as well). Nothing else is needed from it.
+- The case folders are in `runs/`, which is not in git. If they are gone, a solve starts from zero (about 5 hours for 80 passes of size 0.7).
 
 ## Next, in this order
-1. Judge 022 when the runs above are in. Size 1 has settled, size 0.7 just misses the drift check after 80 passes, and Riccardo approved 160 (about 5 hours on the Mac). 030 is in with 0.24%, so it runs next. They are 2.3% apart, with a limit of 3%, and the finer one reads lower. Size 1.4 in time shows whether it goes on falling (about a day, or in the cloud).
-2. The rest of 024: low flow at size 1.4, then size 2 at both flows, and the whole pin in steady flow. That gives the error band.
-3. 020 missed, so 026 is not solved. Draft the wording for the page that says pins are not settled, for a review by Riccardo.
+1. Riccardo decides on 022: close it without a verdict, or solve further (the note of 2 January, 08:30).
+2. Riccardo reviews the wording for the page, [page-pins-draft.md](page-pins-draft.md). Nothing on the page or in the README has been changed.
+3. When size 1.4 is in, compare it with sizes 0.7 and 1 pass by pass (022). When the last row of 024 is in, merge it.
 4. Open a pull request for this branch with a list of what changes for readers.
 
 ## Traps
@@ -89,6 +81,6 @@ One whole pin in time, 3.85 L/min, on Riccardo's Mac, in this order:
 - `level3/pins.py` still has the 2 mm base fixed in one place and hides a solver crash behind `|| true` in the steady runs. Fix both when nothing is running.
 
 ## Waiting on Riccardo
-The rule of 022 lets the run with k-omega SST decide, and neither SST run has settled. Either the settled runs without a model decide, because SST is switched off, or SST goes on for about 14 hours and more. Without one of the two, 022 ends without a verdict.
+022: close it without a verdict, or about 5 hours more for size 0.7, plus 14 hours or more for SST or a change of the rule. The wording for the page on pins.
 
 The heater block as a second column beside the nine plates (027), issue 22 (009), the package default (015) and the letter to the authors (017).

@@ -2,7 +2,8 @@
 title: Does the wake behind the slim pins move, and is that the miss?
 question: Every slim-pin solve so far is steady and mirrors the flow in the middle of each pin. Both keep the wake still. What does the plate read when the wake is free to swing?
 could_change: Why the slim pins fail at the highest flow, and how every pin plate has to be solved from now on
-status: queued
+status: waiting
+needs: Riccardo, to close it without a verdict or to ask for more solving (note of 2 January, 08:30)
 rule_set: 2026-12-31
 rule: >-
   One whole pin, periodic along the flow and to the side, solved in time at 3.85 L/min from the steady flow with a push to one side. k-omega SST decides and a run without a turbulence model is
@@ -16,17 +17,6 @@ plan:
   flow: Reynolds number 750 on the pin width. No turbulence model first, because k-omega SST switches itself off on this mesh (024). SST follows only if the wake moves
   mesh: The aligned mesh of 024 at size 1, one whole pin, 422,400 cells, y+ 0.99. The three steady sizes of 024 give its error band
   known: The same solver and averaging were used on the wide pins, where the wake does move. A few steps on this mesh run with the residuals below 1e-8
-runs:
-  - cmd: uv run python validation/level3_diamond_pins_transient.py --run --mesh 1 --model laminar --aligned
-    branch: feat/pin-mesh-sst
-    cores: 4
-    hours: 7
-    restarts: true
-  - cmd: uv run python validation/level3_diamond_pins_transient.py --run --mesh 0.7 --model laminar --aligned --passes 160
-    branch: feat/pin-mesh-sst
-    cores: 4
-    hours: 5
-    restarts: true
 elsewhere:
   - {job: "One whole pin in time, full mesh, no turbulence model", where: Claude cloud, branch: results/wake-full, state: in}
   - {job: "The same run taken to 40 passes", where: Claude cloud, branch: results/wake-full-40, state: in}
@@ -204,3 +194,29 @@ two pin widths apart to the side (Rasouli et al. 2018), and these stand closer. 
   160 is the longest length the script offers, and a longer run is not started without Riccardo.
 - **On the cost of settling SST.** The rule can also be read so that the half step is asked for with SST as well. Then the 14 hours named at 04:25 are a lower bound.
 - 2027-01-02, 06:50, **seen while it runs, pass 132 of 160:** the fall of the full step on size 0.7 is slowing down. 6.567 at pass 100, 6.546 at 120, 6.539 at 132, now 0.0005 a pass. So it may stop near 6.53 and not at 6.49 as written at pass 100. That would leave it 0.7% above the half step and 1.3% above size 1, inside the 3%.
+- 2027-01-02, 08:30: **Size 0.7 at the full step took its 160 passes and misses the drift check, by more than at 80 passes.** 2.56 s of flow, mean over the last 1.28 s: 7.75 K/kW with the interface against 7.60 measured (+2.0%), 6.552 for the plate alone.
+
+  | Check | Read | Limit |
+  |---|---|---|
+  | Drift, resistance and pressure drop | **0.45%** and 0.018% | 0.1% |
+  | Flatness over the last tenth | 0.068% and 0.003% | 0.1% |
+  | Heat balance | 0.08% | 1% |
+  | Residual | 5.0e-9 | 1e-8 |
+  | Peak Courant number | 1.04 | 1.5 |
+
+  The mean has the second fall in it, from 6.59 at pass 80 to 6.534 at pass 160. At the end it loses about 0.0001 a pass, so it is nearly flat. It stopped at 6.53 and not at 6.49, so the note of pass 100 was wrong about the level and right about the missed check.
+- **Verdict of 022: no verdict.** The last part of the rule, as the script prints it, without a turbulence model:
+
+  | Run | With the interface | Error | Settled |
+  |---|---|---|---|
+  | Size 1, full step | 7.65 K/kW | +0.7% | yes |
+  | Size 0.7, half step | 7.69 K/kW | +1.2% | yes |
+  | Size 0.7, full step | 7.75 K/kW | +2.0% | **no** |
+
+  - Between the two meshes 1.5%, between the two time steps 0.9%, limit 3%. Against the measurement at most 2.0%, limit 10%. So every number is inside its limit, and two conditions are not met: size 0.7 has not settled, and the rule lets k-omega SST decide, which has settled on neither mesh.
+  - **The question itself has an answer.** The wake moves at this flow, and it is most of the miss: +12% with a still wake, +0.7 to +2.0% when it may swing. It does not move at the two lower flows (028).
+  - **Could a finer mesh change it?** A little, and not past 10%. Size 1 reads 1.3 to 1.5% below size 0.7. Another step of that size would end about 0.5% below the measurement. Size 1.4 in the cloud shows it on Sunday.
+- **Two ways on, for Riccardo.**
+  1. Close it as it is, without a verdict, and say so next to the numbers. No more solving.
+  2. Go for the formal pass: size 0.7 to 240 passes, about 5 hours, which would probably just meet the drift check. And either SST to the end, 14 hours or more, or a change of the rule so that the runs without a model decide, made after the results.
+  Since the square pins missed (020), a pass here would not change what the page says about pins, and 026 stays unsolved either way.
