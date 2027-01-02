@@ -8,6 +8,7 @@ The old mesh filled the slots with cells in no order. On a thin slice of water i
 in every direction and halves them all.
 `no_wall_term` leaves out the heat that the copper carries along the flow at the sloping walls (level3.pins._wall_term), as all earlier pin solves did.
 `sst_strong` starts from strong turbulence instead of a weak one, to see whether SST has a second answer. `whole` solves a whole pin, free to swing sideways.
+`no_cap` is laminar with the full slope correction in the water, which all other pin solves cap (investigation 030).
 """
 import argparse
 import json
@@ -30,7 +31,7 @@ LAYERS = {0.7: {"n_fluid_z": 31, "n_base": 3}, 1: {"n_fluid_z": 44, "n_base": 4}
 N_ITER = {1: (2000, 2000), 1.4: (2500, 3000), 2: (3500, 4500)}  # the second stage settles more slowly: a factor of ten in about 270 iterations on size 1
 SST = {"wall_term": True, "turbulence": "kOmegaSST"}
 MODELS = {"laminar": {"wall_term": True}, "sst": SST, "sst_strong": {**SST, "start": (0.2, 50.0)}, "whole": {"wall_term": True, "full_pitch": True},
-          "whole_sst": {**SST, "full_pitch": True}, "no_wall_term": {}}
+          "whole_sst": {**SST, "full_pitch": True}, "no_wall_term": {}, "no_cap": {"wall_term": True, "no_cap": True}}
 CORES, Y_PLUS, BAND = 4, 1.0, 0.03
 LIMITS = {**p.LIMITS, "residual_sst": 1e-6}
 # A thin slice of water between the pins, even heat flux on their walls, highest flow. The two meshes against the finite elements of level2.planview.
@@ -99,9 +100,12 @@ def last(case: Path, name: str) -> float | None:
 
 def solve(model: str, flow: float, size: float) -> dict:
     kw = dict(MODELS[model])
-    whole = kw.pop("full_pitch", False)
+    whole, no_cap = kw.pop("full_pitch", False), kw.pop("no_cap", False)
     case = prepare(p.PINS, "conjugate", size, N_ITER[size][0], n_procs=CORES, full_pitch=whole, case=RUNS / "aligned" / f"{model}_q{flow:g}_{size:g}", cell=cell(flow, whole),
                    finish=N_ITER[size][1], layers=layers(size), **kw)
+    if no_cap:
+        from validation.level3_wide_pins_aligned import full_correction
+        full_correction(case / "system")
     r = run(case, CORES)
     row = {**{k: r[k] for k in (*p.KEEP, "mesh_quality")}, "residuals": {k: r["final_residuals"][k] for k in r["residuals_used"]}, "solved_with": inputs(model, flow, size)}
     if "turbulence" in kw:

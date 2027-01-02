@@ -61,3 +61,19 @@ def rows(values, y_plus=0.5, residual=1e-9, iterations=400):
     ((1.02, 1.01, 1.0045), {"iterations": 300}, "no answer")])
 def test_rule(values, kw, verdict):
     assert v.judge(rows(values, **kw))["verdict"] == verdict
+
+
+def test_no_cap_changes_only_the_water_and_nothing_else_is_touched(tmp_path, monkeypatch):
+    """Investigation 030: the same case with and without the cap, written by the same code, without a solve."""
+    monkeypatch.setattr(v, "RUNS", tmp_path)
+    monkeypatch.setattr(v, "run", lambda case, cores: (_ for _ in ()).throw(InterruptedError))
+    files = {}
+    for model in ("laminar", "no_cap"):
+        with pytest.raises(InterruptedError):
+            v.solve(model, 0.962, 1)
+        case = tmp_path / "aligned" / f"{model}_q0.962_1"
+        files[model] = {str(f.relative_to(case)): f.read_text() for f in case.rglob("*") if f.is_file() and f.suffix not in (".msh", ".json")}
+    changed = [k for k in files["laminar"] if files["laminar"][k] != files["no_cap"][k]]
+    assert files["laminar"].keys() == files["no_cap"].keys() and changed == ["system/fluid/fvSchemes"]
+    assert "limited" not in files["no_cap"]["system/fluid/fvSchemes"].split("laplacianSchemes")[1]
+    assert v.inputs("laminar", 0.962, 1) == {k: x for k, x in v.inputs("no_cap", 0.962, 1).items() if k != "no_cap"}
