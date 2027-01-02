@@ -5,7 +5,7 @@ could_change: Whether the pin misses come from the model or from the inputs of o
 status: idea
 needs: A rule and a timing run in 3D. The measured points are in validation/square_pins_data.json
 elsewhere:
-  - {job: "Write the rule from the saved data, build the mesh and time one short solve. No full solve yet. About 2 h", where: Claude cloud, branch: results/square-pins-setup, state: ready,
+  - {job: "Write the rule from the saved data, build the mesh and time one short solve. No full solve yet. About 2 h", where: Claude cloud, branch: results/square-pins-setup, state: running,
      inputs: [validation/square_pins_data.json]}
 ---
 

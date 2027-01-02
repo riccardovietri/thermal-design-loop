@@ -15,7 +15,7 @@ plan:
   mesh: As in 028, 156,672 cells
   known: The start as now crashed at both flows on step 20 and step 25, so the first two tests have to repeat that
 elsewhere:
-  - {job: "Six tests of one pass each, to find a start that does not crash. About 1 h", where: Claude cloud, branch: results/pin-start, state: ready,
+  - {job: "Six tests of one pass each, to find a start that does not crash. About 1 h", where: Claude cloud, branch: results/pin-start, state: running,
      cmd: uv run python validation/pin_start_check.py --run, results: [validation/pin_start_check.json], inputs: [], hours: 1, docker: true}
 ---
 
@@ -32,3 +32,6 @@ Every transient run starts from the steady flow, with a push to one side in a sm
   317.9 K. After 21 and 29 steps the water is colder than the copper again and stays so, as far as the first 2,570 steps were read. The means of 022 leave out the first half of a run, so this does not touch them.
 - **Not proven yet:** that the push is the cause. The tests with a smaller first step and without the push are there to tell.
 - Without a push the wake may need longer to begin swinging. The test prints the side velocity at the end of the pass, and 028 keeps its own check that the mean has settled.
+- 2027-01-01: Sent by Riccardo, started at 18:58 in the cloud. It is the first job that uses `investigations/job.py`.
+- **If no start is calm,** the next idea comes from the session that ran the lowest flow: cap the time step until the push has died down, then go on from that calm state. There the step grew to 63 us, three times what the highest flow settles
+  at, but the heating had begun at 6 us. It is not part of this test and needs a dated plan first.
