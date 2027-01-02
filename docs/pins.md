@@ -5,7 +5,7 @@
 **Short answer.** The quick 2D model does not: it reads pins up to 39% too warm at the highest flow. The 3D model does much better. All ten readings we have from it on five pin plates of one lab are within 10% of the measurement.
 One of those plates, the slim copper pins, is within 7% at all three flows, and it is the only one solved on a good mesh. The others are promising and not proven. We know the two main reasons for the miss of the quick model.
 
-**A second lab does not fit yet.** On its square pins the 3D model reads 32 to 64% too cool, unfinished. Most of that is probably heat that runs along the copper block of the test, which the model leaves out (see below).
+**A second lab does not fit yet.** On its square pins the 3D model reads 32 to 64% too cool, which is a miss by the rule set before. Most of that is probably heat that runs along the copper block of the test, which the model leaves out (see below).
 
 The choice of straight fins for the 1 kW plate does not rest on any of this.
 
@@ -27,7 +27,7 @@ The interface between heater and plate, 1.2 K/kW as stated by the authors, is in
 | Wide with wide slots, copper | lowest | +20.7% | -0.8% | Fair, old mesh |
 | Wide with wide slots, copper-tungsten | lowest | +21.5% | +5.1% | Fair, old mesh. Highest flow not solved in 3D |
 | Slim, copper-tungsten | all | -11.7 to +4.3% | not solved | |
-| Square pins, second lab | 420 kg/m²s | not solved | **-32%** | Unfinished, two of three meshes. The error is in pins minus water, not in the whole resistance |
+| Square pins, second lab | 420 kg/m²s | not solved | **-32%** | **A miss.** All checks met on three meshes. The error is in pins minus water, not in the whole resistance |
 | Square pins, second lab | 264 kg/m²s | not solved | **-50%** | All three meshes, within 0.3% of each other. Formally no answer, because the pressure drop does not settle from mesh to mesh |
 | Square pins, second lab | 183 kg/m²s | not solved | **-64%** | As at 264 |
 
@@ -49,7 +49,7 @@ A separate calculation puts that at about 7% for the slim pins at the lowest flo
 ## Why the square pins read much too cool
 
 The model gives every pin the same heat. In the test the pins stand on a deep copper block, and copper carries heat toward the cold inlet. The water in the middle is then warmer than we assume, and the pins look worse than they are.
-A separate calculation of that block, with nothing fitted, takes the miss from -32% to between -14 and -7% at 420 kg/m²s, and from -64% to between -28 and -15% at 183 kg/m²s. The measurement carries 10 to 11%.
+A separate calculation of that block, with nothing fitted, takes the miss from -32% to between -14 and -7% at 420 kg/m²s, from -50% to between -22 and -12% at 264, and from -64% to between -28 and -15% at 183. The measurement carries 10 to 11%.
 It also gives the slower warming along the plate that was measured. So this is most of the gap and not all of it. It was worked out after the miss was seen, and the depth of the slots in the block is read off a drawing (020).
 
 Both labs point the same way: **a model of one pin with even heat reads too cool when the flow is low and the copper under the pins is thick.** That is about the heat in the copper, and it says little about the pins themselves.
@@ -65,7 +65,7 @@ Both labs point the same way: **a model of one pin with even heat reads too cool
 
 | Question | What could change here | State |
 |---|---|---|
-| Square pins from another lab, with sensors in the copper (020) | Whether the model holds outside one paper. It is heading for a miss. The finest mesh is missing at the highest flow | Running |
+| The true shape of the copper block under the square pins (020) | How much of the miss is heat in the copper and how much is the pins | Not known, the thesis gives no depth for its slots |
 | Slim pins with the turbulence model, settled (022) | The formal verdict only. The rule lets that run decide, and it has not settled. The model is switched off in it | For Riccardo to decide |
 | Slim pins, size 0.7 for twice as long (022) | Whether the second mesh settles. It is still falling at pass 100, toward the half-step result, so it may miss its check again | Running on the Mac |
 | Wide pins on a good mesh (013) | All the wide rows | Put aside |

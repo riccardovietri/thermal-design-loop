@@ -2,8 +2,10 @@
 title: Does the pin model hold on a test that needs no interface value?
 question: Every pin comparison so far leans on one paper and its stated interface. Does the model match a second lab's pins, with sensors in the copper?
 could_change: Whether the pin misses come from the model or from the inputs of one test
-status: idea
-needs: The three cloud runs that started on 2 January
+status: answered
+answered: 2027-01-02
+answer: No. One pin with even heat reads 32% too cool at 420 kg/m²s, a miss by the rule. At 264 and 183 it reads 50 and 64% too cool, formally no answer because the pressure gradient has no usable order. Heat along the copper block probably explains most of it
+decision: The miss is reported as a miss and no more pins are solved for it. Pins are called not settled, and the comparison of 026 is not solved
 rule_set: 2027-01-02
 rule: >-
   Compared is the temperature at the foot of the pins minus the temperature of the water, both 16.6 mm from the inlet, the mean of the three sensor positions. Inlet temperature and the warming of the water are taken out, because they
@@ -23,7 +25,7 @@ plan:
 elsewhere:
   - {job: "Second round: a finer mesh that passes the thin slice, then one short solve for the time. No full solve. About 2 h", where: Claude cloud, branch: results/square-pins-setup, state: in,
      inputs: [validation/square_pins_data.json]}
-  - {job: "Three mesh sizes at 420 kg/m2s. About 2.3 h", where: Claude cloud, branch: results/square-pins-420, state: running,
+  - {job: "Three mesh sizes at 420 kg/m2s. About 2.3 h", where: Claude cloud, branch: results/square-pins-420, state: in,
      cmd: uv run python validation/level3_square_pins.py --run --flow 420, results: [validation/square_pins/g420_1.json, validation/square_pins/g420_1.4.json, validation/square_pins/g420_2.json], inputs: [], hours: 2.5, docker: true}
   - {job: "Three mesh sizes at 264 kg/m2s. About 2.3 h", where: Claude cloud, branch: results/square-pins-264, state: in,
      cmd: uv run python validation/level3_square_pins.py --run --flow 264, results: [validation/square_pins/g264_1.json, validation/square_pins/g264_1.4.json, validation/square_pins/g264_2.json], inputs: [], hours: 2.5, docker: true}
@@ -167,3 +169,16 @@ The first round is done: rule, data, script and the slice that failed are on `re
   - **What that means in plain words:** the rule gives no answer, and the temperature is not in doubt. It moves by 0.3% over all three meshes and would have to double. The rule is not changed.
 - 2027-01-02, 06:45: **183 kg/m²s is complete: 64% too cool, and again "no answer" by the letter.** 2.964, 2.965 and 2.965 K on the three sizes, against 8.14 K measured (uncertain by 11.2%). All settled. The temperature has a band of 0.01%. The pressure gradient reads 81,610, 81,817 and 82,003 Pa/m,
   steps of 0.25% and 0.23%, order 0.3 with a lower limit of 0.5, so it has no band, as at 264. 420 kg/m²s is the last one, due at about 07:20.
+- 2027-01-02, 07:20: **Verdict: a miss.** 420 kg/m²s is the last flow and the only one where every check is met. Nine solves, all settled.
+
+  | Flow | Model, size 2 | Measured | Error | Uncertainty | Temperature over the three sizes | Pressure gradient | By the rule |
+  |---|---|---|---|---|---|---|---|
+  | 420 kg/m²s | 5.68 K | 8.38 K | -32% | 9.5% | order 3.1, band 0.24% | order 4.7, band 0.18% | **miss** |
+  | 264 kg/m²s | 4.17 K | 8.29 K | -50% | 10.3% | order 2.4, band 0.12% | no order | no answer |
+  | 183 kg/m²s | 2.97 K | 8.14 K | -64% | 11.2% | order 2.9, band 0.01% | order 0.3 | no answer |
+
+  - The three are not a match, whatever the other two flows are called. The temperature moves by less than 0.8% over the meshes, so the mesh is not the reason.
+  - **What the miss says.** The model keeps the heat even and the test does not. With the copper block of the test the calculation of 03:30 leaves -14 to -7%, -22 to -12% and -28 to -15%. So most of the gap is probably heat along the copper, and 7 to 28% is unexplained.
+    That was worked out after the miss was seen, and the depth of the slots is read off a drawing.
+  - **What it does not say.** It does not show that the cooling of the pins themselves is right or wrong. The test cannot tell the two apart without the true shape of the block.
+  - By the decision of 2 January no more solves follow.
