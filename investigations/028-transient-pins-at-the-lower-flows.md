@@ -3,7 +3,7 @@ title: Does the transient model also match the slim pins at the lower flows?
 question: At the highest flow the transient solve brings the slim copper pins from 12% too warm to about 1%. In steady flow they already read 6.6% too cold at the lowest flow. Does the transient solve push them further off there?
 could_change: Whether the slim copper plate can pass at all, and whether every pin plate should be solved this way
 status: idea
-needs: A temperature solve that stays stable, see 029. Both runs failed again on 1 January
+needs: The two runs that started in the cloud on 1 January, just before midnight
 rule_set: 2027-01-01
 rule: >-
   One whole pin, size 0.7 of the mesh of 024, no turbulence model, started, averaged and checked like 022, at 0.962 and at 2.446 L/min. With the interface of 1.2 K/kW each has to land within 10% of its measurement, 16.06 and
@@ -21,6 +21,10 @@ elsewhere:
      cmd: "uv run python validation/level3_diamond_pins_transient.py --run --mesh 0.7 --model laminar --aligned --flow 0.962 --passes 40 --start small-step", results: [validation/level3_diamond_pins_transient.json], inputs: [], hours: 3, docker: true}
   - {job: "Slim copper pins, transient, 2.446 L/min, 80 passes (2.0 s of flow). Crashed on step 36", where: Claude cloud, branch: results/pins-transient-mid-flow-2, state: stopped,
      cmd: "uv run python validation/level3_diamond_pins_transient.py --run --mesh 0.7 --model laminar --aligned --flow 2.446 --passes 80 --start small-step", results: [validation/level3_diamond_pins_transient.json], inputs: [], hours: 5.5, docker: true}
+  - {job: "Slim copper pins, transient, 0.962 L/min, 40 passes (2.6 s of flow), with the two changes of 029", where: Claude cloud, branch: results/pins-transient-low-flow-3, state: running,
+     cmd: "uv run python validation/level3_diamond_pins_transient.py --run --mesh 0.7 --model laminar --aligned --flow 0.962 --passes 40 --start stable", results: [validation/level3_diamond_pins_transient.json], inputs: [], hours: 3, docker: true}
+  - {job: "Slim copper pins, transient, 2.446 L/min, 80 passes (2.0 s of flow), with the two changes of 029", where: Claude cloud, branch: results/pins-transient-mid-flow-3, state: running,
+     cmd: "uv run python validation/level3_diamond_pins_transient.py --run --mesh 0.7 --model laminar --aligned --flow 2.446 --passes 80 --start stable", results: [validation/level3_diamond_pins_transient.json], inputs: [], hours: 5.5, docker: true}
 ---
 
 The comparison with the nine plates asks for every reading within 10%. 022 looks at the highest flow only, so it cannot pass the plate by itself.
@@ -52,3 +56,4 @@ One session per flow, with the command at the top of this file through `uv run p
 - **A hint from that unfinished run, not a result:** the side velocity held at 0.054 m/s for eight passes, so the wake did not begin to swing. If it never does at this flow, the solve in time has to give the steady answer, and the plate stays at about -6% there.
 - 2027-01-01, 22:40, **written before the next run: two solver settings change, and not only the start** (`--start stable`). The water loses the form `bounded`, which made the false heat at the middle flow, and the wall temperature is worked out again after every step, because the old one makes the copper noise grow at the lowest flow (029).
   Neither changes what a settled solve converges to. The mesh, the rule, the averaging and the limits stay. It runs only if the third round of 029 holds.
+- 2027-01-01, 23:50: The third round of 029 held at both flows, so both start now in the cloud with `--start stable`, as Riccardo agreed. Branches end in `-3`. Both write one row each to the same file, so merge them by row.

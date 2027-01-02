@@ -2,8 +2,10 @@
 title: Why do transient pin solves heat up by themselves at the start?
 question: Four transient solves of the slim pins crashed within their first 61 steps. Which start avoids it without changing what is averaged?
 could_change: Whether the lower flows (028) and finer meshes can be solved in time at all, and how every later transient run starts
-status: idea
-needs: The third round, which runs in the cloud
+status: answered
+answered: 2027-01-01
+answer: Two faults. A setting for steady solves turned the mass error of the first steps into heat, and the wall temperature in the copper was one solve old, which makes noise grow at long time steps. With both changed, both lower flows run clean
+decision: The lower flows are solved with the start called stable, which carries both changes (028)
 rule_set: 2027-01-01
 rule: >-
   One pass each at 2.446 and 0.962 L/min, size 0.7 of the mesh of 024, no turbulence model, with three starts in this order: as now, a first time step of 0.1 us, and no push to one side. A start is calm if the pass ends and, in its second
@@ -25,7 +27,7 @@ elsewhere:
      cmd: uv run python validation/pin_heat_check.py --run late-2, results: [validation/pin_heat_check.json], inputs: [], hours: 1.5, docker: true}
   - {job: "Third round, the wall temperature worked out again after every step, 0.962 L/min, against the method as now", where: Claude cloud, branch: results/pin-wall-alone, state: in,
      cmd: uv run python validation/pin_heat_check.py --run late-3, results: [validation/pin_heat_check.json], inputs: [], hours: 1, docker: true}
-  - {job: "Third round, the whole setting for 028 with its own start, 0.962 L/min for 4 passes and 2.446 L/min for 1", where: Claude cloud, branch: results/pin-wall-both-flows, state: running,
+  - {job: "Third round, the whole setting for 028 with its own start, 0.962 L/min for 4 passes and 2.446 L/min for 1", where: Claude cloud, branch: results/pin-wall-both-flows, state: in,
      cmd: uv run python validation/pin_heat_check.py --run low mid, results: [validation/pin_heat_check.json], inputs: [], hours: 1, docker: true}
 ---
 
@@ -114,3 +116,13 @@ Every transient run starts from the steady flow, with a push to one side in a sm
   - If all of that holds, 028 runs both flows again with `--start stable`, as Riccardo agreed. If not, 028 waits.
 - 2027-01-01, 23:40: **The cause of the slow failure is confirmed in the solver.** `late-3`, cloud, 0.962 L/min, 2,738 steps of up to 95 us, same start, flow and core split. As now the noise grows by 0.24% per step, to 0.020 K in the copper. With the wall temperature worked out again after every step it does not grow:
   4.5e-9 K in the copper and 9.0e-6 K in the water at the end. The limit was 1e-5 K, so the water is only just below it. Its noise is flat over the whole run and sits in the middle of the flow and not at a wall. Both runs end at the same temperatures, 317.9170 K in the copper and 317.1263 K in the water.
+- 2027-01-01, 23:50: **The whole setting holds at both flows, so 029 is answered.** Cloud, start `stable` with the push, as 028 uses it:
+
+  | | 0.962 L/min, 4 passes | 2.446 L/min, 1 pass | Limit |
+  |---|---|---|---|
+  | Ended | yes, 2,745 steps | yes, 752 steps | has to end |
+  | Noise at the end, water and copper | 9.5e-6 and 1.6e-8 K | 3.3e-4 and 2.2e-6 K | 1e-3 K |
+  | Growth per step, water and copper | -0.02 and -0.17% | -0.39 and -0.42% | not growing |
+  | Hottest water of the whole run, hottest copper at the end | 317.27 and 317.90 K | 317.40 and 318.10 K | water at most 0.1 K hotter |
+
+- **What this does not show:** four passes and one pass are short against the 40 and 80 of 028. The old fault grew from the first passes on, and here the noise falls, so it should not come back. The long runs are the real test.
