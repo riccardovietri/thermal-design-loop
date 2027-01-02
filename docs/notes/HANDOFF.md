@@ -3,7 +3,7 @@
 For whoever picks this up next, person or agent. It is rewritten, not added to, so it only says what is true now. The findings are in [investigations](../../investigations/README.md) and the choices in
 [DECISIONS.md](DECISIONS.md). If this page disagrees with them, they are right.
 
-**Last written: 2027-01-01, 17:15.** Branch `feat/pin-mesh-sst`. No pull request yet. `main` and the page wait for a review by Riccardo.
+**Last written: 2027-01-01, 17:40.** Branch `feat/pin-mesh-sst`. No pull request yet. `main` and the page wait for a review by Riccardo.
 
 ## Where each part stands
 | Part | State | What is left |
@@ -35,9 +35,9 @@ Water properties and inlet turbulence are ruled out (023).
 | `results/water`, `results/inlet-turbulence` | Water that changes with temperature, turbulence at the inlet | In, both without effect |
 | `results/wake-full`, `results/wake-full-40` | One pin in time, old mesh | In, saved here |
 | `results/row-full` | A whole row, old mesh | Crashed, no result. The record of the crash was pushed on 1 January. Not to be repeated (021) |
-| `results/wake-aligned-1.4` | One pin in time, new mesh, size 1.4, 20 passes | **Crashed on step 5**, right after the push to one side. No result, no branch. A test on a copy gets past it with a first time step of 0.1 us (022). The 20 passes, about 23 hours, wait for Riccardo |
+| `results/wake-aligned-1.4` | One pin in time, new mesh, size 1.4, 20 passes | Crashed once on step 5. Started again on 1 January, 17:36, with a first time step of 0.1 us (022). About 23 hours, a table every 5 passes. The code change is on that branch |
 | `results/aligned-steady-small` | Four steady solves for 024: size 1.4 at 0.96 L/min, and the whole pin at size 1 at 3.85 L/min, each with and without SST | Sent by Riccardo to Antigravity cloud on 1 January, before 16:19. About 5 hours. Check and merge the rows before the Mac reaches them, then it skips them |
-| `results/wake-aligned-0.7-half-step` | One pin in time, new mesh, size 0.7, half the time step, 80 passes | **Crashed on step 61**, the water at the wall ran hot. No result. A short test at the full step in the cloud did not crash. The step is the main suspect, not proven (022). The record of both is in `records/`. The next short test waits for Riccardo |
+| `results/wake-aligned-0.7-half-step` | One pin in time, new mesh, size 0.7, half the time step, 80 passes | **Crashed on step 61**, the water at the wall ran hot. No result. A short test at the full step in the cloud did not crash. The step is the main suspect, not proven (022). The record of both is in `records/`. The next short test, from a calm state, is running |
 
 ## Running
 One whole pin in time, 3.85 L/min, on Riccardo's Mac, in this order:

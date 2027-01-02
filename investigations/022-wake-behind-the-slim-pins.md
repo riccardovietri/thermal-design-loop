@@ -26,7 +26,7 @@ elsewhere:
   - {job: "One whole pin in time, full mesh, no turbulence model", where: Claude cloud, branch: results/wake-full, state: in}
   - {job: "The same run taken to 40 passes", where: Claude cloud, branch: results/wake-full-40, state: in}
   - {job: "New mesh, size 0.7, half the time step, 80 passes", where: Claude cloud, branch: results/wake-aligned-0.7-half-step, state: stopped}
-  - {job: "New mesh, size 1.4, 20 passes", where: Claude cloud, branch: results/wake-aligned-1.4, state: stopped}
+  - {job: "New mesh, size 1.4, 20 passes", where: Claude cloud, branch: results/wake-aligned-1.4, state: running}
 ---
 
 Why this one: the wide pins already show it. With a wake that is free to move, the full mesh goes from +8.7 to +1.9% on the wide copper pins and from +10.9 to +7.0% with wide slots, at the highest flow.
@@ -98,3 +98,5 @@ two pin widths apart to the side (Rasouli et al. 2018), and these stand closer. 
   and is at 0.21 m/s at the end. The hottest water is back at 317.03 K from step 50 on, and the pressure residual met its target at every step. The run that crashed was at 593 m/s by step 4. Nothing was pushed from this test.
 - 2027-01-01, 17:15: Two steps are proposed and wait for Riccardo. Size 1.4: the 20 passes with this first step, for this size only, about 23 hours. Half the time step: one pass at the full step, then a few hundred steps at half of it from that
   same state and core split, in minutes. If that stays calm, the rough start was the trouble and the 80 passes can start that way. If it heats up again, the small step itself is, and water and copper have to be solved more than once per step.
+- 2027-01-01, 17:40: Riccardo agreed to both. Size 1.4 started again in the cloud at 17:36 from its steady warm-up, 20 passes, with the smaller first step for this size only. It starts a little differently from sizes 0.7 and 1, which the comparison pass by pass has to say.
+  The short test with half the time step from a calm state runs as well. The 80 passes are not started.
