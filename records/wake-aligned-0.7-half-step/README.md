@@ -1,6 +1,6 @@
 # Half the time step on the new mesh
 
-**Status: the 80 passes are RUNNING, started again from a calm checkpoint. 20 of 80 are done. UNFINISHED, no result.**
+**Status: the 80 passes are RUNNING, started again from a calm checkpoint. 30 of 80 are done. UNFINISHED, no result.**
 
 One slim copper pin in time, aligned mesh, size 0.7, no turbulence model, 3.847 L/min (investigation 022). Cloud, commit `7f8e8c4`, code and limits unchanged.
 
