@@ -31,6 +31,9 @@ runs:
     cores: 4
     hours: 36
     restarts: true
+elsewhere:
+  - {job: "A mesh with rows along the slots for the wide pins, checked on a thin slice, then a few steps in time for the hours. No full solve. About 2 h", where: Claude cloud, branch: results/wide-pins-rows, state: running,
+     inputs: [level3/pins.py, validation/level3_wide_pins.py, validation/level3_wide_pins_transient.py, validation/level3_pin_aligned.py, validation/level3_diamond_pins_transient.py, validation/measured_plates_data.json]}
 ---
 
 Same rule and scripts as 001. The full mesh now plays the half-size one.
@@ -42,3 +45,16 @@ The 36 hours are scaled from the full mesh: 1.77 million cells instead of 228,00
 - 2026-12-30: 1.0 mm slots, highest flow, full mesh, 40 passes: 9.52 against 8.90 (+7.0%). The resistance is steady to 0.04%, but the pressure drop still drifts by 0.36%, so it is not
   settled. The half-size mesh gave 11.31, which is 21.5% away without the interface, with a limit of 3%, so there can be no verdict from this pair. It needs the mesh twice as fine, and a timing run before that is queued.
 - 2026-12-30: Neither of those two solves had settled, and the half-size one is an earlier run of 20 passes. The 19% shows that a finer mesh is needed. It does not measure the mesh error.
+- 2027-01-01: **Riccardo gave the go-ahead for a mesh test before any long solve.** The 36 hours above are for the old mesh, which fills the slots with cells in no order. 024 found that this mesh type was the cause of the error on the slim pins,
+  and rows along the slots fixed it with fewer cells. The same is tried here first.
+
+## Cloud job
+Goal: know which mesh the wide pins need and what a solve in time on it costs. No comparison with the measurement in this job.
+1. Write a small script of its own, in the way of `validation/level3_pin_aligned.py` (`--slice`), for the copper plates with 1.0 and 0.5 mm slots. Use `"plan": {}` of `level3.pins`, which builds the rows. These pins are blunter than the slim ones, so the cells lean more,
+   up to about 27 degrees. Look at skewness and angles before solving.
+2. Write the plan of the meshes into this file and commit it before any solve. First cells so that y+ stays below 1 at the highest flow, three sizes, all directions by the same factor of about 1.4.
+3. Thin slice of water with an even heat flux on the pin walls, **at the lowest measured flow,** where the flow is steady, old mesh and new, against the finite elements of `level2.planview` on at least three meshes. **A mesh is good enough if its coarsest size is within 2% in heat
+   transfer and pressure gradient, with an order between 0.5 and 2.1 over the three sizes.** At the highest flow do the same only if both methods settle. If they do not, say so and do not quote those numbers.
+4. If a mesh passes: one whole pin in time on its coarsest size at the highest flow, started with a first step of 0.1 us (029), 200 steps, for the time only. From it, hours and memory for 80 passes on each size, and for half the time step. The result is not an answer.
+5. If nothing passes after six tries, stop, and say what the best one misses by.
+6. Do not start a full solve. Do not change the cases of the other pin scripts. Write results and a dated note here. Tests, commit, push to `results/wide-pins-rows`.
