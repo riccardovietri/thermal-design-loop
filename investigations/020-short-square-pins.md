@@ -129,3 +129,25 @@ The first round is done: rule, data, script and the slice that failed are on `re
 - 2027-01-02: **Riccardo gave the go-ahead for the nine solves and for one line in the rule.** An order above 2.1 no longer means "no answer": the band is then worked out at order 2, which is wider. The 3% and the 15% stay, and a value that swings still gives no answer. No 3D solve had been made.
   Three cloud sessions, one for each flow. The cap of 030 does not matter here, because every corner of these cells is square.
 - 2027-01-02: **Riccardo stops new pin runs once 022 and 020 have their verdicts.** This is one of the two. A miss is reported as a miss, and is not followed by more solves.
+- 2027-01-02, 03:30: **Two of three flows are in on sizes 1 and 1.4, and the model is heading for a miss. Unfinished: size 2 and all of 264 kg/m²s are still running, so this is no verdict.** All four settled (`validation/square_pins/`).
+
+  | Flow | Size 1 | Size 1.4 | Measured | Error |
+  |---|---|---|---|---|
+  | 420 kg/m²s | 5.636 K | 5.667 K | 8.38 K | -32% |
+  | 183 kg/m²s | 2.964 K | 2.965 K | 8.14 K | -64% |
+
+  The mesh moves this by 0.6% and less, so size 2 will not close it. The hand estimate of the plan, 4 to 5 K at 420, was on the right side.
+- 2027-01-02, 03:30: **Likely reason: heat runs along the copper toward the cold inlet.** The 3D solve takes one pin and even heat. In the test the pins stand on a deep copper block. If copper carries heat upstream, more of it enters near the inlet,
+  the water is warmer in the middle than we assume, and the pins read too warm against it. The effect is the same as the heater block in 027. `validation/square_pins_block.py` solves the block in 2D, with the film of the 3D solve on top and nothing fitted:
+
+  | Flow | Even heat | Two slots, as drawn | Three slots, as written | Uncertainty of the point |
+  |---|---|---|---|---|
+  | 420 kg/m²s | -32% | -10 to -7% | -14 to -11% | 10% |
+  | 264 kg/m²s, film between the other two, **written before its 3D solve is in** | -50% | -16 to -12% | -23 to -16% | 10% |
+  | 183 kg/m²s | -64% | -21 to -15% | -28 to -20% | 11% |
+
+  - **A second reading agrees.** From the first sensor to the mean of the three the plate warms less than even heat allows: 0.90, 0.86 and 0.80 of it at 420, 264 and 183. The block gives 0.81 to 0.86, 0.79 to 0.85 and 0.76 to 0.82.
+  - **What it rests on.** The thesis says three narrow slots were cut from below "up through most of the heat sinks height" and gives no depth. Its figure 2.9 shows two, with 2 to 3 mm of copper above. That was read off a drawing that may not be to scale.
+    The place of the third slot is a guess. With 5 mm of copper above two slots the miss would be 3 and 6%. Halving the cells changes the foot of the pins by less than 0.05 K.
+  - **What it does not explain.** 7 to 28% is left, more at low flow, always on the cool side. Heat lost to the room is not in it, and neither are the bare ends of the plate.
+  - **What it is worth.** It was worked out after the miss was seen, so it explains and does not count as a pass. The rule and its verdict stay with even heat. It corrects the note of 2027-01-01 that little heat runs along the plate, which is what the thesis aims for with the slots.

@@ -3,7 +3,7 @@
 For whoever picks this up next, person or agent. It is rewritten, not added to, so it only says what is true now. The findings are in [investigations](../../investigations/README.md) and the choices in
 [DECISIONS.md](DECISIONS.md). If this page disagrees with them, they are right.
 
-**Last written: 2027-01-02, 02:10.** Branch `feat/pin-mesh-sst`. No pull request yet. `main` and the page wait for a review by Riccardo.
+**Last written: 2027-01-02, 03:30.** Branch `feat/pin-mesh-sst`. No pull request yet. `main` and the page wait for a review by Riccardo.
 
 **Where this stops (Riccardo, 2 January):** once the slim pins (022) and the square pins (020) have their verdicts, no new pin runs start. What is running finishes. 013, 018 and 027 are put aside.
 
@@ -42,7 +42,7 @@ Water properties and inlet turbulence are ruled out (023).
 | `results/aligned-steady-small` | Four steady solves for 024 from Antigravity: size 1.4 at 0.96 L/min, and the whole pin at size 1 at 3.85 L/min, each with and without SST | In and merged. Low flow moves by 0.14% from size 1. The whole pin does not settle in steady flow at the highest flow, because its wake is free to swing |
 | `results/aligned-steady-size2-{high,low}-{laminar,sst}` | The four steady solves of size 2 for 024, one machine each. Moved here from the Mac's queue | Started by the agent on the Mac on 1 January at 19:46 as one-time cloud tasks. 4 to 5.5 hours each. Each branch adds one row to `validation/level3_pin_aligned.json`, so merge them by row. All are in and merged except the high flow without a model |
 | `results/square-pins-setup` | Second round of 020: a finer mesh that passes the thin slice | In and merged |
-| `results/square-pins-420`, `-264`, `-183` | The nine solves of 020, three sizes at one flow on each branch | Started on 2 January, two at 00:53 and 183 at 01:25. About 2.5 hours each. Every solve writes its own file, so they merge without conflict |
+| `results/square-pins-420`, `-264`, `-183` | The nine solves of 020, three sizes at one flow on each branch | Started on 2 January, two at 00:53 and 183 at 01:25. About 2.5 hours each. Every solve writes its own file, so they merge without conflict. Sizes 1 and 1.4 at 420 and 183 are in and saved here: 32 and 64% too cool, unfinished. `validation/square_pins_block.py` shows that heat along the copper block is probably most of it |
 | `results/pin-no-cap` | The steady slim pin without the cap in the water, both flows (030) | In and merged. The cap moves the plate by 0.05 and 0.24%, so nothing is repeated |
 | `results/pins-transient-low-flow-2`, `results/pins-transient-mid-flow-2` | The slim pins in time at the two lower flows (028), with the start of 029 | **Both failed, no result.** 029 found the two faults behind it |
 | `results/pin-heat-start`, `results/pin-heat-late-1`, `results/pin-heat-late-2` | One change at a time to find why the temperatures run away (029) | All in and merged. Two causes: the setting `bounded` at the start, and a wall temperature that is one solve old at long time steps |
@@ -68,7 +68,7 @@ One whole pin in time, 3.85 L/min, on Riccardo's Mac, in this order:
     $R --mesh 1 --model sst --passes 20                   # running since 22:38, about 5.5 hours
     $R --mesh 0.7 --model laminar --passes 160            # next, about 5 hours
 
-- The whole list runs from one queue script on the Mac, `~/.thermal-night/handoff/chain8.sh`. At its next restart `chain9.sh` takes over, which adds the 160 passes. Never start a second copy. It saves size 1 first. After this list it goes on with the steady meshes of 024.
+- The whole list runs from one queue script on the Mac, `~/.thermal-night/handoff/chain9.sh`. Never start a second copy. It saves size 1 first. After this list it goes on with the steady meshes of 024.
 - Half the time step is not solved here. It crashed in the cloud, and 022 gets no verdict without it. Do not start it again before the cause is known.
 - Before starting anything: `docker ps`. A solve goes on in its container when the command that started it is stopped. Wait for it, then give the same command again. It carries on from the last pass, or only reads the result.
 - One four-core solve at a time. The Mac has to be plugged in.
