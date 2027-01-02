@@ -97,7 +97,17 @@ def _edges(points, cell, even_segment=None):
     return np.array(faces)
 
 
-def _solve(h_eff, capacity, width, length, base, k, sw, sl, flow_path, cell):
+def plate_mesh_counts(width_m: float, length_m: float, source_width_m: float, source_length_m: float,
+                      flow_path: str = "side", cell_m: float = CELL_M, layers: int = LAYERS) -> tuple[int, int, int]:
+    """Solid cell counts (nx, ny, nz) on the symmetric part solved by `plate_resistance`."""
+    split = flow_path == "split"
+    x_pts = (0.0, source_length_m / 2, length_m / 2) if split else (0.0, (length_m - source_length_m) / 2, (length_m + source_length_m) / 2, length_m)
+    xf = _edges(x_pts, cell_m, None if split else 1)
+    yf = _edges((0.0, source_width_m / 2, width_m / 2), cell_m)
+    return xf.size - 1, yf.size - 1, layers
+
+
+def _solve(h_eff, capacity, width, length, base, k, sw, sl, flow_path, cell, layers=LAYERS):
     """Temperature rise per watt of plate heat on the symmetric part: x along the coolant path, y from the mid-line outward."""
     split = flow_path == "split"
     if split:  # from the centre line to one outlet: half the length, half the flow, half the heat
@@ -106,13 +116,21 @@ def _solve(h_eff, capacity, width, length, base, k, sw, sl, flow_path, cell):
         path, x_pts = length, (0.0, (length - sl) / 2, (length + sl) / 2, length)
     xf = _edges(x_pts, cell, None if split else 1)
     yf = _edges((0.0, sw / 2, width / 2), cell)
-    dx, dy, dz = np.diff(xf), np.diff(yf), base / LAYERS
+    dx, dy, dz = np.diff(xf), np.diff(yf), base / layers
     x, y = xf[:-1] + dx / 2, yf[:-1] + dy / 2
-    nx, ny, nz = x.size, y.size, LAYERS
+    nx, ny, nz = x.size, y.size, layers
     hot = (np.abs(x - (0.0 if split else path / 2)) < sl / 2)[:, None] & (y < sw / 2)[None, :]
     area = dx[:, None] * dy[None, :]
     cell_id = np.arange(nx * ny * nz).reshape(nx, ny, nz)
     cool_id = cell_id.size + np.arange(nx * ny).reshape(nx, ny)
+
+    if callable(h_eff):
+        h_vals = np.array([float(h_eff(float(a), float(b))) for a, b in zip(xf[:-1], xf[1:])])
+        if not (np.all(np.isfinite(h_vals)) and np.all(h_vals > 0)):
+            raise ValueError("h_eff_w_m2k callable must return finite positive values on every streamwise cell")
+        h_field = h_vals[:, None]
+    else:
+        h_field = h_eff
 
     rows, cols, vals = [], [], []
 
@@ -127,7 +145,7 @@ def _solve(h_eff, capacity, width, length, base, k, sw, sl, flow_path, cell):
     link(cell_id[:, :, :-1], cell_id[:, :, 1:], (k * area / dz)[:, :, None])
 
     # Top cells to coolant: q = g (T - (Tin + Tout) / 2); each coolant cell carries its outlet temperature, C dT = q.
-    g = area / (1 / h_eff + dz / (2 * k))
+    g = area / (1 / h_field + dz / (2 * k))
     stream = capacity * dy[None, :] / width / (2 if split else 1) * np.ones((nx, 1))  # W/K in each strip
     top = cell_id[:, :, -1]
     add(top, top, g), add(top, cool_id, -g / 2), add(top[1:], cool_id[:-1], -g[1:] / 2)
@@ -143,24 +161,32 @@ def _solve(h_eff, capacity, width, length, base, k, sw, sl, flow_path, cell):
     return x, y, under, area, hot, leaving
 
 
-def _checked(h_eff_w_m2k, capacity_w_k, width_m, length_m, base_m, solid_k, source_width_m, source_length_m, flow_path, cell_m):
-    require_positive(h_eff_w_m2k=h_eff_w_m2k, capacity_w_k=capacity_w_k, width_m=width_m, length_m=length_m, base_m=base_m,
-                     solid_k=solid_k, source_width_m=source_width_m, source_length_m=source_length_m, cell_m=cell_m)
+def _checked(h_eff_w_m2k, capacity_w_k, width_m, length_m, base_m, solid_k, source_width_m, source_length_m, flow_path, cell_m, layers):
+    pos = dict(capacity_w_k=capacity_w_k, width_m=width_m, length_m=length_m, base_m=base_m,
+               solid_k=solid_k, source_width_m=source_width_m, source_length_m=source_length_m, cell_m=cell_m)
+    if not callable(h_eff_w_m2k):
+        pos["h_eff_w_m2k"] = h_eff_w_m2k
+    require_positive(**pos)
+    if isinstance(layers, bool) or not isinstance(layers, int) or layers < 1:
+        raise ValueError(f"layers must be a positive integer, got {layers!r}")
     if source_width_m > width_m + 1e-12 or source_length_m > length_m + 1e-12:
         raise ValueError(f"the source ({source_width_m:g} x {source_length_m:g} m) does not fit on the finned area")
     if flow_path not in FLOW_PATHS:
         raise ValueError(f"flow_path must be one of {FLOW_PATHS}, got {flow_path!r}")
-    return _solve(h_eff_w_m2k, capacity_w_k, width_m, length_m, base_m, solid_k, source_width_m, source_length_m, flow_path, cell_m)
+    return _solve(h_eff_w_m2k, capacity_w_k, width_m, length_m, base_m, solid_k, source_width_m, source_length_m, flow_path, cell_m, layers)
 
 
-def plate_resistance(h_eff_w_m2k: float, capacity_w_k: float, width_m: float, length_m: float, base_m: float, solid_k: float,
-                     source_width_m: float, source_length_m: float, flow_path: str = "side", cell_m: float = CELL_M) -> PlateResult:
+def plate_resistance(h_eff_w_m2k, capacity_w_k: float, width_m: float, length_m: float, base_m: float, solid_k: float,
+                     source_width_m: float, source_length_m: float, flow_path: str = "side", cell_m: float = CELL_M,
+                     layers: int = LAYERS) -> PlateResult:
     """Underside of the base to coolant inlet, at the centre of the source, over the source and at its hottest point.
 
-    h_eff_w_m2k: conductance from the fin roots to the local bulk coolant, per base area (fins and channel floor together).
+    h_eff_w_m2k: conductance from the fin roots to the local bulk coolant, per base area (fins and channel floor together);
+      a positive float, or a callable `(x_lo, x_hi) -> float` giving the cell-mean conductance on each streamwise cell [x_lo, x_hi]
+      measured from the coolant inlet.
     capacity_w_k: density x specific heat x total volume flow. width_m is across the channels, length_m along them."""
     x, y, under, area, hot, leaving = _checked(h_eff_w_m2k, capacity_w_k, width_m, length_m, base_m, solid_k, source_width_m,
-                                               source_length_m, flow_path, cell_m)
+                                               source_length_m, flow_path, cell_m, layers)
     on_axis = (9 * under[:, 0] - under[:, 1]) / 8  # value on the symmetry line y = 0 of an even profile
     if flow_path == "split":
         centre = (9 * on_axis[0] - on_axis[1]) / 8
@@ -170,12 +196,13 @@ def plate_resistance(h_eff_w_m2k: float, capacity_w_k: float, width_m: float, le
     return PlateResult(float(centre), float((under * area)[hot].sum() / area[hot].sum()), float(under[hot].max()), float(leaving - 1))
 
 
-def solve_plate(h_eff_w_m2k: float, capacity_w_k: float, width_m: float, length_m: float, base_m: float, solid_k: float,
-                source_width_m: float, source_length_m: float, flow_path: str = "side", cell_m: float = CELL_M):
+def solve_plate(h_eff_w_m2k, capacity_w_k: float, width_m: float, length_m: float, base_m: float, solid_k: float,
+                source_width_m: float, source_length_m: float, flow_path: str = "side", cell_m: float = CELL_M,
+                layers: int = LAYERS):
     """Underside temperature rise per watt over the whole finned area: x (along the flow) and y from the centre in m, and r[x, y]
     in K/W. With "side" the coolant enters at negative x."""
     x, y, under, *_ = _checked(h_eff_w_m2k, capacity_w_k, width_m, length_m, base_m, solid_k, source_width_m, source_length_m,
-                               flow_path, cell_m)
+                               flow_path, cell_m, layers)
     y, under = np.concatenate([-y[::-1], y]), np.concatenate([under[:, ::-1], under], axis=1)
     if flow_path == "split":
         return np.concatenate([-x[::-1], x]), y, np.concatenate([under[::-1], under])

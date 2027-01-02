@@ -1,0 +1,892 @@
+{
+ "inputs": "1694972e68c71087",
+ "limit": 0.1,
+ "primary_base_0_7_mm": {
+  "base_mm": 0.7,
+  "developed_verdict": "fail",
+  "developing_verdict": "pass",
+  "all_heat_balance_ok": true,
+  "all_mesh_order_ok": false,
+  "all_mesh_band_ok": false,
+  "developed_error_range": [
+   0.04196898292010531,
+   0.1302015244012087
+  ],
+  "developing_error_range": [
+   -0.0703041135814183,
+   -0.030910415509972644
+  ],
+  "flows": [
+   {
+    "flow_lpm": 0.93,
+    "measured_k_per_kw": 36.5,
+    "reynolds": 80.8128413539196,
+    "developed_k_per_kw": 38.0319,
+    "developed_error": 0.04196898292010531,
+    "developing_k_per_kw": 33.9339,
+    "developing_error": -0.0703041135814183,
+    "shift_vs_developed": -0.10775090078677751,
+    "meshes": {
+     "coarse": {
+      "r_th_k_per_kw": 34.07139290130204,
+      "r_mean_k_per_kw": 39.134398722981544,
+      "r_max_k_per_kw": 45.60680889405296,
+      "heat_balance_error": 3.774758283725532e-15,
+      "reynolds": 80.8128413539196,
+      "h_eff_fd_w_m2k": 68306.87774267384,
+      "n_channels": 99,
+      "nx": 19,
+      "ny": 14,
+      "nz": 4,
+      "n_cells": 1064
+     },
+     "medium": {
+      "r_th_k_per_kw": 33.94128272804047,
+      "r_mean_k_per_kw": 39.041924619687435,
+      "r_max_k_per_kw": 45.619833673686514,
+      "heat_balance_error": -6.8833827526759706e-15,
+      "reynolds": 80.8128413539196,
+      "h_eff_fd_w_m2k": 68306.87774267384,
+      "n_channels": 99,
+      "nx": 37,
+      "ny": 26,
+      "nz": 8,
+      "n_cells": 7696
+     },
+     "fine": {
+      "r_th_k_per_kw": 33.93389985427823,
+      "r_mean_k_per_kw": 39.012713183750535,
+      "r_max_k_per_kw": 45.61467689789813,
+      "heat_balance_error": -2.5413005033669833e-13,
+      "reynolds": 80.8128413539196,
+      "h_eff_fd_w_m2k": 68306.87774267384,
+      "n_channels": 99,
+      "nx": 73,
+      "ny": 50,
+      "nz": 16,
+      "n_cells": 58400
+     }
+    },
+    "refinement_ratios": [
+     1.9339317512149572,
+     1.965090680624448
+    ],
+    "mesh_convergence": {
+     "steps": [
+      -0.0038342240007868387,
+      -0.00021756632140553775
+     ],
+     "order": 4.356329599394937,
+     "band": 9.503762617594545e-05,
+     "ok": null
+    },
+    "mean_mesh_convergence": {
+     "steps": [
+      -0.0023703581665431464,
+      -0.0007487670954674325
+     ],
+     "order": 1.766204759407083,
+     "band": 0.00040739634448006646,
+     "ok": true
+    },
+    "vv20": {
+     "error": -2.5661001457217694,
+     "u": 1.8277383839466412,
+     "lower_bound": true
+    },
+    "heat_balance_ok": true,
+    "mesh_order_ok": false,
+    "mesh_band_ok": false
+   },
+   {
+    "flow_lpm": 1.02,
+    "measured_k_per_kw": 35.6,
+    "reynolds": 88.63343890429888,
+    "developed_k_per_kw": 37.739,
+    "developed_error": 0.060083428532234695,
+    "developing_k_per_kw": 33.4166,
+    "developing_error": -0.06133181220067596,
+    "shift_vs_developed": -0.11453366543142662,
+    "meshes": {
+     "coarse": {
+      "r_th_k_per_kw": 33.55313495936128,
+      "r_mean_k_per_kw": 38.29146137050879,
+      "r_max_k_per_kw": 44.35887591957778,
+      "heat_balance_error": 1.3322676295501878e-15,
+      "reynolds": 88.63343890429888,
+      "h_eff_fd_w_m2k": 68306.87774267387,
+      "n_channels": 99,
+      "nx": 19,
+      "ny": 14,
+      "nz": 4,
+      "n_cells": 1064
+     },
+     "medium": {
+      "r_th_k_per_kw": 33.42372952584183,
+      "r_mean_k_per_kw": 38.19949101204493,
+      "r_max_k_per_kw": 44.4112511114115,
+      "heat_balance_error": -4.440892098500626e-15,
+      "reynolds": 88.63343890429888,
+      "h_eff_fd_w_m2k": 68306.87774267387,
+      "n_channels": 99,
+      "nx": 37,
+      "ny": 26,
+      "nz": 8,
+      "n_cells": 7696
+     },
+     "fine": {
+      "r_th_k_per_kw": 33.41658748565594,
+      "r_mean_k_per_kw": 38.170460411857206,
+      "r_max_k_per_kw": 44.40022582658927,
+      "heat_balance_error": -2.496891582381977e-13,
+      "reynolds": 88.63343890429888,
+      "h_eff_fd_w_m2k": 68306.87774267387,
+      "n_channels": 99,
+      "nx": 73,
+      "ny": 50,
+      "nz": 16,
+      "n_cells": 58400
+     }
+    },
+    "refinement_ratios": [
+     1.9339317512149572,
+     1.965090680624448
+    ],
+    "mesh_convergence": {
+     "steps": [
+      -0.0038724909769736037,
+      -0.00021372739478427806
+     ],
+     "order": 4.39825735518178,
+     "band": 9.336070085592725e-05,
+     "ok": null
+    },
+    "mean_mesh_convergence": {
+     "steps": [
+      -0.002409464215823072,
+      -0.0007605514807651118
+     ],
+     "order": 1.767329614334246,
+     "band": 0.0004133571109247955,
+     "ok": true
+    },
+    "vv20": {
+     "error": -2.183412514344063,
+     "u": 1.7828074582752382,
+     "lower_bound": true
+    },
+    "heat_balance_ok": true,
+    "mesh_order_ok": false,
+    "mesh_band_ok": false
+   },
+   {
+    "flow_lpm": 1.27,
+    "measured_k_per_kw": 33.4,
+    "reynolds": 110.35732098868588,
+    "developed_k_per_kw": 37.1517,
+    "developed_error": 0.11232739957726845,
+    "developing_k_per_kw": 32.2676,
+    "developing_error": -0.033903894619892294,
+    "shift_vs_developed": -0.13146425616480795,
+    "meshes": {
+     "coarse": {
+      "r_th_k_per_kw": 32.40174477764445,
+      "r_mean_k_per_kw": 36.5390912337627,
+      "r_max_k_per_kw": 41.962758419289,
+      "heat_balance_error": 4.440892098500626e-16,
+      "reynolds": 110.35732098868588,
+      "h_eff_fd_w_m2k": 68306.87774267387,
+      "n_channels": 99,
+      "nx": 19,
+      "ny": 14,
+      "nz": 4,
+      "n_cells": 1064
+     },
+     "medium": {
+      "r_th_k_per_kw": 32.274139229872425,
+      "r_mean_k_per_kw": 36.448406991156624,
+      "r_max_k_per_kw": 41.97004834624493,
+      "heat_balance_error": -3.219646771412954e-15,
+      "reynolds": 110.35732098868588,
+      "h_eff_fd_w_m2k": 68306.87774267387,
+      "n_channels": 99,
+      "nx": 37,
+      "ny": 26,
+      "nz": 8,
+      "n_cells": 7696
+     },
+     "fine": {
+      "r_th_k_per_kw": 32.267609919695595,
+      "r_mean_k_per_kw": 36.41982815497344,
+      "r_max_k_per_kw": 41.97327223283134,
+      "heat_balance_error": -2.206013149930186e-13,
+      "reynolds": 110.35732098868588,
+      "h_eff_fd_w_m2k": 68306.87774267387,
+      "n_channels": 99,
+      "nx": 73,
+      "ny": 50,
+      "nz": 16,
+      "n_cells": 58400
+     }
+    },
+    "refinement_ratios": [
+     1.9339317512149572,
+     1.965090680624448
+    ],
+    "mesh_convergence": {
+     "steps": [
+      -0.003954601784563519,
+      -0.00020234873897012964
+     ],
+     "order": 4.512698801982164,
+     "band": 8.83902604372832e-05,
+     "ok": null
+    },
+    "mean_mesh_convergence": {
+     "steps": [
+      -0.0024899689866793,
+      -0.0007847054099645321
+     ],
+     "order": 1.769739215607726,
+     "band": 0.00042549013336907484,
+     "ok": true
+    },
+    "vv20": {
+     "error": -1.132390080304404,
+     "u": 1.6729919407095573,
+     "lower_bound": true
+    },
+    "heat_balance_ok": true,
+    "mesh_order_ok": false,
+    "mesh_band_ok": false
+   },
+   {
+    "flow_lpm": 1.4,
+    "measured_k_per_kw": 32.8,
+    "reynolds": 121.6537396725671,
+    "developed_k_per_kw": 36.9322,
+    "developed_error": 0.12598278329858625,
+    "developing_k_per_kw": 31.7861,
+    "developing_error": -0.030910415509972644,
+    "shift_vs_developed": -0.13933889677152744,
+    "meshes": {
+     "coarse": {
+      "r_th_k_per_kw": 31.919187416812516,
+      "r_mean_k_per_kw": 35.85493823767509,
+      "r_max_k_per_kw": 41.06714724157653,
+      "heat_balance_error": -6.661338147750939e-16,
+      "reynolds": 121.6537396725671,
+      "h_eff_fd_w_m2k": 68306.87774267384,
+      "n_channels": 99,
+      "nx": 19,
+      "ny": 14,
+      "nz": 4,
+      "n_cells": 1064
+     },
+     "medium": {
+      "r_th_k_per_kw": 31.79238972420604,
+      "r_mean_k_per_kw": 35.764852346235074,
+      "r_max_k_per_kw": 41.06633786282026,
+      "heat_balance_error": -1.1102230246251565e-15,
+      "reynolds": 121.6537396725671,
+      "h_eff_fd_w_m2k": 68306.87774267384,
+      "n_channels": 99,
+      "nx": 37,
+      "ny": 26,
+      "nz": 8,
+      "n_cells": 7696
+     },
+     "fine": {
+      "r_th_k_per_kw": 31.786138371272894,
+      "r_mean_k_per_kw": 35.736480879612536,
+      "r_max_k_per_kw": 41.065328499245574,
+      "heat_balance_error": -2.0328183580886616e-13,
+      "reynolds": 121.6537396725671,
+      "h_eff_fd_w_m2k": 68306.87774267384,
+      "n_channels": 99,
+      "nx": 73,
+      "ny": 50,
+      "nz": 16,
+      "n_cells": 58400
+     }
+    },
+    "refinement_ratios": [
+     1.9339317512149572,
+     1.965090680624448
+    ],
+    "mesh_convergence": {
+     "steps": [
+      -0.0039890876685125054,
+      -0.0001966691537086635
+     ],
+     "order": 4.568877429441655,
+     "band": 8.590929602410317e-05,
+     "ok": null
+    },
+    "mean_mesh_convergence": {
+     "steps": [
+      -0.002520838348451159,
+      -0.0007939076798891977
+     ],
+     "order": 1.7707360880993177,
+     "band": 0.0004300644851200925,
+     "ok": true
+    },
+    "vv20": {
+     "error": -1.0138616287271027,
+     "u": 1.6430465191875863,
+     "lower_bound": true
+    },
+    "heat_balance_ok": true,
+    "mesh_order_ok": false,
+    "mesh_band_ok": false
+   },
+   {
+    "flow_lpm": 1.46,
+    "measured_k_per_kw": 32.6,
+    "reynolds": 126.86747137281999,
+    "developed_k_per_kw": 36.8446,
+    "developed_error": 0.1302015244012087,
+    "developing_k_per_kw": 31.5835,
+    "developing_error": -0.031180067690829594,
+    "shift_vs_developed": -0.14279010301064654,
+    "meshes": {
+     "coarse": {
+      "r_th_k_per_kw": 31.716116418361597,
+      "r_mean_k_per_kw": 35.575807145170124,
+      "r_max_k_per_kw": 40.704873320196484,
+      "heat_balance_error": -4.440892098500626e-16,
+      "reynolds": 126.86747137281999,
+      "h_eff_fd_w_m2k": 68306.87774267387,
+      "n_channels": 99,
+      "nx": 19,
+      "ny": 14,
+      "nz": 4,
+      "n_cells": 1064
+     },
+     "medium": {
+      "r_th_k_per_kw": 31.589661801183652,
+      "r_mean_k_per_kw": 35.48598226191056,
+      "r_max_k_per_kw": 40.70088734557094,
+      "heat_balance_error": -2.9976021664879227e-15,
+      "reynolds": 126.86747137281999,
+      "h_eff_fd_w_m2k": 68306.87774267387,
+      "n_channels": 99,
+      "nx": 37,
+      "ny": 26,
+      "nz": 8,
+      "n_cells": 7696
+     },
+     "fine": {
+      "r_th_k_per_kw": 31.583529793278956,
+      "r_mean_k_per_kw": 35.45770089289293,
+      "r_max_k_per_kw": 40.69821529679243,
+      "heat_balance_error": -2.0894397323445446e-13,
+      "reynolds": 126.86747137281999,
+      "h_eff_fd_w_m2k": 68306.87774267387,
+      "n_channels": 99,
+      "nx": 73,
+      "ny": 50,
+      "nz": 16,
+      "n_cells": 58400
+     }
+    },
+    "refinement_ratios": [
+     1.9339317512149572,
+     1.965090680624448
+    ],
+    "mesh_convergence": {
+     "steps": [
+      -0.004003815216526395,
+      -0.00019415207688411649
+     ],
+     "order": 4.593928721821121,
+     "band": 8.480978298935575e-05,
+     "ok": null
+    },
+    "mean_mesh_convergence": {
+     "steps": [
+      -0.002533296886081276,
+      -0.0007976086521530661
+     ],
+     "order": 1.7711561748114548,
+     "band": 0.00043189361868750263,
+     "ok": true
+    },
+    "vv20": {
+     "error": -1.0164702067210456,
+     "u": 1.6330651529299705,
+     "lower_bound": true
+    },
+    "heat_balance_ok": true,
+    "mesh_order_ok": false,
+    "mesh_band_ok": false
+   }
+  ]
+ },
+ "what_if_base_0_07_mm": {
+  "base_mm": 0.07,
+  "developed_verdict": "pass",
+  "developing_verdict": "fail",
+  "all_heat_balance_ok": true,
+  "all_mesh_order_ok": true,
+  "all_mesh_band_ok": false,
+  "developed_error_range": [
+   -0.08044381656922972,
+   0.017182932789650884
+  ],
+  "developing_error_range": [
+   -0.2907013407690129,
+   -0.25987312527893836
+  ],
+  "flows": [
+   {
+    "flow_lpm": 0.93,
+    "measured_k_per_kw": 36.5,
+    "reynolds": 80.8128413539196,
+    "developed_k_per_kw": 33.5638,
+    "developed_error": -0.08044381656922972,
+    "developing_k_per_kw": 25.8894,
+    "developing_error": -0.2907013407690129,
+    "shift_vs_developed": -0.22865109058952093,
+    "meshes": {
+     "coarse": {
+      "r_th_k_per_kw": 27.42305001743088,
+      "r_mean_k_per_kw": 39.682922998280645,
+      "r_max_k_per_kw": 47.67787722606054,
+      "heat_balance_error": -4.218847493575595e-14,
+      "reynolds": 80.8128413539196,
+      "h_eff_fd_w_m2k": 68203.49780424903,
+      "n_channels": 99,
+      "nx": 19,
+      "ny": 14,
+      "nz": 4,
+      "n_cells": 1064
+     },
+     "medium": {
+      "r_th_k_per_kw": 26.360996306985506,
+      "r_mean_k_per_kw": 39.505631086718374,
+      "r_max_k_per_kw": 47.678761365598305,
+      "heat_balance_error": 1.6364687382974807e-13,
+      "reynolds": 80.8128413539196,
+      "h_eff_fd_w_m2k": 68203.49780424903,
+      "n_channels": 99,
+      "nx": 37,
+      "ny": 26,
+      "nz": 8,
+      "n_cells": 7696
+     },
+     "fine": {
+      "r_th_k_per_kw": 25.88940106193103,
+      "r_mean_k_per_kw": 39.43187392833206,
+      "r_max_k_per_kw": 47.67548513012177,
+      "heat_balance_error": 2.631228568361621e-13,
+      "reynolds": 80.8128413539196,
+      "h_eff_fd_w_m2k": 68203.49780424903,
+      "n_channels": 99,
+      "nx": 73,
+      "ny": 50,
+      "nz": 16,
+      "n_cells": 58400
+     }
+    },
+    "refinement_ratios": [
+     1.9339317512149572,
+     1.965090680624448
+    ],
+    "mesh_convergence": {
+     "steps": [
+      -0.04102272230650669,
+      -0.018215764973718622
+     ],
+     "order": 1.254092639131097,
+     "band": 0.017080571536834076,
+     "ok": true
+    },
+    "mean_mesh_convergence": {
+     "steps": [
+      -0.004496157395017585,
+      -0.001870495896805943
+     ],
+     "order": 1.3520667414494634,
+     "band": 0.0015663524928641647,
+     "ok": true
+    },
+    "vv20": {
+     "error": -10.610598938068971,
+     "u": 1.8410625967267897,
+     "lower_bound": true
+    },
+    "heat_balance_ok": true,
+    "mesh_order_ok": true,
+    "mesh_band_ok": false
+   },
+   {
+    "flow_lpm": 1.02,
+    "measured_k_per_kw": 35.6,
+    "reynolds": 88.63343890429888,
+    "developed_k_per_kw": 33.4653,
+    "developed_error": -0.05996443816149677,
+    "developing_k_per_kw": 25.5137,
+    "developing_error": -0.28332280089339423,
+    "shift_vs_developed": -0.23760629044188242,
+    "meshes": {
+     "coarse": {
+      "r_th_k_per_kw": 27.03647008837645,
+      "r_mean_k_per_kw": 38.809340452700994,
+      "r_max_k_per_kw": 46.245653402013154,
+      "heat_balance_error": -6.472600233564663e-14,
+      "reynolds": 88.63343890429888,
+      "h_eff_fd_w_m2k": 68203.49780424905,
+      "n_channels": 99,
+      "nx": 19,
+      "ny": 14,
+      "nz": 4,
+      "n_cells": 1064
+     },
+     "medium": {
+      "r_th_k_per_kw": 25.983328039584315,
+      "r_mean_k_per_kw": 38.63520623601639,
+      "r_max_k_per_kw": 46.22078153367622,
+      "heat_balance_error": 1.5054624213917123e-13,
+      "reynolds": 88.63343890429888,
+      "h_eff_fd_w_m2k": 68203.49780424905,
+      "n_channels": 99,
+      "nx": 37,
+      "ny": 26,
+      "nz": 8,
+      "n_cells": 7696
+     },
+     "fine": {
+      "r_th_k_per_kw": 25.513708288195165,
+      "r_mean_k_per_kw": 38.56241976866445,
+      "r_max_k_per_kw": 46.23891445232379,
+      "heat_balance_error": 2.531308496145357e-13,
+      "reynolds": 88.63343890429888,
+      "h_eff_fd_w_m2k": 68203.49780424905,
+      "n_channels": 99,
+      "nx": 73,
+      "ny": 50,
+      "nz": 16,
+      "n_cells": 58400
+     }
+    },
+    "refinement_ratios": [
+     1.9339317512149572,
+     1.965090680624448
+    ],
+    "mesh_convergence": {
+     "steps": [
+      -0.04127749823334815,
+      -0.01840656583842954
+     ],
+     "order": 1.2477373821399769,
+     "band": 0.01738986494549204,
+     "ok": true
+    },
+    "mean_mesh_convergence": {
+     "steps": [
+      -0.004515645484106963,
+      -0.001887497407802322
+     ],
+     "order": 1.3449664056399415,
+     "band": 0.0015933212605056433,
+     "ok": true
+    },
+    "vv20": {
+     "error": -10.086291711804837,
+     "u": 1.7965558640348613,
+     "lower_bound": true
+    },
+    "heat_balance_ok": true,
+    "mesh_order_ok": true,
+    "mesh_band_ok": false
+   },
+   {
+    "flow_lpm": 1.27,
+    "measured_k_per_kw": 33.4,
+    "reynolds": 110.35732098868588,
+    "developed_k_per_kw": 33.2657,
+    "developed_error": -0.004021612637395533,
+    "developing_k_per_kw": 24.649,
+    "developing_error": -0.26200726025351195,
+    "shift_vs_developed": -0.25902735530162857,
+    "meshes": {
+     "coarse": {
+      "r_th_k_per_kw": 26.145335043810913,
+      "r_mean_k_per_kw": 36.982501202979776,
+      "r_max_k_per_kw": 43.317560834913216,
+      "heat_balance_error": -5.784261958297066e-14,
+      "reynolds": 110.35732098868588,
+      "h_eff_fd_w_m2k": 68203.49780424905,
+      "n_channels": 99,
+      "nx": 19,
+      "ny": 14,
+      "nz": 4,
+      "n_cells": 1064
+     },
+     "medium": {
+      "r_th_k_per_kw": 25.114168778949036,
+      "r_mean_k_per_kw": 36.8152004975281,
+      "r_max_k_per_kw": 43.24120936351726,
+      "heat_balance_error": 1.1146639167236572e-13,
+      "reynolds": 110.35732098868588,
+      "h_eff_fd_w_m2k": 68203.49780424905,
+      "n_channels": 99,
+      "nx": 37,
+      "ny": 26,
+      "nz": 8,
+      "n_cells": 7696
+     },
+     "fine": {
+      "r_th_k_per_kw": 24.6489575075327,
+      "r_mean_k_per_kw": 36.74453602610768,
+      "r_max_k_per_kw": 43.30224272867169,
+      "heat_balance_error": 1.354472090042691e-13,
+      "reynolds": 110.35732098868588,
+      "h_eff_fd_w_m2k": 68203.49780424905,
+      "n_channels": 99,
+      "nx": 73,
+      "ny": 50,
+      "nz": 16,
+      "n_cells": 58400
+     }
+    },
+    "refinement_ratios": [
+     1.9339317512149572,
+     1.965090680624448
+    ],
+    "mesh_convergence": {
+     "steps": [
+      -0.04183407207167904,
+      -0.01887346640417423
+     ],
+     "order": 1.2302199224703898,
+     "band": 0.01820704827968681,
+     "ok": true
+    },
+    "mean_mesh_convergence": {
+     "steps": [
+      -0.004553077097852121,
+      -0.0019231286896700293
+     ],
+     "order": 1.3292629620053116,
+     "band": 0.0016526146161134354,
+     "ok": true
+    },
+    "vv20": {
+     "error": -8.751042492467299,
+     "u": 1.687972730841274,
+     "lower_bound": true
+    },
+    "heat_balance_ok": true,
+    "mesh_order_ok": true,
+    "mesh_band_ok": false
+   },
+   {
+    "flow_lpm": 1.4,
+    "measured_k_per_kw": 32.8,
+    "reynolds": 121.6537396725671,
+    "developed_k_per_kw": 33.1904,
+    "developed_error": 0.011901143808939585,
+    "developing_k_per_kw": 24.2762,
+    "developing_error": -0.25987312527893836,
+    "shift_vs_developed": -0.2685778850539501,
+    "meshes": {
+     "coarse": {
+      "r_th_k_per_kw": 25.760744311557435,
+      "r_mean_k_per_kw": 36.265073773827034,
+      "r_max_k_per_kw": 42.19953592989926,
+      "heat_balance_error": -2.042810365310288e-14,
+      "reynolds": 121.6537396725671,
+      "h_eff_fd_w_m2k": 68203.49780424905,
+      "n_channels": 99,
+      "nx": 19,
+      "ny": 14,
+      "nz": 4,
+      "n_cells": 1064
+     },
+     "medium": {
+      "r_th_k_per_kw": 24.73954875643658,
+      "r_mean_k_per_kw": 36.10054824819362,
+      "r_max_k_per_kw": 42.14576151994583,
+      "heat_balance_error": 5.573319583618286e-14,
+      "reynolds": 121.6537396725671,
+      "h_eff_fd_w_m2k": 68203.49780424905,
+      "n_channels": 99,
+      "nx": 37,
+      "ny": 26,
+      "nz": 8,
+      "n_cells": 7696
+     },
+     "fine": {
+      "r_th_k_per_kw": 24.27616149085082,
+      "r_mean_k_per_kw": 36.03075485632095,
+      "r_max_k_per_kw": 42.181107749288316,
+      "heat_balance_error": 1.567634910770721e-13,
+      "reynolds": 121.6537396725671,
+      "h_eff_fd_w_m2k": 68203.49780424905,
+      "n_channels": 99,
+      "nx": 73,
+      "ny": 50,
+      "nz": 16,
+      "n_cells": 58400
+     }
+    },
+    "refinement_ratios": [
+     1.9339317512149572,
+     1.965090680624448
+    ],
+    "mesh_convergence": {
+     "steps": [
+      -0.04206577532884356,
+      -0.019088160447457876
+     ],
+     "order": 1.221521754878969,
+     "band": 0.018607308993773743,
+     "ok": true
+    },
+    "mean_mesh_convergence": {
+     "steps": [
+      -0.004566252533134266,
+      -0.0019370505045199703
+     ],
+     "order": 1.3227638767940326,
+     "band": 0.0016769749992090435,
+     "ok": true
+    },
+    "vv20": {
+     "error": -8.523838509149176,
+     "u": 1.6584967268708373,
+     "lower_bound": true
+    },
+    "heat_balance_ok": true,
+    "mesh_order_ok": true,
+    "mesh_band_ok": false
+   },
+   {
+    "flow_lpm": 1.46,
+    "measured_k_per_kw": 32.6,
+    "reynolds": 126.86747137281999,
+    "developed_k_per_kw": 33.1602,
+    "developed_error": 0.017182932789650884,
+    "developing_k_per_kw": 24.1178,
+    "developing_error": -0.2601906611134206,
+    "shift_vs_developed": -0.2726880140845138,
+    "meshes": {
+     "coarse": {
+      "r_th_k_per_kw": 25.597304515930336,
+      "r_mean_k_per_kw": 35.971635882624845,
+      "r_max_k_per_kw": 41.74859864860879,
+      "heat_balance_error": -5.5844218138645374e-14,
+      "reynolds": 126.86747137281999,
+      "h_eff_fd_w_m2k": 68203.49780424903,
+      "n_channels": 99,
+      "nx": 19,
+      "ny": 14,
+      "nz": 4,
+      "n_cells": 1064
+     },
+     "medium": {
+      "r_th_k_per_kw": 24.580412244264473,
+      "r_mean_k_per_kw": 35.80826154566875,
+      "r_max_k_per_kw": 41.7078908452377,
+      "heat_balance_error": 6.816769371198461e-14,
+      "reynolds": 126.86747137281999,
+      "h_eff_fd_w_m2k": 68203.49780424903,
+      "n_channels": 99,
+      "nx": 37,
+      "ny": 26,
+      "nz": 8,
+      "n_cells": 7696
+     },
+     "fine": {
+      "r_th_k_per_kw": 24.11778444770249,
+      "r_mean_k_per_kw": 35.73883117743952,
+      "r_max_k_per_kw": 41.73898811913233,
+      "heat_balance_error": 1.0325074129013956e-13,
+      "reynolds": 126.86747137281999,
+      "h_eff_fd_w_m2k": 68203.49780424903,
+      "n_channels": 99,
+      "nx": 73,
+      "ny": 50,
+      "nz": 16,
+      "n_cells": 58400
+     }
+    },
+    "refinement_ratios": [
+     1.9339317512149572,
+     1.965090680624448
+    ],
+    "mesh_convergence": {
+     "steps": [
+      -0.042163585708750076,
+      -0.019182018877610996
+     ],
+     "order": 1.2176406638230064,
+     "band": 0.018786353778134878,
+     "ok": true
+    },
+    "mean_mesh_convergence": {
+     "steps": [
+      -0.004571339676582027,
+      -0.0019427151348210792
+     ],
+     "order": 1.3200481757835716,
+     "band": 0.0016871130233039387,
+     "ok": true
+    },
+    "vv20": {
+     "error": -8.482215552297511,
+     "u": 1.6487029922435696,
+     "lower_bound": true
+    },
+    "heat_balance_ok": true,
+    "mesh_order_ok": true,
+    "mesh_band_ok": false
+   }
+  ]
+ },
+ "diagnostic_0_93_lpm_five_grids": [
+  {
+   "cell_mm": 1.25,
+   "layers": 4,
+   "n_cells": 1064,
+   "r_th_k_per_kw": 34.07139290130204,
+   "r_mean_k_per_kw": 39.134398722981544,
+   "heat_balance_error": 3.774758283725532e-15
+  },
+  {
+   "cell_mm": 0.88,
+   "layers": 6,
+   "n_cells": 2916,
+   "r_th_k_per_kw": 33.982333793893474,
+   "r_mean_k_per_kw": 39.0841165240901,
+   "heat_balance_error": -2.55351295663786e-14
+  },
+  {
+   "cell_mm": 0.625,
+   "layers": 8,
+   "n_cells": 7696,
+   "r_th_k_per_kw": 33.94128272804047,
+   "r_mean_k_per_kw": 39.041924619687435,
+   "heat_balance_error": -6.8833827526759706e-15
+  },
+  {
+   "cell_mm": 0.44,
+   "layers": 11,
+   "n_cells": 20020,
+   "r_th_k_per_kw": 33.931558724193216,
+   "r_mean_k_per_kw": 39.024487008156754,
+   "heat_balance_error": -1.2168044349891716e-13
+  },
+  {
+   "cell_mm": 0.3125,
+   "layers": 16,
+   "n_cells": 58400,
+   "r_th_k_per_kw": 33.93389985427823,
+   "r_mean_k_per_kw": 39.012713183750535,
+   "heat_balance_error": -2.5413005033669833e-13
+  }
+ ]
+}

@@ -12,6 +12,7 @@ Nobody else can settle these.
 
 | Question | What is needed |
 |---|---|
+| [005. Why does the split-flow plate miss its measurement?](005-split-flow-plate.md) | Review of the second-column developing-flow results (`validation/split_flow_developing.json`). At the 0.7 mm table base all five readings land within 10% (-7.0 to -3.1% vs +4.2 to +13.0% developed), but the observed mesh order on r_centre is 4.36 to 4.59 (above the 2.1 upper bound of docs/CFD.md and the rule, so "unknown", not a formal pass) because of a 0.002 K/kW turn-around between 0.44 and 0.3125 mm. Decide whether to accept the second column, keep the nine-plate verdict unchanged, and whether split flow can be compared with side-to-side flow. |
 | [009. Should the old selection rule still be fixed?](009-old-selection-rule.md) | Close issue 22 or ask for a fix. Closing is recommended, because new work picks the lowest resistance inside the pressure limit |
 | [015. Should thermal-mcp-server keep its invented package resistance?](015-package-resistance-defaults.md) | A choice. Recommended is to use the estimate from the chip area as a band and drop the invented value. Not urgent, because the docs call it a placeholder |
 | [017. Does the model get the pressure drop of the measured plates right?](017-pressure-drop-of-the-measured-plates.md) | The measured data from the authors of Pinkus et al. (2026), who offer it on request. |
@@ -44,7 +45,6 @@ Started by Riccardo in the cloud. The result comes in as a branch.
 
 | Question | Job | Where | Branch |
 |---|---|---|---|
-| [005. Why does the split-flow plate miss its measurement?](005-split-flow-plate.md) | Write the rule, then add developing flow to the split-flow model and compare. No 3D solve. About 1 to 2 h | Claude or Antigravity cloud | results/split-flow-developing |
 | [022. Does the wake behind the slim pins move, and is that the miss?](022-wake-behind-the-slim-pins.md) | New mesh, size 0.7, half the time step, 80 passes | Claude cloud | results/wake-aligned-0.7-half-step |
 | [022. Does the wake behind the slim pins move, and is that the miss?](022-wake-behind-the-slim-pins.md) | New mesh, size 1.4, 20 passes | Claude cloud | results/wake-aligned-1.4 |
 | [024. Which mesh gives the pins an answer that stops moving?](024-a-pin-mesh-that-converges.md) | Steady, size 1.4 at 0.96 L/min, and the whole pin at size 1 at 3.85 L/min, each with and without SST | Antigravity cloud | results/aligned-steady-small |
@@ -55,7 +55,6 @@ An idea has no pass rule or script yet. A blocked one needs something we do not 
 
 | Question | What it could change | Status | Needs |
 |---|---|---|---|
-| [005. Why does the split-flow plate miss its measurement?](005-split-flow-plate.md) | Whether split flow can be compared with side-to-side flow at all | idea | A model with developing flow for this plate, and a rule before it is solved |
 | [006. How much pressure do the ports and manifolds take?](006-port-and-manifold-pressure.md) | The pressure limit of the fins, and with it their size | idea | Sources that were read, then a hand calculation. No solving. The model belongs in thermal-mcp-server, its issue 35 |
 | [014. How far off are the results in thermal-mcp-server because coolant properties stay at 25 °C?](014-coolant-properties-with-temperature.md) | Every number the package prints for a warm loop | idea | A published property source that was read, and a go-ahead. This piece (P3 in its docs/work-plan.md) was put off until after the demo |
 | [016. Can thermal-mcp-server size a rack, and not only add up its plates?](016-rack-pressure-and-pumping.md) | Whether a rack result may be called feasible | idea | The answer to 006 for the plate end, component data that was read, and approval for Milestone 2 |

@@ -213,3 +213,111 @@ def test_better_fins_without_more_pressure_never_lose():
     more = ROWS + [{"id": "e", "dp_pa": 2000.0, "h_eff_w_m2k": 5e4}]
     assert best_within(more, 5000.0)["id"] == "b"
     assert best_within(more, 3000.0)["id"] == "e"
+
+
+# ---------------------------------------------------------------- spatially varying h_eff(x) and layers
+def test_constant_callable_h_eff_matches_scalar():
+    for path in ("side", "split"):
+        a = plate_resistance(FILM, C15, W, L, BASE, COPPER, CHIP, CHIP, path)
+        b = plate_resistance(lambda lo, hi: FILM, C15, W, L, BASE, COPPER, CHIP, CHIP, path)
+        assert b.r_centre_k_per_w == pytest.approx(a.r_centre_k_per_w, rel=1e-12)
+        assert b.r_mean_k_per_w == pytest.approx(a.r_mean_k_per_w, rel=1e-12)
+        assert b.r_max_k_per_w == pytest.approx(a.r_max_k_per_w, rel=1e-12)
+        assert abs(b.heat_balance_error) < 1e-9
+
+
+def test_piecewise_h_eff_split_flow_matches_exact_ode():
+    """Split-flow thin plate with double the film over the first half of the heated stretch (0 < x < source/4),
+    compared against an exact matrix-exponential solution on the three constant-coefficient stretches."""
+    base, source = 0.5e-3, 0.025
+    path, split_x, hi = L / 2, source / 4, source / 2
+    half = base / (2 * COPPER)
+    u1, u2 = 1 / (1 / (2 * FILM) + half), 1 / (1 / FILM + half)
+    cap = C15 / 2
+
+    def step(dx, u, heated):
+        q = heated / (W * hi)
+        a, b = u / (COPPER * base), u * W / cap
+        return expm(dx * np.array([[0, 1, 0, 0], [a, 0, -a, -q / (COPPER * base)], [b, 0, -b, 0], [0, 0, 0, 0]]))
+
+    def at(x):
+        m = step(min(x, split_x), u1, 1)
+        if x > split_x:
+            m = step(min(x, hi) - split_x, u2, 1) @ m
+        if x > hi:
+            m = step(x - hi, u2, 0) @ m
+        return m
+
+    end = at(path)
+    start = np.array([-end[1, 3] / end[1, 0], 0, 0, 1])  # T'(0) = 0, Tc(0) = 0, T'(path) = 0
+    pts = hi * (np.arange(400) + 0.5) / 400
+    exact = np.array([(at(x) @ start)[0] for x in pts]) * 0.5
+    through = half / (W * source)
+
+    def h_piecewise(lo, hi_x):
+        w1 = max(0.0, min(hi_x, split_x) - lo)
+        w2 = max(0.0, hi_x - max(lo, split_x))
+        return (2 * FILM * w1 + FILM * w2) / (hi_x - lo)
+
+    r = plate_resistance(h_piecewise, C15, W, L, base, COPPER, W, source, "split", cell_m=0.5e-3, layers=8)
+    assert r.r_centre_k_per_w == pytest.approx(start[0] * 0.5 + through, rel=0.01)
+    assert r.r_mean_k_per_w == pytest.approx(exact.mean() + through, rel=0.01)
+    assert r.r_max_k_per_w == pytest.approx(exact.max() + through, rel=0.01)
+    assert abs(r.heat_balance_error) < 1e-9
+    # higher h near x = 0 must strictly lower the centre temperature relative to uniform FILM
+    r_uniform = plate_resistance(FILM, C15, W, L, base, COPPER, W, source, "split", cell_m=0.5e-3, layers=8)
+    assert r.r_centre_k_per_w < r_uniform.r_centre_k_per_w
+
+
+def test_singular_entrance_h_eff_matches_independent_ode():
+    """h(x) = FILM * (1 + c / sqrt(x)), with the same integrable x^(-1/2) entrance behaviour as developing flow,
+    compared against an independent scipy.integrate.solve_ivp linear superposition on [0, hi] and [hi, path]."""
+    from scipy.integrate import solve_ivp
+
+    base, source = 0.5e-3, 0.025
+    path, hi, cap = L / 2, source / 2, C15 / 2
+    c_ent = 0.02  # m^(1/2); doubles h at x = 0.4 mm
+    half = base / (2 * COPPER)
+
+    def u_local(x):
+        if x <= 0.0:
+            return 1.0 / half
+        h_val = FILM * (1.0 + c_ent / math.sqrt(x))
+        return 1.0 / (1.0 / h_val + half)
+
+    def integrate(y0, heated):
+        def rhs(x, y, q):
+            u = u_local(x)
+            return [y[1], (u * (y[0] - y[2]) - q) / (COPPER * base), u * W * (y[0] - y[2]) / cap]
+
+        q1 = (1.0 / (W * hi)) if heated else 0.0
+        s1 = solve_ivp(rhs, (0.0, hi), y0, args=(q1,), rtol=1e-9, atol=1e-12, dense_output=True)
+        s2 = solve_ivp(rhs, (hi, path), s1.y[:, -1], args=(0.0,), rtol=1e-9, atol=1e-12)
+        assert s1.success and s2.success
+        return s1, s2.y[:, -1]
+
+    # T'(0) = 0, Tc(0) = 0; choose T(0) = alpha so T'(path) = 0
+    s_hom, end_hom = integrate([1.0, 0.0, 0.0], False)
+    s_par, end_par = integrate([0.0, 0.0, 0.0], True)
+    alpha = -end_par[1] / end_hom[1]
+    through = half / (W * source)
+    exact_centre = alpha * 0.5 + through
+    pts = hi * (np.arange(400) + 0.5) / 400
+    exact_mean = float(np.mean(alpha * s_hom.sol(pts)[0] + s_par.sol(pts)[0])) * 0.5 + through
+
+    def h_cell_mean(lo, hi_x):
+        return FILM * (1.0 + 2.0 * c_ent * (math.sqrt(hi_x) - math.sqrt(lo)) / (hi_x - lo))
+
+    r = plate_resistance(h_cell_mean, C15, W, L, base, COPPER, W, source, "split", cell_m=0.3125e-3, layers=8)
+    assert r.r_centre_k_per_w == pytest.approx(exact_centre, rel=0.01)
+    assert r.r_mean_k_per_w == pytest.approx(exact_mean, rel=0.01)
+    assert abs(r.heat_balance_error) < 1e-9
+
+
+@pytest.mark.parametrize("bad_h", [lambda lo, hi: 0.0, lambda lo, hi: -100.0, lambda lo, hi: math.nan, lambda lo, hi: math.inf])
+def test_bad_callable_h_eff_and_layers_are_refused(bad_h):
+    with pytest.raises(ValueError):
+        plate_resistance(bad_h, C15, W, L, BASE, COPPER, CHIP, CHIP, "split")
+    for bad_layers in (0, -2, True, 1.5):
+        with pytest.raises(ValueError):
+            plate_resistance(FILM, C15, W, L, BASE, COPPER, CHIP, CHIP, "split", layers=bad_layers)
