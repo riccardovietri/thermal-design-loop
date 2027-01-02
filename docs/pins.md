@@ -28,7 +28,8 @@ The interface between heater and plate, 1.2 K/kW as stated by the authors, is in
 | Wide with wide slots, copper-tungsten | lowest | +21.5% | +5.1% | Fair, old mesh. Highest flow not solved in 3D |
 | Slim, copper-tungsten | all | -11.7 to +4.3% | not solved | |
 | Square pins, second lab | 420 kg/m²s | not solved | **-32%** | Unfinished, two of three meshes. The error is in pins minus water, not in the whole resistance |
-| Square pins, second lab | 183 kg/m²s | not solved | **-64%** | Unfinished, as above. 264 kg/m²s is running |
+| Square pins, second lab | 264 kg/m²s | not solved | **-50%** | Unfinished, as above |
+| Square pins, second lab | 183 kg/m²s | not solved | **-64%** | Unfinished, as above |
 
 "Old mesh" means cells that carry 10 to 12% too much heat from the wide pins into the water on a thin slice. That flatters pins, so those plates may read a few percent warmer on a good mesh.
 
@@ -64,7 +65,7 @@ Both labs point the same way: **a model of one pin with even heat reads too cool
 
 | Question | What could change here | State |
 |---|---|---|
-| Square pins from another lab, with sensors in the copper (020) | Whether the model holds outside one paper. It is heading for a miss. The finest mesh and the middle flow are missing | Running |
+| Square pins from another lab, with sensors in the copper (020) | Whether the model holds outside one paper. It is heading for a miss. The finest mesh is missing at all three flows | Running |
 | Slim pins with the turbulence model, settled (022) | The formal verdict only. The rule lets that run decide, and it has not settled. The model is switched off in it | For Riccardo to decide |
 | Slim pins, half the time step (022) | The +0.7%. At pass 60 of 80 it reads +1.2% and is nearly flat | Running |
 | Slim pins, size 0.7 for twice as long (022) | Whether the second mesh settles | Running on the Mac |
