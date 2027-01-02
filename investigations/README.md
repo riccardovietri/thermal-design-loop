@@ -36,7 +36,6 @@ Not started. One session per row, all can run at once. The steps are under "Clou
 | [018. Do cutting tolerances or a few blocked channels change the pick?](018-tolerances-and-blocked-channels.md) | Find real tolerances for cut fins, write the rule, then compute what they do to the picked plate. About 1 to 2 h | Claude or Antigravity cloud | results/cutting-tolerances |
 | [020. Does the pin model hold on a test that needs no interface value?](020-short-square-pins.md) | Read the data off the figures, write the rule, build the mesh and time one short solve. No full solve yet. About 2 to 3 h | Claude cloud | results/square-pins-setup |
 | [025. Does the turbulence setup carry heat correctly, and not only friction?](025-heat-in-the-turbulence-setup.md) | Find a published value, write the rule, then check the heat transfer of the plain channel. About 2 to 3 h | Claude cloud | results/channel-heat |
-| [028. Does the transient model also match the slim pins at the lower flows?](028-transient-pins-at-the-lower-flows.md) | Slim copper pins, transient, 0.962 L/min, 40 passes (2.6 s of flow). About 3 h | Claude cloud | results/pins-transient-low-flow |
 | [028. Does the transient model also match the slim pins at the lower flows?](028-transient-pins-at-the-lower-flows.md) | Slim copper pins, transient, 2.446 L/min, 80 passes (2.0 s of flow). About 5.5 h | Claude cloud | results/pins-transient-mid-flow |
 
 ## Running elsewhere
