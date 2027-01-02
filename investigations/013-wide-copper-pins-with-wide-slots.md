@@ -32,7 +32,7 @@ runs:
     hours: 36
     restarts: true
 elsewhere:
-  - {job: "A mesh with rows along the slots for the wide pins, checked on a thin slice, then a few steps in time for the hours. No full solve. About 2 h", where: Claude cloud, branch: results/wide-pins-rows, state: running,
+  - {job: "A mesh with rows along the slots for the wide pins, checked on a thin slice, then a few steps in time for the hours. No full solve. About 2 h", where: Claude cloud, branch: results/wide-pins-rows, state: in,
      inputs: [level3/pins.py, validation/level3_wide_pins.py, validation/level3_wide_pins_transient.py, validation/level3_pin_aligned.py, validation/level3_diamond_pins_transient.py, validation/measured_plates_data.json]}
 ---
 
@@ -112,3 +112,21 @@ Written on 2027-01-02 before any solve. Script: `validation/level3_wide_pins_ali
   factors from 1.36 to 1.47, and the order is sensitive to that.
 - **Try 6, the last one, written before it is solved.** The cells of try 5, with 13 µm at the corners and a growth of 1.095 along the wall, so that every line has an even number of cells on size 1. The sizes are 1, 1.5 and 2, so every direction is refined by exactly 1.5 and
   then 1.33, 1.41 on average. In height that is 48, 72 and 96 layers in the slots and 4, 6 and 8 in the base. Expected: about the same errors as try 5 and a cleaner order. If it misses, the job stops here by step 5.
+- 2027-01-02: **Result of the cloud job: no mesh passes, so there was no timing run.** Six tries, both plates, lowest flow. What is missed is the order of the heat transfer and nothing else on the best one. Try 6, off from the finite elements:
+
+  | | Size 1 | Size 1.5 | Size 2 | Order |
+  |---|---|---|---|---|
+  | 1.0 mm slots, heat transfer | +0.22% | +0.26% | +0.28% | 0.32, the limit is 0.5 to 2.1 |
+  | 1.0 mm slots, pressure gradient | +0.99% | +0.52% | +0.33% | 1.50 |
+  | 0.5 mm slots, heat transfer | +0.53% | +0.25% | +0.18% | 2.77, the limit is 0.5 to 2.1 |
+  | 0.5 mm slots, pressure gradient | +1.46% | +0.77% | +0.48% | 1.53 |
+
+  All six solves settled. The coarsest size meets its 2% limit on both plates. Try 5 with 1.0 mm slots, with the longer solve: +0.29, +0.30 and +0.31%, order 2.2, pressure order 1.4. It misses as well.
+- **The old mesh** is 12% too high in heat transfer on size 1 with 1.0 mm slots and 10% with 0.5 mm slots, and still 3 and 2% on size 2.
+- **How to read the missed order.** Over the three sizes the heat transfer changes by 0.06% with 1.0 mm slots and by 0.35% with 0.5 mm slots. The finite elements themselves still moved by 0.26 and 0.04% in their last step. An order from changes that small
+  says little. The rule has no exception for that, so this is a miss, and whether it is good enough anyway is for Riccardo to decide.
+- **The main finding is the capped diffusion correction** (`limited corrected 0.5` in `level3/pins.py`). It costs 9% in heat transfer on the 1.0 mm slots at every size, and lifting it in the water brings that to 0.3% on the same cells. Every pin solve saved so far has the cap in the water.
+  With the slim pins, which lean 14 degrees, lifting it moves the slice at 3.847 L/min from 0.8% below the finite elements to 0.4% above on size 1, and the pressure gradient from 1.6 to 1.1% above. It has not been tried in a 3D solve.
+- **Highest flow: no comparison.** The finite elements give no steady answer there. Between 6 and 9 cells across a slot the heat transfer still changes by 12% on both plates, and the heat balance is off by up to 13%. So nothing is quoted, and the slices were not solved.
+- **Not known yet:** hours and memory for 80 passes, and y+ at the floor, lid and pins. They need the timing run of step 4. A whole pin of try 6 on size 1 has 1,151,488 cells with 1.0 mm slots and 765,440 with 0.5 mm slots. Try 2 has 571,584 and 434,304, and with 1.0 mm slots
+  its size 1 is also within 2% (+0.3% and +1.7%).

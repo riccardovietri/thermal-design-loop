@@ -5,6 +5,7 @@
     uv run python validation/level3_wide_pins_aligned.py --slice low  # thin slice of water against finite elements, lowest flow (Docker, 4 cores, half an hour)
     uv run python validation/level3_wide_pins_aligned.py --cost    # 200 steps in time of one whole pin on the coarsest size, for hours and memory (Docker, 4 cores)
 
+None of the six meshes met the whole rule, so --cost has never been run. It is set up for try 2 and its output still has to be checked once.
 Same slice as validation/level3_pin_aligned.py: water only, an even heat flux on the pin walls, slip floor and lid. These pins lean 27 degrees and not 14, and the water between them is faster.
 """
 import argparse
@@ -40,7 +41,7 @@ LAYERS = {1: {"n_fluid_z": 48, "n_base": 4}, 1.4: {"n_fluid_z": 67, "n_base": 6}
 MESHES = {"old": OLD_SIZES, "aligned": SIZES, "aligned_full": SIZES, "across": SIZES, "along": SIZES, "both": SIZES, "even": EVEN_SIZES}
 BEST = "aligned_full"
 N_ITER = {2: 6000}  # others 4,000. Whether that was enough is checked for each solve
-LONGER = {("gap1", "both", 2): 9000, ("gap1", "even", 2): 9000, ("gap0.5", "even", 2): 9000}  # the first one missed the residual limit at 6,000 (1.2e-8 against 1e-8). The limit stays
+LONGER = {("gap1", "both", 2): 9000, ("gap1", "even", 1.5): 6000, ("gap1", "even", 2): 9000, ("gap0.5", "even", 2): 9000}  # tries 5 and 6 with 1.0 mm slots missed the residual limit at the usual count (1.2e-8 and 1.0e-8 against 1e-8). The limit stays
 LIMIT, SETTLED = 0.02, {"residual": 1e-8, "flat": 1e-3}
 STEPS, WARM, PASSES, CORES = 200, 2500, 80, 4
 KEYS = ("h_w_m2k", "dpdx_pa_per_m")

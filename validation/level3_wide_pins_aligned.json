@@ -118,6 +118,12 @@
     "tip_growth": 1.1,
     "wall": 0.005,
     "wall_growth": 1.12
+   },
+   "even": {
+    "tip": 0.013,
+    "tip_growth": 1.095,
+    "wall": 0.005,
+    "wall_growth": 1.12
    }
   },
   "wide pins, copper": {
@@ -400,6 +406,62 @@
        "mesh_ok": true
       },
       "n_cells": 23040
+     }
+    },
+    "even": {
+     "1": {
+      "dpdx_pa_per_m": 9784.61760037,
+      "energy_balance_error": 9.459100169806334e-14,
+      "flat_last_10pct": {
+       "dpdx": 5.007860792716201e-11,
+       "h": 0.0
+      },
+      "h_w_m2k": 5829.827115520213,
+      "max_final_residual_used": 3.09161906687e-10,
+      "mesh_quality": {
+       "cells": 6336.0,
+       "max_aspect_ratio": 19.770122001,
+       "max_non_orthogonality": 26.5650515819,
+       "max_skewness": 1.24440983022,
+       "mesh_ok": true
+      },
+      "n_cells": 6336
+     },
+     "1.5": {
+      "dpdx_pa_per_m": 9717.44176932,
+      "energy_balance_error": 9.370282327836321e-14,
+      "flat_last_10pct": {
+       "dpdx": 6.997724621982115e-11,
+       "h": 0.0
+      },
+      "h_w_m2k": 5813.960597155787,
+      "max_final_residual_used": 5.80166214139e-10,
+      "mesh_quality": {
+       "cells": 14256.0,
+       "max_aspect_ratio": 29.7692379441,
+       "max_non_orthogonality": 26.5650515136,
+       "max_skewness": 1.24627322055,
+       "mesh_ok": true
+      },
+      "n_cells": 14256
+     },
+     "2": {
+      "dpdx_pa_per_m": 9689.60681526,
+      "energy_balance_error": 9.370282327836321e-14,
+      "flat_last_10pct": {
+       "dpdx": 1.259080617543873e-10,
+       "h": 0.0
+      },
+      "h_w_m2k": 5809.763905621907,
+      "max_final_residual_used": 9.46247969443e-10,
+      "mesh_quality": {
+       "cells": 25344.0,
+       "max_aspect_ratio": 39.7687914801,
+       "max_non_orthogonality": 26.5650514905,
+       "max_skewness": 1.2472049151,
+       "mesh_ok": true
+      },
+      "n_cells": 25344
      }
     },
     "finite_elements": {
@@ -768,14 +830,14 @@
       "n_cells": 17408
      },
      "2": {
-      "dpdx_pa_per_m": 1745.03560888,
+      "dpdx_pa_per_m": 1745.03681766,
       "energy_balance_error": -2.58881804882094e-12,
       "flat_last_10pct": {
-       "dpdx": 1.4024412955393473e-06,
-       "h": 8.952110633897448e-07
+       "dpdx": 3.948340654424953e-09,
+       "h": 3.914803370363984e-09
       },
-      "h_w_m2k": 3102.0627078398284,
-      "max_final_residual_used": 1.20461296801e-08,
+      "h_w_m2k": 3102.0654797071006,
+      "max_final_residual_used": 2.77996496255e-09,
       "mesh_quality": {
        "cells": 35328.0,
        "max_aspect_ratio": 39.866284813,
@@ -784,6 +846,62 @@
        "mesh_ok": true
       },
       "n_cells": 35328
+     }
+    },
+    "even": {
+     "1": {
+      "dpdx_pa_per_m": 1755.06076297,
+      "energy_balance_error": -2.58837395961109e-12,
+      "flat_last_10pct": {
+       "dpdx": 1.5953860454942514e-10,
+       "h": 3.7191583146523044e-11
+      },
+      "h_w_m2k": 3099.4000340964967,
+      "max_final_residual_used": 1.0692852191e-09,
+      "mesh_quality": {
+       "cells": 9984.0,
+       "max_aspect_ratio": 19.8843949513,
+       "max_non_orthogonality": 26.5650512957,
+       "max_skewness": 1.24720491524,
+       "mesh_ok": true
+      },
+      "n_cells": 9984
+     },
+     "1.5": {
+      "dpdx_pa_per_m": 1747.01289291,
+      "energy_balance_error": -2.589928271845565e-12,
+      "flat_last_10pct": {
+       "dpdx": 2.3354149725207662e-09,
+       "h": 3.435371764837214e-09
+      },
+      "h_w_m2k": 3100.513177476725,
+      "max_final_residual_used": 1.98478398576e-09,
+      "mesh_quality": {
+       "cells": 22464.0,
+       "max_aspect_ratio": 29.884173816,
+       "max_non_orthogonality": 26.5650516498,
+       "max_skewness": 1.24813661062,
+       "mesh_ok": true
+      },
+      "n_cells": 22464
+     },
+     "2": {
+      "dpdx_pa_per_m": 1743.64045669,
+      "energy_balance_error": -2.5904833833578778e-12,
+      "flat_last_10pct": {
+       "dpdx": 8.740334012102835e-09,
+       "h": 3.8455156836647575e-09
+      },
+      "h_w_m2k": 3101.220991940835,
+      "max_final_residual_used": 3.08717361933e-09,
+      "mesh_quality": {
+       "cells": 39936.0,
+       "max_aspect_ratio": 39.8840618808,
+       "max_non_orthogonality": 26.5650515928,
+       "max_skewness": 1.24860245808,
+       "mesh_ok": true
+      },
+      "n_cells": 39936
      }
     },
     "finite_elements": {
@@ -888,5 +1006,33 @@
     }
    }
   }
+ },
+ "slim_pins_same_test": {
+  "capped": {
+   "dpdx_pa_per_m": 25448.1854511,
+   "flat_last_10pct": {
+    "dpdx": 4.71547245695092e-11,
+    "h": 0.0
+   },
+   "h_w_m2k": 6305.897018083668,
+   "max_final_residual_used": 1.20485632016e-10,
+   "n_cells": 3696
+  },
+  "finite_elements": {
+   "dpdx_pa_per_m": 25040.13434181241,
+   "h_w_m2k": 6354.651045804963
+  },
+  "full": {
+   "dpdx_pa_per_m": 25321.8079388,
+   "flat_last_10pct": {
+    "dpdx": 3.949163218663898e-11,
+    "h": 1.2752465750054398e-11
+   },
+   "h_w_m2k": 6377.105646928808,
+   "max_final_residual_used": 1.05319527179e-10,
+   "n_cells": 3696
+  },
+  "runs": "runs/level3/pins/wide_aligned/test/slim1_lim and slim1_corr",
+  "what": "slice of the slim pins at 3.847 L/min, mesh of 024 at size 1, with the capped and the full diffusion correction in the water"
  }
 }
