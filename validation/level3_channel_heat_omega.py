@@ -40,12 +40,15 @@ omegaWallLaw
     #}};
     codeCorrect
     #{{
+        return;  // left empty, OpenFOAM stops with "not implemented"
     #}};
     codeAddSup
     #{{
+        return;  // left empty, OpenFOAM stops with "not implemented"
     #}};
     codeAddSupRho
     #{{
+        return;  // left empty, OpenFOAM stops with "not implemented"
     #}};
     codeConstrain
     #{{
