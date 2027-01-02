@@ -49,7 +49,6 @@ Started by Riccardo in the cloud. The result comes in as a branch.
 | [024. Which mesh gives the pins an answer that stops moving?](024-a-pin-mesh-that-converges.md) | Steady, size 2, 3.847 L/min, k-omega SST. About 4 h | Claude cloud | results/aligned-steady-size2-high-sst |
 | [024. Which mesh gives the pins an answer that stops moving?](024-a-pin-mesh-that-converges.md) | Steady, size 2, 0.962 L/min, no turbulence model. About 5.5 h | Claude cloud | results/aligned-steady-size2-low-laminar |
 | [024. Which mesh gives the pins an answer that stops moving?](024-a-pin-mesh-that-converges.md) | Steady, size 2, 0.962 L/min, k-omega SST. About 4 h | Claude cloud | results/aligned-steady-size2-low-sst |
-| [029. Why do transient pin solves heat up by themselves at the start?](029-calm-start-for-transient-pins.md) | Second round, the crash at the start, 2.446 L/min, two starts, each with and without the bounded form | Claude cloud | results/pin-heat-start |
 | [029. Why do transient pin solves heat up by themselves at the start?](029-calm-start-for-transient-pins.md) | Second round, the slow failure at 0.962 L/min: as now, without the bounded form, three solves per step | Claude cloud | results/pin-heat-late-1 |
 | [029. Why do transient pin solves heat up by themselves at the start?](029-calm-start-for-transient-pins.md) | Second round, the slow failure at 0.962 L/min: as now, copper capped, water not capped, short step | Claude cloud | results/pin-heat-late-2 |
 

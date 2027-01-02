@@ -17,7 +17,7 @@ plan:
 elsewhere:
   - {job: "Six tests of one pass each, to find a start that does not crash. About 1 h", where: Claude cloud, branch: results/pin-start, state: in,
      cmd: uv run python validation/pin_start_check.py --run, results: [validation/pin_start_check.json], inputs: [], hours: 1, docker: true}
-  - {job: "Second round, the crash at the start, 2.446 L/min, two starts, each with and without the bounded form", where: Claude cloud, branch: results/pin-heat-start, state: running,
+  - {job: "Second round, the crash at the start, 2.446 L/min, two starts, each with and without the bounded form", where: Claude cloud, branch: results/pin-heat-start, state: in,
      cmd: uv run python validation/pin_heat_check.py --run start start-push, results: [validation/pin_heat_check.json], inputs: [], hours: 1, docker: true}
   - {job: "Second round, the slow failure at 0.962 L/min: as now, without the bounded form, three solves per step", where: Claude cloud, branch: results/pin-heat-late-1, state: running,
      cmd: uv run python validation/pin_heat_check.py --run late-1, results: [validation/pin_heat_check.json], inputs: [], hours: 1.5, docker: true}
@@ -74,3 +74,14 @@ Every transient run starts from the steady flow, with a push to one side in a sm
   - `late-1` and `late-2`, 0.962 L/min, four passes: as now, without `bounded`, water and copper solved three times per step, copper capped, water not capped, and a step of 21 us for one pass. The test as now has to show growth of more than 0.1% per step in its second half, or the group says nothing.
     The change that takes the growth away points to the cause.
   - Nothing here is a result about cooling. A setting that changes goes into 028 as a dated line before 028 runs again, and the full steady and transient checks stay as they are.
+- 2027-01-01, 21:55: **The crash at the start is explained: the setting `bounded` makes the false heat.** Cloud, `validation/pin_heat_check.json`, 2.446 L/min, each pair from the same steady flow on the same core split:
+
+  | Start | As now | Without `bounded` |
+  |---|---|---|
+  | no push, first step 1 us | crashed on step 11, water up to 6,345 K | whole pass, 734 steps, water never above 317.31 K |
+  | push, first step 1 us | whole pass, but water up to 419 K near the start | whole pass, 739 steps, water never above 317.30 K |
+
+  This meets what was written before the test: the first crashes, the second ends with no water hotter than the copper (318.1 K). The mass error is still there in the first steps without `bounded` (up to 1.2e-6), and it no longer turns into heat. In all three passes that ended it is 1e-12 at the end.
+- At the end of the pass the temperature jitter of the two runs with the push agrees within 2%. So once the start has died out, both forms give the same solve, as they should without a mass error.
+- The side velocity still jumps to about 5 m/s in the first steps. That comes from the lost mass and dies out. The mean leaves out the first half of a run.
+- The slow failure at 0.962 L/min is still open, `late-1` and `late-2` are running.
