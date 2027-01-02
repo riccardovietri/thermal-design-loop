@@ -1,0 +1,98 @@
+{
+ "cells": {
+  "plan": {
+   "wall": 0.005,
+   "wall_growth": 1.2
+  },
+  "wide pins, copper": {
+   "slice 1": {
+    "fluid": {
+     "cells": 3472.0,
+     "max_aspect_ratio": 19.7352247257,
+     "max_non_orthogonality": 26.5650526974,
+     "max_skewness": 1.24440983001,
+     "mesh_ok": true
+    }
+   },
+   "slice 1.4": {
+    "fluid": {
+     "cells": 7040.0,
+     "max_aspect_ratio": 27.7342198296,
+     "max_non_orthogonality": 26.5650523292,
+     "max_skewness": 1.24600702166,
+     "mesh_ok": true
+    }
+   },
+   "slice 2": {
+    "fluid": {
+     "cells": 13888.0,
+     "max_aspect_ratio": 39.7334603825,
+     "max_non_orthogonality": 26.5650522084,
+     "max_skewness": 1.24720491571,
+     "mesh_ok": true
+    }
+   },
+   "whole 1": {
+    "fluid": {
+     "cells": 333312.0,
+     "max_aspect_ratio": 117.407653332,
+     "max_non_orthogonality": 26.565052717,
+     "max_skewness": 1.24440983001,
+     "mesh_ok": true
+    },
+    "solid": {
+     "cells": 100992.0,
+     "max_aspect_ratio": 936.983185276,
+     "max_non_orthogonality": 26.565052717,
+     "max_skewness": 1.24976385943,
+     "mesh_ok": true
+    }
+   }
+  },
+  "wide pins, wide slots, copper": {
+   "slice 1": {
+    "fluid": {
+     "cells": 4760.0,
+     "max_aspect_ratio": 27.2011902907,
+     "max_non_orthogonality": 26.5650531071,
+     "max_skewness": 1.24720491508,
+     "mesh_ok": true
+    }
+   },
+   "slice 1.4": {
+    "fluid": {
+     "cells": 9408.0,
+     "max_aspect_ratio": 27.8664771616,
+     "max_non_orthogonality": 26.565052824,
+     "max_skewness": 1.24800351095,
+     "mesh_ok": true
+    }
+   },
+   "slice 2": {
+    "fluid": {
+     "cells": 19040.0,
+     "max_aspect_ratio": 39.8662857666,
+     "max_non_orthogonality": 26.565052229,
+     "max_skewness": 1.24860245735,
+     "mesh_ok": true
+    }
+   },
+   "whole 1": {
+    "fluid": {
+     "cells": 456960.0,
+     "max_aspect_ratio": 118.190001611,
+     "max_non_orthogonality": 26.5650532855,
+     "max_skewness": 1.24720491535,
+     "mesh_ok": true
+    },
+    "solid": {
+     "cells": 114624.0,
+     "max_aspect_ratio": 936.983172783,
+     "max_non_orthogonality": 26.5650532855,
+     "max_skewness": 1.24976385958,
+     "mesh_ok": true
+    }
+   }
+  }
+ }
+}

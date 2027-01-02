@@ -58,3 +58,23 @@ Goal: know which mesh the wide pins need and what a solve in time on it costs. N
 4. If a mesh passes: one whole pin in time on its coarsest size at the highest flow, started with a first step of 0.1 us (029), 200 steps, for the time only. From it, hours and memory for 80 passes on each size, and for half the time step. The result is not an answer.
 5. If nothing passes after six tries, stop, and say what the best one misses by.
 6. Do not start a full solve. Do not change the cases of the other pin scripts. Write results and a dated note here. Tests, commit, push to `results/wide-pins-rows`.
+
+## Mesh plan of the cloud job
+Written on 2027-01-02 before any solve. Script: `validation/level3_wide_pins_aligned.py`.
+
+| | Size 1 | Size 1.4 | Size 2 |
+|---|---|---|---|
+| First cell at the pins, µm | 5 | 3.6 | 2.5 |
+| First cell at the floor and the lid, µm | 8 | 5.6 | 4.1 |
+| Layers in the slots, in the base | 48, 4 | 67, 6 | 96, 8 |
+| Cells in the slice, 1.0 mm slots | 4,760 | 9,408 | 19,040 |
+| Cells in the slice, 0.5 mm slots | 3,472 | 7,040 | 13,888 |
+| Cells of a whole pin, 1.0 mm slots | 571,584 | 1,597,824 | 4,572,672 |
+| Cells of a whole pin, 0.5 mm slots | 434,304 | 1,245,088 | 3,474,432 |
+
+- **Try 1:** each cell 1.2 times as thick as the one before, away from the pins and away from their corners, and 15 µm along the wall at the corners. Numbers of cells are whole, so the steps are 1.4 within a few percent.
+- **y+ expected at the highest flow, size 1:** about 0.9 with 0.5 mm slots and 0.7 with 1.0 mm slots. The slim pins had 1.09 with 8 µm on a whole pin, and y+ grows with the speed to the power of 0.75. The water in the 0.5 mm slots is 1.4 times as
+  fast. This is an estimate. The slice has no floor and no lid, so it cannot check them.
+- **Shape, looked at before any solve:** all cells of the water are four-sided, 27 degrees off square at most, with a skewness of at most 1.25. `checkMesh` passes on the slices and on a whole pin of size 1, in the water and in the copper.
+- **Finite elements:** 4, 6, 9 and 13 cells across a slot. The finest is the reference.
+- **What counts as settled:** residual below 1e-8 and flat to 0.1% over the last tenth, the limits that are used everywhere else.
