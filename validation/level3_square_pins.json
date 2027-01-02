@@ -283,5 +283,57 @@
     }
    }
   }
+ },
+ "timing": {
+  "mass_velocity": 420,
+  "size": 1,
+  "mesh": {
+   "n_fluid_z": 40,
+   "fluid_z": 10.0,
+   "n_base": 10,
+   "base_z": 0.05,
+   "plan": {
+    "wall": 0.0025,
+    "wall_growth": 1.15,
+    "across": {
+     "wall": 0.0025,
+     "wall_growth": 1.1
+    }
+   }
+  },
+  "cores": 4,
+  "residuals": {
+   "100": 0.00842564108656,
+   "200": 0.0017981316194,
+   "300": 0.000627343102576,
+   "400": 0.000168424083709,
+   "500": 7.9504358095e-05,
+   "600": 3.67182882017e-05
+  },
+  "n_cells": 190400,
+  "iterations": 600,
+  "seconds": 87.30289363799966,
+  "peak_memory_mb": 866.8984375,
+  "flat_last_10pct": {
+   "r_th": 0.00019118848320842652,
+   "dp": 6.863202135809487e-05
+  },
+  "energy_balance_error": -0.00012837473960403134,
+  "mesh_quality": {
+   "fluid": {
+    "cells": 114240.0,
+    "max_non_orthogonality": 0.0,
+    "max_skewness": 3.11229827918e-09,
+    "max_aspect_ratio": 16.7803673989,
+    "mesh_ok": true
+   },
+   "solid": {
+    "cells": 76160.0,
+    "max_non_orthogonality": 0.0,
+    "max_skewness": 3.11229827918e-09,
+    "max_aspect_ratio": 234.923569448,
+    "mesh_ok": true
+   }
+  }
  }
 }

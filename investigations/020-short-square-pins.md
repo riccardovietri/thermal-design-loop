@@ -3,7 +3,7 @@ title: Does the pin model hold on a test that needs no interface value?
 question: Every pin comparison so far leans on one paper and its stated interface. Does the model match a second lab's pins, with sensors in the copper?
 could_change: Whether the pin misses come from the model or from the inputs of one test
 status: idea
-needs: A mesh that passes the thin slice on its coarsest size (pressure gradient is 8.1% off, limit 2%), then the timing run and Riccardo's go for the full set
+needs: "Riccardo's go for the nine solves (about 6.7 h in all), and first his call on the observed order: on the thin slice it is 4.6 and 6.0, and above 2.1 the rule gives no answer"
 rule_set: 2027-01-02
 rule: >-
   Compared is the temperature at the foot of the pins minus the temperature of the water, both 16.6 mm from the inlet, the mean of the three sensor positions. Inlet temperature and the warming of the water are taken out, because they
@@ -21,7 +21,7 @@ plan:
     lid, 29 µm in the copper under the floor. About 190,000, 538,000 and 1,523,000 cells. Changed on 2027-01-01, after the first mesh missed the slice
   known: The same solver and schemes give the straight fins and a laminar channel, and the slim pins on such rows are within 1% of finite elements on a thin slice (024). The pins here get their own slice first
 elsewhere:
-  - {job: "Second round: a finer mesh that passes the thin slice, then one short solve for the time. No full solve. About 2 h", where: Claude cloud, branch: results/square-pins-setup, state: running,
+  - {job: "Second round: a finer mesh that passes the thin slice, then one short solve for the time. No full solve. About 2 h", where: Claude cloud, branch: results/square-pins-setup, state: in,
      inputs: [validation/square_pins_data.json]}
 ---
 
@@ -95,6 +95,19 @@ Siu-Ho (2007), master's thesis, University of Hawaii, [record](https://scholarsp
     For heat transfer they are -0.3% and -0.03%, order 6.0, band 0.04%. Both orders are far above the 2 that the scheme can have, so the bands are too narrow: the pressure on size 2 is 1.4% off, not 0.2%.
   - **This can spoil the full set.** The rule asks for an order between 0.5 and 2.1 for temperature and pressure drop in 3D. If the 3D solves behave like the slice, the order is above 2.1 and the rule gives no answer, whatever the temperature is.
     Floor and lid can change the order in 3D, and that is not known before the solves. The rule is not changed. Riccardo should decide on this before the nine solves are paid for.
+- 2027-01-01: **The short solve for the time, after the note above was committed.** Size 1 at 420 kg/m²s, 190,400 cells, 600 iterations in 87 s on 4 cloud cores, 0.11 s per iteration, 867 MB at the peak. The residuals were at 3.7e-5 and still falling
+  evenly, so 1e-8 comes after about 1,700 iterations. On the slice that took 1,800, 3,300 and 5,100 for the three sizes, so the planned 3,000, 4,500 and 7,000 leave a margin. Its temperature is not settled and not an answer.
+
+  | Size | Cells | Iterations | 420 kg/m²s | 264 kg/m²s | 183 kg/m²s | Memory |
+  |---|---|---|---|---|---|---|
+  | 1 | 190,400 | 3,000 | 0.1 h | 0.1 h | 0.1 h | 0.9 GB |
+  | 1.4 | 537,600 | 4,500 | 0.4 h | 0.4 h | 0.4 h | 2.4 GB |
+  | 2 | 1,523,200 | 7,000 | 1.75 h | 1.75 h | 1.75 h | 6.9 GB |
+
+  Together about 6.7 h on one machine with 4 cores, or 1.75 h on nine. Only size 1 at the highest flow was timed. The rest assumes the same time and memory per cell, and the two lower flows were not timed. Larger meshes are often slower per cell,
+  so size 2 could take half as long again.
+- **Each of the nine can run alone:** `uv run python validation/level3_square_pins.py --run --flow 420 --size 1.4`. Each writes its own file in `validation/square_pins/`, so nine machines do not overwrite each other. Tested with 20 iterations at
+  183 kg/m²s and size 1, saved outside the repository and thrown away. None of the nine was started.
 
 ## Cloud job
 The first round is done: rule, data, script and the slice that failed are on `results/square-pins-setup`. Work on that branch, and start with `git switch results/square-pins-setup`. Everything needed is there. Do not look for the thesis.

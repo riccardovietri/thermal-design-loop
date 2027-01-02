@@ -38,7 +38,7 @@ TRIES = {"as it was": FIRST_PLAN, **{f"20 cells {k}": {**FIRST_PLAN, k: EVEN} fo
          "first cell 2.5 um": {"wall": 0.0025, "wall_growth": 1.3}, "growth 1.05": {"wall": 0.005, "wall_growth": 1.05}}
 LAYERS = {s: {"n_fluid_z": round(40 * s), "fluid_z": 10.0, "n_base": round(10 * s), "base_z": 0.05} for s in SIZES}
 CORES, SHORT_ITER, SLICE_ITER = 4, 600, 6000
-N_ITER = {1: 3000, 1.4: 4500, 2: 7000}  # guesses, to be set from the timing run
+N_ITER = {1: 3000, 1.4: 4500, 2: 7000}  # 1e-8 was reached after 1,800, 3,300 and 5,100 on the slice, and is expected after about 1,700 in 3D on size 1 (timing)
 SLICE_CELLS = ((6, 0), (9, 0), (13, 0), (18, 0), (25, 0), (6, 9), (9, 9), (13, 9))  # cells, and how often the cells at the corners of the pins are halved. The last one is compared with
 LIMITS = {**p.LIMITS, "error": 0.15, "band": 0.03, "slice": 0.02}
 ERRORS = {"sensor_k": 0.3, "reading_k": 0.4, "reading_w_cm2": 0.5, "flow": 0.04, "copper": 0.03, "sensor_depth_m": 2.505e-3}
