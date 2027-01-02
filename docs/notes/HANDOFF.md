@@ -3,11 +3,11 @@
 For whoever picks this up next, person or agent. It is rewritten, not added to, so it only says what is true now. The findings are in [investigations](../../investigations/README.md) and the choices in
 [DECISIONS.md](DECISIONS.md). If this page disagrees with them, they are right.
 
-**Last written: 2027-01-02, 10:00.** Branch `feat/pin-mesh-sst`. No pull request yet. `main` and the page wait for a review by Riccardo.
+**Last written: 2027-01-02, 11:00.** Branch `docs/presentation`, which starts from `feat/pin-mesh-sst`. No pull request yet. `main` and the page wait for a review by Riccardo.
 
 **Where this stops (Riccardo, 2 January):** the slim pins (022) are closed without a verdict and the square pins (020) missed, so no new pin runs start. What is running finishes. 013, 018 and 027 are put aside. 019, 021, 023 and 024 are closed as well.
 
-**The pin answer in one page:** [docs/pins.md](../pins.md), a draft that Riccardo has not reviewed. Update its rows when 020, 022 or 028 come in.
+**The pin answer in one page:** [docs/pins.md](../pins.md). Riccardo has not reviewed it yet, nor the new wording and the flow pictures in the README and on the page.
 
 ## Where each part stands
 | Part | State | What is left |
@@ -71,7 +71,7 @@ Nothing on the Mac. Its queue ended on 2 January at 08:20. In the cloud: size 1.
 - The case folders are in `runs/`, which is not in git. A copy of the slim-pin cases with their flow fields is on the Mac in `~/.thermal-night/fields/`. The flow pictures are made from it.
 
 ## Next, in this order
-1. Riccardo reviews the branch `docs/presentation`. It starts from this one and holds the new wording for the README and the page, and pictures of the flow.
+1. Riccardo reviews the branch `docs/presentation`: the README, `docs/index.html`, `docs/pins.md` and the flow pictures (`validation/flow_pictures.py`).
 2. When size 1.4 is in, compare it with sizes 0.7 and 1 pass by pass and note it in 022. It does not reopen the question.
 3. Open a pull request to `main` after that review. Merging publishes the page.
 

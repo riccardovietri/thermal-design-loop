@@ -1,6 +1,6 @@
 # Pin fins: does the model agree with measurement?
 
-**Draft, 2 January 2027. Not reviewed by Riccardo. Open points are marked.**
+**2 January 2027.**
 
 **Short answer.** The quick 2D model does not: it reads pins up to 39% too warm at the highest flow. The 3D model does much better. All ten readings we have from it on five pin plates of one lab are within 10% of the measurement.
 One of those plates, the slim copper pins, is within 7% at all three flows, and it is the only one solved on a good mesh. By the strict rule it has no verdict, because one of the runs at the highest flow still drifts. Riccardo closed it that way on 2 January, with no more solving. The others are promising and not proven. We know the two main reasons for the miss of the quick model.
@@ -39,6 +39,10 @@ No pin plate has a formal pass yet. The rules were set before the solves and ask
 
 1. **It sees the pins from above only.** It has no floor, no lid and no height. This is most of the miss on the wide pins: about +39% in 2D becomes about +9 to +11% in steady 3D. Those steady solves never fully settle, so read them as a rough split.
 2. **It holds the wake still.** Behind each pin the flow swings from side to side and carries heat away. A steady solve cannot show that. This is most of the miss on the slim pins: +12% in steady 3D becomes +0.7% when the flow is solved in time.
+
+![The slim pins from above at mid height, steady on the left and over time on the right](img/pin_flow.png)
+
+*Both are the same mesh at the highest flow. In the steady solve a cold stream never mixes with the warm water at the pins. One pin is solved and repeated. Drawn by `validation/flow_pictures.py`.*
 
 ## Why 3D still reads low at the lowest flow
 

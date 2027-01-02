@@ -58,8 +58,8 @@ Still missing in the code: saving the eddy viscosity ratio and the `checkMesh` r
 | Error band | 0.06% | none |
 
 On the old pin meshes the first cell at the floor is 5 times thicker than the one at the pins.
-The card still shows the old pin mesh. The one that replaces it (`validation/level3_pin_aligned.py`) is being solved at three sizes, and its first cells are 8 µm at the pins and 12 µm at the floor and lid.
-So the 3D result for the straight fins stands. The one for the pins has no error band yet. [Investigation 024](../investigations/024-a-pin-mesh-that-converges.md) comes before any other pin run.
+The card still shows the old pin mesh. The one that replaced it (`validation/level3_pin_aligned.py`) has first cells of 8 µm at the pins and 12 µm at the floor and lid. Over three sizes the steady resistance moves by 0.2% or less
+([investigation 024](../investigations/024-a-pin-mesh-that-converges.md)). Solved over time, sizes 0.7 and 1 are 1.5% apart ([022](../investigations/022-wake-behind-the-slim-pins.md)).
 
 ## Where this comes from
 - **NIST IR 8298** (Yeo, 2020), a summary of ASME V&V 20 and others: the code and the mesh first, the comparison with a measurement after. At least three meshes. https://nvlpubs.nist.gov/nistpubs/ir/2020/NIST.IR.8298.pdf

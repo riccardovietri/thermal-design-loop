@@ -20,7 +20,8 @@ from pathlib import Path
 
 import pytest
 
-from validation import fine_channels, hotspots, level3_diamond_pins, measured_plates
+from validation import fine_channels, hotspots, level3_diamond_pins, level3_square_pins, measured_plates, square_pins_block
+from validation import level3_diamond_pins_transient as pins_in_time
 from validation.level1_conjugate import GATE_PCT
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -452,8 +453,26 @@ def hot(c, load, direction="forward"):
     return c["hot"][load][direction]["hottest_c"]
 
 
-def pins_plate(c, name, case="even"):
-    return c["pins_on_plate"][name]["cases"][case]["centre"] * 1e3
+@lru_cache(maxsize=None)
+def slim(flow=3.847) -> dict:
+    """The slim pins solved over time on the new mesh, without a turbulence model: run -> error in percent, steady start, checks."""
+    rows = {k: r for k, r in _json(pins_in_time.OUT).items() if k.startswith(f"aligned_laminar_q{flow}_")}
+    out = {k: (r, pins_in_time.verdict(r, flow)) for k, r in rows.items()}
+    return {k: {"error": 100 * v["error"], "steady": 100 * (v["steady_start_k_per_kw"] / v["measured_k_per_kw"] - 1), "settled": all(v["checks"].values()),
+                "drift": 100 * max(r["drift"].values()), "end_s": r["window_s"][-1]} for k, (r, v) in out.items()}
+
+
+@lru_cache(maxsize=None)
+def square() -> dict:
+    """The square pins of the second lab, by mass velocity: the rule of 020."""
+    return {f: level3_square_pins.judge(f, {f"{s:g}": level3_square_pins.solved(f, s) for s in level3_square_pins.SIZES}) for f in level3_square_pins.FLUXES}
+
+
+@lru_cache(maxsize=None)
+def with_block() -> list:
+    """What is left of the miss on the square pins with the copper block worked out, in percent too cool."""
+    left = [-100 * e for f in level3_square_pins.FLUXES for k in square_pins_block.SLOTS_M for e in square_pins_block.compare(f)[k]]
+    return [min(left), max(left)]
 
 
 RANGE = r" \| [+]?{N} to [+]?{N}%"
@@ -535,17 +554,24 @@ PLATE_CLAIMS = [
         min(without_correction(c)), max(without_correction(c))]),
     ("channels as fine as the pick", {"README.md": 1, I: 1}, r"channels {N} mm wide(?:\]\([^)]*\))?, the predicted heat transfer was {N}% too low on average", lambda c, g: [
         fine_channels.WIDTH_MM, -100 * fine_channels.judge(_json(fine_channels.MEASURED), _json(fine_channels.OUT)["nusselt_by_mean_water_c"])["at_c"]["35"]["mean"]]),
-    ("slim pins in 3D", {I: 1}, r"land within {N}% at the two lower flows and read {N}% high at the highest", lambda c, g: [
-        ("ceil", 100 * max(map(abs, list(c["pins_3d"]["error"].values())[:2]))), 100 * list(c["pins_3d"]["error"].values())[-1]]),
+    ("slim pins, the plate in the picture", {I: 1}, r"slim copper pins, {N} mm long and {N} mm wide, at the highest flow tested, {N} L/min", lambda c, g: [
+        shape_of("slim pins, copper")["y"], shape_of("slim pins, copper")["x"], max(level3_diamond_pins.MEASURED)]),
+    ("slim pins, the time solved", {I: 1}, r"one moment of a solve that covers {N} seconds of flow", lambda c, g: [slim()["aligned_laminar_q3.847_mesh1_co1"]["end_s"]]),
+    ("slim pins, steady and over time", {I: 1}, r"reads {N}% too hot\. Solved over time, the same pins read {N} to {N}% too hot", lambda c, g: [
+        slim()["aligned_laminar_q3.847_mesh1_co1"]["steady"], min(r["error"] for r in slim().values()), max(r["error"] for r in slim().values())]),
+    ("slim pins, the two lower flows", {I: 2}, r"{N}% too cool and {N}% too hot", lambda c, g: [-max(slim(0.962).values(), key=lambda r: abs(r["error"]))["error"],
+                                                                                              max(slim(2.446).values(), key=lambda r: abs(r["error"]))["error"]]),
+    ("slim pins, the settled solves", {I: 1}, r"two settled solves on two meshes read {N} and {N}% too hot", lambda c, g: sorted(r["error"] for r in slim().values() if r["settled"])),
+    ("slim pins, the drift", {I: 1}, r"A third solve still drifted by {N}%, and I allow {N}%", lambda c, g: [
+        r["drift"] for r in slim().values() if not r["settled"]] + [100 * level3_diamond_pins.LIMITS["flat"]]),
+    ("slim pins, all three flows", {"README.md": 1}, r"comes within {N}% on one pin plate, at the three flows", lambda c, g: [
+        ("ceil", max(abs(r["error"]) for q in level3_diamond_pins.MEASURED for r in slim(q).values()))]),
+    ("square pins, the range", {"README.md": 1, I: 1}, r"reads {N} to {N}% too cool", lambda c, g: [f(-100 * s["error"] for s in square().values()) for f in (min, max)]),
+    ("square pins, each flow", {I: 1}, r"The model reads {N}, {N} and {N}% too cool at three flows", lambda c, g: [-100 * square()[f]["error"] for f in (420, 264, 183)]),
+    ("square pins with the block", {I: 1}, r"explains most of the gap and leaves {N} to {N}%", lambda c, g: with_block()),
     ("slim pins in 3D, Reynolds number", {I: 1}, r"The highest flow has a Reynolds number of {N} by pin width, and the authors of the measurement use a turbulence model because pins like these can turn turbulent above about {N}", lambda c, g: [
         _json(level3_diamond_pins.FINER_OUT)["re_d_max"], PINKUS_TURBULENT]),
     ("pins in 3D, the mesh limit", {I: 1}, r"changes with the mesh by more than the {N}% allowed", lambda c, g: [100 * level3_diamond_pins.LIMITS["mesh"]]),
-    ("slim pins in 3D, trend", {I: 1}, r"the 3D model falls {N}% from the lowest flow to the highest where the measurement falls {N}%", lambda c, g: [
-        100 * c["pins_3d"]["fall"][k] for k in ("solved", "measured")]),
-    ("slim pins on the 1 kW plate", {I: 1}, r"read {N} mK/W at {N} kPa\. The best straight fins at that pressure drop read {N}\b", lambda c, g: [
-        pins_plate(c, "pins"), c["pins_on_plate"]["pins"]["fin_dp_pa"] / 1e3, pins_plate(c, "any")]),
-    ("slim pins against equal gaps", {I: 1}, r"finer than {N} mm, the pins read {N}% lower", lambda c, g: [
-        1e3 * c["pins_on_plate"]["same_slot"]["fins"]["gap_m"], 100 * (1 - pins_plate(c, "pins") / pins_plate(c, "same_slot"))]),
     ("measured, uncertainty", {I: 1}, r"The measurements carry about {N}% of their own", lambda c, g: [100 * measured_plates.PINKUS["uncertainty"]]),
     ("measured table, straight", {I: 1}, r"^Straight fins, {N} mm gaps" + RANGE + RANGE + "$", lambda c, g: [shape_of("straight, copper")["gap"]] + ranges(c, "straight")),
 ] + [(f"measured table, {name}", {I: 1}, rf"^{words}, {{N}} × {{N}} mm, ({gap}) mm slots" + RANGE + RANGE + "$",
@@ -931,11 +957,14 @@ VERDICTS = [
     (I, "Anyone choosing the direction from that sensor would choose the wrong one.", lambda c: (c["hot"]["pair"]["reverse"]["sensor_c"] < c["hot"]["pair"]["forward"]["sensor_c"]) and (
         c["hot"]["pair"]["reverse"]["hottest_c"] > c["hot"]["pair"]["forward"]["hottest_c"])),
     (I, "About half of each reading is not the fins at all.", lambda c: all(0.40 < x < 0.60 for m in ("copper", "copper-tungsten") for x in share_not_fins(f"straight, {m}"))),
-    (I, "That is a fail. On the first two meshes it was a narrow pass, and a mesh twice as fine moved it past the limit.", lambda c: c["pins_3d"]["verdict"] == "fail" and (
-        (first := level3_diamond_pins.judge(_json(level3_diamond_pins.OUT)))["verdict"] == "pass" and max(map(abs, first["error"].values())) > 0.08)),
-    (I, "It holds the flow steady and has no turbulence model.", lambda c: c["pins_3d"]["verdict"] == "fail" and "turbulence" not in _json(level3_diamond_pins.FINER_OUT)["solved_with"]),
-    (I, "so it misses something that helps the cooling at high flow", lambda c: c["pins_3d"]["fall"]["solved"] < c["pins_3d"]["fall"]["measured"]),
-    (I, "which is too close to call.", lambda c: abs(pins_plate(c, "pins") / pins_plate(c, "any") - 1) < 0.10),
+    (I, "By my own rule this is not a pass yet.", lambda c: pins_in_time.plate_rule(_json(pins_in_time.OUT), "laminar")["verdict"] == "no verdict" and len(slim()) == 3),
+    (I, "The runs with a turbulence model, which the rule asks for, have not settled either.", lambda c: not any(
+        pins_in_time.wt.settled(r) for k, r in _json(pins_in_time.OUT).items() if k.startswith("aligned_sst_q3.847"))),
+    (I, "switches itself off between the pins and changes almost nothing", lambda c: abs(
+        (a := _json(ROOT / "validation" / "level3_pin_aligned.json"))["sst"]["3.847"]["1"]["r_th_k_per_w"] / a["laminar"]["3.847"]["1"]["r_th_k_per_w"] - 1) < 0.001),
+    (I, "The first is a miss by the rule. The other two have no formal answer", lambda c: [square()[f]["verdict"] for f in (420, 264, 183)] == ["miss", "no answer", "no answer"]),
+    (I, "<b>pins are not settled</b>", lambda c: square()[420]["verdict"] == "miss"),
+    ("README.md", "**Pins are not settled.**", lambda c: square()[420]["verdict"] == "miss"),
     ("README.md", "Two of the nine pass, both with straight fins", lambda c: len(c["measured"]) == 9 and _passed(c) == {"straight, copper", "straight, copper-tungsten"}),
 ]
 
@@ -999,7 +1028,15 @@ def test_document_model_reads_cells_not_markup():
 MUTATIONS = [
     ("case study, straight-fin error", "docs/index.html", "landed within 8% of", "landed within 4% of"),
     ("case study, largest miss", "docs/index.html", "missed by up to 40%", "missed by up to 30%"),
-    ("case study, slim pins in 3D", "docs/index.html", "flows and read 11% high at the highest", "flows and read 8% high at the highest"),
+    ("case study, slim pins over time", "docs/index.html", "the same pins read 1 to 2% too hot", "the same pins read 0 to 2% too hot"),
+    ("case study, slim pins steady", "docs/index.html", "reads 12% too hot", "reads 2% too hot"),
+    ("case study, the settled solves", "docs/index.html", "read 0.7 and 1.2% too hot", "read 0.7 and 0.9% too hot"),
+    ("case study, the drift", "docs/index.html", "drifted by 0.45%", "drifted by 0.05%"),
+    ("case study, each flow of the second lab", "docs/index.html", "reads 32, 50 and 64% too cool", "reads 32, 40 and 64% too cool"),
+    ("case study, the copper block", "docs/index.html", "leaves 7 to 28%", "leaves 7 to 18%"),
+    ("case study, the verdict on the second lab", "docs/index.html", "The first is a miss by the rule", "The first is a match by the rule"),
+    ("README, slim pins in 3D", "README.md", "comes within 7% on one", "comes within 5% on one"),
+    ("README, the second lab", "README.md", "reads 32 to 64% too cool", "reads 12 to 64% too cool"),
     ("case study, slim pins row", "docs/index.html", "-9.3 to +14.7%", "-9.3 to +9.7%"),
     ("case study, a sign lost", "docs/index.html", "-4.1 to +30.0%", "+4.1 to +30.0%"),
     ("case study, two rows swapped", "docs/index.html", "+20.7 to +39.4%", "-1.4 to +38.9%"),
@@ -1008,9 +1045,6 @@ MUTATIONS = [
     ("case study, the closest plate", "docs/index.html", "it is one that failed", "it is one that passed"),
     ("case study, the fins' own error", "docs/index.html", "the model reads 17% low", "the model reads 7% low"),
     ("case study, without the correction", "docs/index.html", "-7.2 to +5.9%", "-7.2 to +3.2%"),
-    ("case study, the 3D trend", "docs/index.html", "where the measurement falls 53%", "where the measurement falls 45%"),
-    ("case study, pins on the plate", "docs/index.html", "pressure drop read 21.8", "pressure drop read 26.1"),
-    ("case study, pins against equal gaps", "docs/index.html", "the pins read 14% lower", "the pins read 24% lower"),
     ("README, channels as fine as the pick", "README.md", "was 16% too low", "was 6% too low"),
     ("README, how many pass", "README.md", "Two of the nine pass", "Three of the nine pass"),
     ("README, straight-fin error", "README.md", "came out within 8%", "came out within 4%"),
