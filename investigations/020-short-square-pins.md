@@ -3,7 +3,7 @@ title: Does the pin model hold on a test that needs no interface value?
 question: Every pin comparison so far leans on one paper and its stated interface. Does the model match a second lab's pins, with sensors in the copper?
 could_change: Whether the pin misses come from the model or from the inputs of one test
 status: idea
-needs: The thin slice, a timing run on the coarsest mesh, then Riccardo's go for the full set
+needs: A mesh that passes the thin slice on its coarsest size (pressure gradient is 8.1% off, limit 2%), then the timing run and Riccardo's go for the full set
 rule_set: 2027-01-02
 rule: >-
   Compared is the temperature at the foot of the pins minus the temperature of the water, both 16.6 mm from the inlet, the mean of the three sensor positions. Inlet temperature and the warming of the water are taken out, because they
@@ -21,7 +21,7 @@ plan:
     lid, 29 µm in the copper under the floor. About 64,000, 176,000 and 512,000 cells
   known: The same solver and schemes give the straight fins and a laminar channel, and the slim pins on such rows are within 1% of finite elements on a thin slice (024). The pins here get their own slice first
 elsewhere:
-  - {job: "Write the rule from the saved data, build the mesh and time one short solve. No full solve yet. About 2 h", where: Claude cloud, branch: results/square-pins-setup, state: ready,
+  - {job: "Write the rule from the saved data, build the mesh and time one short solve. No full solve yet. About 2 h", where: Claude cloud, branch: results/square-pins-setup, state: stopped,
      inputs: [validation/square_pins_data.json]}
 ---
 
@@ -51,6 +51,20 @@ Siu-Ho (2007), master's thesis, University of Hawaii, [record](https://scholarsp
   - **Missing: how well the heat loss to the room is known.** It was 3 to 15% of the power at 30 °C inlet. It is not in the uncertainty above.
   - **Missing: the lid.** It is taken as insulated. The pressure drop was not read off, so it is not compared.
   - Correction to the first note of 2027-01-02: Reynolds number 180 is at the inlet. The water warms, and at the highest heat flux it reaches 255 at the outlet. The points above stay below 200 everywhere.
+- 2027-01-02: **The thin slice misses its limit, so no 3D mesh was solved, not even the short one for the time.** An even heat flux on the pin walls, 420 kg/m²s, against finite elements (23,488 W/m²K and 275,507 Pa/m on the finest of three). All
+  solves settled, residuals below 1e-10 and flat to 1e-9 (`validation/level3_square_pins.json`, `validation/level3_square_pins.py --slice`):
+
+  | Size | Cells | Heat transfer | Pressure gradient |
+  |---|---|---|---|
+  | 1 | 1,200 | +1.6% | **+8.1%** (limit 2%) |
+  | 1.4 | 2,352 | +0.2% | +3.3% |
+  | 2 | 4,800 | -0.1% | +0.7% |
+
+  The pressure gradient falls with an observed order of 2.0 and a band of 3.1%. Carried on, it would end near 270,700 Pa/m, 1.7% below the finite elements, which were still rising by 0.3% per step themselves. So the two methods agree on the heat
+  transfer, and on the pressure only to about 2%. The coarsest mesh is simply too coarse for the pressure. Where the cells are missing was not looked for.
+- 2027-01-02: **The time is an estimate from other solves, not a timing.** The slim pins on rows took about 0.85 µs per cell and iteration on the Mac with 4 cores (024). With guessed 3,000, 4,500 and 7,000 iterations, the three sizes at three flows are
+  about 3 hours. A finer set costs more: three sizes that start at today's size 2 have 8 times the cells, which is a day or more.
+- Next, before any 3D: change the plan mesh, test it on the slice (2 minutes for all three sizes), and write the new sizes here with a dated note. The 2% stays, and so does the 15% of the rule.
 
 ## Cloud job
 1. Read `validation/square_pins_data.json`. It holds everything this job needs from the thesis. Do not look for the PDF. If a number is missing, name it in one line and go on.

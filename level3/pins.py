@@ -37,9 +37,13 @@ def is_diamond(params: dict) -> bool:
     return "gap" in params
 
 
+def is_square(params: dict) -> bool:
+    return "side" in params
+
+
 def design_id(params: dict) -> str:
-    """Same id as `level2.planview.design_id` for the planform."""
-    return ("pin_long_diamond_" if is_diamond(params) else "pin_circle_") + "_".join(f"{k}{v * 1000:04.0f}" for k, v in params.items())
+    """Same id as `level2.planview.design_id` for the planform (square pins have none there)."""
+    return "pin_square_" + "_".join(f"{k}{v * 1000:04.0f}" for k, v in params.items()) if is_square(params) else ("pin_long_diamond_" if is_diamond(params) else "pin_circle_") + "_".join(f"{k}{v * 1000:04.0f}" for k, v in params.items())
 
 
 @dataclass(frozen=True)
@@ -62,9 +66,12 @@ class PinCell:
     full_pitch: bool = False
     y_m: float | None = None  # length along the flow of a diamond d wide with slots gap_m wide; None for a circular pin
     gap_m: float | None = None
+    square: bool = False  # d_m is the side, one flat side to the flow
 
     @property
     def params_mm(self) -> dict:
+        if self.square:
+            return {"side": self.d_m * 1e3, "s_t": self.s_t_m * 1e3, "s_l": self.s_l_m * 1e3, "h_fin": self.height_m * 1e3}
         if self.y_m:
             return {"x": self.d_m * 1e3, "y": self.y_m * 1e3, "gap": self.gap_m * 1e3, "h_fin": self.height_m * 1e3}
         return {"d": self.d_m * 1e3, "s_t": self.s_t_m * 1e3, "s_l": self.s_l_m * 1e3, "h_fin": self.height_m * 1e3}
@@ -84,7 +91,7 @@ class PinCell:
     @property
     def pin_area_m2(self) -> float:
         n_pins = 2 if self.full_pitch else 1  # per period: half pin A + half pin B, or a whole A and two half B
-        return n_pins * (self.d_m * self.y_m / 2 if self.y_m else math.pi * self.d_m**2 / 4)
+        return n_pins * (self.d_m**2 if self.square else self.d_m * self.y_m / 2 if self.y_m else math.pi * self.d_m**2 / 4)
 
     @property
     def porosity(self) -> float:
@@ -138,10 +145,11 @@ def pin_cell(params: dict, req: Requirements, fluid: Fluid, flow_lpm: float = 1.
         return PinCell(design_id(p), p["x"] * 1e-3, s_t * 1e-3, s_l * 1e-3, p["h_fin"] * 1e-3, req.base_thickness_m, req.footprint_width_m,
                        req.flow_length_m, req.heat_load_w, flow_lpm / 60e3, fluid.rho, fluid.cp, fluid.mu, fluid.k, req.solid_k, full_pitch,
                        p["y"] * 1e-3, p["gap"] * 1e-3)
-    p = {k: params[k] for k in ("d", "s_t", "s_l", "h_fin")}
-    return PinCell(design_id(p), p["d"] * 1e-3, p["s_t"] * 1e-3, p["s_l"] * 1e-3, p["h_fin"] * 1e-3, req.base_thickness_m,
+    size = "side" if is_square(params) else "d"
+    p = {k: params[k] for k in (size, "s_t", "s_l", "h_fin")}
+    return PinCell(design_id(p), p[size] * 1e-3, p["s_t"] * 1e-3, p["s_l"] * 1e-3, p["h_fin"] * 1e-3, req.base_thickness_m,
                    req.footprint_width_m, req.flow_length_m, req.heat_load_w, flow_lpm / 60e3, fluid.rho, fluid.cp,
-                   fluid.mu, fluid.k, req.solid_k, full_pitch)
+                   fluid.mu, fluid.k, req.solid_k, full_pitch, square=is_square(params))
 
 
 def r_th_pins(cell: PinCell, t_base_avg: float, t_bulk: float) -> float:
@@ -187,6 +195,8 @@ def pin_centres(params: dict, full_pitch: bool) -> list[tuple]:
 def min_gap_mm(params: dict) -> float:
     if is_diamond(params):
         return params["gap"]
+    if is_square(params):
+        return min(params["s_t"] - params["side"], params["s_l"] - params["side"])
     d, s_t, s_l = params["d"], params["s_t"], params["s_l"]
     return min(s_t - d, math.hypot(s_l, s_t / 2) - d, 2 * s_l - d)
 
@@ -449,6 +459,47 @@ def _aligned_diamond_plan(params: dict, full_pitch: bool, with_pins: bool, facto
             "box": (x0, x1, y_low, y_top), "transfinite": transfinite, "tips": tips}
 
 
+def _aligned_square_plan(params: dict, full_pitch: bool, with_pins: bool, factor: float, sizes: dict) -> dict:
+    """Square pins with a flat side to the flow, half pin A on y = 0 at x = 0 and half pin B on y = S_T / 2 at x = S_L. Lines through every side of every pin and through
+    the middle between two sides cut the cell into rectangles, so all corners are square. From every side the cells grow towards the middle, in the water and in the copper."""
+    import gmsh
+    geo = gmsh.model.geo
+    a, top, s_l = params["side"] / 2, params["s_t"] / 2, params["s_l"]
+    if full_pitch or abs(top - 2 * a) > 1e-9 or s_l <= 2 * a:
+        raise ValueError("square pins: only half a pin to each side, pins half a pitch wide and rows with water between them")
+    x0, x1 = -s_l / 2, 1.5 * s_l
+    xs = [x0, -a, 0.0, a, s_l / 2, s_l - a, s_l, s_l + a, x1]  # every second one is a side of a pin
+    ys = [0.0, a, top]
+    copper = lambda i, j: i in ((1, 2) if j == 0 else (5, 6))
+    pt, ln, transfinite, fluid, pins, walls = {}, {}, {}, [], [], []
+
+    def line(p, q):  # p, q: numbers of the grid lines, from left to right or from bottom to top
+        for v in (p, q):
+            if v not in pt:
+                pt[v] = geo.addPoint(xs[v[0]], ys[v[1]], 0)
+        if (p, q) not in ln:
+            ln[p, q] = geo.addLine(pt[p], pt[q])
+            length = xs[q[0]] - xs[p[0]] + ys[q[1]] - ys[p[1]]
+            n, growth = graded(length, sizes["wall"], sizes["wall_growth"], factor)
+            side_first = (p[0] % 2 == 1) if p[1] == q[1] else p[1] == 1
+            transfinite[ln[p, q]] = (n + 1, growth if side_first else 1 / growth)
+        return ln[p, q]
+
+    for j in range(len(ys) - 1):
+        for i in range(len(xs) - 1):
+            if copper(i, j) and not with_pins:
+                continue
+            p, q, r, s = (i, j), (i + 1, j), (i + 1, j + 1), (i, j + 1)
+            (pins if copper(i, j) else fluid).append(geo.addPlaneSurface([geo.addCurveLoop([line(p, q), line(q, r), -line(s, r), -line(p, s)])]))
+    for i in range(len(xs) - 1):  # the sides along the flow all lie on y = a
+        if copper(i, 0) or copper(i, 1):
+            walls.append(line((i, 1), (i + 1, 1)))
+    walls += [line((i, j), (i, j + 1)) for i, j in ((1, 0), (3, 0), (5, 1), (7, 1))]
+    on = lambda axis, k: [t for (p, q), t in ln.items() if p[axis] == q[axis] == k]
+    return {"fluid": fluid, "pins": pins, "arcs": walls, "left": on(0, 0), "right": on(0, len(xs) - 1), "bot": on(1, 0), "top": on(1, len(ys) - 1),
+            "box": (x0, x1, 0.0, top), "transfinite": transfinite, "tips": {}}
+
+
 def _size_field(arcs, wall_mm, core_mm, ramp_mm):
     import gmsh
     fd = gmsh.model.mesh.field
@@ -549,8 +600,8 @@ def write_mesh(path: Path, params: dict, factor: float, mode: str, full_pitch: b
     """Plan mesh + extrusion, written as gmsh 2.2 (mm). mode 'conjugate': base + pins + fluid, cellZones fluid / solid;
     mode 'p0': the fluid layer only, one cell over a P0_SLAB_MM slab. Physical surface names end in 'Raw'; createPatch
     turns them into the final patches. z_factor: refine the layers along the height by this instead of by `factor`.
-    layers: {'n_fluid_z', 'fluid_z', 'n_base'}, the layers in the slots, their largest over smallest, and the layers in the base, instead of Z_CELLS and GRADING.
-    layers['plan']: rows of cells that follow the walls of the slots (ALIGNED, long diamonds only) with these sizes in place of the defaults, {} for none."""
+    layers: {'n_fluid_z', 'fluid_z', 'n_base', 'base_z'}, the layers in the slots, their largest over smallest, the layers in the base, and their top over bottom, instead of
+    Z_CELLS and GRADING. layers['plan']: rows of cells that follow the walls of the slots (ALIGNED, long diamonds and square pins only) with these sizes in place of the defaults, {} for none."""
     z_factor = z_factor or factor
     import gmsh
     wall, core, ramp = plan_sizes(params, factor)
@@ -562,7 +613,7 @@ def write_mesh(path: Path, params: dict, factor: float, mode: str, full_pitch: b
         geo = gmsh.model.geo
         aligned = None if (layers or {}).get("plan") is None else {**ALIGNED, **layers["plan"]}
         if aligned:
-            g = _aligned_diamond_plan(params, full_pitch, mode == "conjugate", factor, aligned)
+            g = (_aligned_square_plan if is_square(params) else _aligned_diamond_plan)(params, full_pitch, mode == "conjugate", factor, aligned)
         else:
             g = _plan_geometry(params, full_pitch, with_pins=(mode == "conjugate"))
         water = g["fluid"] if aligned else [g["fluid"]]
@@ -571,7 +622,7 @@ def write_mesh(path: Path, params: dict, factor: float, mode: str, full_pitch: b
             nb, nz = round(Z_CELLS["n_base"] * z_factor), round(Z_CELLS["n_fluid_z"] * z_factor)
             if "n_fluid_z" in (layers or {}):
                 nb, nz = layers["n_base"], layers["n_fluid_z"]
-            hb = layer_heights(nb, GRADING["base_z"], symmetric=False)
+            hb = layer_heights(nb, {**GRADING, **(layers or {})}["base_z"], symmetric=False)
             hz = layer_heights(nz, {**GRADING, **(layers or {})}["fluid_z"], symmetric=True)
             ext_b = geo.extrude([(2, s) for s in plan], 0, 0, tb_mm, [1] * nb, hb, recombine=True)
             # extrude returns, per input surface: top surface, volume, lateral surfaces
