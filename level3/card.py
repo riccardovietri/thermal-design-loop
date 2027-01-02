@@ -25,14 +25,30 @@ def line(check: str, ok: bool | None, value: str) -> dict:
     return {"check": check, "status": "unknown" if ok is None else "pass" if ok else "fail", "value": value}
 
 
-def convergence(values: list[float], refinement: float = 2.0) -> dict:
+def _order(ratio: float, coarse: float, fine: float) -> float:
+    """Order p at which an error c h^p gives this ratio of the first step to the second, for two refinements that may differ (Celik et al. 2008)."""
+    step = lambda p: fine**p * (coarse**p - 1) / (fine**p - 1) if p else math.log(coarse) / math.log(fine)  # noqa: E731
+    if ratio <= step(0):
+        return 0.0
+    lo, hi = 0.0, 20.0
+    for _ in range(80):
+        mid = (lo + hi) / 2
+        lo, hi = (mid, hi) if step(mid) < ratio else (lo, mid)
+    return lo
+
+
+def convergence(values: list[float], refinement: float | tuple[float, float] = 2.0) -> dict:
     """Coarse, middle and fine value of one quantity. The order says how fast the change shrinks, the band (GCI) how far the fine value may still be off, as a fraction.
+    refinement: one factor, or two if the step to the middle mesh and the step to the fine one differ.
     No band without a usable order: if the last step is as large as the one before, nothing says where the value ends."""
     first, last = values[1] - values[0], values[2] - values[1]
     out = {"steps": [first / values[2], last / values[2]], "order": None, "band": None, "ok": False}
     if first * last <= 0:
         return {**out, "ok": None if last == 0 else False}  # no change left, or it swings
-    order = richardson(values)["order"] * math.log(2) / math.log(refinement) if first != last else 0.0
+    if isinstance(refinement, tuple):
+        order, refinement = _order(first / last, *refinement), refinement[1]
+    else:
+        order = richardson(values)["order"] * math.log(2) / math.log(refinement) if first != last else 0.0
     lo, hi = ORDER_RANGE
     if order < lo:
         return {**out, "order": order}

@@ -103,6 +103,8 @@ def test_parse_check_mesh():
             "    Max skewness = 8.7e-14 OK.\nMesh OK.\n")
     m = parse_check_mesh(text)
     assert m == {"cells": 3456, "max_non_orthogonality": 0.0, "max_skewness": 8.7e-14, "max_aspect_ratio": 16.3, "mesh_ok": True}
+    failed = parse_check_mesh(" ***High aspect ratio cells found, Max aspect ratio: 1873.96634457, number of cells 32\nFailed 1 mesh checks.")
+    assert failed["max_aspect_ratio"] == 1873.96634457 and failed["mesh_ok"] is False
 
 
 def test_flatness_over_last_tenth():

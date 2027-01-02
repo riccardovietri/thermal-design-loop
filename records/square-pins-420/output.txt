@@ -1,0 +1,33 @@
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+thin slice, finite elements  6+0: 23540 W/m2K, 273960 Pa/m
+thin slice, finite elements  9+0: 23501 W/m2K, 274610 Pa/m
+thin slice, finite elements 13+0: 23488 W/m2K, 275507 Pa/m
+thin slice, finite elements 18+0: 23478 W/m2K, 276409 Pa/m
+thin slice, finite elements 25+0: 23473 W/m2K, 276964 Pa/m
+thin slice, finite elements  6+9: 23483 W/m2K, 278224 Pa/m
+thin slice, finite elements  9+9: 23461 W/m2K, 278660 Pa/m
+thin slice, finite elements 13+9: 23459 W/m2K, 278692 Pa/m
+thin slice, size 1    2856 cells: heat transfer +0.44%, pressure gradient -0.33%, residual 2e-11, flat to 1e-11, 101 s
+thin slice, size 1.4  5760 cells: heat transfer +0.16%, pressure gradient -1.19%, residual 3e-11, flat to 2e-11, 177 s
+thin slice, size 2   11424 cells: heat transfer +0.12%, pressure gradient -1.36%, residual 1e-09, flat to 6e-08, 313 s
+thin slice, heat transfer: steps -0.29% and -0.03%, order 6.0, band 0.04%
+thin slice, pressure gradient: steps -0.88% and -0.17%, order 4.6, band 0.22%
+tried on size 1, as it was: 1200 cells, heat transfer +1.69%, pressure gradient +6.90%
+tried on size 1, 20 cells across: 2400 cells, heat transfer +1.38%, pressure gradient +2.18%
+tried on size 1, 20 cells front: 1600 cells, heat transfer +1.58%, pressure gradient +7.55%
+tried on size 1, 20 cells behind: 1600 cells, heat transfer +1.82%, pressure gradient +7.22%
+tried on size 1, 20 cells along_pin: 1600 cells, heat transfer +0.69%, pressure gradient +8.19%
+tried on size 1, first cell 2.5 um: 1200 cells, heat transfer +4.17%, pressure gradient +3.41%
+tried on size 1, growth 1.05: 2352 cells, heat transfer +0.42%, pressure gradient +5.05%
+thin slice on size 1, limit 2% and settled: pass
+short solve, size 1: 190400 cells, 600 iterations in 87 s, residuals 100: 8.4e-03, 200: 1.8e-03, 300: 6.3e-04, 400: 1.7e-04, 500: 8.0e-05, 600: 3.7e-05
+runs/level3/pins/square/g420_1: r_th_k_per_w 0.133277, dp_pa 10820.4, dpdx_pa_per_m 320129, 796 s
+runs/level3/pins/square/g420_1.4: r_th_k_per_w 0.13346, dp_pa 10741.2, dpdx_pa_per_m 317787, 3534 s
+runs/level3/pins/square/g420_2: r_th_k_per_w 0.133524, dp_pa 10725.7, dpdx_pa_per_m 317329, 18447 s
+420 kg/m2s, 50.62 W/cm2: foot of the pins 52.7 C, 8.38 K above the water (+-9.5%)
+  size 1: 5.636 K, 320129 Pa/m, residual 3e-11
+  size 1.4: 5.667 K, 317787 Pa/m, residual 5e-11
+  size 2: 5.678 K, 317329 Pa/m, residual 8e-11
+  error -32.2%, limit 15%: miss
+264 kg/m2s, 33.18 W/cm2: foot of the pins 53.2 C, 8.29 K above the water (+-10.3%)
+183 kg/m2s, 21.68 W/cm2: foot of the pins 52.2 C, 8.14 K above the water (+-11.2%)

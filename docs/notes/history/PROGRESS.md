@@ -3,6 +3,22 @@
 # PROGRESS
 
 ## Resume here
+**2026-12-30, issue #46, transient branch.** Only short timing runs so far. No high-flow verdict. Run
+`uv run python validation/level3_wide_pins_transient.py --run --mesh 0.5` first (both slots and both Courant targets, one four-core job at a time).
+Inspect drift and energy before `--run --mesh 1`. Repeat the same command after interruption. Use `--gap 0.5` or `--gap 1` and
+`--co 1` or `--co 0.5` to isolate a case for extension with `--passes 40`, then 80 if needed. No options judges the saved high endpoints.
+Keep the low and middle points from the steady study. The failed steady high points stay in their own file.
+
+- From the half-size steady snapshots for 0.5 and 1 mm slots, subtract half the bulk rise divided by 1 kW from the plate R to estimate
+  the solid-to-water R (4.80 and 7.99 mK/W). Copper and water volumes times volumetric heat capacity give 86/36 and 71/55 J/K.
+  A fixed water temperature gives RC of 0.41 and 0.57 s. The periodic sink removes the imposed heat, so both temperatures can move.
+  A two-lump difference decays with R times C_s C_f / (C_s + C_f), about 0.12 and 0.25 s, versus 9.51 and 17.38 ms per cell transit.
+  These are sizing estimates. Neither a steady snapshot nor a transit count proves the mean has settled.
+- Four-core OpenFOAM timing under `runs/level3/pins/wide_transient/` on AC with other solves running. Half-size `smoke05` and `smoke10`
+  took 42 s / 109 steps and 9 s / 56 steps to 2 ms. Production-mesh `timing05` and `timing10` used 60 SIMPLE steps, then 0.4 and 0.8 ms.
+  After the ramp the last halves took 58 s / 25 steps of 8 µs and 8 s / 14 steps of 28.6 µs. Allow about 16 and 2 hours for 20 passes
+  including warm-up, excluding the separate half-size checks. Flow changes, CPU contention and additional passes could change this substantially.
+
 **2026-12-29.** The public page is one case study, `docs/index.html`, built on pictures: a 3D view of the plate under four heat layouts, all 5,606 fin shapes with the pick, the heat layouts side
 by side, and the model against measured plates. The engineering detail is folded at the bottom. The separate hotspot pages redirect into it, and the README shows the same pictures. The first study is
 in `docs/notes/first-study.md` and is not linked from the front. No study result changed. The next thing worth solving is one wide-pin layout in 3D at a low and a high flow, to learn why those

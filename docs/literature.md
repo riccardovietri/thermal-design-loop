@@ -218,7 +218,7 @@ Opened and read for the numbers quoted. Values marked "read off a plot" carry ±
 
 ## Sixth pass (2026-12-31, tests for fine channels and pins)
 Searched with Semantic Scholar, OpenAlex and web search. No downloadable data set of a copper cold plate in single-phase flow was found. Read for geometry, conditions and errors:
-- **Lee, Garimella and Liu (2005)**, Int. J. Heat Mass Transfer 48, 1688-1704, https://docs.lib.purdue.edu/coolingpubs/7: copper channels 0.194 to 0.534 mm wide, water. The best candidate for
+- **Lee, Garimella and Liu (2005)**, Int. J. Heat Mass Transfer 48, 1688-1704, https://docs.lib.purdue.edu/coolingpubs/7: copper channels 0.194 to 0.534 mm wide, water. Compared in
   investigations/007. The wall thickness between channels is not given.
 - **Siu-Ho (2007)**, thesis, University of Hawaii, https://scholarspace.manoa.hawaii.edu/items/545b8e62-40f1-47dc-a9fb-8640f85f570e: 0.2 mm square copper pins, water. The candidate for investigations/020.
 - **Martinez, Caceres and Ortega (2024)**, J. Electron. Packag. 146, 041118, https://par.nsf.gov/servlets/purl/10537555: the plate of Ortega et al. (2022) again, on a 50 x 50 mm heater. Gives 120 channels, no base

@@ -28,8 +28,11 @@ runs:
     restarts: true
     done: 2026-12-31
 answered: 2026-12-31
-answer: No verdict. The full mesh reads 9.41 against 9.00 K/kW at the highest flow, but it is 6.9% away from the half-size one, with a limit of 3%
-decision: Stop here. The Reynolds number is about 2,300, where the authors use a turbulence model and we have none. 019 looks at that. A finer laminar mesh would cost about 100 hours for this plate
+answer: No verdict. The full mesh reads 9.41 against 9.00 K/kW at the highest flow, but it is 6.6% away from the half-size one, with a limit of 3%
+decision: Stop here. The Reynolds number is about 2,200, where the authors use a turbulence model and we have none. 019 looks at that. A finer laminar mesh would cost about 100 hours for this plate
+elsewhere:
+  - {job: "Half-size mesh", where: Claude cloud, branch: results/tungsten-half, state: in}
+  - {job: "Full mesh", where: Claude cloud, branch: results/tungsten-full, state: in}
 ---
 
 Same rule and script as 001, and the hours are those of the copper plate. Only the conductivity changes, 174 instead of 380 W/m·K. The heat capacity stays that of

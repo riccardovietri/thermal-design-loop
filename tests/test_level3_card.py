@@ -18,6 +18,15 @@ def test_convergence_with_another_refinement():
     assert c["order"] == pytest.approx(2) and c["band"] == pytest.approx(1.25 * 0.5)
 
 
+def test_convergence_with_two_different_refinements():
+    """f = 1 + h^1.5 at h = 3, 1.5 and 1. With equal factors the same three values would give another order."""
+    values = [1 + 3**1.5, 1 + 1.5**1.5, 2.0]
+    c = card.convergence(values, (2.0, 1.5))
+    assert c["order"] == pytest.approx(1.5) and c["band"] == pytest.approx(1.25 * 0.5) and card.convergence(values, 2.0)["order"] != pytest.approx(1.5, abs=0.1)
+    assert card.convergence([1 + 2.25**2, 1 + 1.5**2, 2.0], (1.5, 1.5))["order"] == pytest.approx(2)
+    assert not card.convergence([1.0, 2.0, 4.0], (1.4, 1.43))["ok"]
+
+
 @pytest.mark.parametrize("values, ok", [([1.0, 2.0, 3.0], False), ([1.0, 2.0, 4.0], False), ([1.0, 2.0, 1.5], False), ([1.0, 1.0, 1.0], None),
                                         ([0.0, 9.0, 10.0], None)])  # equal steps, growing, swinging, no change, faster than the scheme can
 def test_a_series_that_does_not_settle_gets_no_pass(values, ok):

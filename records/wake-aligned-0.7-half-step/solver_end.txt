@@ -1,0 +1,89 @@
+Region: fluid Courant Number mean: 0.071671941302 max: 0.500127261157
+Region: solid Diffusion Number mean: 7.00279269005 max: 3403.38382455
+deltaT = 1.0302640711e-05
+Time = 0.000516102809318
+
+diagonal:  Solving for rho, Initial residual = 0, Final residual = 0, No Iterations 0
+DILUPBiCGStab:  Solving for Ux, Initial residual = 0.000363327919794, Final residual = 1.70977320355e-13, No Iterations 4
+DILUPBiCGStab:  Solving for Uy, Initial residual = 0.00096032706331, Final residual = 6.26582009061e-13, No Iterations 4
+DILUPBiCGStab:  Solving for Uz, Initial residual = 0.00163329895365, Final residual = 9.25439075713e-13, No Iterations 4
+Pressure gradient source: uncorrected Ubar = 0.378579937347, pressure gradient = 30497.5985756
+L3MON bulkT 312.518872356 flow 1.29548853727e-06 sink 1.63299655567 maxUy 0.20593496072
+DILUPBiCGStab:  Solving for h, Initial residual = 0.0050103022933, Final residual = 6.33179076182e-14, No Iterations 3
+Min/max T:-21.42492568 197003.294781
+
+Solving for fluid region fluid
+GAMG:  Solving for p_rgh, Initial residual = 0.0664677402971, Final residual = 0.000558259606064, No Iterations 4
+Pressure gradient source: uncorrected Ubar = 0.378580060251, pressure gradient = 30478.2411525
+diagonal:  Solving for rho, Initial residual = 0, Final residual = 0, No Iterations 0
+time step continuity errors (fluid): sum local = 1.49006596715e-07, global = -1.13299539818e-07, cumulative = -9.03123844347e-06
+GAMGPCG:  Solving for p_rgh, Initial residual = 0.0636674845006, Final residual = 4.20878004192e-09, No Iterations 34
+Pressure gradient source: uncorrected Ubar = 0.378580499422, pressure gradient = 30409.0720434
+diagonal:  Solving for rho, Initial residual = 0, Final residual = 0, No Iterations 0
+time step continuity errors (fluid): sum local = 1.13299809152e-07, global = -1.13299539818e-07, cumulative = -9.14453798329e-06
+
+Solving for solid region solid
+DICPCG:  Solving for h, Initial residual = 0.00366678451532, Final residual = 8.71996776198e-13, No Iterations 71
+Min/max T:314.029804249 6125.18097137
+ExecutionTime = 24.29 s  ClockTime = 24 s
+
+    min/max/integ(fluid_to_solid) = -25250299351.8, 33397359.3392, -94.9323084921
+    min/max/integ(solid_to_fluid) = -36126613.2196, 25243578117.9, 94.8087171943
+    min/max/integ(bottom) = 177777.777778, 177777.777778, 1.63299655567
+Region: fluid Courant Number mean: 0.0716698404653 max: 0.500314808606
+Region: solid Diffusion Number mean: 7.00279269005 max: 3403.38382455
+deltaT = 1.02957951026e-05
+Time = 0.000526398604421
+
+diagonal:  Solving for rho, Initial residual = 0, Final residual = 0, No Iterations 0
+DILUPBiCGStab:  Solving for Ux, Initial residual = 0.000361152140279, Final residual = 1.65211605197e-13, No Iterations 4
+DILUPBiCGStab:  Solving for Uy, Initial residual = 0.000951029246311, Final residual = 7.1719042677e-13, No Iterations 4
+DILUPBiCGStab:  Solving for Uz, Initial residual = 0.00162386192733, Final residual = 9.14265603308e-13, No Iterations 4
+Pressure gradient source: uncorrected Ubar = 0.378579941492, pressure gradient = 30462.9322083
+L3MON bulkT 312.5182502 flow 1.29548853727e-06 sink 1.63299655567 maxUy 0.204367121365
+DILUPBiCGStab:  Solving for h, Initial residual = 0.00479115384242, Final residual = 5.55387056412e-14, No Iterations 3
+[0]
+[0]
+[0] --> FOAM FATAL ERROR: (openfoam-2406)
+[0] Negative initial temperature T0: -21.42492568
+[0]
+[0]     From Foam::scalar Foam::species::thermo<Thermo, Type>::T(Foam::scalar, Foam::scalar, Foam::scalar, Foam::scalar (Foam::species::thermo<Thermo, Type>::*)(Foam::scalar, Foam::scalar) const, Foam::scalar (Foam::species::thermo<Thermo, Type>::*)(Foam::scalar, Foam::scalar) const, Foam::scalar (Foam::species::thermo<Thermo, Type>::*)(Foam::scalar) const) const [with Thermo = Foam::hConstThermo<Foam::rhoConst<Foam::specie> >; Type = Foam::sensibleEnthalpy; Foam::scalar = double; Foam::species::thermo<Thermo, Type> = Foam::species::thermo<Foam::hConstThermo<Foam::rhoConst<Foam::specie> >, Foam::sensibleEnthalpy>]
+[0]     in file ./src/thermophysicalModels/specie/lnInclude/thermoI.H at line 57.
+[0]
+FOAM parallel run aborting
+[0]
+[1]
+[1]
+[1] --> FOAM FATAL ERROR: (openfoam-2406)
+[1] Negative initial temperature T0: -21.42492568
+[1]
+[1]     From Foam::scalar Foam::species::thermo<Thermo, Type>::T(Foam::scalar, Foam::scalar, Foam::scalar, Foam::scalar (Foam::species::thermo<Thermo, Type>::*)(Foam::scalar, Foam::scalar) const, Foam::scalar (Foam::species::thermo<Thermo, Type>::*)(Foam::scalar, Foam::scalar) const, Foam::scalar (Foam::species::thermo<Thermo, Type>::*)(Foam::scalar) const) const [with Thermo = Foam::hConstThermo<Foam::rhoConst<Foam::specie> >; Type = Foam::sensibleEnthalpy; Foam::scalar = double; Foam::species::thermo<Thermo, Type> = Foam::species::thermo<Foam::hConstThermo<Foam::rhoConst<Foam::specie> >, Foam::sensibleEnthalpy>]
+[1]     in file ./src/thermophysicalModels/specie/lnInclude/thermoI.H at line 57.
+[1]
+FOAM parallel run aborting
+[1]
+[0] [stack trace]
+[0] =============
+[0] #1  [1] [stack trace]
+[1] =============
+[1] #1  Foam::error::simpleExit(int, bool)Foam::error::simpleExit(int, bool) in  in /usr/lib/openfoam/openfoam2406/platforms/linux64GccDPInt32Opt/lib/libOpenFOAM.so
+/usr/lib/openfoam/openfoam2406/platforms/linux64GccDPInt32Opt/lib/libOpenFOAM.so[0] #2  ?
+[1] #2  ? in /usr/lib/openfoam/openfoam2406/platforms/linux64GccDPInt32Opt/lib/libreactionThermophysicalModels.so
+ in /usr/lib/openfoam/openfoam2406/platforms/linux64GccDPInt32Opt/lib/libreactionThermophysicalModels.so
+[1] #3  ?[0] #3  ? in /usr/lib/openfoam/openfoam2406/platforms/linux64GccDPInt32Opt/lib/libreactionThermophysicalModels.so
+[0] #4  ? in /usr/lib/openfoam/openfoam2406/platforms/linux64GccDPInt32Opt/lib/libreactionThermophysicalModels.so
+[1] #4  ? in /usr/lib/openfoam/openfoam2406/platforms/linux64GccDPInt32Opt/lib/libreactionThermophysicalModels.so
+[1] #5  ? in /usr/lib/openfoam/openfoam2406/platforms/linux64GccDPInt32Opt/lib/libreactionThermophysicalModels.so
+[0] #5  ? in /usr/lib/openfoam/openfoam2406/platforms/linux64GccDPInt32Opt/lib/libreactionThermophysicalModels.so
+[1] #6   in /usr/lib/openfoam/openfoam2406/platforms/linux64GccDPInt32Opt/lib/libreactionThermophysicalModels.so
+[0] #6  ?? in /usr/lib/openfoam/openfoam2406/platforms/linux64GccDPInt32Opt/bin/chtMultiRegionFoam
+[0] #7  ? in /usr/lib/openfoam/openfoam2406/platforms/linux64GccDPInt32Opt/bin/chtMultiRegionFoam
+[1] #7  ? in /lib/x86_64-linux-gnu/libc.so.6
+[0] #8  __libc_start_main in /lib/x86_64-linux-gnu/libc.so.6
+[0] #9   in /lib/x86_64-linux-gnu/libc.so.6
+[1] #8  __libc_start_main? in /lib/x86_64-linux-gnu/libc.so.6 in /usr/lib/openfoam/openfoam2406/platforms/linux64GccDPInt32Opt/bin/chtMultiRegionFoam
+[0] =============
+
+[1] #9  [b65fca5068c1:00616] [[41026,0],0] ORTE_ERROR_LOG: Out of resource in file ../../../orte/util/show_help.c at line 501
+? in /usr/lib/openfoam/openfoam2406/platforms/linux64GccDPInt32Opt/bin/chtMultiRegionFoam
+[1] =============
