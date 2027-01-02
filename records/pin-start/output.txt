@@ -1,0 +1,8 @@
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+now, 2.446 L/min: NOT CALM, 19 steps, pass ended: False, hottest water 1249.2 K, largest side velocity at the end 0.764 m/s
+now, 0.962 L/min: NOT CALM, 30 steps, pass ended: False, hottest water 1030549.1 K, largest side velocity at the end 0.074 m/s
+small first step, 2.446 L/min: CALM, 752 steps, pass ended: True, hottest water 317.3 K, largest side velocity at the end 0.125 m/s
+small first step, 0.962 L/min: CALM, 715 steps, pass ended: True, hottest water 929.2 K, largest side velocity at the end 0.054 m/s
+no push, 2.446 L/min: NOT CALM, 9 steps, pass ended: False, hottest water 8272.8 K, largest side velocity at the end 10.607 m/s
+no push, 0.962 L/min: CALM, 696 steps, pass ended: True, hottest water 317.1 K, largest side velocity at the end 0.054 m/s
+start to use: small first step

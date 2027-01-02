@@ -15,6 +15,7 @@ Nobody else can settle these.
 | [009. Should the old selection rule still be fixed?](009-old-selection-rule.md) | Close issue 22 or ask for a fix. Closing is recommended, because new work picks the lowest resistance inside the pressure limit |
 | [015. Should thermal-mcp-server keep its invented package resistance?](015-package-resistance-defaults.md) | A choice. Recommended is to use the estimate from the chip area as a band and drop the invented value. Not urgent, because the docs call it a placeholder |
 | [017. Does the model get the pressure drop of the measured plates right?](017-pressure-drop-of-the-measured-plates.md) | The measured data from the authors of Pinkus et al. (2026), who offer it on request. |
+| [025. Does the turbulence setup carry heat correctly, and not only friction?](025-heat-in-the-turbulence-setup.md) | Riccardo decides whether the longer laminar solve counts, and whether the pins get the same omega near the wall. Until then no heat number from a turbulent solve is quoted |
 | [027. Does the copper block under the measured plates change what we compare with?](027-the-heater-block-under-the-plates.md) | A choice. Recommended is to add the block as a second column beside the comparison of the nine plates, marked as worked out after the measurements were seen, and to leave every verdict as it is |
 
 ## Running or queued
@@ -24,7 +25,7 @@ Worked on at night, one at a time.
 | Question | What it could change | Status | Solving left |
 |---|---|---|---|
 | [024. Which mesh gives the pins an answer that stops moving?](024-a-pin-mesh-that-converges.md) | Every 3D pin number in this project, and whether 021, 022 and 023 can tell their causes apart | active | 7 h |
-| [022. Does the wake behind the slim pins move, and is that the miss?](022-wake-behind-the-slim-pins.md) | Why the slim pins fail at the highest flow, and how every pin plate has to be solved from now on | queued | 7 h |
+| [022. Does the wake behind the slim pins move, and is that the miss?](022-wake-behind-the-slim-pins.md) | Why the slim pins fail at the highest flow, and how every pin plate has to be solved from now on | queued | 12 h |
 
 ## Running elsewhere
 
@@ -32,9 +33,12 @@ Started by Riccardo in the cloud. The result comes in as a branch.
 
 | Question | Job | Where | Branch |
 |---|---|---|---|
+| [020. Does the pin model hold on a test that needs no interface value?](020-short-square-pins.md) | Three mesh sizes at 420 kg/m2s. About 2.3 h | Claude cloud | results/square-pins-420 |
+| [020. Does the pin model hold on a test that needs no interface value?](020-short-square-pins.md) | Three mesh sizes at 264 kg/m2s. About 2.3 h | Claude cloud | results/square-pins-264 |
+| [020. Does the pin model hold on a test that needs no interface value?](020-short-square-pins.md) | Three mesh sizes at 183 kg/m2s. About 2.3 h | Claude cloud | results/square-pins-183 |
 | [022. Does the wake behind the slim pins move, and is that the miss?](022-wake-behind-the-slim-pins.md) | New mesh, size 0.7, half the time step, 80 passes | Claude cloud | results/wake-aligned-0.7-half-step |
 | [022. Does the wake behind the slim pins move, and is that the miss?](022-wake-behind-the-slim-pins.md) | New mesh, size 1.4, 20 passes | Claude cloud | results/wake-aligned-1.4 |
-| [024. Which mesh gives the pins an answer that stops moving?](024-a-pin-mesh-that-converges.md) | Steady, size 1.4 at 0.96 L/min, and the whole pin at size 1 at 3.85 L/min, each with and without SST | Antigravity cloud | results/aligned-steady-small |
+| [024. Which mesh gives the pins an answer that stops moving?](024-a-pin-mesh-that-converges.md) | Steady, size 2, 3.847 L/min, no turbulence model. About 5.5 h | Claude cloud | results/aligned-steady-size2-high-laminar |
 
 ## Not started
 
@@ -48,13 +52,12 @@ An idea has no pass rule or script yet. A blocked one needs something we do not 
 | [016. Can thermal-mcp-server size a rack, and not only add up its plates?](016-rack-pressure-and-pumping.md) | Whether a rack result may be called feasible | idea | The answer to 006 for the plate end, component data that was read, and approval for Milestone 2 |
 | [018. Do cutting tolerances or a few blocked channels change the pick?](018-tolerances-and-blocked-channels.md) | The tolerance to ask a shop for, and whether wider gaps are the safer pick | idea | Typical tolerances for skived or cut fins from a source that was read, and a rule. Minutes of computing with the models in the repo |
 | [019. Is one pin and no turbulence model enough at high flow?](019-turbulence-and-wake-length-in-pins.md) | Whether the results of 001, 002 and 013 can be trusted at the highest flow | idea | The mesh of 024 first, then 021, 022 and 023, which test one cause each |
-| [020. Does the pin model hold on a test that needs no interface value?](020-short-square-pins.md) | Whether the pin misses come from the model or from the inputs of one test | idea | A rule, the points read off figures 3.1 and 3.2 of the thesis, and a timing run in 3D |
-| [025. Does the turbulence setup carry heat correctly, and not only friction?](025-heat-in-the-turbulence-setup.md) | Every heat number from a solve in which the turbulence model stays on, which today means the wide pins and any faster flow | idea | A published heat transfer value for a turbulent channel at a Prandtl number near 6 that was read, then a rule. The solves take minutes on the mesh of validation/level3_channel_sst.py |
+| [020. Does the pin model hold on a test that needs no interface value?](020-short-square-pins.md) | Whether the pin misses come from the model or from the inputs of one test | idea | The three cloud runs that started on 2 January |
 | [008. Is the heat spreading under a small chip right?](008-heat-spreading-from-a-small-chip.md) | The hot-spot numbers, which are marked as indicative | blocked | A measured plate with a heater smaller than its fins and every dimension given |
-| [013. Do the wide copper pins with 1.0 mm slots agree in 3D?](013-wide-copper-pins-with-wide-slots.md) | Whether 3D holds for the worst plate of the nine | blocked | The answer to 019. The Reynolds number is about 1,400 and these runs have no turbulence model, so 45 more hours would likely repeat the problem of 001 |
+| [013. Do the wide copper pins with 1.0 mm slots agree in 3D?](013-wide-copper-pins-with-wide-slots.md) | Whether 3D holds for the worst plate of the nine | blocked | A new go-ahead. Put aside on 2 January, when Riccardo stopped new pin runs after the verdicts of 022 and 020 |
 | [021. Do the slim copper pins agree when a whole row is solved from inlet to outlet?](021-slim-pins-as-a-whole-row.md) | Whether pins can be sized with this model, and how 001, 002 and 013 should be solved | blocked | The mesh of 024. The branch feat/pin-mesh-sst holds the scripts and results |
 | [023. Which one makes the pins miss, turbulence, the entrance, water that changes with temperature or a moving wake?](023-what-makes-the-pins-miss.md) | Which model every pin plate is solved with, and whether 013 is worth running at all | blocked | The mesh of 024. The branch feat/pin-mesh-sst holds the scripts and results |
-| [026. Do slim pins still tie with straight fins on the 1 kW plate?](026-pins-on-the-1-kw-plate-again.md) | What the page says about pins as a choice. The pick itself would only get firmer if the pins read worse | blocked | The mesh size that 024 finds good enough, then a rule. About 15 minutes of solving |
+| [026. Do slim pins still tie with straight fins on the 1 kW plate?](026-pins-on-the-1-kw-plate-again.md) | What the page says about pins as a choice. The pick itself would only get firmer if the pins read worse | blocked | The verdicts of 022 and 020. If both pass, a rule and then about 15 minutes of solving |
 
 ## Answered
 
@@ -70,3 +73,6 @@ The decision is what the project did about the answer.
 | [010. How far is the model from plates that other people measured?](010-nine-measured-plates.md) | Both straight-fin plates pass, within 8%. In 2D all six pin plates and the split-flow plate fail | The pick stays with straight fins | 2026-12-25 |
 | [011. Do the slim copper pins agree in 3D?](011-slim-copper-pins-in-3d.md) | No. -7.0, +3.2 and +11.2% at three flows. It passed narrowly with +8.8% until the finer mesh of 003 | Pins stay out of the pick. On the 1 kW plate they tie with the best straight fins at the same pressure drop | 2026-12-31 |
 | [012. Do round pins beat straight fins at the same pressure drop?](012-round-pins-against-straight-fins.md) | No. In 3D the three pin designs are 4.3, 8.8 and 1.0% worse than straight fins chosen for the same pressure drop | Straight fins | 2026-12-24 |
+| [028. Does the transient model also match the slim pins at the lower flows?](028-transient-pins-at-the-lower-flows.md) | Yes, within 10% at both flows on size 0.7, -6.4% at the lowest and +4.9% at the middle one. The wake does not swing at either, so the steady solve gives the same answer there | Steady solves are enough for this plate at the two lower flows. Size 1 is not solved there, because Riccardo stopped new pin runs. One mesh does not pass the plate | 2027-01-02 |
+| [029. Why do transient pin solves heat up by themselves at the start?](029-calm-start-for-transient-pins.md) | Two faults. A setting for steady solves turned the mass error of the first steps into heat, and the wall temperature in the copper was one solve old, which makes noise grow at long time steps. With both changed, both lower flows run clean | The lower flows are solved with the start called stable, which carries both changes (028) | 2027-01-01 |
+| [030. Does a cap in the water solve shift the 3D results of the pins?](030-capped-correction-in-the-water.md) | Hardly, on the slim pins. Without the cap the plate reads 0.05% lower at the lowest flow and 0.24% higher at the highest, with a limit of 1%. The wide pins were not solved | The cap stays in the slim pin runs and the shift is stated next to their results. 022 and 028 are not repeated for it, and the 160 passes of 022 go ahead | 2027-01-02 |

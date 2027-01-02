@@ -339,3 +339,27 @@ def test_clones_follow_their_branch_and_keep_results(tmp_path, monkeypatch):
         night.checkout("feat/a")
     monkeypatch.setattr(night, "online", lambda: False)
     assert night.checkout("feat/a") == (path, second)
+
+
+def test_a_ready_job_is_on_the_board_and_says_what_to_do():
+    job = {"job": "a job", "where": "cloud", "branch": "results/j", "state": "ready", "inputs": []}
+    steps = item(elsewhere=[job], notes="\n## Cloud job\n1. Do it.\n")
+    assert board.errors(steps) == [] and "Ready for a cloud session" in board.render([steps]) and "Running elsewhere" not in board.render([steps])
+    assert any("Cloud job" in e for e in board.errors({**steps, "notes": "nothing"}))
+
+
+def test_a_ready_job_needs_its_inputs_in_the_repository():
+    """A cloud session sees the repository and not the Mac. Job 020 stopped on 1 January 2027 because its thesis was only on the Mac."""
+    job = {"job": "a job", "where": "cloud", "branch": "results/j", "state": "ready", "cmd": "x", "results": ["r.json"], "hours": 1}
+    assert any("must list its inputs" in e for e in board.errors(item(elsewhere=[job])))
+    assert any("not in the repository" in e for e in board.errors(item(elsewhere=[{**job, "inputs": ["papers/thesis.pdf"]}])))
+    assert board.errors(item(elsewhere=[{**job, "inputs": ["validation/square_pins_data.json"]}])) == []
+    assert any("no results" in e for e in board.errors(item(elsewhere=[{**job, "inputs": [], "results": []}])))
+
+
+def test_what_a_job_will_write_is_not_a_missing_result(tmp_path):
+    (tmp_path / "investigations").mkdir()
+    (tmp_path / "investigations" / "001-t.md").write_text("  - {job: J, results: [validation/later.json], hours: 1}\n")
+    assert board.not_saved(tmp_path / "investigations") == []
+    (tmp_path / "investigations" / "001-t.md").write_text("results: [validation/later.json]\nThe number is in validation/later.json.\n")
+    assert len(board.not_saved(tmp_path / "investigations")) == 1

@@ -25,30 +25,80 @@ ROOT = study.RUNS / "slim_transient"
 MODELS = {"sst": "kOmegaSST", "laminar": None}
 MOVED = 0.01  # the wake matters if the mean plate resistance changes by more than this against the steady cell on the same mesh
 WARM = {0.5: 2000, 0.7: 2000, 1: 2500, 1.4: 3500, 2: 5000}
+# How a run starts. "push" is the start of 022. The others are from investigation 029, because that one crashed at the lower flows. The means leave out the first half of a run either way.
+# "stable" is the small first step with the two changes of stable_heat below.
+STARTS = {"push": {}, "small-step": {"dt0": 1e-7}, "no-push": {"kick": 0.0}, "stable": {"dt0": 1e-7, "heat": "stable"}}
+# OpenFOAM v2406 works the wall temperature out when it sets up a solve and puts that older value back after it. So the slope correction next to the wall always uses a wall that is one solve old.
+# In the thin copper cells at the sharp pin tips that makes noise grow once the time step passes 50 to 70 us (size 0.7, investigation 029). This works the wall out again after every step.
+WALLS = {"fluid": "fluid_to_solid", "solid": "solid_to_fluid"}
+FRESH_WALL = """
+    freshWall_{region}
+    {{
+        type coded; libs (utilityFunctionObjects); name freshWall_{region}; region {region}; executeControl timeStep; executeInterval 1; writeControl none;
+        codeExecute
+        #{{
+            const label wall = mesh().boundaryMesh().findPatchID("{wall}");
+            volScalarField& T = const_cast<volScalarField&>(mesh().lookupObject<volScalarField>("T"));
+            volScalarField& h = const_cast<volScalarField&>(mesh().lookupObject<volScalarField>("h"));
+            fvPatchScalarField& Tw = T.boundaryFieldRef()[wall];
+            fvPatchScalarField& hw = h.boundaryFieldRef()[wall];
+            const scalarField old(Tw);
+            Tw.evaluate();
+            hw == scalarField(hw + {cp!r}*(Tw - old));
+        #}};
+    }}
+"""
 
 
-def settings(flow_lpm: float, model: str, mesh: float, co: float = 1.0, passes: int = 20, aligned: bool = False) -> dict:
+def plain_convection(system: Path) -> None:
+    """Without the form "bounded", which is meant for steady solves. In time it turns the mass error of the first steps into heat (029)."""
+    path = system / "fluid/fvSchemes"
+    text = path.read_text()
+    if "bounded Gauss" not in text:
+        raise ValueError("no bounded scheme to replace")
+    path.write_text(text.replace("bounded Gauss", "Gauss"))
+
+
+def fresh_wall(system: Path, cp_water: float) -> None:
+    path = system / "controlDict"
+    code = "".join(FRESH_WALL.format(region=r, wall=WALLS[r], cp=cp) for r, cp in (("fluid", cp_water), ("solid", foam.CU_CP)))
+    text, n = re.subn(r"\nfunctions\s*\{", lambda m: m[0] + code, path.read_text(), count=1)
+    if not n:
+        raise ValueError("no functions in controlDict")
+    path.write_text(text)
+
+
+def stable_heat(system: Path, cp_water: float) -> None:
+    plain_convection(system)
+    fresh_wall(system, cp_water)
+
+
+def settings(flow_lpm: float, model: str, mesh: float, co: float = 1.0, passes: int = 20, aligned: bool = False, start: str = "push") -> dict:
     cell = replace(steady.cell(flow_lpm), full_pitch=True)
     transit = cell.period_m * cell.porosity / cell.u_superficial
     return {**steady.solved_with(flow_lpm, 1), "plate": f"slim_{model}", "cell": asdict(cell), "pass_s": transit, "mesh": mesh, "iterations": None, "turbulence": MODELS[model],
             "layers": lp.Z_CELLS, "grading": lp.GRADING, "image": foam.IMAGE, "cores": 4, "steady_iter": WARM[mesh], "kick": 0.2, "smoke": False,
             "max_co": co, "dt0": 1e-6, "write_interval": transit, "end_time": passes * transit,
-            **({"aligned": new.layers(mesh), "plan": lp.ALIGNED} if aligned else {})}
+            **({"aligned": new.layers(mesh), "plan": lp.ALIGNED} if aligned else {}), **STARTS[start]}
 
 
-def name(flow_lpm: float, model: str, mesh: float, co: float, aligned: bool = False) -> str:
-    return f"{'aligned_' if aligned else ''}{model}_q{flow_lpm:g}_mesh{mesh:g}_co{co:g}"
+def name(flow_lpm: float, model: str, mesh: float, co: float, aligned: bool = False, start: str = "push") -> str:
+    return f"{'aligned_' if aligned else ''}{model}_q{flow_lpm:g}_mesh{mesh:g}_co{co:g}" + ("" if start == "push" else f"_{start}")
 
 
-def solve(flow_lpm: float, model: str, mesh: float, co: float, passes: int, aligned: bool = False) -> dict:
-    cfg = json.loads(json.dumps(settings(flow_lpm, model, mesh, co, passes, aligned)))
-    case = ROOT / name(flow_lpm, model, mesh, co, aligned)
+def solve(flow_lpm: float, model: str, mesh: float, co: float, passes: int, aligned: bool = False, start: str = "push") -> dict:
+    cfg = json.loads(json.dumps(settings(flow_lpm, model, mesh, co, passes, aligned, start)))
+    case = ROOT / name(flow_lpm, model, mesh, co, aligned, start)
     if (case / "transient.started").exists():  # go on from the last complete checkpoint, or to a longer time
         wt.save(case / "setup.json", {**json.loads((case / "setup.json").read_text()), "solved_with": cfg})
         wt.clean(case, cfg)
         wt.resume(case, cfg)
     else:
         wt.prepare(case, cfg)
+        if not cfg["kick"]:  # a push of zero would still set the speed along the flow in that box
+            (case / "system.transient/fluid/setFieldsDict").write_text(lp._header("setFieldsDict") + "\ndefaultFieldValues ();\nregions ();\n")
+        if cfg.get("heat") == "stable":
+            stable_heat(case / "system.transient", cfg["cell"]["cp"])
         wt.launch(case)
     return {**wt.analyse(case, cfg), "steady_start_k_per_w": steady_start(case, cfg)}
 
@@ -58,6 +108,15 @@ def steady_start(case: Path, cfg: dict) -> float:
     base = float((case / "postProcessing.steady/solid/baseT/0/surfaceFieldValue.dat").read_text().split()[-1])
     bulk = float(re.findall(r"L3MON bulkT (\S+)", (case / "log.solver.steady").read_text())[-1])
     return lp.r_th_pins(lp.PinCell(**cfg["cell"]), base, bulk)
+
+
+def verdict(row: dict, flow_lpm: float) -> dict:
+    """One run against its measurement, with every check of 022 by name. True means that the check is met."""
+    limit, r = wt.wide.LIMITS, 1e3 * (row["r_th_k_per_w"] + steady.INTERFACE)
+    checks = {"settled, all checks of 022": wt.settled(row), "drift": max(row["drift"].values()) < limit["flat"], "flat": max(row["flat_last_10pct"].values()) < limit["flat"],
+              "heat balance": row["energy_balance_error"] < 0.01, "residual": row["max_final_residual_used"] < 1e-8, "time step": row["max_co"] < 1.5 * row["solved_with"]["max_co"]}
+    return {"steady_start_k_per_kw": 1e3 * (row["steady_start_k_per_w"] + steady.INTERFACE), "mean_k_per_kw": r, "measured_k_per_kw": steady.MEASURED[flow_lpm],
+            "error": r / steady.MEASURED[flow_lpm] - 1, "checks": checks}
 
 
 def judge(saved: dict, model: str = "sst", aligned: bool = False) -> dict:
@@ -92,18 +151,21 @@ def main() -> int:
     ap.add_argument("--flow", type=float, choices=list(steady.MEASURED), default=max(steady.MEASURED))
     ap.add_argument("--passes", type=int, choices=wt.PASSES, default=20)
     ap.add_argument("--aligned", action="store_true", help="the mesh of investigation 024, sizes 0.7, 1, 1.4 and 2")
+    ap.add_argument("--start", choices=STARTS, default="push", help="how the run in time begins, investigation 029")
     a = ap.parse_args()
     if a.aligned and a.mesh not in new.LAYERS:
         ap.error(f"the aligned mesh has sizes {sorted(new.LAYERS)}")
     saved = json.loads(OUT.read_text()) if OUT.exists() else {}
     if a.run:
-        row = solve(a.flow, a.model, a.mesh, a.co, a.passes, a.aligned)
+        row = solve(a.flow, a.model, a.mesh, a.co, a.passes, a.aligned, a.start)
         saved = json.loads(OUT.read_text()) if OUT.exists() else {}
-        saved[name(a.flow, a.model, a.mesh, a.co, a.aligned)] = row
+        saved[name(a.flow, a.model, a.mesh, a.co, a.aligned, a.start)] = row
         wt.save(OUT, saved)
     for model in MODELS:
         print(model, json.dumps(judge(saved, model), indent=2))
         print(model, "on the mesh of 024", json.dumps(judge(saved, model, True), indent=2))
+    if a.run:
+        print("this run, with the interface:", json.dumps(verdict(row, a.flow), indent=2))
     return 0
 
 

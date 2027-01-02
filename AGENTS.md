@@ -21,7 +21,10 @@ One file per question in `investigations/`, YAML at the top, dated notes below. 
 - **Every session that learns something adds a dated note** to the file, with the number, what it was compared with, and whether the solve settled.
 - **Log before you report.** A result, a decision by Riccardo or a change of plan goes into the investigation and, if it settles something, into `docs/notes/DECISIONS.md` as a line that names the number, like (007).
   That happens in the same piece of work, before it is told to anyone, and nobody should have to ask for it. The board refuses an answer that is not in the decision log.
-- **Work outside the Mac** is listed under `elsewhere` with its branch and a state: running, in or stopped. "in" means that the result has arrived. If it stays on its branch and is not saved here, a note says so.
+- **Work outside the Mac** is listed under `elsewhere` with its branch and a state: ready, running, in or stopped. "ready" means that a cloud session can start it. "in" means that the result has arrived. If it stays on its branch and is not saved here, a note says so.
+- **A cloud session sees this repository and nothing else.** A ready job lists its `inputs`, and the board refuses one that is not here. Numbers from a paper are read off on the Mac and saved as data with the source first. The paper itself stays out.
+- **Two kinds of cloud job.** One that only runs a known solve has `cmd`, `results` and `hours`, and `uv run python -m investigations.job <branch>` does all of it: it checks the machine, solves, waits, records and pushes.
+  Write no launcher, watcher or log filter around it. One that needs thinking has steps under "Cloud job" in the file. `--prompt` prints the message that starts either one.
 - **To close one,** fill in `answer`, `decision` and `answered`. The decision is what the project did about it, "nothing" included.
 - **A new question** starts as `idea`. It becomes `queued` when it has a rule, a command, an estimate in hours from a timing run and a `plan` that answers the five questions in `docs/CFD.md`.
 - **Unpublished findings stay out.** This repository is public.

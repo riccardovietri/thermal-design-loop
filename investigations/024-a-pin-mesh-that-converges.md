@@ -23,7 +23,15 @@ runs:
     hours: 7
     restarts: true
 elsewhere:
-  - {job: "Steady, size 1.4 at 0.96 L/min, and the whole pin at size 1 at 3.85 L/min, each with and without SST", where: Antigravity cloud, branch: results/aligned-steady-small, state: running}
+  - {job: "Steady, size 1.4 at 0.96 L/min, and the whole pin at size 1 at 3.85 L/min, each with and without SST", where: Antigravity cloud, branch: results/aligned-steady-small, state: in}
+  - {job: "Steady, size 2, 3.847 L/min, no turbulence model. About 5.5 h", where: Claude cloud, branch: results/aligned-steady-size2-high-laminar, state: running,
+     cmd: uv run python validation/level3_pin_aligned.py --run laminar --size 2 --flow 3.847, results: [validation/level3_pin_aligned.json], inputs: [], hours: 5.5, docker: true}
+  - {job: "Steady, size 2, 3.847 L/min, k-omega SST. About 4 h", where: Claude cloud, branch: results/aligned-steady-size2-high-sst, state: in,
+     cmd: uv run python validation/level3_pin_aligned.py --run sst --size 2 --flow 3.847, results: [validation/level3_pin_aligned.json], inputs: [], hours: 4, docker: true}
+  - {job: "Steady, size 2, 0.962 L/min, no turbulence model. About 5.5 h", where: Claude cloud, branch: results/aligned-steady-size2-low-laminar, state: in,
+     cmd: uv run python validation/level3_pin_aligned.py --run laminar --size 2 --flow 0.962, results: [validation/level3_pin_aligned.json], inputs: [], hours: 5.5, docker: true}
+  - {job: "Steady, size 2, 0.962 L/min, k-omega SST. About 4 h", where: Claude cloud, branch: results/aligned-steady-size2-low-sst, state: in,
+     cmd: uv run python validation/level3_pin_aligned.py --run sst --size 2 --flow 0.962, results: [validation/level3_pin_aligned.json], inputs: [], hours: 4, docker: true}
 ---
 
 | Step | Solves | Time on 4 cores |
@@ -80,3 +88,20 @@ Other candidates are the sharp tips of the diamonds and a wake that grows longer
 - 2026-12-31: Size 1.4 with SST: 7.313 K/kW, the same as without a model. Largest y+ 0.77, eddy viscosity 0.00002 times the water's, so it switches itself off again. The low flow on size 1 is next, and the pin solved in time (022) after it.
 - 2026-12-31: Size 1, laminar, 0.962 L/min: 13.80 K/kW, or 15.00 with the interface against 16.06 measured (-6.6%). The old full mesh gave -7.0%, so at low flow the mesh hardly mattered.
 - 2026-12-31: Size 1 with SST, 0.962 L/min: 13.80 K/kW, the same as without a model.
+- 2027-01-01: **The four solves of size 2 move from the Mac to the cloud,** one machine each, so that they run side by side: both flows, each with and without SST. Same script, same settings, same limits. They were next in the Mac's queue, where
+  they would have taken about 10 hours one after the other. In the cloud each takes about 1.8 times as long, judged from size 1.4 in 022. They complete the three sizes of the rule, so the error band follows from them.
+- 2027-01-01, 20:05: **Four solves from Antigravity are in and merged.** Same settings as here, and only new rows were added.
+  - Low flow, size 1.4: 13.784 K/kW, with and without SST, against 13.803 at size 1. That is 0.14% lower. All solver checks are met. With the interface 14.98 against 16.06 measured (-6.7%).
+    SST switches itself off.
+  - **A whole pin at 3.85 L/min does not settle in steady flow,** with or without SST: 6.87 and 6.82 K/kW at the end, still moving by 2.5 and 2.2% over the last tenth, residuals near 5e-4, heat balance off by 1.9 and 1.5%. These are snapshots and not results.
+    Half a pin on the same mesh settles at 7.318. So the mirror plane in the middle of the pin is what holds the steady flow still, and the solve in time (022) shows the swing it suppresses.
+  - For the rule this means that half a pin and a whole pin cannot be compared in steady flow at the highest flow. That part is missed there and stays missed. Size 2 still gives the error band of the steady half pin.
+- 2027-01-02: **The last 1% of the thin slice probably comes from a solver setting** (found in the cloud job of 013). The correction for cells that lean is capped in the water (`limited corrected 0.5`). On size 1 at 3.847 L/min the heat transfer goes from 0.8% below the finite
+  elements to 0.4% above without the cap. On the wide pins, which lean twice as much, the cap costs 9% and does not shrink with the cells. So three sizes can agree with each other and still share this error. Not tried in 3D, and no running solve was changed.
+- 2027-01-02, 01:20: **Size 2 at the lowest flow is in (cloud, no turbulence model, 5.5 h): 13.776 K/kW, or 14.98 with the interface against 16.06 measured (-6.8%).** All solver checks are met: residual 4.1e-9, flat to 1e-6, heat balance within 1e-6.
+  Over sizes 1, 1.4 and 2 the resistance goes 13.803, 13.784, 13.776, so the last step is 0.06%. The pressure drop goes up by 0.09% and down by 0.06%.
+  **By the letter the rule is missed here:** the order of the resistance is 2.5 with a limit of 2.1, and the pressure drop swings, so it has no order. The limits stay. Worked out at order 2, the error band of the resistance would be 0.07%, far below the 3% of the rule.
+  In plain words, the mesh is not why this flow reads 7% too cool. Whether a change this small needs an exception, as in 020, is for Riccardo, and nothing waits for it. The three other solves of size 2 are still going.
+- 2027-01-02, 02:10: **Size 2 at the highest flow with SST is in: 7.312 K/kW, or 8.51 with the interface (+12.0%).** All solver checks are met, largest y+ 0.59, and SST switches itself off again. Over the three sizes the resistance goes 7.318, 7.313, 7.312, a last step of 0.02%, at order 2.8 with a limit of 2.1.
+  The pressure drop meets the rule: last step 0.31%, order 2.09, error band 0.4%. So the same as at the lowest flow: by the letter the order of the resistance is missed, and its error band at order 2 would be 0.03%. The steady answer at the highest flow does not depend on the mesh any more, and it is 12% too warm because it holds the wake still (022).
+- 2027-01-02, 02:40: **Size 2 at the lowest flow with SST is in, and it is the same as without a model:** 13.776 K/kW. SST switches itself off. One of the four is left, the highest flow without a model, and with SST that one already reads 7.312.

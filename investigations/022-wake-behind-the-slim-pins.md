@@ -22,6 +22,11 @@ runs:
     cores: 4
     hours: 7
     restarts: true
+  - cmd: uv run python validation/level3_diamond_pins_transient.py --run --mesh 0.7 --model laminar --aligned --passes 160
+    branch: feat/pin-mesh-sst
+    cores: 4
+    hours: 5
+    restarts: true
 elsewhere:
   - {job: "One whole pin in time, full mesh, no turbulence model", where: Claude cloud, branch: results/wake-full, state: in}
   - {job: "The same run taken to 40 passes", where: Claude cloud, branch: results/wake-full-40, state: in}
@@ -108,3 +113,61 @@ two pin widths apart to the side (Rasouli et al. 2018), and these stand closer. 
   checkpoint the run goes on with `maxCo` 0.5 on the same core split, to the end of pass 80. So 79 passes are at half the step. The mean is taken over passes 40 to 80, as always, so pass 1 is not in it. No limit changes.
   One check will be missed whatever happens: the script wants the peak Courant number of the whole series below 0.75, and pass 1 ran at 1. It is reported as missed, with the peak of the half-step part beside it. Whether that counts is
   for Riccardo. About 11 hours in the cloud. A table goes to the branch every 10 passes, marked UNFINISHED. It is not a result.
+- 2027-01-01, 18:40, **decided before any result of this run is in** (Riccardo): the check on the size of the time step leaves out the first 16 ms of the half-step run, which used the normal step to get past the rough start. From there on no step
+  may move the water by more than 0.75 of a cell, the same limit as before. All other checks stay. Those 16 ms are not in the average, which covers the last 0.64 s. It goes into the script with a test when the run is in, because the
+  queue on the Mac is using that script.
+- 2027-01-01, 18:40: This question covers the highest flow only. The two lower flows are 028.
+- 2027-01-01, 20:06: **Size 1 has settled: 7.65 K/kW with the interface against 7.60 measured (+0.7%).** New mesh, no turbulence model, 3.85 L/min, 80 passes, which is 1.28 s of flow. The mean covers the last 0.64 s. Plate alone 6.452 K/kW,
+  11.7% below the steady flow it started from (7.311), so the moving wake is worth 0.86 K/kW. That is close to the 0.9 written down before the first solve.
+
+  | Check | Value | Limit |
+  |---|---|---|
+  | Drift, resistance and pressure drop | 0.037% and 0.002% | 0.1% |
+  | Flatness over the last tenth | 0.005% and 0.001% | 0.1% |
+  | Heat balance | 0.02% | 1% |
+  | Residual | 5.0e-9 | 1e-8 |
+  | Peak Courant number | 1.02 | 1.5 |
+
+  After 40 passes it read 6.493 and had not settled, so the second half took off another 0.6%.
+- **Still no verdict.** Size 0.7 has to settle as well: its 40 passes read 6.644 and were still falling, and size 1 is 2.9% below that, just inside the limit of 3%. Its 80 passes run on the Mac now. Half the time step is at work in the cloud.
+  The finer mesh reads lower, so size 1.4 could still move the answer. A fall as large as the last one would leave it about 2% below the measurement, far inside the 10%.
+- 2027-01-01, 20:45: **The copper temperature of the size 1 run was read step by step, because the lowest flow of 028 failed there.** Over all 80 passes the hottest copper only falls, from 317.91 to 317.62 K, and after the start no water is hotter than it. So the settled result of size 1 does not carry that fault. Size 0.7 is clean up to pass 49.
+- 2027-01-01, 22:40: **Size 0.7 took its 80 passes and just misses one check, so it is not settled.** New mesh, no turbulence model, 3.85 L/min, 1.28 s of flow, the mean covers the last 0.64 s. It reads 7.80 K/kW with the interface against 7.60 measured (+2.7%), and 6.602 for the plate alone.
+
+  | Check | Value | Limit |
+  |---|---|---|
+  | Drift, resistance and pressure drop | **0.144%** and 0.027% | 0.1% |
+  | Flatness over the last tenth | 0.032% and 0.005% | 0.1% |
+  | Heat balance | 0.06% | 1% |
+  | Residual | 5.0e-9 | 1e-8 |
+  | Peak Courant number | 1.04 | 1.5 |
+
+  The limit stays. After 40 passes the drift was 0.68%, so it is fading.
+- **The two mesh sizes differ by 2.3% without the interface** (6.602 on size 0.7, 6.452 on size 1). That is inside the 3% of the rule, and it does not count until size 0.7 has settled. Still no verdict. The next length the script offers is 160 passes, about 5 more hours on the Mac. That run is not in the queue, so it waits for Riccardo.
+  The half step in the cloud has 80 passes on the same mesh and may miss the same check.
+- 2027-01-02: **Riccardo stops new pin runs once 022 and 020 have their verdicts.** The 160 passes at size 0.7 still belong to this verdict and wait for 030. If 030 says the runs have to be repeated without the cap, that is over 6 hours of solving, so Riccardo is asked first.
+- 2027-01-02, 01:25: 030 is in. The cap moves the steady slim plate by 0.24% at this flow, so nothing here has to be repeated for it. **Size 0.7 goes on to 160 passes** on the Mac, after the run with k-omega SST, as Riccardo approved. The rule and the limits stay. It is the last length the script offers.
+- 2027-01-02, 03:15, **unfinished readings, not results: the finer mesh, size 1.4, follows size 1.** Cloud, 5 of 20 passes, about 1.9 hours a pass, so the end is Sunday morning. Each size is compared with the steady flow it started from, on its own mesh:
+
+  | Pass | Size 0.7 | Size 1 | Size 1.4 |
+  |---|---|---|---|
+  | 1 | -0.2% | -0.2% | -0.3% |
+  | 3 | -0.4% | -0.5% | -0.5% |
+  | 4 | -0.9% | -1.3% | -1.4% |
+  | 5 | -1.8% | -2.5% | -2.7% |
+
+  The wake starts to swing in the same pass on all three. The gap from size 1 to 1.4 is 0.2 points at pass 5, and from 0.7 to 1 it is 0.7. So far nothing says that a finer mesh ends somewhere else, but most of the fall is still to come.
+- 2027-01-02, 04:25: **Size 1 with k-omega SST, 20 passes, in, not settled, as expected.** New mesh, 3.85 L/min, mean over passes 10 to 20: 7.84 K/kW with the interface against 7.60 measured (+3.1%), 6.636 for the plate alone.
+
+  | Check | Read | Limit |
+  |---|---|---|
+  | Drift, resistance and pressure drop | **1.95%** and **0.38%** | 0.1% |
+  | Flatness over the last tenth | **0.36%** and 0.07% | 0.1% |
+  | Heat balance | **3.5%** | 1% |
+  | Residual | 5.0e-9 | 1e-8 |
+  | Peak Courant number | 1.02 | 1.5 |
+
+- **It follows the run without a model pass by pass.** Over passes 10 to 20 it is 0.6% lower, and never more than 0.75% in any pass. The run without a model read 7.88 over the same passes and ended at 7.65 after 80. The turbulence model is off: its eddy viscosity is at most 0.06% of the water's at the end, and 0.003% on average.
+- **A gap in the verdict, for Riccardo.** By the letter of the rule the run with k-omega SST decides and the one without a model is the control. Neither SST run has settled (size 0.7 after 40 passes, size 1 after 20). So 022 cannot pass by the letter, even if half the time step and the 160 passes come in clean.
+  Taking size 1 with SST to 80 passes would be about 14 hours on the Mac, plus a few hours for size 0.7. The other way is to let the settled runs without a model decide, because the model is off. That is a change of the rule after results were seen, so it is not made here and would have to be stated next to the verdict.
+- 2027-01-02, 03:45: Size 0.7 went on from pass 80 towards 160 on the Mac. It was at pass 90 at 04:21.

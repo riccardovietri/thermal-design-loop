@@ -64,3 +64,30 @@ def test_long_cells_are_the_only_excuse_for_a_failed_mesh_check():
     long = " ***High aspect ratio cells found, Max aspect ratio: 1873.9, number of cells 32\n"
     assert t.wt.only_long_cells(long + "Failed 1 mesh checks.")
     assert not t.wt.only_long_cells(long + "Failed 2 mesh checks.") and not t.wt.only_long_cells("Failed 1 mesh checks.")
+
+
+def test_another_start_changes_the_start_only(tmp_path):
+    """The runs of 022 have to stay what they were, and a run without a push must not set the speed anywhere."""
+    usual = t.settings(0.962, "laminar", 0.7, 1, 40, True)
+    assert usual["dt0"] == 1e-6 and usual["kick"] == 0.2 and t.name(0.962, "laminar", 0.7, 1, True) == "aligned_laminar_q0.962_mesh0.7_co1"
+    for start, change in t.STARTS.items():
+        assert t.settings(0.962, "laminar", 0.7, 1, 40, True, start) == {**usual, **change}
+    assert len({t.name(0.962, "laminar", 0.7, 1, True, s) for s in t.STARTS}) == len(t.STARTS)
+
+
+def test_a_run_without_a_push_leaves_the_flow_alone(tmp_path, monkeypatch):
+    monkeypatch.setattr(t, "ROOT", tmp_path)
+    monkeypatch.setattr(t.wt, "launch", lambda case: None)
+    monkeypatch.setattr(t.wt, "analyse", lambda case, cfg: {})
+    monkeypatch.setattr(t, "steady_start", lambda case, cfg: 0.01)
+    for start, boxes in (("no-push", 0), ("small-step", 1)):
+        t.solve(0.962, "laminar", 0.7, 1, 40, True, start)
+        text = (tmp_path / t.name(0.962, "laminar", 0.7, 1, True, start) / "system.transient/fluid/setFieldsDict").read_text()
+        assert text.count("boxToCell") == boxes
+
+
+def test_the_verdict_names_a_missed_check():
+    row = next(r for k, r in json.loads(t.OUT.read_text()).items() if k.startswith("aligned_laminar") and r.get("steady_start_k_per_w"))
+    bad = t.verdict({**row, "drift": {"r_th": 0.5, "dp": 0}}, 3.847)
+    assert not bad["checks"]["drift"] and not bad["checks"]["settled, all checks of 022"] and bad["measured_k_per_kw"] == 7.6
+    assert bad["error"] == pytest.approx(bad["mean_k_per_kw"] / 7.6 - 1)
