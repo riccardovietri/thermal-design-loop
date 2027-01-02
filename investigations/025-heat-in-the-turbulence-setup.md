@@ -78,3 +78,20 @@ The first round is done and saved. This one tests one suspect. Inputs are listed
 6. Change nothing in `level3/pins.py` that alters the pin cases. Whether the pins get this wall treatment is for Riccardo. Do not pick the better Prandtl number.
 7. Tests, commit, push to `results/channel-heat-2`.
 - 2027-01-02: Riccardo gave the go-ahead for the second round, and it started in the cloud.
+- 2027-01-02, second round, step 1: **The suspect holds.** The first-round cases at Re 9,044 and 20,395 were solved again with 1.0 (ten solves, Nu identical to the last digit) and omega was read next to the wall, over the law 6 ν / (0.075 y²).
+  The first cell is at 1.00. The second is 50 to 57% too high on every mesh. On the finest mesh at Re 9,044 the first ten cells, out to 2.8 wall units, are at 1.00, 1.53, 1.45, 1.36, 1.29, 1.24, 1.21, 1.19, 1.17, 1.17.
+  At 2.5 wall units the excess is 52, 44, 33, 25 and 17% from the coarsest mesh to the finest (50, 39, 30, 22 and 15% at Re 20,395). Refining moves the error closer to the wall but does not make it smaller in the second cell.
+- 2027-01-02, step 2, **written before any solve with the change:**
+  - How: an extra entry in `fvOptions` sets omega to 6 ν / (0.075 y²) in every cell whose centre is closer to the wall than 2.5 wall units. The distance is 2.5 × 0.25 mm / the published friction Reynolds number (497.05, 1,018.8, 498.13; 22.6 for the laminar
+    case), so it is the same length on all meshes of a case. OpenFOAM sets the first cell afterwards, to the same law. Script `validation/level3_channel_heat_omega.py`, results under the same name, nothing else differs from the first round.
+  - Expected: a one-dimensional version of the same model without OpenFOAM (`validation/channel_sst_1d.py`, seconds) repeats the first round within 0.02% in Nu. With the change it gives, from the coarsest mesh to the finest:
+
+    | Case | Nu with 1.0, % | Nu with 0.85, % | Last step | Order | Friction, % |
+    |---|---|---|---|---|---|
+    | Re 9,044, Pr 7 | -2.3, +0.2, +1.0, +1.8, +2.2 | +4.1, +6.8, +7.6, +8.5, +9.0 | 0.4% | 1.7 | +0.2, +2.0, +2.7, +3.2, +3.5 |
+    | Re 20,395, Pr 7 | -0.2, -0.7, +0.8, +1.2, +1.4 | +6.8, +6.1, +7.7, +8.1, +8.4 | 0.2% | 1.4 | +1.5, +1.6, +2.6, +2.9, +3.1 |
+
+    So the drift should mostly go, and by the rule 1.0 would pass and 0.85 would fail. The laminar case should not change.
+  - Warning, also written before: the order is partly luck. The edge of the zone falls between different cells on each mesh, and one cell more or less moves Nu by 0.2 to 1%. In the one-dimensional code a zone of 2.4 or 2.6 wall units instead of 2.5
+    gives an order of 5 or a swing at one of the two Reynolds numbers, which would be no verdict. 2.5 was taken from the job text before this was looked at, and it stays. The zone itself also moves the answer: at Re 9,044 and 1.0, Nu on the finest mesh is
+    1.4% high with 1.5 wall units, 2.2% with 2.5, 2.7% with 3 and 6.3% with 4.
